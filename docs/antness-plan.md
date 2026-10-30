@@ -41,5 +41,8 @@ provenance and evidence.
 
 The initial `antness.py` entry point supports project inspection, basic diagnosis,
 configuration preview/creation, MCU build delegation, and explicitly configured build/test
-commands. Workflow orchestration, full Linux adapters, target management, hardware command
-groups, evidence reports, and the complete documentation set remain planned work.
+commands. Configured operations validate their command, working directory, timeout, and
+validation level, then save a JSON result and redacted log under the configured evidence
+directory. `report` displays the latest saved result. Workflow orchestration, full Linux
+adapters, target management, hardware command groups, and the complete documentation set
+remain planned work.

@@ -14,7 +14,9 @@ The initial command entry point is `python3 antness.py`; it can inspect and diag
 project, preview or create `.antness/project.json`, and delegate MCU builds to the existing
 build CLI. Use `--format json` for machine-readable inspection. `init` only writes when
 passed `--apply`, and refuses to overwrite an existing configuration. Linux build/test
-commands can run when explicitly declared in the Antness project configuration.
+commands can run when explicitly declared in the Antness project configuration. Configured
+builds and tests produce JSON results and logs under `.antness/results/`; reports identify
+the configured validation level and never infer that a host command ran on hardware.
 
 ```bash
 python3 antness.py --help
@@ -23,6 +25,26 @@ python3 antness.py doctor
 python3 antness.py init                 # preview; no files written
 python3 antness.py init --apply         # create configuration after review
 ```
+
+Configure build and test commands under each track. Commands are tokenized and launched
+without a shell; use an explicit script when shell behavior is required.
+
+```json
+{
+  "schema_version": 1,
+  "project": {"name": "example-device"},
+  "tracks": {
+    "linux": {
+      "build": {"command": "cmake --build build", "working_directory": ".", "timeout": 1800, "validated_on": "host"},
+      "test": {"command": "ctest --test-dir build", "working_directory": ".", "timeout": 600, "validated_on": "host"}
+    }
+  },
+  "evidence": {"directory": ".antness/results"}
+}
+```
+
+Run `python3 antness.py doctor`, then `python3 antness.py build --track linux`,
+`python3 antness.py test --track linux`, and `python3 antness.py report --format json`.
 
 [![template](https://img.shields.io/badge/GitHub-use%20this%20template-2ea44f?logo=github)](https://github.com/micron-iot/antness/generate)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
