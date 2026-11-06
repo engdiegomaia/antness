@@ -92,8 +92,10 @@ git clone https://github.com/micron-iot/antness ~/tools/antness
 | `--mode copy` | self-contained copy — for handing a project to someone without the template |
 | `--user` | also installs shared and selected track harness sources into `~/.ai` for use across all projects |
 
-Then fill in the project-specific section of the generated `AGENTS.md`. Field-by-field
-templates are in `templates/mcu-project/` and `templates/linux-project/`.
+The generated `AGENTS.md` includes a hardware, software, command, and recovery template
+for each selected track. Complete every placeholder from project files and vendor
+documentation; the installer does not guess board details. The source templates are in
+`templates/mcu-project/` and `templates/linux-project/`.
 
 ---
 
@@ -115,6 +117,8 @@ canonical `AGENTS.md` directly when no `CLAUDE.md` is present in the repository 
 
 Checks skill and agent frontmatter, that names match filenames, that adapters are not
 stale, that there are no dangling symlinks, and that hooks are executable and parse.
+JSON validation skips files ignored by Git (such as vendored SDK JSONC files). Existing
+local harness directories such as `.codex/` are left untouched and do not fail validation.
 
 ## AI-assisted implementation
 

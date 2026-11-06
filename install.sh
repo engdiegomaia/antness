@@ -85,19 +85,22 @@ else
     echo
     echo "## Project-specific context"
     echo
-    echo "> Fill this in. Agents read it before touching hardware."
-    echo
-    echo '```'
-    echo "Target hardware:  "
-    echo "Build system:     "
-    echo "Build command:    "
-    echo "Flash command:    "
-    echo "Test command:     "
-    echo "Boards available: "
-    echo "Recovery path:    "
-    echo '```'
+    echo "> Complete the placeholders with facts from the project and vendor documentation."
+    echo "> Agents must not infer hardware details or recovery procedures."
+    for track in $(selected_tracks); do
+      if [ "$track" = mcu ]; then
+        template="$SRC/templates/mcu-project/AGENTS.md"
+        heading="MCU context"
+      else
+        template="$SRC/templates/linux-project/AGENTS.md"
+        heading="Embedded Linux context"
+      fi
+      echo
+      echo "### $heading"
+      sed -n '/^## Hardware/,$p' "$template" | sed 's/^## /#### /'
+    done
   } > "$TARGET/AGENTS.md"
-  echo "  AGENTS.md created — fill in the project-specific section."
+  echo "  AGENTS.md created with a track-specific context template — complete its placeholders."
 fi
 
 # The generated files are pointers only; no vendor-specific directories are created.
@@ -122,6 +125,6 @@ fi
 echo
 echo "Done."
 echo "Next:"
-echo "  1. Fill in the project-specific section of $TARGET/AGENTS.md"
+echo "  1. Complete the hardware, build, and recovery placeholders in $TARGET/AGENTS.md"
 echo "  2. Review $TARGET/.ai/hooks/ and wire the controls supported by your harness"
 echo "  3. Run: $SRC/scripts/validate.sh $TARGET"
