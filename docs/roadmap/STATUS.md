@@ -10,12 +10,12 @@ Current commit: `c9ae87f` (CORE-10 SDK development task manager milestone).
 - Foundation FND-01 through FND-05 and FND-07 through FND-10.
 - CORE-01 through CORE-09, including contracts, process execution, event fan-out, layered configuration, deterministic risk, operation-bound approvals, confined artifact identity, and local SQLite evidence persistence.
 - CORE-10 implementation gates and development task manager are implemented, host-validated, independently reviewed, and committed as `c9ae87f`.
-- CORE-11 versioned plugin contracts and gated discovery/loading are implemented, host-validated, independently reviewed, and awaiting commit.
+- CORE-11 versioned plugin contracts and pinned discovery/loading are implemented, host-validated, independently reviewed, and committed as `348e1cf`.
 
 ## Tasks pending
 
 - FND-06 native Windows and WSL installer validation; Phase 01 release gate remains pending.
-- CORE-11 commit/completion bookkeeping, then CORE-12 contract testing.
+- CORE-12 — contract testing.
 - Embedded backend, agent, context, workflow, simulation, HIL, and production-readiness tasks.
 - GitHub-hosted CI, native Python 3.9 runtime validation of standalone legacy tools, native Windows ACL validation, and physical hardware validation.
 
@@ -57,4 +57,4 @@ Host Linux, CPython 3.12.3. POSIX file mode was tested. No simulator, physical h
 
 ## Next eligible implementation batch
 
-CORE-11 commit and completion bookkeeping, followed by CORE-12 contract testing.
+CORE-12 — contract testing of schemas, lifecycle, persistence, concurrency, recovery, and compatibility.

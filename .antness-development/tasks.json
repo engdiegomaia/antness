@@ -3135,7 +3135,7 @@
       "target_release": "v0.3.0",
       "title": "Plugin interfaces",
       "priority": "P0",
-      "status": "REVIEWED",
+      "status": "COMPLETED",
       "dependencies": [
         "CORE-10"
       ],
@@ -3206,6 +3206,11 @@
           "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q tests; unittest tests/evals; Ruff plugin scope; mypy src/antness; uv build --offline; wheel resource check; manager validate; git diff --check",
           "result": "340 pytest passed plus 48 subtests; 108 unittest passed; 17 offline evaluations passed; targeted Ruff passed; mypy clean across 34 SDK files; wheel includes plugin modules and manifest schema; 90-task manifests validate.",
           "recorded_at": "2026-12-04T22:22:26+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "CORE-11 plugin contract, metadata discovery, pinned authorization loader, validation, and review are complete; implementation milestone is committed locally as 348e1cf.",
+          "recorded_at": "2026-12-04T22:23:06+00:00"
         }
       ],
       "blockers": [],
@@ -3233,7 +3238,7 @@
         ".antness-development/checkpoints/2026-12-04-core11-plugin-interface.json",
         "docs/roadmap/STATUS.md"
       ],
-      "commit_reference": null,
+      "commit_reference": "348e1cf",
       "validation_commands": [
         "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q tests",
         "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s tests -q",
@@ -3259,7 +3264,7 @@
         }
       ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T22:22:26+00:00",
+      "updated_at": "2026-12-04T22:23:06+00:00",
       "status_history": [
         {
           "status": "READY",
@@ -3285,6 +3290,11 @@
           "status": "REVIEWED",
           "at": "2026-12-04T22:21:41+00:00",
           "evidence": "Independent Python review approved with no remaining findings; final full suite, static checks, and wheel resource validation passed."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-04T22:23:06+00:00",
+          "evidence": "CORE-11 plugin contract, metadata discovery, pinned authorization loader, validation, and review are complete; implementation milestone is committed locally as 348e1cf."
         }
       ],
       "implementation_gate_file": "core11-implementation-gate.json"

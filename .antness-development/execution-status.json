@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "current_phase": "02",
-  "current_task": "CORE-11",
-  "status": "REVIEWED",
+  "current_task": "CORE-12",
+  "status": "READY",
   "completed_tasks": [
     "FND-01",
     "FND-02",
@@ -23,11 +23,11 @@
     "CORE-07",
     "CORE-08",
     "CORE-09",
-    "CORE-10"
+    "CORE-10",
+    "CORE-11"
   ],
   "pending_tasks": [
     "FND-06",
-    "CORE-11",
     "CORE-12",
     "EMB-01",
     "EMB-02",
@@ -100,8 +100,8 @@
   "blocked_tasks": [],
   "awaiting_approval_tasks": [],
   "branch": "feat/antness-branding",
-  "commit": "7ddcf44",
-  "working_tree": "CORE-11 is implemented, host-validated, and independently reviewed; local milestone commit is pending. No plugin distribution was activated outside tests; no hardware action or remote push.",
+  "commit": "348e1cf",
+  "working_tree": "CORE-11 committed locally as 348e1cf; completion-state bookkeeping is being committed separately. No live plugin, hardware action, or remote push.",
   "last_successful_validation": "CORE-11 host Linux CPython 3.12.3: pytest 340 + 48 subtests; unittest 108; offline evaluations 17; targeted Ruff; mypy clean across 34 files; offline wheel resource check; manager validation; diff check; independent Python review approved.",
   "last_failed_validation": "Repository-wide Ruff over all scripts found pre-existing EXE001, import order, unused import, UTC alias, and format-string findings in scripts/implementation_gate.py and scripts/lib/gen_project_config.py; CORE-10 targeted Ruff passes.",
   "decisions": [
@@ -118,13 +118,12 @@
     "Artifact-bound approval consumption returns a sealed memfd snapshot; future backends must use the returned handle rather than reopen a path.",
     "No protected hardware backend or physical target currently uses the artifact registry; sealing is a Linux host validation only and unsupported systems fail closed."
   ],
-  "next_eligible_task": "CORE-11 commit and completion bookkeeping",
-  "updated_at": "2026-12-04T22:22:26+00:00",
+  "next_eligible_task": "CORE-12 — contract testing",
+  "updated_at": "2026-12-04T22:23:06+00:00",
   "remaining_acceptance_criteria": [
-    "Create local CORE-11 implementation commit, record its hash, and commit completion checkpoint.",
     "Complete CORE-12 contract testing before claiming Phase 02 acceptance.",
     "Native Windows/WSL installer validation for FND-06 remains pending.",
-    "No live third-party plugin package was used; plugin integration behavior was validated with deterministic fake entry points."
+    "No live third-party plugin distribution was used; plugin integration validation used deterministic fake entry points."
   ],
-  "current_commit": "7ddcf44"
+  "current_commit": "348e1cf"
 }
