@@ -2,7 +2,7 @@
   "schema_version": 1,
   "current_phase": "02",
   "current_task": "CORE-10",
-  "status": "REVIEWED",
+  "status": "COMPLETED",
   "completed_tasks": [
     "FND-01",
     "FND-02",
@@ -22,11 +22,11 @@
     "CORE-06",
     "CORE-07",
     "CORE-08",
-    "CORE-09"
+    "CORE-09",
+    "CORE-10"
   ],
   "pending_tasks": [
     "FND-06",
-    "CORE-10",
     "CORE-11",
     "CORE-12",
     "EMB-01",
@@ -100,8 +100,8 @@
   "blocked_tasks": [],
   "awaiting_approval_tasks": [],
   "branch": "feat/antness-branding",
-  "current_commit": "107fa9f",
-  "working_tree": "CORE-10 implementation is reviewed and host-validated; local milestone commit is pending. No hardware operation or remote push.",
+  "current_commit": "c9ae87f",
+  "working_tree": "CORE-10 milestone commit c9ae87f exists locally; completion bookkeeping is being committed separately. No push, hardware operation, or external publication.",
   "last_successful_validation": "CORE-10 host Linux CPython 3.12.3: pytest 320 passed + 48 subtests; unittest 108 passed; offline evaluations 17 passed; targeted Ruff/mypy; manager validation; diff check; independent Python review approved.",
   "last_failed_validation": "Repository-wide Ruff over all scripts found pre-existing issues in scripts/implementation_gate.py and scripts/lib/gen_project_config.py; CORE-10 files pass targeted Ruff.",
   "decisions": [
@@ -112,13 +112,11 @@
     "No hardware validation, remote push, or external publishing was performed."
   ],
   "remaining_acceptance_criteria": [
-    "Create the required local CORE-10 milestone commit and record its hash.",
-    "Complete CORE-10 state after the commit; then CORE-11 becomes eligible.",
-    "Complete CORE-11 and CORE-12 before claiming the Phase 02 gate.",
+    "Complete CORE-11 and CORE-12 before claiming the Phase 02 acceptance gate.",
     "Native Windows/WSL installer validation for FND-06 remains pending.",
     "EvidenceStore runtime integration remains pending for later CORE-12 work."
   ],
-  "next_eligible_task": "CORE-10 commit and completion bookkeeping",
-  "recovery_instructions": "Inspect the current branch and working tree. CORE-10 is reviewed; commit the reviewed diff locally, then run development_manager.py advance CORE-10 --to COMPLETED with that commit hash and evidence. Commit the updated management state separately. CORE-11 then becomes eligible.",
-  "updated_at": "2026-12-04T22:01:57+00:00"
+  "next_eligible_task": "CORE-11 — plugin interfaces",
+  "recovery_instructions": "Verify c9ae87f and the following task-state bookkeeping commit. Continue with CORE-11 plugin interfaces; CORE-11 depends on CORE-10 and can now begin. Do not claim Phase 02 complete until CORE-11 and CORE-12 pass their gates.",
+  "updated_at": "2026-12-04T22:04:39+00:00"
 }

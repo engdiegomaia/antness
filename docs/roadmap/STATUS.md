@@ -3,18 +3,18 @@
 Current phase: 02 — Core Runtime and Policy Engine
 Target release: v0.3.0 (acceptance gate incomplete)
 Branch: `feat/antness-branding`
-Current commit: `107fa9f` (CORE-09); CORE-10 is reviewed and awaiting its local milestone commit.
+Current commit: `c9ae87f` (CORE-10 SDK development task manager milestone).
 
 ## Tasks completed
 
 - Foundation FND-01 through FND-05 and FND-07 through FND-10.
 - CORE-01 through CORE-09, including contracts, process execution, event fan-out, layered configuration, deterministic risk, operation-bound approvals, confined artifact identity, and local SQLite evidence persistence.
-- CORE-10 implementation is complete, host-validated, independently reviewed, and awaiting its local commit.
+- CORE-10 implementation gates and development task manager are implemented, host-validated, independently reviewed, and committed as `c9ae87f`.
 
 ## Tasks pending
 
 - FND-06 native Windows and WSL installer validation; Phase 01 release gate remains pending.
-- CORE-10 commit/completion bookkeeping, then CORE-11 and CORE-12.
+- CORE-11 plugin interfaces and CORE-12 contract testing.
 - Embedded backend, agent, context, workflow, simulation, HIL, and production-readiness tasks.
 - GitHub-hosted CI, native Python 3.9 runtime validation of standalone legacy tools, native Windows ACL validation, and physical hardware validation.
 
@@ -56,4 +56,4 @@ Host Linux, CPython 3.12.3. POSIX file mode was tested. No simulator, physical h
 
 ## Next eligible implementation batch
 
-CORE-10 commit and completion bookkeeping, followed by CORE-11 plugin interfaces.
+CORE-11 — plugin interfaces, followed by CORE-12 contract testing.

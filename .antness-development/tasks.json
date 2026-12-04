@@ -2973,7 +2973,7 @@
       "target_release": "v0.3.0",
       "title": "Implementation gates",
       "priority": "P0",
-      "status": "REVIEWED",
+      "status": "COMPLETED",
       "dependencies": [
         "CORE-09"
       ],
@@ -3038,6 +3038,11 @@
           "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q tests; unittest discover -s tests/evals; targeted Ruff/mypy; development_manager validate; git diff --check",
           "result": "320 pytest passed plus 48 subtests; 108 unittest passed; 17 offline evaluations passed; targeted Ruff and mypy passed; 90-task manifests validated.",
           "recorded_at": "2026-12-04T22:01:57+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "CORE-10 implementation, validation, and independent review are complete; the reviewed local milestone commit is c9ae87f.",
+          "recorded_at": "2026-12-04T22:04:38+00:00"
         }
       ],
       "blockers": [],
@@ -3062,7 +3067,7 @@
         "docs/adr/0016-sdk-development-task-manager.md",
         "docs/roadmap/STATUS.md"
       ],
-      "commit_reference": null,
+      "commit_reference": "c9ae87f",
       "validation_commands": [
         "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q tests",
         "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s tests -q",
@@ -3087,7 +3092,7 @@
         }
       ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T22:03:38+00:00",
+      "updated_at": "2026-12-04T22:04:38+00:00",
       "status_history": [
         {
           "status": "READY",
@@ -3113,6 +3118,11 @@
           "status": "REVIEWED",
           "at": "2026-12-04T22:01:11+00:00",
           "evidence": "Independent Python review completed with no remaining findings; final full host test/evaluation suite and targeted static checks passed."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-04T22:04:38+00:00",
+          "evidence": "CORE-10 implementation, validation, and independent review are complete; the reviewed local milestone commit is c9ae87f."
         }
       ],
       "implementation_gate_file": "core10-implementation-gate.json"
