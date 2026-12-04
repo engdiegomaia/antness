@@ -2152,7 +2152,7 @@
         "tests/test_cli_app.py",
         "docs/architecture/CONFIGURATION.md"
       ],
-      "commit_reference": null,
+      "commit_reference": "f6e4cbcbb7cc409c4ce8352c9a5bef211257d7f6",
       "validation_commands": [
         "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q --cov=antness --cov-branch --cov-report=term-missing --cov-fail-under=80",
         "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s tests -q",
@@ -2200,7 +2200,7 @@
         }
       ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T19:17:25+00:00",
+      "updated_at": "2026-12-04T19:32:06+00:00",
       "status_history": [
         {
           "status": "READY",
@@ -2242,7 +2242,7 @@
       "target_release": "v0.3.0",
       "title": "Deterministic risk engine",
       "priority": "P0",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETED",
       "dependencies": [
         "CORE-05"
       ],
@@ -2250,15 +2250,14 @@
         "allowed_modules": [
           "src/antness/core/registry.py",
           "src/antness/policy",
+          "src/antness/application/policy.py",
           "src/antness/application/operations.py",
           "src/antness/application/projects.py",
-          "src/antness/cli/app.py",
           "tests/test_risk_policy.py",
           "tests/test_application_services.py",
-          "tests/test_cli_app.py",
           "docs/architecture/SAFETY_MODEL.md",
           "docs/architecture/RISK_POLICY.md",
-          "docs/adr/0012-deterministic-risk-classification.md"
+          "docs/adr/0012-trusted-deterministic-risk-registry.md"
         ]
       },
       "owner_role": "embedded-security-engineer",
@@ -2287,21 +2286,105 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "Added exact operation registry, strict parameter validation, bounded canonical parameter hashing, monotonic risk elevation, stable policy revision, and target binding for R2+."
+        },
+        {
+          "kind": "implementation",
+          "summary": "Integrated classification before project initialization writes and configured build/test process/evidence side effects; added risk and policy revision to results."
+        },
+        {
+          "kind": "review",
+          "summary": "Independent code reviewer approved. A second reviewer identified target binding and attribute deletion gaps; both were fixed and regression tested before final approval."
+        },
+        {
+          "kind": "validation",
+          "environment": "Linux host, CPython 3.12.3",
+          "command": "uv run pytest -q tests",
+          "result": "247 passed; 48 subtests passed."
+        },
+        {
+          "kind": "validation",
+          "environment": "Linux host, CPython 3.12.3",
+          "command": "uv run python -m unittest discover -s tests -q",
+          "result": "108 tests passed."
+        },
+        {
+          "kind": "validation",
+          "environment": "Linux host, CPython 3.12.3",
+          "command": "uv run python -m unittest discover -s evals -q",
+          "result": "17 offline evaluations passed."
+        },
+        {
+          "kind": "validation",
+          "environment": "Linux host, CPython 3.12.3",
+          "command": "uv run ruff check src/antness tests && uv run mypy src/antness && git diff --check",
+          "result": "All passed; strict mypy reports no issues in 27 source files."
+        }
+      ],
       "blockers": [],
       "attempts": 1,
-      "implementation_notes": "Immutable capability registry and risk classification are being implemented. Application integration follows as a separate reviewed step.",
-      "related_adrs": [],
+      "implementation_notes": "Trusted immutable capability registry and deterministic classifier are integrated before configured build/test process execution and project initialization writes. Risk classification does not authorize hardware operations; the legacy MCU adapter remains isolated behind its existing safety controls. Native hardware was not accessed.",
+      "related_adrs": [
+        "0012"
+      ],
       "files_modified": [
         "src/antness/core/registry.py",
-        "src/antness/policy/__init__.py",
-        "src/antness/policy/risk.py"
+        "src/antness/policy",
+        "src/antness/application/policy.py",
+        "src/antness/application/operations.py",
+        "src/antness/application/projects.py",
+        "tests/test_risk_policy.py",
+        "tests/test_application_services.py",
+        "docs/architecture/SAFETY_MODEL.md",
+        "docs/architecture/RISK_POLICY.md",
+        "docs/adr/0012-trusted-deterministic-risk-registry.md"
       ],
       "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "validation_commands": [
+        "uv run pytest -q tests",
+        "uv run python -m unittest discover -s tests -q",
+        "uv run python -m unittest discover -s evals -q",
+        "uv run ruff check src/antness tests",
+        "uv run mypy src/antness",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host Linux CPython 3.12.3",
+          "command": "uv run pytest -q tests",
+          "result": "247 passed; 48 subtests passed.",
+          "recorded_at": "2026-12-04T20:33:40+00:00"
+        },
+        {
+          "environment": "host Linux CPython 3.12.3",
+          "command": "uv run python -m unittest discover -s tests -q",
+          "result": "108 tests passed.",
+          "recorded_at": "2026-12-04T20:33:40+00:00"
+        },
+        {
+          "environment": "host Linux CPython 3.12.3",
+          "command": "uv run python -m unittest discover -s evals -q",
+          "result": "17 offline evaluations passed.",
+          "recorded_at": "2026-12-04T20:33:40+00:00"
+        },
+        {
+          "environment": "host Linux CPython 3.12.3",
+          "command": "uv run ruff check src/antness tests && uv run mypy src/antness && git diff --check",
+          "result": "All passed; strict mypy reports no issues in 27 source files.",
+          "recorded_at": "2026-12-04T20:33:40+00:00"
+        },
+        {
+          "environment": "code review",
+          "command": "independent code-reviewer",
+          "result": "Approved with no remaining findings after fixes.",
+          "recorded_at": "2026-12-04T20:33:40+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T19:31:32+00:00",
+      "updated_at": "2026-12-04T20:33:40+00:00",
       "status_history": [
         {
           "status": "READY",
@@ -2312,6 +2395,26 @@
           "status": "IN_PROGRESS",
           "at": "2026-12-04T19:31:32+00:00",
           "evidence": "Started immutable capability registration and deterministic risk classification; application side-effect integration is explicitly a later CORE-06 gate step."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-04T20:33:40+00:00",
+          "evidence": "Registry, classifier, application integration, documentation, and negative tests completed."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-04T20:33:40+00:00",
+          "evidence": "Full host test/evaluation suites, SDK Ruff, strict mypy, and diff checks passed."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-04T20:33:40+00:00",
+          "evidence": "Independent code review approved after fixing target-binding override and attribute-deletion findings."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-04T20:33:40+00:00",
+          "evidence": "CORE-06 acceptance criteria satisfied; no hardware validation claimed."
         }
       ]
     },

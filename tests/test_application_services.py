@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from antness.application.operations import run_operation
 from antness.application.projects import diagnose_project, initialize_project, inspect_project
 
 
@@ -89,13 +90,48 @@ class ProjectApplicationServiceTests(unittest.TestCase):
         preview = initialize_project(self.root)
 
         self.assertEqual(preview["proposed_configuration"]["tracks"], {"mcu": {}})
+        self.assertEqual(preview["risk"], "R0")
+        self.assertTrue(preview["policy_revision"].startswith("sha256:"))
         config_path = self.root / ".antness" / "project.json"
         self.assertFalse(config_path.exists())
 
         applied = initialize_project(self.root, apply=True)
         self.assertEqual(applied["created"], str(config_path))
         self.assertEqual(json.loads(config_path.read_text(encoding="utf-8")), preview["proposed_configuration"])
+        self.assertEqual(applied["risk"], "R1")
+        self.assertEqual(applied["policy_revision"], preview["policy_revision"])
         self.assertIn("conflict", initialize_project(self.root, apply=True))
+
+    def test_initialization_policy_failure_happens_before_writing(self) -> None:
+        with (
+            patch("antness.application.projects.classify_local_operation", side_effect=ValueError("denied")),
+            self.assertRaisesRegex(ValueError, "denied"),
+        ):
+            initialize_project(self.root, apply=True)
+
+        self.assertFalse((self.root / ".antness").exists())
+
+    def test_build_policy_rejects_invalid_track_before_process_or_evidence(self) -> None:
+        config = {
+            "tracks": {
+                "other": {
+                    "build": {"command": "touch should-not-run", "working_directory": ".", "timeout": 5}
+                }
+            }
+        }
+        with self.assertRaisesRegex(ValueError, "unsupported value"):
+            run_operation(self.root, config, "other", "build", None)
+
+        self.assertFalse((self.root / "should-not-run").exists())
+        self.assertFalse((self.root / ".antness" / "results").exists())
+
+    def test_unregistered_build_operation_fails_before_evidence_directory_creation(self) -> None:
+        config = {"tracks": {"mcu": {"flash": {"command": "touch should-not-run"}}}}
+        with self.assertRaisesRegex(ValueError, "unregistered operation"):
+            run_operation(self.root, config, "mcu", "flash", None)
+
+        self.assertFalse((self.root / "should-not-run").exists())
+        self.assertFalse((self.root / ".antness" / "results").exists())
 
     def test_initialize_apply_refuses_escaping_or_dangling_config_directory_symlinks(self) -> None:
         outside_temp = tempfile.TemporaryDirectory()

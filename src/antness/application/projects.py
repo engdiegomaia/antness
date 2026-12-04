@@ -9,6 +9,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
+from antness.application.policy import classify_local_operation
 from antness.config.loader import ConfigurationLoadError, load_configuration_layers
 from antness.config.models import ConfigurationLayers
 
@@ -106,6 +107,7 @@ def inspect_project(root: Path) -> dict[str, Any]:
 
 def initialize_project(root: Path, *, apply: bool = False) -> dict[str, Any]:
     """Propose a minimal configuration, optionally writing it without overwrite."""
+    classification = classify_local_operation("project.initialize", {"apply": apply})
     detected = detect(root)
     proposed = {
         "schema_version": 1,
@@ -113,7 +115,13 @@ def initialize_project(root: Path, *, apply: bool = False) -> dict[str, Any]:
         "tracks": {track: {} for track in detected["tracks"]},
         "evidence": {"directory": ".antness/results"},
     }
-    result: dict[str, Any] = {"project": root.name, **detected, "proposed_configuration": proposed}
+    result: dict[str, Any] = {
+        "project": root.name,
+        **detected,
+        "proposed_configuration": proposed,
+        "risk": classification.risk.value,
+        "policy_revision": classification.policy_revision,
+    }
     if not apply:
         return result
     root = root.resolve()

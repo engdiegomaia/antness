@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "current_phase": "02",
-  "current_task": "CORE-06",
-  "status": "IN_PROGRESS",
+  "current_task": "CORE-07",
+  "status": "READY",
   "completed_tasks": [
     "FND-01",
     "FND-02",
@@ -18,11 +18,11 @@
     "CORE-03",
     "FND-08-FOLLOWUP-01",
     "CORE-04",
-    "CORE-05"
+    "CORE-05",
+    "CORE-06"
   ],
   "pending_tasks": [
     "FND-06",
-    "CORE-06",
     "CORE-07",
     "CORE-08",
     "CORE-09",
@@ -100,9 +100,9 @@
   "blocked_tasks": [],
   "awaiting_approval_tasks": [],
   "branch": "feat/antness-branding",
-  "commit": "efe54ea72be598d09da237faa065ddf9af614377",
-  "working_tree": "Uncommitted foundation plus CORE-01 through CORE-05 and FND-08 validator follow-up changes; CORE-06 risk engine is next. No push, release, or physical hardware actions.",
-  "last_successful_validation": "CORE-05 host Linux CPython 3.12.3: 244 pytest tests + 61 subtests, 90.26% total branch coverage; 105 unittest tests; 17 offline evaluations; SDK Ruff; strict mypy (22 source files); schema consistency; scripts/validate.sh PASS with stale pointer warnings.",
+  "commit": "f6e4cbcbb7cc409c4ce8352c9a5bef211257d7f6",
+  "working_tree": "CORE-06 deterministic risk policy is implemented, host-validated, independently reviewed, and ready for a local milestone commit. No push, release, or hardware operation.",
+  "last_successful_validation": "CORE-06 host Linux CPython 3.12.3: pytest 247 passed + 48 subtests; unittest 108 passed; offline evaluations 17 passed; SDK Ruff; strict mypy (27 source files); git diff --check; independent code review approved.",
   "last_failed_validation": "Host system-Python unittest discovery lacks Pydantic and failed; rerun in the locked uv environment passed. Repository-wide Ruff reports legacy findings outside the SDK CI scope; SDK source/tests Ruff passed.",
   "decisions": [
     "Core dependencies remain empty so local operation remains offline; optional extras follow once integrations and supported versions are verified.",
@@ -115,6 +115,6 @@
     "Decoupled CORE-01 contract implementation from native Windows/WSL installer validation; those checks remain a Phase 01/release gate blocker (ADR 0011).",
     "Safe project initialization requires descriptor-relative no-follow creation; unsupported platforms return a structured conflict. Native Windows init --apply remains pending a safe platform-specific writer."
   ],
-  "next_eligible_task": "CORE-06",
-  "updated_at": "2026-12-04T19:17:25+00:00"
+  "next_eligible_task": "CORE-07",
+  "updated_at": "2026-12-04T20:33:40+00:00"
 }

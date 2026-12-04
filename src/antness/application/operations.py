@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from antness.application.policy import classify_local_operation
 from antness.runtime.process import (
     OutputCallback,
     ProcessExecutor,
@@ -27,8 +28,17 @@ def run_operation(
     on_output: OutputCallback | None = None,
 ) -> tuple[int, dict[str, Any]]:
     """Run a configured command and persist bounded operation evidence."""
-    root = root.resolve()
     spec = config["tracks"][track][operation]
+    classification = classify_local_operation(
+        operation,
+        {
+            "track": track,
+            "command": spec.get("command"),
+            "working_directory": spec.get("working_directory", "."),
+            "timeout": spec.get("timeout", 1800),
+        },
+    )
+    root = root.resolve()
     command = shlex.split(spec["command"])
     cwd = (root / spec.get("working_directory", ".")).resolve()
     if cwd != root and root not in cwd.parents:
@@ -87,6 +97,8 @@ def run_operation(
     log_path.write_text(f"$ {display_command}\n{stdout}\n{stderr}", encoding="utf-8")
     result: dict[str, Any] = {
         "operation": operation,
+        "risk": classification.risk.value,
+        "policy_revision": classification.policy_revision,
         "track": track,
         "target": target,
         "validated_on": spec.get("validated_on", "host"),

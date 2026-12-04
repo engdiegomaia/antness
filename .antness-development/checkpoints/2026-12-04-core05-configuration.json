@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "created_at": "2026-12-04T19:17:25+00:00",
+  "created_at": "2026-12-04T19:32:06+00:00",
   "phase": "02",
   "current_task": "CORE-06",
   "completed_tasks": [
@@ -99,7 +99,7 @@
   ],
   "blocked_tasks": [],
   "active_branch": "feat/antness-branding",
-  "current_commit": "efe54ea72be598d09da237faa065ddf9af614377",
+  "current_commit": "f6e4cbcbb7cc409c4ce8352c9a5bef211257d7f6",
   "working_tree": "Uncommitted foundation plus CORE-01 through CORE-05 and FND-08 validator follow-up changes; CORE-06 risk engine is next. No push, release, or physical hardware actions.",
   "last_successful_validation": "CORE-05 host Linux CPython 3.12.3: 244 pytest tests + 61 subtests, 90.26% total branch coverage; 105 unittest tests; 17 offline evaluations; SDK Ruff; strict mypy (22 source files); schema consistency; scripts/validate.sh PASS with stale pointer warnings.",
   "last_failed_validation": "Host system-Python unittest discovery lacks Pydantic and failed; rerun in the locked uv environment passed. Repository-wide Ruff reports legacy findings outside the SDK CI scope; SDK source/tests Ruff passed.",

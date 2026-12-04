@@ -7,12 +7,69 @@
       "number": 1,
       "title": "Implement immutable capability registration and deterministic request risk classification",
       "acceptance": "A trusted immutable registry maps exact operation names to validated capability rules. Classification uses only registry risk, validates allowed/required parameter names and types, requires TargetIdentity when the effective risk requires it, rejects unknown/ambiguous inputs, and emits a stable policy revision. No caller-supplied value can downgrade risk.",
-      "stage": "ready",
+      "stage": "reviewed",
       "history": [
         {
           "stage": "ready",
           "at": "2026-12-04T19:21:05+00:00",
           "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-04T20:23:54+00:00",
+          "evidence": "Added immutable capability registration, deterministic policy revision, exact-operation lookup, bounded canonical parameter validation, monotonic risk elevation, and target requirements; added focused tests."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-04T20:23:54+00:00",
+          "evidence": "Check passed: UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q tests/test_risk_policy.py; uv run ruff check src/antness/core/registry.py src/antness/policy tests/test_risk_policy.py; uv run mypy src/antness/core/registry.py src/antness/policy"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-04T20:29:11+00:00",
+          "evidence": "Independent code-reviewer approved the registry, classifier, default policy and tests with no findings; reviewed SDK diff and full host validation."
+        }
+      ],
+      "checks": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q tests/test_risk_policy.py; uv run ruff check src/antness/core/registry.py src/antness/policy tests/test_risk_policy.py; uv run mypy src/antness/core/registry.py src/antness/policy",
+          "result": "passed",
+          "at": "2026-12-04T20:23:54+00:00"
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "title": "Integrate policy classification before project initialization and configured build/test side effects",
+      "acceptance": "Initialization preview/apply and configured build/test execute only after classification by the fixed SDK registry. Results include risk and policy revision. Unknown operations and invalid parameters fail before writes, process launch, or evidence-directory creation. Legacy standalone MCU adapter remains isolated behind its established safety controls.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-04T20:29:11+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-04T20:32:09+00:00",
+          "evidence": "Integrated classification in project initialization and configured build/test application services before writes, process launch, and evidence creation; recorded risk and policy revision; documented classifier limits; closed target-binding and registry-deletion review findings with regression tests."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-04T20:32:09+00:00",
+          "evidence": "Check passed: uv run pytest -q tests; uv run python -m unittest discover -s tests -q; uv run python -m unittest discover -s evals -q; uv run ruff check src/antness tests; uv run mypy src/antness; git diff --check"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-04T20:32:17+00:00",
+          "evidence": "Independent code-reviewer approved integration and security fixes with no remaining findings; reviewer confirmed target-binding and deletion fixes and classification before process, evidence, and project-write side effects."
+        }
+      ],
+      "checks": [
+        {
+          "command": "uv run pytest -q tests; uv run python -m unittest discover -s tests -q; uv run python -m unittest discover -s evals -q; uv run ruff check src/antness tests; uv run mypy src/antness; git diff --check",
+          "result": "passed",
+          "at": "2026-12-04T20:32:09+00:00"
         }
       ]
     }
