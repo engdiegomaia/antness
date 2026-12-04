@@ -1,14 +1,22 @@
 """Evidence-based MCU build-system detection and selection."""
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 _SUPPORTED_BACKENDS = frozenset({"west", "idf", "cmake", "make", "nuttx"})
-_BACKEND_ALIASES = {"zephyr": "west", "esp-idf": "idf", "esp_idf": "idf"}
+_BACKEND_ALIASES = {
+    "zephyr": "west",
+    "esp-idf": "idf",
+    "esp_idf": "idf",
+    "stm32cube": "stm32",
+    "stm32-cube": "stm32",
+}
 _MAX_BUILD_FILE_BYTES = 1_000_000
+_MAX_ROOT_ENTRIES = 512
 
 
 @dataclass(frozen=True, slots=True)
@@ -18,6 +26,7 @@ class MCUBuildDetection:
     workspace: Path
     candidates: tuple[str, ...]
     evidence: tuple[str, ...]
+    project_families: tuple[str, ...] = ()
 
     @property
     def selected_backend(self) -> str | None:
@@ -33,6 +42,7 @@ class MCUBuildDetection:
             "workspace": str(self.workspace),
             "backend": self.selected_backend,
             "candidates": list(self.candidates),
+            "project_families": list(self.project_families),
             "ambiguous": self.ambiguous,
             "evidence": list(self.evidence),
         }
@@ -52,6 +62,26 @@ def detect_mcu_build_systems(workspace: str | Path) -> MCUBuildDetection:
     evidence: list[str] = []
     specific: set[str] = set()
     generic: set[str] = set()
+    project_families: set[str] = set()
+
+    ioc_files, ioc_scan_bounded = _root_project_files(root, ".ioc")
+    if ioc_files:
+        project_families.add("stm32")
+        evidence.append("STM32Cube .ioc project file(s): " + ", ".join(ioc_files))
+    elif not ioc_scan_bounded:
+        evidence.append("root entry limit reached; STM32Cube project files were not classified")
+
+    for relative in (
+        "FreeRTOSConfig.h",
+        "include/FreeRTOSConfig.h",
+        "config/FreeRTOSConfig.h",
+        "Core/Inc/FreeRTOSConfig.h",
+    ):
+        marker = root / relative
+        if _safe_file(root, marker):
+            project_families.add("freertos")
+            evidence.append(f"{relative} FreeRTOS configuration marker")
+            break
 
     if _safe_directory(root, ".west"):
         specific.add("west")
@@ -97,6 +127,7 @@ def detect_mcu_build_systems(workspace: str | Path) -> MCUBuildDetection:
         or (_safe_directory(root, "nuttx") and _safe_directory(root, "apps"))
     ):
         specific.add("nuttx")
+        project_families.add("nuttx")
         evidence.append("NuttX tools/configure.sh or nuttx/ plus apps/ markers")
 
     if _safe_file(root, root / "Makefile"):
@@ -114,6 +145,7 @@ def detect_mcu_build_systems(workspace: str | Path) -> MCUBuildDetection:
         workspace=root,
         candidates=tuple(sorted(candidates)),
         evidence=tuple(evidence),
+        project_families=tuple(sorted(project_families)),
     )
 
 
@@ -134,6 +166,27 @@ def select_mcu_build_backend(
     if not isinstance(configured_backend, str):
         raise TypeError("configured MCU build backend must be a string")
     normalized = _BACKEND_ALIASES.get(configured_backend.lower(), configured_backend.lower())
+    if normalized in {"stm32", "freertos"}:
+        if normalized not in detection.project_families:
+            raise ValueError(
+                f"configured project family {normalized!r} has no matching workspace evidence"
+            )
+        compatible = tuple(candidate for candidate in detection.candidates if candidate in {"cmake", "make"})
+        if len(compatible) == 1 and detection.candidates == compatible:
+            return compatible[0]
+        if compatible and len(compatible) == 1:
+            raise ValueError(
+                f"{normalized} project is mixed with other build systems; "
+                "select one detected backend explicitly"
+            )
+        if not compatible:
+            raise ValueError(
+                f"{normalized} project evidence requires a detected CMake or Make backend"
+            )
+        raise ValueError(
+            f"{normalized} project evidence has multiple build backends; "
+            "select 'cmake' or 'make' explicitly"
+        )
     if normalized not in _SUPPORTED_BACKENDS:
         raise ValueError(f"unsupported MCU build backend {configured_backend!r}")
     if normalized not in detection.candidates:
@@ -171,6 +224,21 @@ def _read_build_file(root: Path, candidate: Path) -> str | None:
         return candidate.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return None
+
+
+def _root_project_files(root: Path, suffix: str) -> tuple[tuple[str, ...], bool]:
+    """Return bounded, safe matching root files and whether the scan completed."""
+    matches: list[str] = []
+    try:
+        with os.scandir(root) as entries:
+            for count, entry in enumerate(entries, start=1):
+                if count > _MAX_ROOT_ENTRIES:
+                    return (), False
+                if entry.name.lower().endswith(suffix) and _safe_file(root, root / entry.name):
+                    matches.append(entry.name)
+    except OSError:
+        return (), False
+    return tuple(sorted(matches)), True
 
 
 def _strip_cmake_bracket_content(source: str) -> str:

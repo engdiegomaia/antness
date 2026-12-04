@@ -195,6 +195,43 @@ def test_explicit_zephyr_selection_in_mixed_project_is_bound_to_evidence(tmp_pat
     assert executor.requests[0].argv[executor.requests[0].argv.index("--backend") + 1] == "west"
 
 
+def test_project_stm32_alias_is_normalized_before_legacy_cli_dispatch(tmp_path: Path) -> None:
+    (tmp_path / "board.ioc").write_text("# fixture\n", encoding="utf-8")
+    (tmp_path / "CMakeLists.txt").write_text("project(stm32_fixture)\n", encoding="utf-8")
+    config = tmp_path / ".antness"
+    config.mkdir()
+    (config / "project.json").write_text(
+        json.dumps({"build": {"backend": "stm32"}}), encoding="utf-8"
+    )
+    executor = FakeExecutor(legacy_result(backend="cmake", action="build"))
+    backend = LegacyMCUBackend(tmp_path, executor=executor)  # type: ignore[arg-type]
+
+    result = dispatch_backend(backend, request(PlatformOperation.BUILD))
+
+    assert result.status is OperationStatus.SUCCESS
+    assert result.details["build_detection"]["project_families"] == ("stm32",)
+    assert result.details["build_detection"]["backend"] == "cmake"
+    argv = executor.requests[0].argv
+    assert argv[argv.index("--backend") + 1] == "cmake"
+
+
+def test_framework_alias_without_its_marker_fails_before_legacy_cli_dispatch(tmp_path: Path) -> None:
+    (tmp_path / "CMakeLists.txt").write_text("project(generic)\n", encoding="utf-8")
+    config = tmp_path / ".antness"
+    config.mkdir()
+    (config / "project.json").write_text(
+        json.dumps({"build": {"backend": "freertos"}}), encoding="utf-8"
+    )
+    executor = FakeExecutor(legacy_result(backend="cmake", action="build"))
+    backend = LegacyMCUBackend(tmp_path, executor=executor)  # type: ignore[arg-type]
+
+    result = dispatch_backend(backend, request(PlatformOperation.BUILD))
+
+    assert result.status is OperationStatus.DENIED
+    assert "no matching workspace evidence" in result.errors[0].message
+    assert executor.requests == []
+
+
 def test_parameter_validation_fails_before_any_subprocess(tmp_path: Path) -> None:
     (tmp_path / "Makefile").write_text("all:\n\t@true\n", encoding="utf-8")
     executor = FakeExecutor(legacy_result())

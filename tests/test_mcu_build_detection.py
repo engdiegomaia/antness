@@ -163,3 +163,71 @@ def test_external_symlinked_build_marker_is_ignored(tmp_path: Path) -> None:
     result = detect_mcu_build_systems(workspace)
 
     assert result.candidates == ()
+
+
+def test_stm32cube_alias_selects_the_only_evidenced_cmake_backend(tmp_path: Path) -> None:
+    (tmp_path / "board.ioc").write_text("# STM32CubeMX project fixture\n", encoding="utf-8")
+    (tmp_path / "CMakeLists.txt").write_text("project(stm32_fixture)\n", encoding="utf-8")
+
+    result = detect_mcu_build_systems(tmp_path)
+
+    assert result.candidates == ("cmake",)
+    assert result.project_families == ("stm32",)
+    assert select_mcu_build_backend(result, "stm32") == "cmake"
+    assert select_mcu_build_backend(result, "stm32cube") == "cmake"
+    assert result.to_details()["project_families"] == ["stm32"]
+
+
+def test_freertos_alias_selects_the_only_evidenced_make_backend(tmp_path: Path) -> None:
+    config = tmp_path / "Core" / "Inc" / "FreeRTOSConfig.h"
+    config.parent.mkdir(parents=True)
+    config.write_text("#define configTICK_RATE_HZ 1000\n", encoding="utf-8")
+    (tmp_path / "Makefile").write_text("all:\n\t@true\n", encoding="utf-8")
+
+    result = detect_mcu_build_systems(tmp_path)
+
+    assert result.candidates == ("make",)
+    assert result.project_families == ("freertos",)
+    assert select_mcu_build_backend(result, "freertos") == "make"
+
+
+@pytest.mark.parametrize("backend", ["stm32", "freertos"])
+def test_framework_alias_requires_its_project_evidence(tmp_path: Path, backend: str) -> None:
+    (tmp_path / "CMakeLists.txt").write_text("project(generic)\n", encoding="utf-8")
+    result = detect_mcu_build_systems(tmp_path)
+
+    with pytest.raises(ValueError, match="no matching workspace evidence"):
+        select_mcu_build_backend(result, backend)
+
+
+def test_framework_alias_does_not_choose_between_cmake_and_make(tmp_path: Path) -> None:
+    (tmp_path / "board.ioc").write_text("# STM32CubeMX fixture\n", encoding="utf-8")
+    (tmp_path / "CMakeLists.txt").write_text("project(stm32_fixture)\n", encoding="utf-8")
+    (tmp_path / "Makefile").write_text("all:\n\t@true\n", encoding="utf-8")
+    result = detect_mcu_build_systems(tmp_path)
+
+    with pytest.raises(ValueError, match="select 'cmake' or 'make' explicitly"):
+        select_mcu_build_backend(result, "stm32")
+
+
+def test_framework_alias_does_not_bypass_an_unrelated_mixed_backend(tmp_path: Path) -> None:
+    (tmp_path / "board.ioc").write_text("# STM32CubeMX fixture\n", encoding="utf-8")
+    (tmp_path / "Makefile").write_text("all:\n\t@true\n", encoding="utf-8")
+    (tmp_path / "sdkconfig").write_text("CONFIG_IDF_TARGET=esp32\n", encoding="utf-8")
+    result = detect_mcu_build_systems(tmp_path)
+
+    assert result.candidates == ("idf", "make")
+    with pytest.raises(ValueError, match="mixed with other build systems"):
+        select_mcu_build_backend(result, "stm32")
+
+
+def test_nuttx_remains_a_dedicated_build_backend(tmp_path: Path) -> None:
+    (tmp_path / "nuttx" / "tools").mkdir(parents=True)
+    (tmp_path / "nuttx" / "tools" / "configure.sh").write_text("#!/bin/sh\n", encoding="utf-8")
+    (tmp_path / "apps").mkdir()
+
+    result = detect_mcu_build_systems(tmp_path)
+
+    assert result.candidates == ("nuttx",)
+    assert result.project_families == ("nuttx",)
+    assert select_mcu_build_backend(result, "nuttx") == "nuttx"

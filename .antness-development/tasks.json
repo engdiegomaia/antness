@@ -3889,21 +3889,38 @@
       "target_release": "v0.4.0",
       "title": "Generic MCU build adapters",
       "priority": "P0",
-      "status": "READY",
+      "status": "REVIEWED",
       "dependencies": [
         "EMB-03"
       ],
       "scope": {
-        "allowed_modules": []
+        "allowed_modules": [
+          "src/antness/platforms/mcu_build.py",
+          "src/antness/platforms/mcu.py",
+          "src/antness/platforms/__init__.py",
+          "tests/test_mcu_build_detection.py",
+          "tests/test_mcu_backend.py",
+          "docs/adr/0021-generic-mcu-build-adapters.md",
+          "docs/architecture/MODULES.md"
+        ]
       },
       "owner_role": "firmware-engineer",
       "estimated_complexity": "large",
       "risk": "R0",
       "deliverables": [
-        "Generic MCU build adapters"
+        "Bounded evidence detection for STM32Cube and FreeRTOS project families",
+        "Framework aliases that resolve only to a unique detected CMake or Make backend",
+        "NuttX and generic CMake/Make backend selection preserved through the existing guarded CLI",
+        "Contract tests for framework detection, alias selection, ambiguity, and unsupported configurations",
+        "Documented backend-versus-framework architecture and validation limits"
       ],
       "acceptance": [
-        "Support CMake, Make, STM32, FreeRTOS, and NuttX progressively."
+        "CMake, Make, and NuttX remain distinct build-system candidates selected only from project markers.",
+        "STM32Cube and FreeRTOS family selection requires concrete family evidence and resolves only when exactly one compatible CMake or Make backend exists.",
+        "Mixed, contradictory, unsupported, or marker-free configurations fail before process execution.",
+        "Build execution remains delegated through ProcessExecutor and the existing guarded CLI; no toolchain revisions are changed.",
+        "Host unit/contract suites, static analysis, independent Python review, and legacy evaluations pass.",
+        "No real firmware build is claimed when its toolchain is unavailable; no hardware operation is run."
       ],
       "validation": {
         "required": [
@@ -3917,25 +3934,84 @@
           "kind": "implementation",
           "summary": "EMB-03 completed and committed as e984355; the dependency graph identifies EMB-04 as the next actionable MCU backend task.",
           "recorded_at": "2026-12-04T23:38:34+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started generic MCU backend refinement after inspecting existing CMake/Make/NuttX legacy adapters and relevant STM32, FreeRTOS, and NuttX track guidance. Scope clarifies framework identity versus build-system backend.",
+          "recorded_at": "2026-12-04T23:41:54+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Framework evidence is separated from actual build-system backends. STM32Cube and FreeRTOS aliases resolve only to a unique compatible CMake/Make backend, while NuttX remains its own backend; unsupported/ambiguous cases fail before ProcessExecutor.",
+          "recorded_at": "2026-12-04T23:44:45+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python review approved the code after fixing and testing mixed-workspace ambiguity. Full host tests and static analysis passed. No MCU toolchain or physical hardware was available or used.",
+          "recorded_at": "2026-12-04T23:45:43+00:00"
         }
       ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
-      "related_adrs": [],
-      "files_modified": [],
+      "implementation_notes": "Build-system candidates remain west, idf, cmake, make, and nuttx. STM32Cube and FreeRTOS are separately reported project families; family aliases route only to one detected CMake/Make backend. Root .ioc enumeration is capped at 512 entries; symlink escapes and ambiguous backends fail closed.",
+      "related_adrs": [
+        "ADR-0021"
+      ],
+      "files_modified": [
+        "src/antness/platforms/mcu_build.py",
+        "tests/test_mcu_build_detection.py",
+        "tests/test_mcu_backend.py",
+        "docs/adr/0021-generic-mcu-build-adapters.md",
+        "docs/architecture/MODULES.md"
+      ],
       "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run python -m unittest discover -s tests -v",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run python -m unittest discover -s evals -v",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run ruff check src tests",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run mypy src/antness",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run python scripts/development_manager.py validate",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "git diff --check",
+          "result": "Host Linux CPython 3.12.3 validation passed: pytest 409 + 61 subtests; unittest 108; offline evaluations 17; Ruff clean; mypy clean across 38 source files; development manifest validation and diff check passed. No physical hardware or firmware build was used.",
+          "recorded_at": "2026-12-04T23:45:37+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T23:38:34+00:00",
+      "updated_at": "2026-12-04T23:45:43+00:00",
       "status_history": [
         {
           "status": "READY",
           "at": "2026-12-04T23:38:34+00:00",
           "evidence": "EMB-03 completed and committed as e984355; the dependency graph identifies EMB-04 as the next actionable MCU backend task."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-04T23:41:54+00:00",
+          "evidence": "Started generic MCU backend refinement after inspecting existing CMake/Make/NuttX legacy adapters and relevant STM32, FreeRTOS, and NuttX track guidance. Scope clarifies framework identity versus build-system backend."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-04T23:44:45+00:00",
+          "evidence": "Framework evidence is separated from actual build-system backends. STM32Cube and FreeRTOS aliases resolve only to a unique compatible CMake/Make backend, while NuttX remains its own backend; unsupported/ambiguous cases fail before ProcessExecutor."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-04T23:45:37+00:00",
+          "evidence": "Host Linux CPython 3.12.3 validation passed: pytest 409 + 61 subtests; unittest 108; offline evaluations 17; Ruff clean; mypy clean across 38 source files; development manifest validation and diff check passed. No physical hardware or firmware build was used."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-04T23:45:43+00:00",
+          "evidence": "Independent Python review approved the code after fixing and testing mixed-workspace ambiguity. Full host tests and static analysis passed. No MCU toolchain or physical hardware was available or used."
         }
-      ]
+      ],
+      "implementation_gate_file": "emb04-implementation-gate.json"
     },
     {
       "schema_version": 1,
