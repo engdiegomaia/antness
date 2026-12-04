@@ -3307,7 +3307,7 @@
       "target_release": "v0.3.0",
       "title": "Contract testing",
       "priority": "P0",
-      "status": "REVIEWED",
+      "status": "COMPLETED",
       "dependencies": [
         "CORE-11"
       ],
@@ -3366,6 +3366,11 @@
           "kind": "review",
           "summary": "Independent Python reviewer approved the cross-module contract regression; reviewer finding fixed and regression validation rerun.",
           "recorded_at": "2026-12-04T22:29:28+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "CORE-12 implementation, host validation, independent review, and milestone commit are complete.",
+          "recorded_at": "2026-12-04T22:30:00+00:00"
         }
       ],
       "blockers": [],
@@ -3378,7 +3383,7 @@
       "files_modified": [
         "tests/test_core_contract_integration.py"
       ],
-      "commit_reference": null,
+      "commit_reference": "21cdc233798d0888a21d915cca79898569376b37",
       "validation_commands": [],
       "validation_results": [
         {
@@ -3389,7 +3394,7 @@
         }
       ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T22:29:28+00:00",
+      "updated_at": "2026-12-04T22:30:00+00:00",
       "status_history": [
         {
           "status": "READY",
@@ -3415,6 +3420,11 @@
           "status": "REVIEWED",
           "at": "2026-12-04T22:29:28+00:00",
           "evidence": "Independent Python reviewer approved the cross-module contract regression; reviewer finding fixed and regression validation rerun."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-04T22:30:00+00:00",
+          "evidence": "CORE-12 implementation, host validation, independent review, and milestone commit are complete."
         }
       ],
       "implementation_gate_file": "core12-implementation-gate.json"
