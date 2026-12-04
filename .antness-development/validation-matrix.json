@@ -114,7 +114,14 @@
       "result": "Built source distribution and wheel; wheel contains antness.plugins contracts/registry and plugin_manifest.schema.json.",
       "environment": "host Linux",
       "recorded_at": "2026-12-04T22:22:26+00:00"
+    },
+    "core12_contracts": {
+      "status": "passed",
+      "command": "pytest -q; unittest discover -s tests -v; unittest discover -s evals -v; Ruff src/tests; mypy src/antness",
+      "result": "Host Linux CPython 3.12.3: pytest 358 passed and 61 subtests; unittest 108 passed; offline evaluations 17 passed; Ruff clean for src/tests; mypy clean across 34 SDK source files. Cross-module approval/evidence persistence test passed; hardware action not executed.",
+      "environment": "host Linux CPython 3.12.3",
+      "recorded_at": "2026-12-04T22:28:56+00:00"
     }
   },
-  "updated_at": "2026-12-04T22:22:26+00:00"
+  "updated_at": "2026-12-04T22:28:56+00:00"
 }

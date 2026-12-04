@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "task": "CORE-12",
+  "created_at": "2026-12-04T22:23:34+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Close cross-module contract and recovery test gaps",
+      "acceptance": "Core schemas, policy/approval lifecycle, evidence persistence/concurrency/recovery, plugins, and legacy compatibility have explicit regression tests, including interactions across module boundaries.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-04T22:23:34+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-04T22:28:04+00:00",
+          "evidence": "Added cross-module regression coverage for risk classification, one-time approval, event ordering, strict contract revalidation after SQLite reopen, and explicit host-only evidence semantics."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-04T22:29:28+00:00",
+          "evidence": "Check passed: pytest 358 passed + 61 subtests; unittest 108; evals 17; Ruff src/tests; mypy src/antness"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-04T22:29:28+00:00",
+          "evidence": "Independent Python review approved after self-referential evidence text was corrected; no remaining findings."
+        }
+      ],
+      "checks": [
+        {
+          "command": "pytest 358 passed + 61 subtests; unittest 108; evals 17; Ruff src/tests; mypy src/antness",
+          "result": "passed",
+          "at": "2026-12-04T22:29:28+00:00"
+        }
+      ]
+    }
+  ]
+}
