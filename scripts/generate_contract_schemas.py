@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from antness.core.models import contract_schemas
+from antness.plugins.contracts import PluginManifest
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_DIRECTORY = ROOT / "schemas" / "contracts"
@@ -19,6 +20,11 @@ def main() -> int:
         serialized = json.dumps(schema, indent=2, sort_keys=True) + "\n"
         destination.write_text(serialized, encoding="utf-8")
         (PACKAGE_SCHEMA_DIRECTORY / destination.name).write_text(serialized, encoding="utf-8")
+    plugin_schema = PluginManifest.model_json_schema(mode="validation")
+    plugin_schema["$schema"] = "https://json-schema.org/draft/2020-12/schema"
+    plugin_serialized = json.dumps(plugin_schema, indent=2, sort_keys=True) + "\n"
+    (SCHEMA_DIRECTORY / "plugin_manifest.schema.json").write_text(plugin_serialized, encoding="utf-8")
+    (PACKAGE_SCHEMA_DIRECTORY / "plugin_manifest.schema.json").write_text(plugin_serialized, encoding="utf-8")
     return 0
 
 

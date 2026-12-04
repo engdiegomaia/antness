@@ -14,6 +14,8 @@
 - Infrastructure implements interfaces owned by the application or domain layer.
 - Optional agent, protocol, parser, and vendor hardware dependencies stay out of the
   core import path.
+- Plugin discovery reads distribution metadata and JSON sidecars without importing
+  plugin code; plugin loading is explicit and requires a trusted allowlist.
 - Legacy adapters preserve observed result and exit-code behavior until an explicit
   migration is accepted.
 - Avoid global mutable service singletons; pass dependencies explicitly.

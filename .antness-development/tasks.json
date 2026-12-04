@@ -3135,21 +3135,42 @@
       "target_release": "v0.3.0",
       "title": "Plugin interfaces",
       "priority": "P0",
-      "status": "BACKLOG",
+      "status": "REVIEWED",
       "dependencies": [
         "CORE-10"
       ],
       "scope": {
-        "allowed_modules": []
+        "allowed_modules": [
+          "src/antness/plugins",
+          "schemas/contracts/plugin_manifest.schema.json",
+          "src/antness/schemas/plugin_manifest.schema.json",
+          "scripts/generate_contract_schemas.py",
+          "tests/test_plugins.py",
+          "docs/architecture/PLUGINS.md",
+          "docs/architecture/MODULES.md",
+          "docs/architecture/DEPENDENCY_RULES.md",
+          "docs/adr/0017-versioned-plugin-entry-points.md"
+        ]
       },
       "owner_role": "firmware-engineer",
       "estimated_complexity": "large",
       "risk": "R0",
       "deliverables": [
-        "Plugin interfaces"
+        "Strict versioned PluginManifest model and JSON Schema in source and packaged resources.",
+        "Versioned Python entry-point group and static sidecar metadata convention.",
+        "Metadata-only discovery with identity, API range, capability, dependency, and platform checks.",
+        "Explicit distribution/version/entry-point/manifest-digest authorization pins for plugin factory loading.",
+        "Documentation that plugin loading executes trusted code in the host process and is not a sandbox."
       ],
       "acceptance": [
-        "Version and discover plugins without automatically executing unauthorized code."
+        "Discover installed plugins without calling EntryPoint.load or importing plugin code.",
+        "Reject invalid or duplicate entry-point IDs before constructing manifest paths; require sidecar manifest IDs to match entry points.",
+        "Read only a bounded, listed, regular, non-symlink sidecar under the owning distribution root; fail closed when file ownership metadata is unavailable and sanitize invalid-manifest errors.",
+        "Validate schema version, plugin version, API compatibility range, capabilities, dependency declarations, and supported platforms.",
+        "Require explicit plugin authorization pinned to normalized distribution name, exact version, entry-point target, and sidecar SHA-256; verify API range, platform, and required distributions before importing plugin code.",
+        "Validate the loaded factory and runtime manifest against the metadata inspected during discovery.",
+        "Keep plugin support optional and avoid adding plugin-specific required dependencies to the SDK.",
+        "Pass tests covering metadata-only discovery, authorization, compatibility, dependencies, malformed data, duplicate IDs, and plugin load failures."
       ],
       "validation": {
         "required": [
@@ -3158,17 +3179,115 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "CORE-10 is completed and committed locally; CORE-11 dependency is satisfied.",
+          "recorded_at": "2026-12-04T22:05:51+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Implementing metadata-only entry-point discovery and authorized loading for the versioned SDK plugin contract.",
+          "recorded_at": "2026-12-04T22:05:51+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Plugin API v1 contracts, package schema, safe discovery, and pre-import authorization checks are implemented.",
+          "recorded_at": "2026-12-04T22:21:26+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python review approved with no remaining findings; final full suite, static checks, and wheel resource validation passed.",
+          "recorded_at": "2026-12-04T22:21:41+00:00"
+        },
+        {
+          "kind": "validation",
+          "environment": "host Linux CPython 3.12.3",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q tests; unittest tests/evals; Ruff plugin scope; mypy src/antness; uv build --offline; wheel resource check; manager validate; git diff --check",
+          "result": "340 pytest passed plus 48 subtests; 108 unittest passed; 17 offline evaluations passed; targeted Ruff passed; mypy clean across 34 SDK files; wheel includes plugin modules and manifest schema; 90-task manifests validate.",
+          "recorded_at": "2026-12-04T22:22:26+00:00"
+        }
+      ],
       "blockers": [],
-      "attempts": 0,
-      "implementation_notes": "Not started.",
-      "related_adrs": [],
-      "files_modified": [],
+      "attempts": 1,
+      "implementation_notes": "Implemented and independently reviewed. Plugin discovery exposes metadata only; factory loading requires a trusted pin for distribution name/version, entry-point target, and manifest SHA-256. No third-party live plugin distribution was used for integration validation.",
+      "related_adrs": [
+        "0017"
+      ],
+      "files_modified": [
+        "src/antness/plugins/__init__.py",
+        "src/antness/plugins/contracts.py",
+        "src/antness/plugins/registry.py",
+        "schemas/contracts/plugin_manifest.schema.json",
+        "src/antness/schemas/plugin_manifest.schema.json",
+        "scripts/generate_contract_schemas.py",
+        "tests/test_plugins.py",
+        "docs/architecture/PLUGINS.md",
+        "docs/architecture/MODULES.md",
+        "docs/architecture/DEPENDENCY_RULES.md",
+        "docs/adr/0017-versioned-plugin-entry-points.md",
+        ".antness-development/core11-implementation-gate.json",
+        ".antness-development/tasks.json",
+        ".antness-development/execution-status.json",
+        ".antness-development/validation-matrix.json",
+        ".antness-development/checkpoints/2026-12-04-core11-plugin-interface.json",
+        "docs/roadmap/STATUS.md"
+      ],
       "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q tests",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s tests -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s evals -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked ruff check src/antness/plugins tests/test_plugins.py scripts/generate_contract_schemas.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked mypy src/antness",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --out-dir /tmp/antness-core11-dist; verify plugin modules and schema in wheel",
+        "python3 scripts/development_manager.py validate",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "pytest tests; unittest tests/evals; Ruff plugin scope; mypy SDK; offline wheel resource check; development_manager validate; diff check",
+          "result": "Host Linux CPython 3.12.3: 340 pytest plus 48 subtests, 108 unittest, 17 offline evaluations; targeted Ruff; mypy clean for 34 SDK files; wheel contains plugin modules and schema; manifests validate.",
+          "recorded_at": "2026-12-04T22:21:26+00:00"
+        },
+        {
+          "environment": "host Linux CPython 3.12.3",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q tests; unittest tests/evals; Ruff plugin scope; mypy src/antness; uv build --offline; wheel resource check; manager validate; git diff --check",
+          "result": "340 pytest passed plus 48 subtests; 108 unittest passed; 17 offline evaluations passed; targeted Ruff passed; mypy clean across 34 SDK files; wheel includes plugin modules and manifest schema; 90-task manifests validate.",
+          "recorded_at": "2026-12-04T22:22:26+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-04T22:22:26+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-04T22:05:51+00:00",
+          "evidence": "CORE-10 is completed and committed locally; CORE-11 dependency is satisfied."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-04T22:05:51+00:00",
+          "evidence": "Implementing metadata-only entry-point discovery and authorized loading for the versioned SDK plugin contract."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-04T22:21:26+00:00",
+          "evidence": "Plugin API v1 contracts, package schema, safe discovery, and pre-import authorization checks are implemented."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-04T22:21:26+00:00",
+          "evidence": "Host Linux CPython 3.12.3: 340 pytest plus 48 subtests, 108 unittest, 17 offline evaluations; targeted Ruff; mypy clean for 34 SDK files; wheel contains plugin modules and schema; manifests validate."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-04T22:21:41+00:00",
+          "evidence": "Independent Python review approved with no remaining findings; final full suite, static checks, and wheel resource validation passed."
+        }
+      ],
+      "implementation_gate_file": "core11-implementation-gate.json"
     },
     {
       "schema_version": 1,

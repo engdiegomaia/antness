@@ -12,3 +12,4 @@
 | Linux tools | — | Embedded Linux platform operations | Planned |
 | Agent protocols | `.ai/mcp/` | Existing integration definitions; SDK server pending | Partial |
 | Development management | `.antness-development/` | Roadmap, tasks, dependencies, checkpoints | Initial manifests implemented |
+| Plugins | `src/antness/plugins/` | Versioned manifest contracts, metadata-only discovery, explicit allowlist-gated loading | API v1 implemented; OS sandboxing is out of scope |

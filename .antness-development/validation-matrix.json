@@ -100,7 +100,21 @@
       "result": "90 task manifests and dependency DAG validate; 19 focused manager tests pass; no hardware or runtime .antness gate accessed.",
       "environment": "host Linux CPython 3.12.3",
       "recorded_at": "2026-12-04T22:01:57+00:00"
+    },
+    "plugin_registry": {
+      "status": "passed",
+      "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q tests/test_plugins.py",
+      "result": "20 focused tests passed; mocked entry-point discovery does not import code; authorization, API/platform/dependency preflight, path ownership, duplicate IDs, hash pins, and failure handling covered.",
+      "environment": "host Linux CPython 3.12.3",
+      "recorded_at": "2026-12-04T22:22:26+00:00"
+    },
+    "plugin_wheel_resources": {
+      "status": "passed",
+      "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --out-dir /tmp/antness-core11-dist; inspect wheel entries",
+      "result": "Built source distribution and wheel; wheel contains antness.plugins contracts/registry and plugin_manifest.schema.json.",
+      "environment": "host Linux",
+      "recorded_at": "2026-12-04T22:22:26+00:00"
     }
   },
-  "updated_at": "2026-12-04T22:03:38+00:00"
+  "updated_at": "2026-12-04T22:22:26+00:00"
 }

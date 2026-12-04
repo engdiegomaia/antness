@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "task": "CORE-11",
+  "created_at": "2026-12-04T22:05:51+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Implement safe versioned plugin discovery and authorization contracts",
+      "acceptance": "Plugin metadata is versioned and validated; entry points are discovered without loading code; compatibility/dependency/platform/capability facts are exposed; code is loaded only after explicit authorization and validation.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-04T22:05:51+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-04T22:21:26+00:00",
+          "evidence": "Added strict plugin manifest and published JSON Schema, metadata-only entry-point discovery, duplicate/path/ownership protections, explicit distribution/version/entrypoint/manifest-digest authorization pins, and factory/runtime manifest checks."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-04T22:21:26+00:00",
+          "evidence": "Check passed: pytest tests; unittest tests/evals; Ruff plugin scope; mypy SDK; offline wheel resource check; development_manager validate; diff check"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-04T22:21:41+00:00",
+          "evidence": "Independent Python review approved after fixing duplicate-ID ambiguity, sidecar ownership/symlink/size handling, plugin identity pins, and raw EntryPoint exposure. Final host validation passed: pytest 340 plus 48 subtests, unittest 108, offline evaluations 17, Ruff, mypy across 34 files, wheel resource check, manifest validation, and diff check."
+        }
+      ],
+      "checks": [
+        {
+          "command": "pytest tests; unittest tests/evals; Ruff plugin scope; mypy SDK; offline wheel resource check; development_manager validate; diff check",
+          "result": "passed",
+          "at": "2026-12-04T22:21:26+00:00"
+        }
+      ]
+    }
+  ]
+}
