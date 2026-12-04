@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from threading import RLock
 from time import monotonic
-from typing import Protocol
+from typing import Protocol, Self
 from uuid import uuid4
 
 from antness.core.models import (
@@ -18,6 +18,7 @@ from antness.core.models import (
     OperationRequest,
     RiskLevel,
 )
+from antness.evidence.artifacts import ArtifactRegistry, ArtifactRegistryError, VerifiedArtifact
 from antness.policy.risk import RiskClassification, RiskEngine
 
 DEFAULT_APPROVAL_TTL = timedelta(minutes=5)
@@ -90,6 +91,24 @@ class _ApprovalRecord:
     consumed: bool = False
 
 
+@dataclass(frozen=True, slots=True)
+class ApprovalConsumption:
+    """Consumed decision and, when bound, the sealed bytes approved for backend use."""
+
+    decision: ApprovalDecision
+    artifact: VerifiedArtifact | None
+
+    def close(self) -> None:
+        if self.artifact is not None:
+            self.artifact.close()
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(self, _exc_type: object, _exc: object, _traceback: object) -> None:
+        self.close()
+
+
 class ApprovalEngine:
     """Issue, record, and atomically consume one-time operation approvals.
 
@@ -98,6 +117,7 @@ class ApprovalEngine:
     """
 
     __slots__ = (
+        "_artifact_registry",
         "_authority",
         "_clock",
         "_lock",
@@ -108,6 +128,7 @@ class ApprovalEngine:
         "_ttl",
     )
     _authority: ApprovalAuthority
+    _artifact_registry: ArtifactRegistry | None
     _clock: Callable[[], datetime]
     _lock: RLock
     _max_approvals: int
@@ -127,6 +148,7 @@ class ApprovalEngine:
         risk_engine: RiskEngine,
         *,
         authority: ApprovalAuthority | None = None,
+        artifact_registry: ArtifactRegistry | None = None,
         clock: Callable[[], datetime] | None = None,
         monotonic_clock: Callable[[], float] | None = None,
         ttl: timedelta = DEFAULT_APPROVAL_TTL,
@@ -134,12 +156,15 @@ class ApprovalEngine:
     ) -> None:
         if not isinstance(risk_engine, RiskEngine):
             raise TypeError("ApprovalEngine requires the trusted SDK RiskEngine")
+        if artifact_registry is not None and not isinstance(artifact_registry, ArtifactRegistry):
+            raise TypeError("artifact_registry must be a trusted ArtifactRegistry")
         if ttl <= timedelta(0) or ttl > MAX_APPROVAL_TTL:
             raise ValueError("approval TTL must be positive and at most 15 minutes")
         if type(max_approvals) is not int or max_approvals < 1:
             raise ValueError("max_approvals must be a positive integer")
         object.__setattr__(self, "_risk_engine", risk_engine)
         object.__setattr__(self, "_authority", authority if authority is not None else DenyApprovalAuthority())
+        object.__setattr__(self, "_artifact_registry", artifact_registry)
         object.__setattr__(self, "_clock", clock or _utc_now)
         object.__setattr__(self, "_monotonic_clock", monotonic_clock or monotonic)
         object.__setattr__(self, "_ttl", ttl)
@@ -166,6 +191,7 @@ class ApprovalEngine:
             or any(character not in "0123456789abcdef" for character in artifact_sha256)
         ):
             raise ApprovalBindingError("artifact hash must be a lowercase SHA-256 digest")
+        self._verify_artifact(artifact_sha256, operation)
 
         created_at = self._now()
         deadline_monotonic = self._monotonic_now() + self._ttl.total_seconds()
@@ -244,8 +270,8 @@ class ApprovalEngine:
         operation: OperationRequest,
         *,
         artifact_sha256: str | None = None,
-    ) -> ApprovalDecision:
-        """Validate all bound fields and atomically consume a prior approved decision."""
+    ) -> ApprovalConsumption:
+        """Consume a decision and return the exact sealed artifact bytes it approved."""
         classification = self._risk_engine.classify(operation)
         with self._lock:
             record = self._records.get(approval_id)
@@ -259,13 +285,29 @@ class ApprovalEngine:
                 raise ApprovalAuthorizationError("approval request has no human decision")
             if record.decision.outcome is not ApprovalOutcome.APPROVED:
                 raise ApprovalAuthorizationError("approval request was not approved")
-            self._records[approval_id] = _ApprovalRecord(
-                request=record.request,
-                deadline_monotonic=record.deadline_monotonic,
-                decision=record.decision,
-                consumed=True,
-            )
-            return record.decision
+        verified_artifact = self._open_artifact(artifact_sha256, operation)
+        try:
+            with self._lock:
+                current = self._records.get(approval_id)
+                if current is None:
+                    raise ApprovalStateError("unknown approval request")
+                if current.consumed:
+                    raise ApprovalAlreadyConsumedError("approval was already consumed")
+                self._ensure_unexpired(current)
+                self._assert_binding(current.request, operation, classification, artifact_sha256)
+                if current.decision is None or current.decision.outcome is not ApprovalOutcome.APPROVED:
+                    raise ApprovalAuthorizationError("approval request is not approved")
+                self._records[approval_id] = _ApprovalRecord(
+                    request=current.request,
+                    deadline_monotonic=current.deadline_monotonic,
+                    decision=current.decision,
+                    consumed=True,
+                )
+                return ApprovalConsumption(current.decision, verified_artifact)
+        except BaseException:
+            if verified_artifact is not None:
+                verified_artifact.close()
+            raise
 
     def _get_pending(self, approval_id: str) -> _ApprovalRecord:
         record = self._records.get(approval_id)
@@ -309,6 +351,36 @@ class ApprovalEngine:
         )
         if not fields_match:
             raise ApprovalBindingError("operation differs from the approved request")
+
+    def _verify_artifact(
+        self,
+        artifact_sha256: str | None,
+        operation: OperationRequest,
+    ) -> None:
+        if artifact_sha256 is None:
+            return
+        if self._artifact_registry is None:
+            raise ApprovalBindingError("artifact-bound approval requires a configured ArtifactRegistry")
+        if operation.target is None:
+            raise ApprovalBindingError("artifact-bound approval requires a target")
+        try:
+            self._artifact_registry.verify_sha256(artifact_sha256, target=operation.target)
+        except ArtifactRegistryError as error:
+            raise ApprovalBindingError(f"artifact is not currently registered and verified: {error}") from error
+
+    def _open_artifact(
+        self,
+        artifact_sha256: str | None,
+        operation: OperationRequest,
+    ) -> VerifiedArtifact | None:
+        if artifact_sha256 is None:
+            return None
+        if self._artifact_registry is None or operation.target is None:
+            raise ApprovalBindingError("artifact-bound approval requires a configured registry and target")
+        try:
+            return self._artifact_registry.open_verified(artifact_sha256, target=operation.target)
+        except ArtifactRegistryError as error:
+            raise ApprovalBindingError(f"artifact snapshot could not be verified: {error}") from error
 
     def _now(self) -> datetime:
         value = self._clock()

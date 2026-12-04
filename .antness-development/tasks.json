@@ -2624,7 +2624,7 @@
       "target_release": "v0.3.0",
       "title": "Artifact registry",
       "priority": "P0",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "CORE-07"
       ],
@@ -2635,10 +2635,14 @@
       "estimated_complexity": "large",
       "risk": "R0",
       "deliverables": [
-        "Artifact registry"
+        "Path-confined in-memory ArtifactRegistry with integrity verification",
+        "Sealed VerifiedArtifact snapshots bound to approval consumption",
+        "Artifact registry architecture guide and ADR 0014"
       ],
       "acceptance": [
-        "Record artifact identity, hash, provenance, target, and toolchain."
+        "Hash confined regular artifacts with bounded descriptor-relative reads and record path, type, size, SHA-256, producing operation, target, time, toolchain, and build configuration identity.",
+        "Reject traversal, symlinks, non-regular or oversized files, ambiguous identities, metadata substitution, and changed bytes.",
+        "Artifact-bound approval issuance and consumption verify target and hash; consumption returns sealed verified bytes for backend use and fails closed if unavailable."
       ],
       "validation": {
         "required": [
@@ -2647,17 +2651,140 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "Added confined bounded artifact registration and revalidation, typed provenance, target/hash resolution, and sealed immutable snapshots returned by artifact-bound approval consumption."
+        },
+        {
+          "kind": "validation",
+          "environment": "host Linux CPython 3.12.3",
+          "command": "uv run pytest -q tests",
+          "result": "285 passed; 48 subtests passed."
+        },
+        {
+          "kind": "validation",
+          "environment": "host Linux CPython 3.12.3",
+          "command": "uv run python -m unittest discover -s tests -q",
+          "result": "108 tests passed."
+        },
+        {
+          "kind": "validation",
+          "environment": "host Linux CPython 3.12.3",
+          "command": "uv run python -m unittest discover -s evals -q",
+          "result": "17 tests passed."
+        },
+        {
+          "kind": "validation",
+          "environment": "host Linux CPython 3.12.3",
+          "command": "uv run ruff check src/antness tests; uv run mypy src/antness; git diff --check",
+          "result": "All checks passed; mypy found no issues in 30 source files; diff check clean."
+        },
+        {
+          "kind": "review",
+          "summary": "Independent security re-review approved the sealed snapshot TOCTOU fix; no remaining findings. No protected hardware backend currently consumes this API."
+        }
+      ],
       "blockers": [],
-      "attempts": 0,
-      "implementation_notes": "Not started.",
-      "related_adrs": [],
-      "files_modified": [],
+      "attempts": 1,
+      "implementation_notes": "Registry is process-local until CORE-09. ApprovalConsumption carries a sealed memfd snapshot; backends must consume this handle and never reopen the path. Unsupported sealing fails closed. No hardware validation performed.",
+      "related_adrs": [
+        "0014"
+      ],
+      "files_modified": [
+        "src/antness/evidence/__init__.py",
+        "src/antness/evidence/artifacts.py",
+        "src/antness/policy/__init__.py",
+        "src/antness/policy/approvals.py",
+        "tests/test_artifact_registry.py",
+        "tests/test_approvals.py",
+        "docs/architecture/ARTIFACTS.md",
+        "docs/architecture/APPROVALS.md",
+        "docs/architecture/RISK_POLICY.md",
+        "docs/architecture/SAFETY_MODEL.md",
+        "docs/adr/0014-confined-artifact-identity.md",
+        ".antness-development/core08-gate.json",
+        ".antness-development/core08-implementation-gate.json"
+      ],
       "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q tests",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run python -m unittest discover -s tests -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run python -m unittest discover -s evals -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run ruff check src/antness tests",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run mypy src/antness",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host Linux CPython 3.12.3",
+          "command": "pytest -q tests",
+          "result": "285 passed; 48 subtests passed.",
+          "recorded_at": "2026-12-04T21:11:18+00:00"
+        },
+        {
+          "environment": "host Linux CPython 3.12.3",
+          "command": "unittest discovery -s tests -q",
+          "result": "108 tests passed.",
+          "recorded_at": "2026-12-04T21:11:18+00:00"
+        },
+        {
+          "environment": "host Linux CPython 3.12.3",
+          "command": "unittest discovery -s evals -q",
+          "result": "17 tests passed.",
+          "recorded_at": "2026-12-04T21:11:18+00:00"
+        },
+        {
+          "environment": "host Linux CPython 3.12.3",
+          "command": "Ruff, mypy, git diff --check",
+          "result": "Passed; strict mypy reported no issues in 30 source files.",
+          "recorded_at": "2026-12-04T21:11:18+00:00"
+        },
+        {
+          "environment": "host",
+          "command": "independent security review",
+          "result": "Approved; sealed snapshot binds consumers to verified bytes.",
+          "recorded_at": "2026-12-04T21:11:18+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-04T21:11:18+00:00",
+      "status_history": [
+        {
+          "status": "BACKLOG",
+          "at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "status": "READY",
+          "at": "2026-12-04T21:11:18+00:00",
+          "evidence": "CORE-07 dependency committed and satisfied."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-04T21:11:18+00:00",
+          "evidence": "Started artifact identity and approval binding implementation."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-04T21:11:18+00:00",
+          "evidence": "Confined registry, byte verification, sealed snapshots, tests, and docs implemented."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-04T21:11:18+00:00",
+          "evidence": "Full pytest/unittest/eval suites, Ruff, mypy, and diff checks passed on host."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-04T21:11:18+00:00",
+          "evidence": "Independent security re-review approved sealed snapshot integration."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-04T21:11:18+00:00",
+          "evidence": "CORE-08 acceptance satisfied; no hardware validation or backend integration claimed."
+        }
+      ]
     },
     {
       "schema_version": 1,

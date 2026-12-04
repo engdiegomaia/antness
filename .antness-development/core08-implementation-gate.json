@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "task": "CORE-08: verified artifact identity registry",
+  "created_at": "2026-12-04T21:09:08+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Implement path-confined artifact registration, integrity verification, and approval hash checks",
+      "acceptance": "Confined bounded hashing records typed artifact provenance; invalid paths and changed bytes fail closed; artifact-bound approval returns sealed verified bytes for downstream use; unsupported snapshot platforms fail closed.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-04T21:09:08+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-04T21:10:12+00:00",
+          "evidence": "Added confined artifact registry, descriptor-relative bounded hashing, typed provenance, target/hash verification, sealed verified snapshots, and approval consumption bound to snapshot bytes."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-04T21:10:12+00:00",
+          "evidence": "Check passed: uv run pytest -q tests; uv run python -m unittest discover -s tests -q; uv run python -m unittest discover -s evals -q; uv run ruff check src/antness tests; uv run mypy src/antness; git diff --check"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-04T21:10:12+00:00",
+          "evidence": "Independent security re-review approved the sealed VerifiedArtifact TOCTOU fix; full source diff and documentation reviewed. Host validation only; no hardware backend consumes this API."
+        }
+      ],
+      "checks": [
+        {
+          "command": "uv run pytest -q tests; uv run python -m unittest discover -s tests -q; uv run python -m unittest discover -s evals -q; uv run ruff check src/antness tests; uv run mypy src/antness; git diff --check",
+          "result": "passed",
+          "at": "2026-12-04T21:10:12+00:00"
+        }
+      ]
+    }
+  ]
+}

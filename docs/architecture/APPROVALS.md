@@ -16,7 +16,8 @@ requires a validated target.
 - Requesting principal.
 - Canonical parameter SHA-256.
 - Full target identity.
-- Backend and artifact SHA-256, when applicable.
+- Backend and artifact SHA-256, when applicable. Artifact-bound requests require a
+  configured registry that confirms the registered hash and target against current bytes.
 - Trusted policy revision.
 - Execution timeout.
 - Creation and expiration times.
@@ -44,9 +45,9 @@ looks like a human identity is not proof of identity; the configured authority m
 it to a trusted human approval channel.
 
 `consume()` reclassifies the operation using the same trusted registry, compares all
-bound fields, rejects denied, missing, expired, or mismatched decisions, and marks a
-successful approval consumed while holding a lock. Only one concurrent consumer can win.
-Consumed requests cannot be replayed.
+bound fields, re-verifies artifact bytes when a hash is bound, rejects denied, missing,
+expired, or mismatched decisions, and marks a successful approval consumed while holding
+a lock. Only one concurrent consumer can win. Consumed requests cannot be replayed.
 
 ## Persistence and limits
 

@@ -14,6 +14,7 @@ from antness.core.models import (
     TargetIdentity,
 )
 from antness.core.registry import CapabilityRegistry, OperationDefinition
+from antness.evidence.artifacts import ArtifactRegistry
 from antness.policy.approvals import (
     ApprovalAlreadyConsumedError,
     ApprovalAuthorizationError,
@@ -50,10 +51,15 @@ class HumanAuthority:
         return self.allowed and approver_principal.startswith("human:")
 
 
+def target() -> TargetIdentity:
+    return TargetIdentity(target_id="board-42", kind="board", vendor="Example", model="Board")
+
+
 def world(
     risk: RiskLevel = RiskLevel.R3,
     *,
     authority: HumanAuthority | None = None,
+    artifact_registry: ArtifactRegistry | None = None,
     clock: FakeClock | None = None,
     max_approvals: int = 10_000,
 ) -> tuple[ApprovalEngine, OperationRequest, RiskClassification, FakeClock]:
@@ -71,12 +77,11 @@ def world(
         parameter_types={"mode": int},
     )
     risk_engine = RiskEngine(CapabilityRegistry((definition,)))
-    target = TargetIdentity(target_id="board-42", kind="board", vendor="Example", model="Board")
     request = OperationRequest(
         operation_id="op_reset_42",
         operation="hardware.reset",
         parameters={"mode": 1},
-        target=target,
+        target=target(),
         backend="test-probe",
         requesting_principal="agent:firmware-engineer",
         correlation_id="corr_reset_42",
@@ -87,6 +92,7 @@ def world(
     approvals = ApprovalEngine(
         risk_engine,
         authority=authority,
+        artifact_registry=artifact_registry,
         clock=engine_clock,
         monotonic_clock=engine_clock.monotonic,
         max_approvals=max_approvals,
@@ -110,11 +116,22 @@ def approved(
     return approval.approval_id
 
 
-def test_request_binds_operation_target_timeout_artifact_and_policy() -> None:
-    approvals, request, classification, _clock = world(authority=HumanAuthority())
-    artifact_hash = "a" * 64
+def test_request_binds_operation_target_timeout_artifact_and_policy(tmp_path) -> None:
+    artifact_path = tmp_path / "firmware.bin"
+    artifact_path.write_bytes(b"approved build output")
+    artifact_registry = ArtifactRegistry(tmp_path)
+    artifact = artifact_registry.register(
+        "firmware.bin",
+        artifact_type="bin",
+        producing_operation_id="op_reset_42",
+        target=target(),
+    )
+    approvals, request, classification, _clock = world(
+        authority=HumanAuthority(),
+        artifact_registry=artifact_registry,
+    )
 
-    approval = approvals.request_approval(request, artifact_sha256=artifact_hash)
+    approval = approvals.request_approval(request, artifact_sha256=artifact.sha256)
 
     assert approval.operation_id == request.operation_id
     assert approval.operation == request.operation
@@ -122,7 +139,7 @@ def test_request_binds_operation_target_timeout_artifact_and_policy() -> None:
     assert approval.parameters_sha256 == classification.parameters_sha256
     assert approval.target == request.target
     assert approval.backend == request.backend
-    assert approval.artifact_sha256 == artifact_hash
+    assert approval.artifact_sha256 == artifact.sha256
     assert approval.policy_revision == classification.policy_revision
     assert approval.timeout_seconds == request.timeout_seconds
     assert approval.expires_at - approval.created_at == timedelta(minutes=5)
@@ -192,7 +209,7 @@ def test_approved_decision_is_consumed_once_and_cannot_be_replayed() -> None:
 
     consumed = approvals.consume(approval_id, request)
 
-    assert consumed.outcome is ApprovalOutcome.APPROVED
+    assert consumed.decision.outcome is ApprovalOutcome.APPROVED
     with pytest.raises(ApprovalAlreadyConsumedError):
         approvals.consume(approval_id, request)
 
@@ -273,13 +290,56 @@ def test_request_substitution_fails_consumption(changed_request) -> None:
         approvals.consume(approval_id, altered)
 
 
-def test_artifact_substitution_fails_without_consuming_original_approval() -> None:
-    approvals, request, classification, _clock = world(authority=HumanAuthority())
-    artifact = "b" * 64
-    approval_id = approved(approvals, request, classification, artifact_sha256=artifact)
+def test_artifact_substitution_fails_without_consuming_original_approval(tmp_path) -> None:
+    artifact_path = tmp_path / "firmware.bin"
+    artifact_path.write_bytes(b"approved build output")
+    artifact_registry = ArtifactRegistry(tmp_path)
+    artifact = artifact_registry.register(
+        "firmware.bin",
+        artifact_type="bin",
+        producing_operation_id="op_reset_42",
+        target=target(),
+    )
+    approvals, request, classification, _clock = world(
+        authority=HumanAuthority(),
+        artifact_registry=artifact_registry,
+    )
+    approval_id = approved(approvals, request, classification, artifact_sha256=artifact.sha256)
     with pytest.raises(ApprovalBindingError):
         approvals.consume(approval_id, request, artifact_sha256="c" * 64)
-    assert approvals.consume(approval_id, request, artifact_sha256=artifact).outcome is ApprovalOutcome.APPROVED
+    with approvals.consume(approval_id, request, artifact_sha256=artifact.sha256) as consumed:
+        assert consumed.decision.outcome is ApprovalOutcome.APPROVED
+        assert consumed.artifact is not None
+        artifact_path.write_bytes(b"replaced after consumption")
+        consumed.artifact.seek(0)
+        expected = b"approved build output"
+        assert consumed.artifact.read(len(expected)) == expected
+
+
+def test_artifact_bound_approval_requires_current_registry_verification(tmp_path) -> None:
+    artifact_path = tmp_path / "firmware.bin"
+    artifact_path.write_bytes(b"approved build output")
+    artifact_registry = ArtifactRegistry(tmp_path)
+    artifact = artifact_registry.register(
+        "firmware.bin",
+        artifact_type="bin",
+        producing_operation_id="op_reset_42",
+        target=target(),
+    )
+    approvals, request, _classification, _clock = world(authority=HumanAuthority())
+
+    with pytest.raises(ApprovalBindingError, match="configured ArtifactRegistry"):
+        approvals.request_approval(request, artifact_sha256=artifact.sha256)
+
+    approvals, request, classification, _clock = world(
+        authority=HumanAuthority(),
+        artifact_registry=artifact_registry,
+    )
+    approval_id = approved(approvals, request, classification, artifact_sha256=artifact.sha256)
+    artifact_path.write_bytes(b"substituted build output")
+
+    with pytest.raises(ApprovalBindingError, match="snapshot could not be verified"):
+        approvals.consume(approval_id, request, artifact_sha256=artifact.sha256)
 
 
 def test_trusted_risk_engine_cannot_be_replaced_after_approval_creation() -> None:

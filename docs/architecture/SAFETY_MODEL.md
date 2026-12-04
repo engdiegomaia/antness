@@ -19,6 +19,10 @@ current default registry contains no R2+ hardware operation. R4 operations remai
 by default. Existing repository hardware confirmation rules remain mandatory; this
 document does not authorize any device operation.
 
+Artifact hashes in approvals must resolve through a configured artifact registry and are
+rechecked when approval is created and consumed. Registry validation is point-in-time;
+future hardware backends must prevent a file change between verification and backend use.
+
 Build and test commands execute project-controlled programs and are classified R1
 authorized host execution. The process executor bounds time and output but does not
 provide a security sandbox. Do not treat a build as harmless solely because of its name.
