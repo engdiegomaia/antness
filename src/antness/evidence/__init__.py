@@ -9,6 +9,13 @@ from antness.evidence.artifacts import (
     ArtifactSafetyError,
     VerifiedArtifact,
 )
+from antness.evidence.store import (
+    EvidenceStore,
+    EvidenceStoreCorruptError,
+    EvidenceStoreError,
+    EvidenceStoreValidationError,
+    EvidenceStoreVersionError,
+)
 
 __all__ = [
     "ArtifactIdentityError",
@@ -17,5 +24,10 @@ __all__ = [
     "ArtifactRegistry",
     "ArtifactRegistryError",
     "ArtifactSafetyError",
+    "EvidenceStore",
+    "EvidenceStoreCorruptError",
+    "EvidenceStoreError",
+    "EvidenceStoreValidationError",
+    "EvidenceStoreVersionError",
     "VerifiedArtifact",
 ]

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "current_phase": "02",
-  "current_task": "CORE-09",
+  "current_task": "CORE-10",
   "status": "READY",
   "completed_tasks": [
     "FND-01",
@@ -21,11 +21,11 @@
     "CORE-05",
     "CORE-06",
     "CORE-07",
-    "CORE-08"
+    "CORE-08",
+    "CORE-09"
   ],
   "pending_tasks": [
     "FND-06",
-    "CORE-09",
     "CORE-10",
     "CORE-11",
     "CORE-12",
@@ -100,10 +100,10 @@
   "blocked_tasks": [],
   "awaiting_approval_tasks": [],
   "branch": "feat/antness-branding",
-  "commit": "964418fe437514097b456f8fde5202482b54e5e1",
-  "working_tree": "CORE-08 implementation is host-validated and independently reviewed; local milestone commit is the next action. No hardware operation or remote publishing.",
-  "last_successful_validation": "CORE-08 host Linux CPython 3.12.3: pytest 285 passed + 48 subtests; unittest 108 passed; offline evaluations 17 passed; Ruff; mypy clean across 30 source files; git diff --check; independent security re-review approved.",
-  "last_failed_validation": "Intermediate CORE-08 Ruff check caught a nested-with style issue; corrected and final focused/full checks passed.",
+  "commit": "f852453",
+  "working_tree": "CORE-09 SQLite evidence store is host-validated and independently reviewed; preparing local milestone commit. No remote publishing or hardware operation.",
+  "last_successful_validation": "CORE-09 host Linux CPython 3.12.3: pytest 301 passed + 48 subtests; unittest 108 passed; offline evaluations 17 passed; Ruff; mypy clean across 31 SDK files; git diff --check; independent database review approved.",
+  "last_failed_validation": "Intermediate CORE-09 reviews/tests found relationship, permission, bounded-export, retention, and approval-binding gaps; corrected and the final complete validation suite passed.",
   "decisions": [
     "Core dependencies remain empty so local operation remains offline; optional extras follow once integrations and supported versions are verified.",
     "Package legacy MCU tools and shared runtime with the SDK wheel.",
@@ -118,6 +118,6 @@
     "Artifact-bound approval consumption returns a sealed memfd snapshot; future backends must use the returned handle rather than reopen a path.",
     "No protected hardware backend or physical target currently uses the artifact registry; sealing is a Linux host validation only and unsupported systems fail closed."
   ],
-  "next_eligible_task": "CORE-09",
-  "updated_at": "2026-12-04T21:11:18+00:00"
+  "next_eligible_task": "CORE-10",
+  "updated_at": "2026-12-04T21:44:12+00:00"
 }
