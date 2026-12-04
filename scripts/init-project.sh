@@ -268,7 +268,7 @@ cat > README.md <<EOF
 
 <!-- One paragraph: what this device does and who it is for. -->
 
-Started from the [antness](https://github.com/micron-iot/antness) template.
+Started from the [antness](https://github.com/engdiegomaia/antness) template.
 
 ## Hardware
 
@@ -465,7 +465,7 @@ say "     ${c_d}cp .antness/local.json.example .antness/local.json${c_0}"
 say "     ${c_d}then: python mcu/tools/flow/scripts/flow_cli.py diagnose${c_0}"
 say "  2. Read docs/getting-started.md"
 say "  3. Track upstream improvements:"
-say "     ${c_d}git remote add upstream https://github.com/micron-iot/antness.git${c_0}"
+say "     ${c_d}git remote add upstream https://github.com/engdiegomaia/antness.git${c_0}"
 say "  4. Commit:"
 say "     ${c_d}git add -A && git commit -m 'chore: initialize $NAME from antness'${c_0}"
 say

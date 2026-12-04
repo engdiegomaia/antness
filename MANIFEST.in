@@ -1,0 +1,5 @@
+recursive-include assets/branding *.png *.txt
+recursive-include schemas/contracts *.json
+recursive-include mcu/tools *.py *.md
+recursive-include shared/runtime *.py
+include setup.py

@@ -1,0 +1,63 @@
+# Technology assessment
+
+Research snapshot: 2026-12-04. This is an implementation-selection note, not a claim
+that Antness integrates or validates the listed projects. Pin exact dependencies and
+protocol revisions only when an adapter task begins.
+
+## Relevant findings
+
+| Technology | Verified capability | Antness implication |
+|---|---|---|
+| `uv` | Official project docs describe editable local installs by default, lock/sync behavior, optional dependency groups, tool installation, and wheel builds. | Suitable for the requested project workflow. `uv sync` may remove undeclared environment packages under exact sync, so document this clearly. No mandatory runtime dependency is needed for standalone legacy scripts. |
+| Pydantic | PyPI currently lists Pydantic 2.14.4 as MIT licensed and requiring Python >=3.10. Its documented model API validates typed data and emits JSON Schema. The locked runtime also resolves the MIT-licensed `pydantic-core` 2.50.5 wheel. | The SDK contract package uses Pydantic as a required local dependency for strict typed validation and draft 2020-12 schema generation. This aligns with the SDK's Python 3.12 floor; the legacy Python 3.9 wrapper does not import contract models. |
+| Zephyr West / Twister | Zephyr documentation identifies West as a meta-tool and Twister as a West extension/test runner. | Keep manifest/toolchain revisions project-owned. Integrate via explicit backend detection and native result parsing. |
+| ESP-IDF | Official stable docs describe `idf.py` as a CMake/Ninja frontend and note ESP-IDF Python support. Flash/monitor remain separate stateful capabilities. | Detect `idf_component.yml`/`sdkconfig`; do not treat all `idf.py` commands alike by risk. |
+| QEMU | QEMU documents machine-specific system emulation, multiple architectures, device models, and explicit unsupported/model differences. | Require explicit machine configuration and report simulator limitations; never claim board equivalence generically. |
+| Renode | Official documentation describes Robot Framework based automated tests and `renode-test`. | Candidate MCU simulation adapter; bind evidence to simulator version and platform model. |
+| probe-rs | Official docs describe probe enumeration, flashing, debug, memory read/write, halt/reset, and a remote mode whose remote feature is optional. | Useful backend candidate, but operations need distinct policy capabilities; memory write/flash are not inspection. |
+| labgrid | Docs describe coordinator, exporters, clients, resource places, mutual exclusion, and direct client-to-exporter access. | Potential optional remote lab adapter. Its coordinator/resource model does not replace Antness approval and policy. |
+| MCP | Current SDK documentation shows protocol revisions and transport/API evolution; available SDK lines are revision-specific. | Do not hand-roll protocol. Pin a supported Python SDK and negotiated spec version when AGT-01 starts; keep stdio clean. |
+| Agent Skills | Anthropic announced donation of the open Agent Skills specification to the Agentic AI Foundation in October 2026. The filesystem format is a good match for the canonical `.ai/` tree. | Validate metadata and compatibility; continue treating bundled scripts as untrusted executable code. |
+| ACP | The upstream protocol repository publishes versioned protocol documentation and client/agent message flow. | Keep ACP separate from MCP and core types; validate protocol version and actual peer support before claiming interoperability. |
+| Codex integration | OpenAI documents `codex exec`, an official Codex SDK, and app-server as distinct integration surfaces; app-server exposes persistent threads/events/approvals. | Start with the smallest local documented interface that meets needs. Do not introduce Agents API as a local-first requirement. |
+| Claude Agent SDK | A current official vendor assessment remains pending; no Anthropic SDK dependency is being added in this phase. | Recheck official docs, supported platforms, runtime requirements, and permission behavior before AGT-08. |
+| LangGraph | Optional workflow framework; no dependency or durable-execution claim has been accepted for Antness. | Build a small local workflow engine first; assess optional integration against actual recovery and human interruption requirements. |
+
+## Compatibility and dependency policy
+
+The repository's existing standalone tools use Python 3.9-compatible syntax. The SDK
+core target is Python 3.12+, so legacy tools will retain their current compatibility
+until migration and parity tests are complete. The active environment is Python 3.12.3.
+The inspected checkout has `uv`, `cmake`, and `pytest`; it lacks `west`, `idf.py`, and
+`bitbake`. No hardware, simulator, MCP SDK, provider SDK, or document parser was
+installed or exercised during this assessment.
+
+Optional integrations should be extras, not core requirements. Verify package license,
+supported Python/OS versions, APIs, security model, maintenance status, and exact version
+again when implementing each adapter. Do not infer that a tool is available merely
+because its documentation exists.
+
+## Sources
+
+- [Pydantic 2.14.4 package metadata](https://pypi.org/project/pydantic/2.14.4/), [model documentation](https://docs.pydantic.dev/latest/concepts/models/), and [JSON Schema documentation](https://docs.pydantic.dev/latest/concepts/json_schema/)
+- [pydantic-core 2.50.5 package metadata](https://pypi.org/project/pydantic_core/2.50.5/)
+- [uv project configuration](https://docs.astral.sh/uv/concepts/projects/config/) and [uv lock/sync](https://docs.astral.sh/uv/concepts/projects/sync/)
+- [Zephyr documentation](https://docs.zephyrproject.org/latest/)
+- [ESP-IDF build system](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/build-system.html)
+- [QEMU system emulation](https://www.qemu.org/docs/master/system/index.html) and [machine targets](https://www.qemu.org/docs/master/system/targets.html)
+- [Renode automated testing](https://renode.readthedocs.io/en/latest/introduction/testing.html)
+- [probe-rs CLI](https://probe.rs/docs/tools/probe-rs/) and [project overview](https://probe.rs/docs/)
+- [labgrid overview](https://labgrid.readthedocs.io/en/stable/overview.html)
+- [MCP Python SDK](https://py.sdk.modelcontextprotocol.io/) and [MCP specification](https://modelcontextprotocol.io/specification/)
+- [Agent Skills donation announcement](https://www.anthropic.com/news/donating-agent-skills-to-the-agentic-ai-foundation)
+- [ACP upstream protocol repository](https://github.com/agentclientprotocol/agent-client-protocol)
+- [Codex integration choices](https://developers.openai.com/blog/codex-as-a-platform)
+
+## Not yet assessed in depth
+
+PlatformIO, OpenOCD, SEGGER J-Link, pyOCD, Twister, TorizonCore Builder, PyMuPDF,
+Docling, pyelftools, SQLite FTS5 deployment behavior, CMSIS-SVD parsers, OpenTelemetry,
+MkDocs Material, and the named agent-assisted embedded products (Embedder, CMSIS
+Developer Assistant, CodeFusion Studio, Agentic HIL, McuBuddy, EdgeEmbed HIL SDK,
+Firment). These remain research candidates and are not SDK dependencies or promised
+integrations.

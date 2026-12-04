@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "task": "CORE-06: deterministic risk engine",
+  "created_at": "2026-12-04T19:21:05+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Implement immutable capability registration and deterministic request risk classification",
+      "acceptance": "A trusted immutable registry maps exact operation names to validated capability rules. Classification uses only registry risk, validates allowed/required parameter names and types, requires TargetIdentity when the effective risk requires it, rejects unknown/ambiguous inputs, and emits a stable policy revision. No caller-supplied value can downgrade risk.",
+      "stage": "ready",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-04T19:21:05+00:00",
+          "evidence": "Acceptance criteria recorded."
+        }
+      ]
+    }
+  ]
+}

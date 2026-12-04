@@ -1,0 +1,84 @@
+{
+  "$defs": {
+    "OperationEventType": {
+      "enum": [
+        "operation_created",
+        "operation_started",
+        "operation_progress",
+        "operation_output",
+        "operation_completed",
+        "operation_failed",
+        "operation_cancelled",
+        "approval_requested",
+        "approval_granted",
+        "approval_denied",
+        "device_discovered",
+        "device_reserved",
+        "device_released",
+        "artifact_created",
+        "workflow_checkpointed"
+      ],
+      "title": "OperationEventType",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "correlation_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$",
+      "title": "Correlation Id",
+      "type": "string"
+    },
+    "event_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$",
+      "title": "Event Id",
+      "type": "string"
+    },
+    "event_type": {
+      "$ref": "#/$defs/OperationEventType"
+    },
+    "operation_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$",
+      "title": "Operation Id",
+      "type": "string"
+    },
+    "payload": {
+      "additionalProperties": true,
+      "title": "Payload",
+      "type": "object"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "sequence": {
+      "minimum": 0,
+      "title": "Sequence",
+      "type": "integer"
+    },
+    "timestamp": {
+      "format": "date-time",
+      "title": "Timestamp",
+      "type": "string"
+    }
+  },
+  "required": [
+    "event_id",
+    "operation_id",
+    "sequence",
+    "event_type",
+    "timestamp",
+    "correlation_id"
+  ],
+  "title": "OperationEvent",
+  "type": "object"
+}

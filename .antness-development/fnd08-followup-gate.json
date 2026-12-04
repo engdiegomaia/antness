@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "task": "FND-08-FOLLOWUP-01: locked SDK validation environment",
+  "created_at": "2026-12-04T18:23:55+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Select the project locked Python environment for repository tests and evaluations",
+      "acceptance": "In an SDK checkout with uv.lock and pyproject.toml, validate.sh runs test/evaluation discovery through uv offline and locked; without those manifests or uv it retains the existing Python fallback.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-04T18:23:55+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-04T18:24:06+00:00",
+          "evidence": "scripts/validate.sh now uses uv run --offline --locked for SDK tests and evals when pyproject.toml/uv.lock exist, and preserves the prior python3 fallback for template installations."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-04T18:24:06+00:00",
+          "evidence": "Check passed: UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-04T18:25:25+00:00",
+          "evidence": "Independent reviewer confirmed the locked SDK branch, Python fallback, failure exit propagation, and temporary-file cleanup; no actionable findings."
+        }
+      ],
+      "checks": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh",
+          "result": "passed",
+          "at": "2026-12-04T18:24:06+00:00"
+        }
+      ]
+    }
+  ]
+}

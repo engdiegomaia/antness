@@ -1,0 +1,5618 @@
+{
+  "schema_version": 1,
+  "tasks": [
+    {
+      "schema_version": 1,
+      "id": "FND-01",
+      "phase": "01",
+      "phase_name": "Foundation and Developer Experience",
+      "target_release": "v0.2.0",
+      "title": "Preserve and integrate branding",
+      "priority": "P0",
+      "status": "COMPLETED",
+      "dependencies": [],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "medium",
+      "risk": "R0",
+      "deliverables": [
+        "Preserve and integrate branding"
+      ],
+      "acceptance": [
+        "Use local approved bitmap and text artwork; support Unicode/ASCII, color controls, and machine-output silence."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "Legacy CLI now reads the locally approved Unicode and ASCII source assets; fallbacks, width/encoding/color/banner behavior retained."
+        },
+        {
+          "kind": "validation",
+          "environment": "host",
+          "command": "python3 -m unittest discover -s tests -v",
+          "result": "33 passed; includes source artwork equality and banner behavior."
+        },
+        {
+          "kind": "validation",
+          "environment": "host wheel",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --no-build-isolation; pip install --target /tmp/antness-wheel-check dist/*.whl",
+          "result": "sdist and wheel built; bitmap and both text assets present in installed package."
+        },
+        {
+          "kind": "review",
+          "summary": "Python reviewer found no remaining actionable packaging/runtime findings after adapter-resource packaging fix."
+        }
+      ],
+      "blockers": [],
+      "attempts": 1,
+      "implementation_notes": "Completed with current worktree evidence; artwork itself was not modified.",
+      "related_adrs": [],
+      "files_modified": [
+        "antness.py",
+        "src/antness/cli/app.py",
+        "src/antness/assets/branding",
+        "setup.py",
+        "MANIFEST.in",
+        "pyproject.toml",
+        "tests/test_antness_branding.py",
+        "tests/test_package_layout.py"
+      ],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "python3 -m unittest discover -s tests -v",
+          "result": "33 passed; includes source artwork equality and banner behavior.",
+          "recorded_at": "2026-12-04T16:27:17+00:00"
+        },
+        {
+          "environment": "host wheel",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --no-build-isolation; pip install --target /tmp/antness-wheel-check dist/*.whl",
+          "result": "sdist and wheel built; bitmap and both text assets present in installed package.",
+          "recorded_at": "2026-12-04T16:27:17+00:00"
+        },
+        {
+          "environment": "host",
+          "command": "review",
+          "result": "reviewed",
+          "recorded_at": "2026-12-04T16:27:17+00:00"
+        }
+      ],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00",
+      "status_history": [
+        {
+          "status": "BACKLOG",
+          "at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "status": "READY",
+          "at": "2026-12-04T16:27:48+00:00",
+          "evidence": "Dependencies satisfied."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-04T16:27:48+00:00",
+          "evidence": "Implementation started from the active worktree."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-04T16:27:48+00:00",
+          "evidence": "Legacy CLI now reads the locally approved Unicode and ASCII source assets; fallbacks, width/encoding/color/banner behavior retained."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-04T16:27:48+00:00",
+          "evidence": "Relevant host tests and content checks passed."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-04T16:27:48+00:00",
+          "evidence": "Branding behavior, canonical text source, and package resources were verified; diff reviewed."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-04T16:27:48+00:00",
+          "evidence": "Acceptance criteria met; evidence recorded."
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": "FND-02",
+      "phase": "01",
+      "phase_name": "Foundation and Developer Experience",
+      "target_release": "v0.2.0",
+      "title": "Rewrite README",
+      "priority": "P0",
+      "status": "COMPLETED",
+      "dependencies": [
+        "FND-01"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "medium",
+      "risk": "R0",
+      "deliverables": [
+        "Rewrite README"
+      ],
+      "acceptance": [
+        "Document installation, quick start, tracks, agents, safety, architecture, status, roadmap, contribution, and license."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "Rewrote README with current behavior, installation, quick start, tracks, safety, architecture/status, roadmap, contribution, and license; removed inaccurate badges and updated stale project links."
+        },
+        {
+          "kind": "validation",
+          "environment": "host",
+          "command": "rg -n \"micron-iot/antness|github.com/micron-iot\" .",
+          "result": "no stale repository links found."
+        },
+        {
+          "kind": "review",
+          "summary": "Reviewed README against current CLI behavior and marked planned integrations as planned."
+        }
+      ],
+      "blockers": [],
+      "attempts": 1,
+      "implementation_notes": "Current implementation status is documented; no remote publishing performed.",
+      "related_adrs": [],
+      "files_modified": [
+        "README.md",
+        "antness.py",
+        "src/antness/cli/app.py",
+        "tests/test_antness_branding.py",
+        "docs/getting-started.md",
+        "scripts/init-project.sh",
+        "scripts/update-from-upstream.sh",
+        ".github/workflows/template-bootstrap.yml"
+      ],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "rg -n \"micron-iot/antness|github.com/micron-iot\" .",
+          "result": "no stale repository links found.",
+          "recorded_at": "2026-12-04T16:27:17+00:00"
+        },
+        {
+          "environment": "host",
+          "command": "review",
+          "result": "reviewed",
+          "recorded_at": "2026-12-04T16:27:17+00:00"
+        }
+      ],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00",
+      "status_history": [
+        {
+          "status": "BACKLOG",
+          "at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "status": "READY",
+          "at": "2026-12-04T16:27:48+00:00",
+          "evidence": "Dependencies satisfied."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-04T16:27:48+00:00",
+          "evidence": "Implementation started from the active worktree."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-04T16:27:48+00:00",
+          "evidence": "Rewrote README with current behavior, installation, quick start, tracks, safety, architecture/status, roadmap, contribution, and license; removed inaccurate badges and updated stale project links."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-04T16:27:48+00:00",
+          "evidence": "Relevant host tests and content checks passed."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-04T16:27:48+00:00",
+          "evidence": "README status/claims and all configured repository links were checked against the active checkout."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-04T16:27:48+00:00",
+          "evidence": "Acceptance criteria met; evidence recorded."
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": "FND-03",
+      "phase": "01",
+      "phase_name": "Foundation and Developer Experience",
+      "target_release": "v0.2.0",
+      "title": "Packaging",
+      "priority": "P0",
+      "status": "COMPLETED",
+      "dependencies": [
+        "FND-01"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "medium",
+      "risk": "R0",
+      "deliverables": [
+        "Packaging"
+      ],
+      "acceptance": [
+        "Build/install a distributable package with CLI entry point and packaged resources."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "Built a src-layout SDK wheel and sdist with the antness entry point, dynamic version, approved branding, and packaged MCU/shared-runtime adapters. Locked development tools are declared in the dev group. Integration-specific extras are added with their concrete adapter implementations under the dependency-isolation policy."
+        },
+        {
+          "kind": "validation",
+          "environment": "host",
+          "command": "uv sync --locked --all-groups --offline",
+          "result": "15 locked packages synchronized successfully."
+        },
+        {
+          "kind": "validation",
+          "environment": "host",
+          "command": "uv build --offline --out-dir /tmp/antness-release-check",
+          "result": "Source distribution and wheel built offline with setuptools 68.1.2."
+        },
+        {
+          "kind": "validation",
+          "environment": "host",
+          "command": "Install wheel outside checkout; run antness --version and python -m antness --help; inspect package resources",
+          "result": "Installed CLI worked; branding, MCU build adapter, and shared runtime resources were present."
+        },
+        {
+          "kind": "review",
+          "summary": "Reviewed package metadata, compatibility wrappers, dynamic version source, offline lock behavior, and wheel resource paths. No external publication occurred."
+        }
+      ],
+      "blockers": [],
+      "attempts": 2,
+      "implementation_notes": "Built a src-layout SDK wheel and sdist with the antness entry point, dynamic version, approved branding, and packaged MCU/shared-runtime adapters. Locked development tools are declared in the dev group. Integration-specific extras are added with their concrete adapter implementations under the dependency-isolation policy.",
+      "related_adrs": [
+        "0002-python-compatibility.md",
+        "0003-package-manager.md",
+        "0005-dependency-isolation.md",
+        "0007-branding-resources.md",
+        "0008-legacy-compatibility.md"
+      ],
+      "files_modified": [
+        "pyproject.toml",
+        "uv.lock",
+        "setup.py",
+        "MANIFEST.in",
+        "src/antness",
+        "antness.py"
+      ],
+      "commit_reference": null,
+      "validation_commands": [
+        "uv sync --locked --all-groups --offline",
+        "uv build --offline --out-dir /tmp/antness-release-check",
+        "Install wheel outside checkout; run antness --version and python -m antness --help; inspect package resources"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "uv sync --locked --all-groups --offline",
+          "result": "15 locked packages synchronized successfully.",
+          "recorded_at": "2026-12-04T17:06:29+00:00"
+        },
+        {
+          "environment": "host",
+          "command": "uv build --offline --out-dir /tmp/antness-release-check",
+          "result": "Source distribution and wheel built offline with setuptools 68.1.2.",
+          "recorded_at": "2026-12-04T17:06:29+00:00"
+        },
+        {
+          "environment": "host",
+          "command": "Install wheel outside checkout; run antness --version and python -m antness --help; inspect package resources",
+          "result": "Installed CLI worked; branding, MCU build adapter, and shared runtime resources were present.",
+          "recorded_at": "2026-12-04T17:06:29+00:00"
+        }
+      ],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T17:06:29+00:00",
+      "status_history": [
+        {
+          "status": "BACKLOG",
+          "at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "status": "READY",
+          "at": "2026-12-04T16:27:48+00:00",
+          "evidence": "FND-02 dependency completed."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-04T16:27:48+00:00",
+          "evidence": "Package implementation began."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-04T16:27:48+00:00",
+          "evidence": "Setuptools package, pyproject, uv.lock, CLI entry point, legacy tool resources, branding data, and source wrapper added."
+        },
+        {
+          "status": "READY",
+          "at": "2026-12-04T17:06:29+00:00",
+          "evidence": "Dependencies for this task are satisfied."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-04T17:06:29+00:00",
+          "evidence": "Implementation resumed from the current worktree."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-04T17:06:29+00:00",
+          "evidence": "Built a src-layout SDK wheel and sdist with the antness entry point, dynamic version, approved branding, and packaged MCU/shared-runtime adapters. Locked development tools are declared in the dev group. Integration-specific extras are added with their concrete adapter implementations under the dependency-isolation policy."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-04T17:06:29+00:00",
+          "evidence": "Required local host checks passed; results are recorded."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-04T17:06:29+00:00",
+          "evidence": "Reviewed package metadata, compatibility wrappers, dynamic version source, offline lock behavior, and wheel resource paths. No external publication occurred."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-04T17:06:29+00:00",
+          "evidence": "Task acceptance criteria are satisfied."
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": "FND-04",
+      "phase": "01",
+      "phase_name": "Foundation and Developer Experience",
+      "target_release": "v0.2.0",
+      "title": "Modular source layout",
+      "priority": "P0",
+      "status": "COMPLETED",
+      "dependencies": [
+        "FND-03"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "medium",
+      "risk": "R0",
+      "deliverables": [
+        "Modular source layout"
+      ],
+      "acceptance": [
+        "Introduce src layout and application services while preserving compatibility."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "Added antness.application project and operation services. CLI preserves legacy imports and existing project-inspect JSON keys while delegating project/doctor/init/build/test/report work."
+        },
+        {
+          "kind": "validation",
+          "environment": "host Python 3.12.3",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked coverage run --branch -m pytest -q && UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked coverage report",
+          "result": "95 passed, 18 subtests; 90% total branch coverage."
+        },
+        {
+          "kind": "validation",
+          "environment": "host Python 3.12.3",
+          "command": "python3 -m unittest discover -s tests -q && python3 -m unittest discover -s evals -q",
+          "result": "78 unit tests and 17 offline evaluation tests passed."
+        },
+        {
+          "kind": "validation",
+          "environment": "host",
+          "command": "Ruff, strict mypy, scripts/validate.sh",
+          "result": "All passed. Repository validator reported only existing stale GEMINI.md and Copilot pointer warnings."
+        },
+        {
+          "kind": "validation",
+          "environment": "host isolated install",
+          "command": "uv build --offline; install wheel outside checkout; run CLI and inspect application/branding/MCU/runtime resources",
+          "result": "sdist and wheel built; installed CLI and packaged resources passed. One initial smoke command used the wrong wheel filename and failed to locate it; rerun against the actual artifact passed."
+        },
+        {
+          "kind": "review",
+          "summary": "Reviewed compatibility output, service behavior, process evidence handling, and application/presentation dependency direction. This was not independent review; no hardware access."
+        }
+      ],
+      "blockers": [],
+      "attempts": 1,
+      "implementation_notes": "Added antness.application project and operation services. CLI preserves legacy imports and existing project-inspect JSON keys while delegating project/doctor/init/build/test/report work.",
+      "related_adrs": [],
+      "files_modified": [
+        "src/antness/application/__init__.py",
+        "src/antness/application/projects.py",
+        "src/antness/application/operations.py",
+        "src/antness/cli/app.py",
+        "tests/test_application_services.py",
+        "tests/test_cli_app.py"
+      ],
+      "commit_reference": null,
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked coverage run --branch -m pytest -q && UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked coverage report",
+        "python3 -m unittest discover -s tests -q && python3 -m unittest discover -s evals -q",
+        "Ruff, strict mypy, scripts/validate.sh",
+        "uv build --offline; install wheel outside checkout; run CLI and inspect application/branding/MCU/runtime resources"
+      ],
+      "validation_results": [
+        {
+          "environment": "host Python 3.12.3",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked coverage run --branch -m pytest -q && UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked coverage report",
+          "result": "95 passed, 18 subtests; 90% total branch coverage.",
+          "recorded_at": "2026-12-04T17:15:40+00:00"
+        },
+        {
+          "environment": "host Python 3.12.3",
+          "command": "python3 -m unittest discover -s tests -q && python3 -m unittest discover -s evals -q",
+          "result": "78 unit tests and 17 offline evaluation tests passed.",
+          "recorded_at": "2026-12-04T17:15:40+00:00"
+        },
+        {
+          "environment": "host",
+          "command": "Ruff, strict mypy, scripts/validate.sh",
+          "result": "All passed. Repository validator reported only existing stale GEMINI.md and Copilot pointer warnings.",
+          "recorded_at": "2026-12-04T17:15:40+00:00"
+        },
+        {
+          "environment": "host isolated install",
+          "command": "uv build --offline; install wheel outside checkout; run CLI and inspect application/branding/MCU/runtime resources",
+          "result": "sdist and wheel built; installed CLI and packaged resources passed. One initial smoke command used the wrong wheel filename and failed to locate it; rerun against the actual artifact passed.",
+          "recorded_at": "2026-12-04T17:15:40+00:00"
+        }
+      ],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T17:15:40+00:00",
+      "status_history": [
+        {
+          "status": "BACKLOG",
+          "at": "2026-12-04T16:27:17+00:00"
+        },
+        {
+          "status": "READY",
+          "at": "2026-12-04T17:15:40+00:00",
+          "evidence": "FND-03 dependency is completed."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-04T17:15:40+00:00",
+          "evidence": "Extracted initial project and operation application services."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-04T17:15:40+00:00",
+          "evidence": "Project inspection/validation/init/diagnostics, configured build/test execution, report loading, and CLI delegation are implemented."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-04T17:15:40+00:00",
+          "evidence": "Host validation passed: 95 pytest cases plus 18 subtests, 78 unittest cases, 17 offline evaluations, 90% branch coverage, Ruff, strict mypy, repository validator, sdist/wheel and isolated install."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-04T17:15:40+00:00",
+          "evidence": "Reviewed service contracts, compatibility output, path/operation behavior, evidence redaction, and dependency direction. Review was in-session, not independent. No hardware accessed."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-04T17:15:40+00:00",
+          "evidence": "Task acceptance criteria are satisfied; CLI command surface expansion remains FND-05."
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": "FND-05",
+      "phase": "01",
+      "phase_name": "Foundation and Developer Experience",
+      "target_release": "v0.2.0",
+      "title": "CLI modernization",
+      "priority": "P0",
+      "status": "COMPLETED",
+      "dependencies": [
+        "FND-04"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "medium",
+      "risk": "R0",
+      "deliverables": [
+        "CLI modernization"
+      ],
+      "acceptance": [
+        "Separate parsing, operations, rendering, and exit mapping; implement documented command surface."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "Separated parser construction, rendering/branding, application-service dispatch, and stable exit-code mapping. Added the documented command tree; project validation and workflow list/plan are implemented. Unimplemented commands return status=unavailable and exit 5. argparse remains standard-library for the shared Python 3.9 compatibility entry point; ADR 0010 records the rationale and revisit condition."
+        },
+        {
+          "kind": "validation",
+          "environment": "host Python 3.12.3",
+          "command": "uv run --offline --locked ruff check src tests scripts/install_environment.py && uv run --offline --locked mypy src/antness",
+          "result": "Ruff and strict mypy passed."
+        },
+        {
+          "kind": "validation",
+          "environment": "host Python 3.12.3",
+          "command": "uv run --offline --locked coverage run --branch -m pytest -q && uv run --offline --locked coverage report",
+          "result": "103 passed + 59 subtests; 91% branch coverage."
+        },
+        {
+          "kind": "validation",
+          "environment": "host Python 3.12.3",
+          "command": "python3 -m unittest discover -s tests -q && python3 -m unittest discover -s evals -q",
+          "result": "86 tests and 17 offline evaluations passed."
+        },
+        {
+          "kind": "validation",
+          "environment": "host",
+          "command": "scripts/validate.sh; Python 3.9 syntax parse; sdist/wheel build and isolated CLI/resource check",
+          "result": "Repository validation passed with existing stale adapter-pointer warnings; CLI and services parse under Python 3.9 grammar; installed wheel command/help, structured unavailable result, and package resources passed."
+        },
+        {
+          "kind": "review",
+          "summary": "Reviewed CLI command surface, argument placement, JSON errors, exit-code mapping, unavailable behavior, MCP banner suppression, and app/service imports. Self-review only."
+        }
+      ],
+      "blockers": [],
+      "attempts": 1,
+      "implementation_notes": "Separated parser construction, rendering/branding, application-service dispatch, and stable exit-code mapping. Added the documented command tree; project validation and workflow list/plan are implemented. Unimplemented commands return status=unavailable and exit 5. argparse remains standard-library for the shared Python 3.9 compatibility entry point; ADR 0010 records the rationale and revisit condition.",
+      "related_adrs": [
+        "0010-standard-library-cli.md"
+      ],
+      "files_modified": [
+        "src/antness/cli/app.py",
+        "src/antness/cli/parser.py",
+        "src/antness/cli/rendering.py",
+        "src/antness/cli/exit_codes.py",
+        "tests/test_cli_parser.py",
+        "README.md",
+        "docs/architecture/MODULES.md",
+        "docs/adr/0010-standard-library-cli.md",
+        "pyproject.toml"
+      ],
+      "commit_reference": null,
+      "validation_commands": [
+        "uv run --offline --locked ruff check src tests scripts/install_environment.py && uv run --offline --locked mypy src/antness",
+        "uv run --offline --locked coverage run --branch -m pytest -q && uv run --offline --locked coverage report",
+        "python3 -m unittest discover -s tests -q && python3 -m unittest discover -s evals -q",
+        "scripts/validate.sh; Python 3.9 syntax parse; sdist/wheel build and isolated CLI/resource check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host Python 3.12.3",
+          "command": "uv run --offline --locked ruff check src tests scripts/install_environment.py && uv run --offline --locked mypy src/antness",
+          "result": "Ruff and strict mypy passed.",
+          "recorded_at": "2026-12-04T17:29:58+00:00"
+        },
+        {
+          "environment": "host Python 3.12.3",
+          "command": "uv run --offline --locked coverage run --branch -m pytest -q && uv run --offline --locked coverage report",
+          "result": "103 passed + 59 subtests; 91% branch coverage.",
+          "recorded_at": "2026-12-04T17:29:58+00:00"
+        },
+        {
+          "environment": "host Python 3.12.3",
+          "command": "python3 -m unittest discover -s tests -q && python3 -m unittest discover -s evals -q",
+          "result": "86 tests and 17 offline evaluations passed.",
+          "recorded_at": "2026-12-04T17:29:58+00:00"
+        },
+        {
+          "environment": "host",
+          "command": "scripts/validate.sh; Python 3.9 syntax parse; sdist/wheel build and isolated CLI/resource check",
+          "result": "Repository validation passed with existing stale adapter-pointer warnings; CLI and services parse under Python 3.9 grammar; installed wheel command/help, structured unavailable result, and package resources passed.",
+          "recorded_at": "2026-12-04T17:29:58+00:00"
+        }
+      ],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T17:29:58+00:00",
+      "status_history": [
+        {
+          "status": "BACKLOG",
+          "at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "status": "READY",
+          "at": "2026-12-04T17:16:45+00:00",
+          "evidence": "FND-04 modular application services are completed."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-04T17:16:45+00:00",
+          "evidence": "Started separating parser, rendering, and exit mapping while preserving argparse compatibility."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-04T17:29:58+00:00",
+          "evidence": "CLI parsing, output/branding rendering, stable exit mapping, project validation, workflow list/plan, and explicit unavailable responses implemented."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-04T17:29:58+00:00",
+          "evidence": "Host checks passed: Ruff, strict mypy, pytest 103 cases + 59 subtests at 91% branch coverage, 86 unittest tests, 17 offline evaluations, repository validator, Python 3.9 syntax parse, sdist/wheel, isolated install and CLI checks."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-04T17:29:58+00:00",
+          "evidence": "Reviewed CLI surface and command states, argument placement, structured output, exit semantics, compatibility aliases, and MCP banner suppression. Self-review only; no independent review or hardware validation."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-04T17:29:58+00:00",
+          "evidence": "FND-05 acceptance criteria are satisfied. CLI commands without handlers remain clearly unavailable."
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": "FND-06",
+      "phase": "01",
+      "phase_name": "Foundation and Developer Experience",
+      "target_release": "v0.2.0",
+      "title": "Safe installation",
+      "priority": "P0",
+      "status": "REVIEWED",
+      "dependencies": [
+        "FND-01"
+      ],
+      "scope": {
+        "allowed_modules": [
+          "install.sh",
+          "scripts/install_environment.py",
+          "tests/test_installer.py",
+          "docs/getting-started.md",
+          ".gitignore"
+        ]
+      },
+      "owner_role": "embedded-security-engineer",
+      "estimated_complexity": "large",
+      "risk": "R1",
+      "deliverables": [
+        "Dry-run installation plan with no filesystem changes",
+        "Unmanaged conflict detection and file-level managed ownership manifest",
+        "Atomic file replacement, update backups, and rollback",
+        "Copy and link modes with generated files and existing AGENTS.md preserved"
+      ],
+      "acceptance": [
+        "Dry run creates no target or user configuration files",
+        "Unmanaged conflicts stop the complete plan before writes",
+        "Repeated installation is idempotent and locally edited managed files are preserved",
+        "Managed updates are backed up and failed batches roll back earlier file changes",
+        "Source and destination symlinks cannot escape their approved roots",
+        "Copy mode is portable; link mode is host-dependent and validated on Linux here"
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "integration",
+          "security"
+        ],
+        "environment": "host"
+      },
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "Replaced rm -rf destination installer with Python planning/apply engine and shell wrapper. Added dry-run, conflict detection, file manifest, atomic replacement, backups, rollback, and copy/link modes."
+        },
+        {
+          "kind": "validation",
+          "environment": "Linux host",
+          "command": "python3 -m unittest discover -s tests -p test_installer.py -v",
+          "result": "8 installer tests passed, including source/destination/backup symlink escapes, rollback, dry-run, conflicts, idempotence, edits, and Linux links."
+        },
+        {
+          "kind": "validation",
+          "environment": "Linux host",
+          "command": "./install.sh <temporary-target> --track linux --mode link (twice)",
+          "result": "both installs passed; source files are linked and generated AGENTS.md exists."
+        },
+        {
+          "kind": "validation",
+          "environment": "Linux host",
+          "command": "AI_CONFIG_DIR=<temporary-path> ./install.sh <temporary-target> --track linux --mode copy --user --dry-run",
+          "result": "passed; neither project target nor user configuration path was created."
+        },
+        {
+          "kind": "review",
+          "summary": "Security reviewer confirmed source symlink rejection, backup path containment, and single-writer limitation are addressed; no remaining high-priority findings."
+        },
+        {
+          "kind": "limitation",
+          "summary": "Native Windows and WSL link behavior was not run. Documentation recommends --mode copy on native Windows; this task remains reviewed, not completed against every platform acceptance."
+        }
+      ],
+      "blockers": [
+        {
+          "dependency": "native Windows/WSL environments",
+          "impact": "Their symlink behavior was not validated in this Linux session. Use copy mode on native Windows.",
+          "status": "pending-validation"
+        },
+        {
+          "dependency": "native Windows/WSL validation environments",
+          "impact": "Does not block SDK contract development; Phase 01 and release-readiness remain incomplete until these environments are validated.",
+          "status": "pending-validation"
+        }
+      ],
+      "attempts": 1,
+      "implementation_notes": "Filesystem containment is rechecked at preflight and apply time. Installer assumes no concurrent writer mutates the target directory; this limit is documented. Task remains REVIEWED while Windows/WSL validation is pending.",
+      "related_adrs": [],
+      "files_modified": [
+        "install.sh",
+        "scripts/install_environment.py",
+        "tests/test_installer.py",
+        ".gitignore",
+        "docs/getting-started.md"
+      ],
+      "commit_reference": null,
+      "validation_commands": [
+        "python3 -m py_compile scripts/install_environment.py tests/test_installer.py",
+        "python3 -m unittest discover -s tests -p test_installer.py -v",
+        "python3 -m unittest discover -s tests -v",
+        "python3 -m unittest discover -s evals -v",
+        "./scripts/validate.sh",
+        "Linux link install twice",
+        "Linux multi-root user dry-run",
+        "ast.parse(..., feature_version=(3,9))"
+      ],
+      "validation_results": [
+        {
+          "command": "python3 -m py_compile scripts/install_environment.py tests/test_installer.py",
+          "environment": "host",
+          "result": "passed"
+        },
+        {
+          "command": "python3 -m unittest discover -s tests -p test_installer.py -v",
+          "environment": "host",
+          "result": "passed"
+        },
+        {
+          "command": "python3 -m unittest discover -s tests -v",
+          "environment": "host",
+          "result": "passed"
+        },
+        {
+          "command": "python3 -m unittest discover -s evals -v",
+          "environment": "host",
+          "result": "passed"
+        },
+        {
+          "command": "./scripts/validate.sh",
+          "environment": "host",
+          "result": "passed"
+        },
+        {
+          "command": "Linux link install twice",
+          "environment": "host",
+          "result": "passed"
+        },
+        {
+          "command": "Linux multi-root user dry-run",
+          "environment": "host",
+          "result": "passed"
+        },
+        {
+          "command": "ast.parse(..., feature_version=(3,9))",
+          "environment": "host",
+          "result": "passed"
+        }
+      ],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:40:51+00:00",
+      "status_history": [
+        {
+          "status": "BACKLOG",
+          "at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "status": "READY",
+          "at": "2026-12-04T16:40:51+00:00",
+          "evidence": "Independent of FND-03 packaging extras; FND-01 is complete."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-04T16:40:51+00:00",
+          "evidence": "Installer safety implementation started."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-04T16:40:51+00:00",
+          "evidence": "Safe planner, ownership tracking, and rollback added."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-04T16:40:51+00:00",
+          "evidence": "42 unit tests and 17 offline evaluations pass; installer behavior validated on Linux."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-04T16:40:51+00:00",
+          "evidence": "Security review findings addressed; native Windows/WSL validation remains pending."
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": "FND-07",
+      "phase": "01",
+      "phase_name": "Foundation and Developer Experience",
+      "target_release": "v0.2.0",
+      "title": "Version management",
+      "priority": "P0",
+      "status": "COMPLETED",
+      "dependencies": [
+        "FND-03"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "medium",
+      "risk": "R0",
+      "deliverables": [
+        "Version management"
+      ],
+      "acceptance": [
+        "Establish one authoritative semantic version."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "src/antness/__version__.py remains the sole source value; package metadata and CLI version derive from it."
+        },
+        {
+          "kind": "validation",
+          "environment": "host",
+          "command": "rg -n \"0\\.1\\.0|__version__|VERSION\\s*=\" pyproject.toml src antness.py README.md docs",
+          "result": "The only source version literal is src/antness/__init__.py; metadata uses setuptools dynamic attr and CLI imports the package version."
+        },
+        {
+          "kind": "validation",
+          "environment": "host",
+          "command": "Installed wheel CLI --version",
+          "result": "Printed Antness 0.1.0 from the packaged version source."
+        },
+        {
+          "kind": "review",
+          "summary": "Inspected source and wheel metadata/CLI behavior for duplicated hardcoded version values."
+        }
+      ],
+      "blockers": [],
+      "attempts": 1,
+      "implementation_notes": "src/antness/__init__.py remains the sole source value; package metadata and CLI version derive from it.",
+      "related_adrs": [
+        "0002-python-compatibility.md",
+        "0008-legacy-compatibility.md"
+      ],
+      "files_modified": [
+        "src/antness/__init__.py",
+        "src/antness/cli/app.py",
+        "pyproject.toml",
+        "antness.py",
+        "tests/test_package_layout.py"
+      ],
+      "commit_reference": null,
+      "validation_commands": [
+        "rg -n \"0\\.1\\.0|__version__|VERSION\\s*=\" pyproject.toml src antness.py README.md docs",
+        "Installed wheel CLI --version"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "rg -n \"0\\.1\\.0|__version__|VERSION\\s*=\" pyproject.toml src antness.py README.md docs",
+          "result": "The only source version literal is src/antness/__init__.py; metadata uses setuptools dynamic attr and CLI imports the package version.",
+          "recorded_at": "2026-12-04T17:06:29+00:00"
+        },
+        {
+          "environment": "host",
+          "command": "Installed wheel CLI --version",
+          "result": "Printed Antness 0.1.0 from the packaged version source.",
+          "recorded_at": "2026-12-04T17:06:29+00:00"
+        }
+      ],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T17:06:29+00:00",
+      "status_history": [
+        {
+          "status": "BACKLOG",
+          "at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "status": "READY",
+          "at": "2026-12-04T17:06:29+00:00",
+          "evidence": "FND-03 package foundation is complete."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-04T17:06:29+00:00",
+          "evidence": "Checked version sources and package metadata."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-04T17:06:29+00:00",
+          "evidence": "CLI imports __version__; setuptools reads the same package attribute dynamically."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-04T17:06:29+00:00",
+          "evidence": "Source search and installed-wheel CLI version check passed."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-04T17:06:29+00:00",
+          "evidence": "No duplicated source version literals remain."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-04T17:06:29+00:00",
+          "evidence": "Single version source acceptance criterion is met."
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": "FND-08",
+      "phase": "01",
+      "phase_name": "Foundation and Developer Experience",
+      "target_release": "v0.2.0",
+      "title": "Quality infrastructure",
+      "priority": "P0",
+      "status": "COMPLETED",
+      "dependencies": [
+        "FND-03"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "medium",
+      "risk": "R0",
+      "deliverables": [
+        "Quality infrastructure"
+      ],
+      "acceptance": [
+        "Configure and execute testing, lint, typing, coverage, CI, and offline checks."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "Locked pytest, Ruff, mypy, and coverage in the dev dependency group. CI performs locked sync, offline lint/type/test/coverage/CLI checks, sdist/wheel build, and isolated packaged-resource smoke checks. Full host branch coverage is 90%, above the 80% requirement."
+        },
+        {
+          "kind": "validation",
+          "environment": "host Python 3.12.3",
+          "command": "python3 -m unittest discover -s tests -v",
+          "result": "75 tests passed."
+        },
+        {
+          "kind": "validation",
+          "environment": "host Python 3.12.3",
+          "command": "python3 -m unittest discover -s evals -v",
+          "result": "17 offline evaluations passed."
+        },
+        {
+          "kind": "validation",
+          "environment": "host uv/pytest",
+          "command": "uv run --offline --locked coverage run --branch -m pytest -q && uv run --offline --locked coverage report",
+          "result": "92 passed, 18 subtests; 90% branch coverage, above the 80% configured threshold. Critical runtime modules are at or above 91%."
+        },
+        {
+          "kind": "validation",
+          "environment": "host",
+          "command": "ruff check src tests scripts/install_environment.py; mypy src/antness",
+          "result": "Both commands passed."
+        },
+        {
+          "kind": "validation",
+          "environment": "host wheel",
+          "command": "uv build --offline; install the wheel in /tmp and check CLI and packaged resources",
+          "result": "sdist/wheel built offline; isolated install outside the checkout passed CLI and branding/MCU/runtime resource checks."
+        },
+        {
+          "kind": "limitation",
+          "summary": "GitHub-hosted workflow has not run; its package, test, analysis, coverage, and wheel steps were run locally. No push or remote publication occurred."
+        }
+      ],
+      "blockers": [],
+      "attempts": 2,
+      "implementation_notes": "Locked pytest, Ruff, mypy, and coverage in the dev dependency group. CI performs locked sync, offline lint/type/test/coverage/CLI checks, sdist/wheel build, and isolated packaged-resource smoke checks. Full host branch coverage is 90%, above the 80% requirement.",
+      "related_adrs": [
+        "0003-package-manager.md",
+        "0005-dependency-isolation.md"
+      ],
+      "files_modified": [
+        "pyproject.toml",
+        "uv.lock",
+        ".github/workflows/template-validate.yml",
+        "src/antness/cli/app.py",
+        "scripts/install_environment.py",
+        "tests/test_cli_app.py",
+        "tests/test_runtime_modules.py",
+        "tests/test_package_layout.py",
+        "tests/test_runtime.py",
+        ".gitignore",
+        ".antness-development/quality-gate.json"
+      ],
+      "commit_reference": null,
+      "validation_commands": [
+        "uv sync --locked --all-groups --offline",
+        "python3 -m unittest discover -s tests -v",
+        "python3 -m unittest discover -s evals -v",
+        "uv run --offline --locked ruff check src tests scripts/install_environment.py",
+        "uv run --offline --locked mypy src/antness",
+        "uv run --offline --locked coverage run --branch -m pytest -q; uv run --offline --locked coverage report",
+        "uv build --offline; isolated wheel install and CLI/resource checks",
+        "./scripts/validate.sh",
+        "YAML parse of .github/workflows/template-validate.yml",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "unittest tests / evals",
+          "result": "75 unit tests and 17 offline evaluations passed.",
+          "recorded_at": "2026-12-04T17:06:29+00:00"
+        },
+        {
+          "environment": "host",
+          "command": "ruff / mypy",
+          "result": "Ruff passed for src, tests, and installer; mypy strict passed for src/antness.",
+          "recorded_at": "2026-12-04T17:06:29+00:00"
+        },
+        {
+          "environment": "host",
+          "command": "pytest with branch coverage",
+          "result": "92 passed, 18 subtests; 90% total branch coverage against an 80% threshold.",
+          "recorded_at": "2026-12-04T17:06:29+00:00"
+        },
+        {
+          "environment": "host wheel",
+          "command": "offline build and isolated wheel smoke",
+          "result": "sdist/wheel built offline; installed CLI and resource checks passed outside checkout.",
+          "recorded_at": "2026-12-04T17:06:29+00:00"
+        }
+      ],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T17:06:29+00:00",
+      "status_history": [
+        {
+          "status": "BACKLOG",
+          "at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "status": "READY",
+          "at": "2026-12-04T16:50:06+00:00",
+          "evidence": "FND-03 package foundation had an installable CLI, lockfile, and resource-bearing wheel."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-04T16:50:06+00:00",
+          "evidence": "Started the Phase 01 quality-infrastructure slice."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-04T16:50:06+00:00",
+          "evidence": "Pinned package build backend and added the package/offline CLI CI job; gate step is reviewed."
+        },
+        {
+          "status": "BLOCKED",
+          "at": "2026-12-04T16:50:06+00:00",
+          "evidence": "Remaining lint/type/coverage tools cannot be locked or run without PyPI access; implementation remains partial."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-04T17:06:29+00:00",
+          "evidence": "Network dependency access was restored; locked tooling resolution and implementation resumed."
+        },
+        {
+          "status": "READY",
+          "at": "2026-12-04T17:06:29+00:00",
+          "evidence": "Package foundation and development tool environment are available."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-04T17:06:29+00:00",
+          "evidence": "Implemented the remaining static analysis and coverage slice."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-04T17:06:29+00:00",
+          "evidence": "Added locked tools, tests, configuration, and CI checks."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-04T17:06:29+00:00",
+          "evidence": "Lint, typing, 80% coverage threshold, test suites, offline package, and wheel checks passed."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-04T17:06:29+00:00",
+          "evidence": "Reviewed diff, compatibility boundaries, package isolation, and non-hardware test behavior."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-04T17:06:29+00:00",
+          "evidence": "All task acceptance criteria are met; hosted CI execution remains an explicit validation limitation."
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": "FND-09",
+      "phase": "01",
+      "phase_name": "Foundation and Developer Experience",
+      "target_release": "v0.2.0",
+      "title": "ADRs",
+      "priority": "P0",
+      "status": "COMPLETED",
+      "dependencies": [
+        "FND-01"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "medium",
+      "risk": "R0",
+      "deliverables": [
+        "ADRs"
+      ],
+      "acceptance": [
+        "Record foundation architecture and compatibility decisions."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "Eight accepted ADRs cover the complete Phase 01 foundation decision set."
+        },
+        {
+          "kind": "validation",
+          "environment": "host",
+          "command": "Check expected ADR paths and Accepted status; git diff --check",
+          "result": "All eight ADRs exist, are marked Accepted, and diff check passed."
+        },
+        {
+          "kind": "review",
+          "summary": "Reviewed against package metadata, source layout, configuration layers, legacy migration, and approved branding preservation."
+        }
+      ],
+      "blockers": [],
+      "attempts": 1,
+      "implementation_notes": "Eight accepted foundation ADRs cover architecture, compatibility, package management, contracts, dependency isolation, configuration, branding, and legacy migration.",
+      "related_adrs": [
+        "0001-modular-monolith.md",
+        "0002-python-compatibility.md",
+        "0003-package-manager.md",
+        "0004-public-contracts.md",
+        "0005-dependency-isolation.md",
+        "0006-configuration-layers.md",
+        "0007-branding-resources.md",
+        "0008-legacy-compatibility.md"
+      ],
+      "files_modified": [
+        "docs/adr/0001-modular-monolith.md",
+        "docs/adr/0002-python-compatibility.md",
+        "docs/adr/0003-package-manager.md",
+        "docs/adr/0004-public-contracts.md",
+        "docs/adr/0005-dependency-isolation.md",
+        "docs/adr/0006-configuration-layers.md",
+        "docs/adr/0007-branding-resources.md",
+        "docs/adr/0008-legacy-compatibility.md"
+      ],
+      "commit_reference": null,
+      "validation_commands": [
+        "Check all eight expected ADR files and accepted status",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "ADR inventory/status check and git diff --check",
+          "result": "8 accepted ADRs verified; no whitespace errors.",
+          "recorded_at": "2026-12-04T16:50:06+00:00"
+        },
+        {
+          "environment": "host",
+          "command": "Review",
+          "result": "Reviewed for consistency with the implemented foundation.",
+          "recorded_at": "2026-12-04T16:50:06+00:00"
+        }
+      ],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:50:06+00:00",
+      "status_history": [
+        {
+          "status": "BACKLOG",
+          "at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "status": "READY",
+          "at": "2026-12-04T16:50:06+00:00",
+          "evidence": "FND-01 branding foundations are completed."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-04T16:50:06+00:00",
+          "evidence": "Recorded and reconciled the Phase 01 decision set."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-04T16:50:06+00:00",
+          "evidence": "Eight accepted ADR files are present."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-04T16:50:06+00:00",
+          "evidence": "All ADR files/statuses were checked and git diff --check passed."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-04T16:50:06+00:00",
+          "evidence": "ADR content reviewed against current package and compatibility design."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-04T16:50:06+00:00",
+          "evidence": "All task acceptance criteria are met and evidence is recorded."
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": "FND-10",
+      "phase": "01",
+      "phase_name": "Foundation and Developer Experience",
+      "target_release": "v0.2.0",
+      "title": "Legacy compatibility",
+      "priority": "P0",
+      "status": "COMPLETED",
+      "dependencies": [
+        "FND-04",
+        "FND-05"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "medium",
+      "risk": "R0",
+      "deliverables": [
+        "Legacy compatibility"
+      ],
+      "acceptance": [
+        "Keep python3 antness.py as a delegating compatibility entry point."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [
+        {
+          "kind": "validation",
+          "environment": "host Python 3.12.3",
+          "command": "uv run --offline --locked pytest -q tests/test_package_layout.py",
+          "result": "6 passed, 4 subtests."
+        },
+        {
+          "kind": "validation",
+          "environment": "host Python 3.12.3",
+          "command": "python3 -m unittest discover -s tests -q; python3 -m unittest discover -s evals -q",
+          "result": "89 tests and 17 offline evaluations passed."
+        },
+        {
+          "kind": "validation",
+          "environment": "host Python 3.12.3",
+          "command": "uv run --offline --locked ruff check src tests scripts/install_environment.py; uv run --offline --locked mypy src/antness; coverage run --branch -m pytest -q",
+          "result": "Ruff/mypy passed; 106 passed, 61 subtests; branch coverage 91%."
+        },
+        {
+          "kind": "validation",
+          "environment": "host",
+          "command": "./scripts/validate.sh; feature_version=(3,9) AST parse of compatibility entrypoint and CLI/application modules",
+          "result": "Repository validator passed with stale adapter-pointer warnings; Python 3.9 grammar parse passed, runtime not tested."
+        },
+        {
+          "kind": "review",
+          "summary": "Reviewed delegation path and identity/parity tests. No hardware or external integration used."
+        }
+      ],
+      "blockers": [],
+      "attempts": 1,
+      "implementation_notes": "Verified that antness.py bootstraps src/antness and delegates to the package CLI. Added subprocess parity checks for --version, --help, project-inspect JSON and an import-identity test. Runtime on Python 3.9 remains unverified because it is not installed.",
+      "related_adrs": [],
+      "files_modified": [
+        "tests/test_package_layout.py"
+      ],
+      "commit_reference": null,
+      "validation_commands": [
+        "uv run --offline --locked pytest -q tests/test_package_layout.py",
+        "python3 -m unittest discover -s tests -q; python3 -m unittest discover -s evals -q",
+        "uv run --offline --locked ruff check src tests scripts/install_environment.py; uv run --offline --locked mypy src/antness; coverage run --branch -m pytest -q",
+        "./scripts/validate.sh; feature_version=(3,9) AST parse of compatibility entrypoint and CLI/application modules"
+      ],
+      "validation_results": [
+        {
+          "environment": "host Python 3.12.3",
+          "command": "uv run --offline --locked pytest -q tests/test_package_layout.py",
+          "result": "6 passed, 4 subtests.",
+          "recorded_at": "2026-12-04T17:33:59+00:00"
+        },
+        {
+          "environment": "host Python 3.12.3",
+          "command": "python3 -m unittest discover -s tests -q; python3 -m unittest discover -s evals -q",
+          "result": "89 tests and 17 offline evaluations passed.",
+          "recorded_at": "2026-12-04T17:33:59+00:00"
+        },
+        {
+          "environment": "host Python 3.12.3",
+          "command": "uv run --offline --locked ruff check src tests scripts/install_environment.py; uv run --offline --locked mypy src/antness; coverage run --branch -m pytest -q",
+          "result": "Ruff/mypy passed; 106 passed, 61 subtests; branch coverage 91%.",
+          "recorded_at": "2026-12-04T17:33:59+00:00"
+        },
+        {
+          "environment": "host",
+          "command": "./scripts/validate.sh; feature_version=(3,9) AST parse of compatibility entrypoint and CLI/application modules",
+          "result": "Repository validator passed with stale adapter-pointer warnings; Python 3.9 grammar parse passed, runtime not tested.",
+          "recorded_at": "2026-12-04T17:33:59+00:00"
+        }
+      ],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T17:33:59+00:00",
+      "status_history": [
+        {
+          "status": "BACKLOG",
+          "at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "status": "READY",
+          "at": "2026-12-04T17:33:59+00:00",
+          "evidence": "FND-04 and FND-05 are complete."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-04T17:33:59+00:00",
+          "evidence": "Focused compatibility tests added for the root script, module entrypoint, package version, JSON output, and shared main function."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-04T17:33:59+00:00",
+          "evidence": "The existing compatibility entrypoint is confirmed to delegate to src/antness.cli.app.main; regression tests compare both paths."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-04T17:33:59+00:00",
+          "evidence": "Ruff, package-layout tests (6 tests + 4 subtests), full 89-test unittest suite, 17 offline evaluations, 106 pytest cases + 61 subtests at 91% branch coverage, repository validator, and Python 3.9 grammar parse passed on host Python 3.12.3."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-04T17:33:59+00:00",
+          "evidence": "Reviewed path bootstrap and single implementation import. Python 3.9 runtime is not installed, so only grammar-level compatibility is claimed."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-04T17:33:59+00:00",
+          "evidence": "FND-10 acceptance criteria are satisfied: the legacy command and module entrypoint use the same CLI implementation and public output."
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": "CORE-01",
+      "phase": "02",
+      "phase_name": "Core Runtime and Policy Engine",
+      "target_release": "v0.3.0",
+      "title": "Operation contracts",
+      "priority": "P0",
+      "status": "COMPLETED",
+      "dependencies": [
+        "FND-01",
+        "FND-02",
+        "FND-03",
+        "FND-04",
+        "FND-05",
+        "FND-07",
+        "FND-08",
+        "FND-09",
+        "FND-10"
+      ],
+      "scope": {
+        "allowed_modules": [
+          "src/antness/core",
+          "schemas/contracts",
+          "src/antness/schemas",
+          "scripts/generate_contract_schemas.py",
+          "tests/test_contract_models.py",
+          "tests/test_package_layout.py"
+        ]
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Versioned OperationRequest, OperationResult, OperationEvent, OperationError, ExecutionContext, TargetIdentity, Artifact, ApprovalRequest, ApprovalDecision, Capability, and ValidationEvidence models.",
+        "JSON Schema draft 2020-12 files in schemas/contracts and packaged resources under src/antness/schemas.",
+        "Schema generation command and contract/package tests."
+      ],
+      "acceptance": [
+        "Requests and results validate before execution and reject unknown fields, malformed values, and unsupported schema versions.",
+        "All 11 public contract models have generated schemas conforming to draft 2020-12 and schema_version 1.0.",
+        "Generated schemas are available as package resources and match the checked-in public schemas.",
+        "Contract tests cover round trips, bounds, invariants, target/artifact identity, approvals, events, context, capability, and evidence."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 1,
+      "implementation_notes": "Installer behavior is independent of operation contract definitions. FND-06 platform validation remains a Phase 01 and release-readiness requirement; ADR 0011 allows this host-only contract task to proceed.",
+      "related_adrs": [
+        "0004-public-contracts.md",
+        "0005-dependency-isolation.md",
+        "0011-core-contracts-independent-of-installer-platform-validation.md"
+      ],
+      "files_modified": [
+        "pyproject.toml",
+        "uv.lock",
+        "MANIFEST.in",
+        "src/antness/core/models.py",
+        "src/antness/core/__init__.py",
+        "src/antness/schemas/",
+        "schemas/contracts/",
+        "scripts/generate_contract_schemas.py",
+        "tests/test_contract_models.py",
+        "tests/test_package_layout.py",
+        "docs/adr/0004-public-contracts.md",
+        "docs/adr/0005-dependency-isolation.md",
+        "docs/architecture/DEPENDENCY_RULES.md",
+        "docs/research/TECHNOLOGY_ASSESSMENT.md",
+        ".antness-development/core01-gate.json"
+      ],
+      "commit_reference": null,
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q --cov=antness --cov-branch --cov-report=term-missing --cov-fail-under=80",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s tests -v",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s evals -v",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked ruff check src tests scripts/install_environment.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked mypy src/antness",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python scripts/generate_contract_schemas.py --check",
+        "PATH=/home/diego-maia/workspace/repo/antness/.venv/bin:$PATH UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --out-dir /tmp/antness-core01-dist"
+      ],
+      "validation_results": [
+        {
+          "command": "pytest coverage suite",
+          "result": "passed",
+          "summary": "114 passed, 61 subtests passed, 91.70% branch coverage."
+        },
+        {
+          "command": "unittest suite",
+          "result": "passed",
+          "summary": "90 tests passed."
+        },
+        {
+          "command": "offline evaluations",
+          "result": "passed",
+          "summary": "17 evaluations passed."
+        },
+        {
+          "command": "Ruff SDK scope",
+          "result": "passed",
+          "summary": "All checks passed for src, tests, and schema generator. Repository-wide Ruff finds legacy findings outside the CI SDK scope."
+        },
+        {
+          "command": "strict mypy",
+          "result": "passed",
+          "summary": "No issues in 14 source files."
+        },
+        {
+          "command": "schema generator consistency",
+          "result": "passed",
+          "summary": "All checked-in schema files match model generation."
+        },
+        {
+          "command": "scripts/validate.sh",
+          "result": "passed",
+          "summary": "Project validation passes with the existing stale GEMINI/Copilot pointer warnings."
+        },
+        {
+          "command": "package distributions",
+          "result": "passed",
+          "summary": "Wheel and source distribution built; isolated wheel CLI, package schema resource, and contract round-trip smoke passed. Cached Pydantic dependency was shared via PYTHONPATH because offline uv cache held no pydantic-core wheel."
+        }
+      ],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T17:48:16+00:00",
+      "status_history": [
+        {
+          "status": "BACKLOG",
+          "at": "2026-12-04T00:00:00Z"
+        },
+        {
+          "status": "READY",
+          "at": "2026-12-04T17:34:53+00:00",
+          "evidence": "All true software prerequisites are complete; ADR 0011 separates installer OS validation."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-04T17:34:53+00:00",
+          "evidence": "Started versioned Pydantic contract models, schema generation, and contract tests."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-04T17:48:16+00:00",
+          "evidence": "Implemented 11 strict immutable versioned contract models, generated 11 draft 2020-12 schemas for repository and package resources, and added model/schema/package tests."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-04T17:48:16+00:00",
+          "evidence": "Host validation passed: pytest 114 tests plus 61 subtests at 91.70% branch coverage; unittest 90; offline evaluations 17; Ruff SDK scope; strict mypy; schema generation check; scripts/validate.sh; wheel and source distribution builds; installed wheel smoke check outside checkout."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-04T17:48:16+00:00",
+          "evidence": "Reviewed public model exports, schema parity, validation invariants, immutability, package inclusion, and absence of side-effecting operations. This is an orchestrator review, not an independent review."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-04T17:48:16+00:00",
+          "evidence": "CORE-01 acceptance criteria are met for host validation. Native Windows/WSL installer verification and Phase 01 release readiness remain pending under FND-06."
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": "CORE-02",
+      "phase": "02",
+      "phase_name": "Core Runtime and Policy Engine",
+      "target_release": "v0.3.0",
+      "title": "Process executor",
+      "priority": "P0",
+      "status": "COMPLETED",
+      "dependencies": [
+        "CORE-01"
+      ],
+      "scope": {
+        "allowed_modules": [
+          "src/antness/runtime",
+          "src/antness/application/operations.py",
+          "src/antness/application/projects.py",
+          "src/antness/cli/app.py",
+          "tests/test_process_executor.py",
+          "tests/test_cli_app.py",
+          "docs/architecture/PROCESS_EXECUTION.md",
+          "docs/architecture/DEPENDENCY_RULES.md"
+        ]
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Typed host process request/result API with explicit argv and working directory.",
+        "Bounded stdout/stderr capture and secret-redacted output callbacks.",
+        "Timeout/cancellation statuses and structured launch-error mapping.",
+        "Configured application operations and MCU build adapter launch routed through the shared SDK executor."
+      ],
+      "acceptance": [
+        "No SDK application path executes a configured command with shell=True or bypasses the executor.",
+        "Executable argv, cwd, environment policy, timeout, and output bounds are validated before launch.",
+        "Stdout and stderr remain bounded; persisted output and callbacks redact recognized secret assignments.",
+        "Timeout, cancellation, launch failure, and nonzero exit are distinguished and preserve known exit status.",
+        "An operation with timeout or cancellation is not retried automatically and is marked as having potentially uncertain side effects."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "Shared bounded ProcessExecutor and SDK build/test/workflow routing with structured results, no retries, output redaction, and controlled command execution."
+        },
+        {
+          "kind": "validation",
+          "environment": "host/Linux",
+          "summary": "Full pytest, unittest, evaluation, Ruff, mypy, schema consistency, package build, and isolated wheel smoke passed."
+        },
+        {
+          "kind": "review",
+          "summary": "Independent code review approved after two medium findings were fixed; abnormal exits are uncertain and short credential values are redacted as standalone tokens."
+        }
+      ],
+      "blockers": [],
+      "attempts": 1,
+      "implementation_notes": "Legacy shared/runtime subprocess helper remains isolated for Python 3.9 MCU tools. CORE-03 owns process-tree termination and host-specific lifecycle semantics.",
+      "related_adrs": [],
+      "files_modified": [
+        "src/antness/runtime/process.py",
+        "src/antness/runtime/__init__.py",
+        "src/antness/application/operations.py",
+        "src/antness/cli/app.py",
+        "tests/test_process_executor.py",
+        "tests/test_cli_app.py",
+        "docs/architecture/PROCESS_EXECUTION.md",
+        "docs/architecture/DEPENDENCY_RULES.md"
+      ],
+      "commit_reference": null,
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q --cov=antness --cov-branch --cov-report=term-missing --cov-fail-under=80",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s tests -v",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s evals -v",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked ruff check src tests scripts/install_environment.py scripts/generate_contract_schemas.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked mypy src/antness",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python scripts/generate_contract_schemas.py --check",
+        "isolated venv installed wheel --version/--help, packaged schema load, contract round-trip, and ProcessExecutor smoke"
+      ],
+      "validation_results": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q --cov=antness --cov-branch --cov-report=term-missing --cov-fail-under=80",
+          "environment": "host/Linux Python 3.12.3",
+          "result": "passed: 145 tests, 61 subtests, 87.79% coverage"
+        },
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s tests -v",
+          "environment": "host/Linux Python 3.12.3",
+          "result": "passed: 96 tests"
+        },
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s evals -v",
+          "environment": "host/Linux Python 3.12.3, offline",
+          "result": "passed: 17 evaluation tests"
+        },
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked ruff check src tests scripts/install_environment.py scripts/generate_contract_schemas.py",
+          "environment": "host/Linux Python 3.12.3, offline",
+          "result": "passed"
+        },
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked mypy src/antness",
+          "environment": "host/Linux Python 3.12.3, offline",
+          "result": "passed: 16 source files"
+        },
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python scripts/generate_contract_schemas.py --check",
+          "environment": "host/Linux Python 3.12.3, offline",
+          "result": "passed"
+        },
+        {
+          "command": "isolated venv installed wheel --version/--help, packaged schema load, contract round-trip, and ProcessExecutor smoke",
+          "environment": "isolated Linux venv with locked cached dependency packages",
+          "result": "passed: imports resolved from the installed wheel; packaged schema and process execution worked; CLI --version and --help worked"
+        }
+      ],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T18:17:47+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-04T17:51:44+00:00",
+          "evidence": "CORE-01 is complete with passing contract tests; the existing project and legacy process paths were inspected. No required hardware or OS-specific state is needed to implement the host executor."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-04T18:10:23+00:00",
+          "evidence": "Started the bounded synchronous host executor, application migration, structured outcomes, safe output dispatch, and process/configuration tests."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-04T18:17:47+00:00",
+          "evidence": "All CORE-02 acceptance criteria implemented and verified; 145 pytest tests/61 subtests, 96 unittest tests, 17 evaluations, SDK Ruff, strict mypy, generated schemas, isolated installed-wheel smoke passed, and independent review approved."
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": "CORE-03",
+      "phase": "02",
+      "phase_name": "Core Runtime and Policy Engine",
+      "target_release": "v0.3.0",
+      "title": "Process lifecycle handling",
+      "priority": "P0",
+      "status": "COMPLETED",
+      "dependencies": [
+        "CORE-02"
+      ],
+      "scope": {
+        "allowed_modules": [
+          "src/antness/runtime/process.py",
+          "tests/test_process_executor.py",
+          "docs/architecture/PROCESS_EXECUTION.md"
+        ]
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Track process-tree termination separately from direct-process termination.",
+        "POSIX timeout/cancellation cleanup checks and escalates termination for the complete process group.",
+        "A bounded host lifecycle result that preserves direct exit status and reports unconfirmed descendants honestly."
+      ],
+      "acceptance": [
+        "A timeout/cancellation attempts cleanup of the full process group on supported POSIX hosts and does not report tree termination when descendants remain.",
+        "Direct process and process-tree termination evidence are distinct; uncertain cleanup stays explicitly uncertain.",
+        "Normal child exit codes remain preserved and abnormal exits do not imply reconciled side effects.",
+        "No automatic retry is introduced; lifecycle waits and cleanup are bounded."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [
+        {
+          "kind": "review",
+          "summary": "Independent review approved process-group cleanup; Windows documentation clarified to bounded direct-process termination attempt with reported confirmation."
+        }
+      ],
+      "blockers": [],
+      "attempts": 1,
+      "implementation_notes": "Windows currently guarantees direct-process termination only. This task will improve POSIX process-group cleanup and add a process-tree result field; native Windows validation remains a separate platform limitation.",
+      "related_adrs": [],
+      "files_modified": [
+        "src/antness/runtime/process.py",
+        "tests/test_process_executor.py",
+        "docs/architecture/PROCESS_EXECUTION.md"
+      ],
+      "commit_reference": null,
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q --cov=antness --cov-branch --cov-report=term-missing --cov-fail-under=80",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked ruff check src tests scripts/install_environment.py scripts/generate_contract_schemas.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked mypy src/antness",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s tests -v",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s evals -v"
+      ],
+      "validation_results": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q --cov=antness --cov-branch --cov-report=term-missing --cov-fail-under=80",
+          "environment": "host/Linux Python 3.12.3",
+          "result": "passed: 146 tests, 61 subtests, 86.80% coverage"
+        },
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked ruff check src tests scripts/install_environment.py scripts/generate_contract_schemas.py",
+          "environment": "host/Linux, offline",
+          "result": "passed"
+        },
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked mypy src/antness",
+          "environment": "host/Linux, offline",
+          "result": "passed: 16 source files"
+        },
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s tests -v",
+          "environment": "host/Linux, offline",
+          "result": "passed: 96 tests"
+        },
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s evals -v",
+          "environment": "host/Linux, offline",
+          "result": "passed: 17 evaluations"
+        }
+      ],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T18:23:55+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-04T18:17:47+00:00",
+          "evidence": "CORE-02 completed and independently reviewed. POSIX already starts a new session; lifecycle currently confirms only the direct process and may leave descendants after the parent exits."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-04T18:17:47+00:00",
+          "evidence": "Implement process-tree termination evidence and ensure timeout/cancellation escalates against the group even if the direct child exits first."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-04T18:23:55+00:00",
+          "evidence": "Separate direct-process/process-group result fields; bounded POSIX SIGTERM/SIGKILL escalation and group absence checks."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-04T18:23:55+00:00",
+          "evidence": "Full SDK pytest, unittest, evaluation, Ruff, and strict mypy checks passed on Linux host."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-04T18:23:55+00:00",
+          "evidence": "Independent process lifecycle review approved after Windows wording correction."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-04T18:23:55+00:00",
+          "evidence": "CORE-03 acceptance and reviewed gate satisfied. Native Windows remains unvalidated."
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": "CORE-04",
+      "phase": "02",
+      "phase_name": "Core Runtime and Policy Engine",
+      "target_release": "v0.3.0",
+      "title": "Event bus",
+      "priority": "P0",
+      "status": "COMPLETED",
+      "dependencies": [
+        "CORE-03"
+      ],
+      "scope": {
+        "allowed_modules": [
+          "src/antness/runtime/events.py",
+          "src/antness/runtime/__init__.py",
+          "tests/test_event_bus.py",
+          "docs/architecture/EVENT_BUS.md"
+        ]
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Local bounded event bus using the versioned OperationEvent contract.",
+        "Per-subscriber bounded queues with nonblocking publish and explicit drop results.",
+        "Strict per-operation sequencing and correlation identity validation."
+      ],
+      "acceptance": [
+        "A publisher never waits on subscriber consumption; full queues drop new delivery and report the subscriber drop.",
+        "Each subscriber observes accepted events in FIFO order and event sequence/correlation is validated per operation.",
+        "Event payload and subscriber/tracked-operation counts are bounded.",
+        "Subscription closure is observable and all delivered events use the public OperationEvent model."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "Bounded same-loop asyncio event bus with FIFO subscriber queues, nonblocking overflow reports, sequence/correlation enforcement, event-size and aggregate-buffer bounds, and observable closure."
+        },
+        {
+          "kind": "review",
+          "summary": "Independent review findings on loop confinement, serialized allocation, queue capacity accounting, and duplicate test definition were resolved; final review approved."
+        }
+      ],
+      "blockers": [],
+      "attempts": 1,
+      "implementation_notes": "The bus is ephemeral and same-loop only; it does not persist/replay events. It rejects new operation streams at its configured lifetime cap. POSIX process-group lifecycle from CORE-03 remains the validated host implementation; Windows validation is pending.",
+      "related_adrs": [],
+      "files_modified": [
+        "src/antness/runtime/events.py",
+        "src/antness/runtime/__init__.py",
+        "tests/test_event_bus.py",
+        "docs/architecture/EVENT_BUS.md"
+      ],
+      "commit_reference": null,
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q --cov=antness --cov-branch --cov-report=term-missing --cov-fail-under=80",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q --cov=antness.runtime.events --cov-branch --cov-report=term-missing tests/test_event_bus.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s tests -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s evals -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked ruff check src tests scripts/install_environment.py scripts/generate_contract_schemas.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked mypy src/antness",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python scripts/generate_contract_schemas.py --check",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --out-dir /tmp/antness-core04-dist",
+        "isolated installed-wheel event-bus/schema/CLI smoke"
+      ],
+      "validation_results": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q --cov=antness --cov-branch --cov-report=term-missing --cov-fail-under=80",
+          "environment": "host/Linux CPython 3.12.3",
+          "result": "passed: 167 tests, 61 subtests, 87.98% total branch coverage; EventBus module 92.84% branch coverage"
+        },
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q --cov=antness.runtime.events --cov-branch --cov-report=term-missing tests/test_event_bus.py",
+          "environment": "host/Linux CPython 3.12.3",
+          "result": "passed: 21 EventBus tests; 92.84% branch coverage"
+        },
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s tests -q",
+          "environment": "host/Linux locked SDK environment",
+          "result": "passed: 96 tests"
+        },
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s evals -q",
+          "environment": "host/Linux locked SDK environment, offline",
+          "result": "passed: 17 evaluations"
+        },
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked ruff check src tests scripts/install_environment.py scripts/generate_contract_schemas.py",
+          "environment": "host/Linux, offline",
+          "result": "passed"
+        },
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked mypy src/antness",
+          "environment": "host/Linux, offline",
+          "result": "passed: 17 SDK source files"
+        },
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python scripts/generate_contract_schemas.py --check",
+          "environment": "host/Linux, offline",
+          "result": "passed"
+        },
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh",
+          "environment": "host/Linux, offline",
+          "result": "passed; stale Gemini and Copilot pointer warnings only"
+        },
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --out-dir /tmp/antness-core04-dist",
+          "environment": "host/Linux, offline",
+          "result": "sdist and wheel built successfully"
+        },
+        {
+          "command": "isolated installed-wheel event-bus/schema/CLI smoke",
+          "environment": "isolated Linux venv with locked dependency packages supplied separately",
+          "result": "installed wheel import path, packaged OperationEvent schema, EventBus publish/consume, and CLI --version passed"
+        }
+      ],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T18:44:47+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-04T18:25:44+00:00",
+          "evidence": "CORE-03 complete. Existing OperationEvent contract supplies event type, operation ID, sequence, timestamp, correlation ID, and payload."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-04T18:25:44+00:00",
+          "evidence": "Implement bounded same-event-loop queue fan-out, explicit overflow reporting, and per-operation sequence/correlation checks."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-04T18:44:47+00:00",
+          "evidence": "Bounded asyncio EventBus, contract-backed sequencing and correlation, size limits, aggregate reservations, drop accounting, and shutdown behavior implemented."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-04T18:44:47+00:00",
+          "evidence": "Full pytest/coverage, unit, evaluation, static analysis, schema, repository validator, package build, and installed-wheel smoke checks passed."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-04T18:44:47+00:00",
+          "evidence": "Independent reviewer approved after identified concurrency, memory-bound, reservation-accounting, and test-definition findings were fixed."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-04T18:44:47+00:00",
+          "evidence": "All CORE-04 task acceptance criteria met on host Linux; no simulator or hardware validation required."
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": "CORE-05",
+      "phase": "02",
+      "phase_name": "Core Runtime and Policy Engine",
+      "target_release": "v0.3.0",
+      "title": "Configuration",
+      "priority": "P0",
+      "status": "COMPLETED",
+      "dependencies": [
+        "CORE-04"
+      ],
+      "scope": {
+        "allowed_modules": [
+          "src/antness/config",
+          "src/antness/application/projects.py",
+          "src/antness/cli/app.py",
+          "tests/test_config_models.py",
+          "tests/test_config_loader.py",
+          "tests/test_config_resolver.py",
+          "tests/test_application_services.py",
+          "tests/test_cli_app.py",
+          "docs/architecture/CONFIGURATION.md"
+        ]
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Typed versioned models for project.json, local.json, and state.json.",
+        "Layer resolver preserving CLI > project > local > state > PATH > default precedence where field ownership permits.",
+        "Resolved values with source provenance and deterministic validation errors.",
+        "Explicit schema migration interface and safe rejection of unknown future schemas."
+      ],
+      "acceptance": [
+        "Project hardware/build facts cannot be silently overridden by local/state layers.",
+        "Resolver returns value and provenance for each resolved field using documented precedence.",
+        "Malformed, wrong-owner, and unsupported schema values fail deterministically before operations execute.",
+        "Schema migrations are explicit, versioned, idempotent, and never rewrite config during read/inspection."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "CORE-05 configuration contracts, migrations, bounded loader, resolver provenance, and project/CLI integration implemented."
+        },
+        {
+          "kind": "review",
+          "summary": "Independent review findings on strict JSON parsing, structured migration errors, and symlink-safe initialization were fixed and re-reviewed; final review approved."
+        }
+      ],
+      "blockers": [],
+      "attempts": 1,
+      "implementation_notes": "Typed versioned configuration layers, ownership checks, explicit in-memory migrations, bounded non-writing loading, source-provenance resolution, and CLI integration are complete. Project inspect/validate and configured build/test/workflow paths share the loader. Initialization fails closed on platforms without safe descriptor-relative creation; native Windows init --apply remains unavailable pending a safe platform-specific writer.",
+      "related_adrs": [],
+      "files_modified": [
+        "src/antness/config/__init__.py",
+        "src/antness/config/models.py",
+        "src/antness/config/migrations.py",
+        "src/antness/config/loader.py",
+        "src/antness/config/resolver.py",
+        "src/antness/application/projects.py",
+        "src/antness/cli/app.py",
+        "tests/test_config_models.py",
+        "tests/test_config_loader.py",
+        "tests/test_config_resolver.py",
+        "tests/test_application_services.py",
+        "tests/test_cli_app.py",
+        "docs/architecture/CONFIGURATION.md"
+      ],
+      "commit_reference": null,
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q --cov=antness --cov-branch --cov-report=term-missing --cov-fail-under=80",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s tests -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s evals -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked ruff check src/antness tests",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked mypy src/antness",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python scripts/generate_contract_schemas.py --check",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh"
+      ],
+      "validation_results": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q --cov=antness --cov-branch --cov-report=term-missing --cov-fail-under=80",
+          "environment": "host/Linux CPython 3.12.3",
+          "result": "passed: 244 pytest tests, 61 subtests, 90.26% total branch coverage"
+        },
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s tests -q",
+          "environment": "host/Linux locked SDK environment",
+          "result": "passed: 105 tests"
+        },
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s evals -q",
+          "environment": "host/Linux locked SDK environment, offline",
+          "result": "passed: 17 evaluations"
+        },
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked ruff check src/antness tests",
+          "environment": "host/Linux, offline",
+          "result": "passed"
+        },
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked mypy src/antness",
+          "environment": "host/Linux, offline",
+          "result": "passed: strict mypy across 22 SDK source files"
+        },
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python scripts/generate_contract_schemas.py --check",
+          "environment": "host/Linux, offline",
+          "result": "passed"
+        },
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh",
+          "environment": "host/Linux locked SDK environment",
+          "result": "PASS; stale Gemini and Copilot pointer warnings remain"
+        }
+      ],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T19:17:25+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-04T18:44:47+00:00",
+          "evidence": "CORE-04 complete. Existing config layer files and resolver behavior were inspected; next change formalizes field ownership, versions, and provenance."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-04T18:44:47+00:00",
+          "evidence": "Implement typed versioned config contracts and resolver/migration behavior without mutating files during inspection."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-04T19:17:25+00:00",
+          "evidence": "Configuration models, migration API, loader/resolver, CLI integration, and path-safe initialization completed."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-04T19:17:25+00:00",
+          "evidence": "Full pytest/coverage, unittest, offline evaluations, scoped Ruff, strict mypy, schema check, and repository validator passed."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-04T19:17:25+00:00",
+          "evidence": "Independent code review approved after findings were corrected, retested, and re-reviewed."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-04T19:17:25+00:00",
+          "evidence": "CORE-05 acceptance met on host Linux. Native Windows init --apply remains unavailable until a safe platform-specific writer is implemented."
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": "CORE-06",
+      "phase": "02",
+      "phase_name": "Core Runtime and Policy Engine",
+      "target_release": "v0.3.0",
+      "title": "Deterministic risk engine",
+      "priority": "P0",
+      "status": "IN_PROGRESS",
+      "dependencies": [
+        "CORE-05"
+      ],
+      "scope": {
+        "allowed_modules": [
+          "src/antness/core/registry.py",
+          "src/antness/policy",
+          "src/antness/application/operations.py",
+          "src/antness/application/projects.py",
+          "src/antness/cli/app.py",
+          "tests/test_risk_policy.py",
+          "tests/test_application_services.py",
+          "tests/test_cli_app.py",
+          "docs/architecture/SAFETY_MODEL.md",
+          "docs/architecture/RISK_POLICY.md",
+          "docs/adr/0012-deterministic-risk-classification.md"
+        ]
+      },
+      "owner_role": "embedded-security-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Immutable, explicit capability registry backed by the strict Capability contract.",
+        "Deterministic risk classifier using registered operation definitions and validated parameters.",
+        "Unknown or ambiguous operation classifications fail closed; caller-supplied risk cannot lower a registered risk.",
+        "Configured build/test execution and project initialization classify before subprocess or filesystem side effects.",
+        "Risk classifications include stable policy revision and target requirements; R4 remains deny-by-default in later authorization policy."
+      ],
+      "acceptance": [
+        "Unknown operations and duplicate registrations fail deterministically before side effects.",
+        "Invalid, missing, extra, or wrong-typed operation parameters are rejected before classification.",
+        "Risk comes only from a registered capability; any parameter condition can only elevate base risk, never downgrade it.",
+        "Target-required operations cannot be classified without a validated target identity.",
+        "The same registered policy produces the same revision and classification across runs.",
+        "Application build/test and project initialization route through the classifier; unknown/malformed requests launch no subprocess and write no project configuration."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract",
+          "security"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 1,
+      "implementation_notes": "Immutable capability registry and risk classification are being implemented. Application integration follows as a separate reviewed step.",
+      "related_adrs": [],
+      "files_modified": [
+        "src/antness/core/registry.py",
+        "src/antness/policy/__init__.py",
+        "src/antness/policy/risk.py"
+      ],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T19:31:32+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-04T19:31:32+00:00",
+          "evidence": "CORE-05 is complete. Adopted embedded-security-engineer role; reviewed hardware-safety/security rules, the shared safety model, existing versioned Capability/OperationRequest contracts, and the Python 3.9 legacy risk gate."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-04T19:31:32+00:00",
+          "evidence": "Started immutable capability registration and deterministic risk classification; application side-effect integration is explicitly a later CORE-06 gate step."
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": "CORE-07",
+      "phase": "02",
+      "phase_name": "Core Runtime and Policy Engine",
+      "target_release": "v0.3.0",
+      "title": "Approval engine",
+      "priority": "P0",
+      "status": "BACKLOG",
+      "dependencies": [
+        "CORE-06"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "embedded-security-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Approval engine"
+      ],
+      "acceptance": [
+        "Bind single-use approvals to operation, canonical parameters, target, artifact, policy, and expiry."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "CORE-08",
+      "phase": "02",
+      "phase_name": "Core Runtime and Policy Engine",
+      "target_release": "v0.3.0",
+      "title": "Artifact registry",
+      "priority": "P0",
+      "status": "BACKLOG",
+      "dependencies": [
+        "CORE-07"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Artifact registry"
+      ],
+      "acceptance": [
+        "Record artifact identity, hash, provenance, target, and toolchain."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "CORE-09",
+      "phase": "02",
+      "phase_name": "Core Runtime and Policy Engine",
+      "target_release": "v0.3.0",
+      "title": "Evidence store",
+      "priority": "P0",
+      "status": "BACKLOG",
+      "dependencies": [
+        "CORE-08"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Evidence store"
+      ],
+      "acceptance": [
+        "Persist operations, artifacts, approvals, reservations, workflows, sessions, and validation evidence in SQLite."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "CORE-10",
+      "phase": "02",
+      "phase_name": "Core Runtime and Policy Engine",
+      "target_release": "v0.3.0",
+      "title": "Implementation gates",
+      "priority": "P0",
+      "status": "BACKLOG",
+      "dependencies": [
+        "CORE-09"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Implementation gates"
+      ],
+      "acceptance": [
+        "Integrate task evidence gates while keeping runtime and development gates distinct."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "CORE-11",
+      "phase": "02",
+      "phase_name": "Core Runtime and Policy Engine",
+      "target_release": "v0.3.0",
+      "title": "Plugin interfaces",
+      "priority": "P0",
+      "status": "BACKLOG",
+      "dependencies": [
+        "CORE-10"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Plugin interfaces"
+      ],
+      "acceptance": [
+        "Version and discover plugins without automatically executing unauthorized code."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "CORE-12",
+      "phase": "02",
+      "phase_name": "Core Runtime and Policy Engine",
+      "target_release": "v0.3.0",
+      "title": "Contract testing",
+      "priority": "P0",
+      "status": "BACKLOG",
+      "dependencies": [
+        "CORE-11"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Contract testing"
+      ],
+      "acceptance": [
+        "Test schemas, policies, lifecycle, persistence, concurrency, recovery, and compatibility."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "EMB-01",
+      "phase": "03",
+      "phase_name": "MCU and Embedded Linux Engines",
+      "target_release": "v0.4.0",
+      "title": "PlatformBackend interface",
+      "priority": "P0",
+      "status": "BACKLOG",
+      "dependencies": [
+        "CORE-01",
+        "CORE-02",
+        "CORE-03",
+        "CORE-04",
+        "CORE-05",
+        "CORE-06",
+        "CORE-07",
+        "CORE-08",
+        "CORE-09",
+        "CORE-10",
+        "CORE-11",
+        "CORE-12"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "PlatformBackend interface"
+      ],
+      "acceptance": [
+        "Define explicit platform capabilities and unsupported-operation errors."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "EMB-02",
+      "phase": "03",
+      "phase_name": "MCU and Embedded Linux Engines",
+      "target_release": "v0.4.0",
+      "title": "Migrate existing MCU tools",
+      "priority": "P0",
+      "status": "BACKLOG",
+      "dependencies": [
+        "EMB-01"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Migrate existing MCU tools"
+      ],
+      "acceptance": [
+        "Adapt build, probe, serial, and flow tools without weakening risk controls."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "EMB-03",
+      "phase": "03",
+      "phase_name": "MCU and Embedded Linux Engines",
+      "target_release": "v0.4.0",
+      "title": "MCU build adapters",
+      "priority": "P0",
+      "status": "BACKLOG",
+      "dependencies": [
+        "EMB-02"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "MCU build adapters"
+      ],
+      "acceptance": [
+        "Support Zephyr and ESP-IDF with detected project evidence and artifact reporting."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "EMB-04",
+      "phase": "03",
+      "phase_name": "MCU and Embedded Linux Engines",
+      "target_release": "v0.4.0",
+      "title": "Generic MCU build adapters",
+      "priority": "P0",
+      "status": "BACKLOG",
+      "dependencies": [
+        "EMB-03"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Generic MCU build adapters"
+      ],
+      "acceptance": [
+        "Support CMake, Make, STM32, FreeRTOS, and NuttX progressively."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "EMB-05",
+      "phase": "03",
+      "phase_name": "MCU and Embedded Linux Engines",
+      "target_release": "v0.4.0",
+      "title": "Hardware discovery",
+      "priority": "P0",
+      "status": "BACKLOG",
+      "dependencies": [
+        "EMB-04"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Hardware discovery"
+      ],
+      "acceptance": [
+        "Model configured devices and safe local enumeration with stable identity."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "EMB-06",
+      "phase": "03",
+      "phase_name": "MCU and Embedded Linux Engines",
+      "target_release": "v0.4.0",
+      "title": "Debug adapters",
+      "priority": "P0",
+      "status": "BACKLOG",
+      "dependencies": [
+        "EMB-05"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Debug adapters"
+      ],
+      "acceptance": [
+        "Integrate OpenOCD, J-Link, probe-rs, and pyOCD as explicit capabilities."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "EMB-07",
+      "phase": "03",
+      "phase_name": "MCU and Embedded Linux Engines",
+      "target_release": "v0.4.0",
+      "title": "Serial engine",
+      "priority": "P0",
+      "status": "BACKLOG",
+      "dependencies": [
+        "EMB-06"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Serial engine"
+      ],
+      "acceptance": [
+        "Discover ports and provide bounded configured capture/transmission."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "EMB-08",
+      "phase": "03",
+      "phase_name": "MCU and Embedded Linux Engines",
+      "target_release": "v0.4.0",
+      "title": "SSH transport",
+      "priority": "P0",
+      "status": "BACKLOG",
+      "dependencies": [
+        "EMB-07"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "SSH transport"
+      ],
+      "acceptance": [
+        "Provide host-key verified, bounded Embedded Linux remote execution."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "EMB-09",
+      "phase": "03",
+      "phase_name": "MCU and Embedded Linux Engines",
+      "target_release": "v0.4.0",
+      "title": "Yocto backend",
+      "priority": "P0",
+      "status": "BACKLOG",
+      "dependencies": [
+        "EMB-08"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Yocto backend"
+      ],
+      "acceptance": [
+        "Inspect workspaces, layers, recipes, machine, configuration, and BitBake artifacts."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "EMB-10",
+      "phase": "03",
+      "phase_name": "MCU and Embedded Linux Engines",
+      "target_release": "v0.4.0",
+      "title": "Torizon backend",
+      "priority": "P0",
+      "status": "BACKLOG",
+      "dependencies": [
+        "EMB-09"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Torizon backend"
+      ],
+      "acceptance": [
+        "Inspect container and overlay workflows with protected deployment operations."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "EMB-11",
+      "phase": "03",
+      "phase_name": "MCU and Embedded Linux Engines",
+      "target_release": "v0.4.0",
+      "title": "Linux diagnostics",
+      "priority": "P0",
+      "status": "BACKLOG",
+      "dependencies": [
+        "EMB-10"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Linux diagnostics"
+      ],
+      "acceptance": [
+        "Implement registered, bounded OS, kernel, peripheral, network, and media diagnostics."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "EMB-12",
+      "phase": "03",
+      "phase_name": "MCU and Embedded Linux Engines",
+      "target_release": "v0.4.0",
+      "title": "Device reservations",
+      "priority": "P0",
+      "status": "BACKLOG",
+      "dependencies": [
+        "EMB-11"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Device reservations"
+      ],
+      "acceptance": [
+        "Provide expiring leases and prevent conflicting concurrent device operations."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "EMB-13",
+      "phase": "03",
+      "phase_name": "MCU and Embedded Linux Engines",
+      "target_release": "v0.4.0",
+      "title": "Reference projects",
+      "priority": "P0",
+      "status": "BACKLOG",
+      "dependencies": [
+        "EMB-12"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Reference projects"
+      ],
+      "acceptance": [
+        "Create reproducible MCU, Linux, Yocto, and Torizon examples."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "AGT-01",
+      "phase": "04",
+      "phase_name": "Agent Integration",
+      "target_release": "v0.5.0",
+      "title": "MCP server",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "EMB-01",
+        "EMB-02",
+        "EMB-03",
+        "EMB-04",
+        "EMB-05",
+        "EMB-06",
+        "EMB-07",
+        "EMB-08",
+        "EMB-09",
+        "EMB-10",
+        "EMB-11",
+        "EMB-12",
+        "EMB-13"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "MCP server"
+      ],
+      "acceptance": [
+        "Serve only implemented engineering tools over supported local transports."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "AGT-02",
+      "phase": "04",
+      "phase_name": "Agent Integration",
+      "target_release": "v0.5.0",
+      "title": "MCP contracts",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "AGT-01"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "MCP contracts"
+      ],
+      "acceptance": [
+        "Use a maintained SDK and negotiated protocol capabilities."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "AGT-03",
+      "phase": "04",
+      "phase_name": "Agent Integration",
+      "target_release": "v0.5.0",
+      "title": "MCP permissions and approvals",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "AGT-02"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "embedded-security-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "MCP permissions and approvals"
+      ],
+      "acceptance": [
+        "Route tool calls through the shared policy, reservation, approval, and evidence path."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "AGT-04",
+      "phase": "04",
+      "phase_name": "Agent Integration",
+      "target_release": "v0.5.0",
+      "title": "Agent Skills validation",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "AGT-03"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Agent Skills validation"
+      ],
+      "acceptance": [
+        "Validate metadata, scope, compatibility, dependencies, and executable script policy."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "AGT-05",
+      "phase": "04",
+      "phase_name": "Agent Integration",
+      "target_release": "v0.5.0",
+      "title": "Harness discovery",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "AGT-04"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Harness discovery"
+      ],
+      "acceptance": [
+        "Detect supported clients without overwriting user-owned configuration."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "AGT-06",
+      "phase": "04",
+      "phase_name": "Agent Integration",
+      "target_release": "v0.5.0",
+      "title": "Harness managed installation",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "AGT-05"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Harness managed installation"
+      ],
+      "acceptance": [
+        "Support preview, diff, manifest, update, and uninstall for generated adapters."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "AGT-07",
+      "phase": "04",
+      "phase_name": "Agent Integration",
+      "target_release": "v0.5.0",
+      "title": "Codex adapter assessment",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "AGT-06"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Codex adapter assessment"
+      ],
+      "acceptance": [
+        "Verify official interfaces and implement only documented supported capabilities."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "AGT-08",
+      "phase": "04",
+      "phase_name": "Agent Integration",
+      "target_release": "v0.5.0",
+      "title": "Claude adapter assessment",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "AGT-07"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Claude adapter assessment"
+      ],
+      "acceptance": [
+        "Verify supported SDK interfaces, permissions, events, cancellation, and resume."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "AGT-09",
+      "phase": "04",
+      "phase_name": "Agent Integration",
+      "target_release": "v0.5.0",
+      "title": "ACP adapter",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "AGT-08"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "ACP adapter"
+      ],
+      "acceptance": [
+        "Implement the verified Agent Client Protocol capability subset."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "AGT-10",
+      "phase": "04",
+      "phase_name": "Agent Integration",
+      "target_release": "v0.5.0",
+      "title": "Provider abstraction",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "AGT-09"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Provider abstraction"
+      ],
+      "acceptance": [
+        "Normalize provider contracts without claiming unavailable features."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "AGT-11",
+      "phase": "04",
+      "phase_name": "Agent Integration",
+      "target_release": "v0.5.0",
+      "title": "Mock providers",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "AGT-10"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Mock providers"
+      ],
+      "acceptance": [
+        "Provide deterministic offline fixtures for success and failure paths."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "AGT-12",
+      "phase": "04",
+      "phase_name": "Agent Integration",
+      "target_release": "v0.5.0",
+      "title": "Real integration validation",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "AGT-11"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Real integration validation"
+      ],
+      "acceptance": [
+        "Record configured live-provider checks separately from mock results."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "CTX-01",
+      "phase": "05",
+      "phase_name": "Hardware Knowledge and Context Engine",
+      "target_release": "v0.6.0",
+      "title": "Document ingestion",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "AGT-01",
+        "AGT-02",
+        "AGT-03",
+        "AGT-04",
+        "AGT-05",
+        "AGT-06",
+        "AGT-07",
+        "AGT-08",
+        "AGT-09",
+        "AGT-10",
+        "AGT-11",
+        "AGT-12"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Document ingestion"
+      ],
+      "acceptance": [
+        "Index local technical documents with revision, hash, provenance, and licensing metadata."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "CTX-02",
+      "phase": "05",
+      "phase_name": "Hardware Knowledge and Context Engine",
+      "target_release": "v0.6.0",
+      "title": "Document parser adapters",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "CTX-01"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Document parser adapters"
+      ],
+      "acceptance": [
+        "Support bounded parsing of selected source, PDF, and hardware document types."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "CTX-03",
+      "phase": "05",
+      "phase_name": "Hardware Knowledge and Context Engine",
+      "target_release": "v0.6.0",
+      "title": "Local search",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "CTX-02"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Local search"
+      ],
+      "acceptance": [
+        "Implement SQLite FTS5 search with stable references and target filters."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "CTX-04",
+      "phase": "05",
+      "phase_name": "Hardware Knowledge and Context Engine",
+      "target_release": "v0.6.0",
+      "title": "CMSIS-SVD parser",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "CTX-03"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "CMSIS-SVD parser"
+      ],
+      "acceptance": [
+        "Inspect peripherals/registers/fields and preserve source provenance."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "CTX-05",
+      "phase": "05",
+      "phase_name": "Hardware Knowledge and Context Engine",
+      "target_release": "v0.6.0",
+      "title": "ELF inspection",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "CTX-04"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "ELF inspection"
+      ],
+      "acceptance": [
+        "Parse ELF metadata safely from untrusted input."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "CTX-06",
+      "phase": "05",
+      "phase_name": "Hardware Knowledge and Context Engine",
+      "target_release": "v0.6.0",
+      "title": "DWARF inspection",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "CTX-05"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "DWARF inspection"
+      ],
+      "acceptance": [
+        "Extract available debug data and source mappings safely."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "CTX-07",
+      "phase": "05",
+      "phase_name": "Hardware Knowledge and Context Engine",
+      "target_release": "v0.6.0",
+      "title": "Device Tree parsing",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "CTX-06"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Device Tree parsing"
+      ],
+      "acceptance": [
+        "Extract declared nodes and relationships without claiming physical wiring."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "CTX-08",
+      "phase": "05",
+      "phase_name": "Hardware Knowledge and Context Engine",
+      "target_release": "v0.6.0",
+      "title": "Target context resolution",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "CTX-07"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Target context resolution"
+      ],
+      "acceptance": [
+        "Build bounded target-specific context with unknowns and revision controls."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "CTX-09",
+      "phase": "05",
+      "phase_name": "Hardware Knowledge and Context Engine",
+      "target_release": "v0.6.0",
+      "title": "Context provenance",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "CTX-08"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Context provenance"
+      ],
+      "acceptance": [
+        "Distinguish declared, parsed, observed, inferred, and unverified facts."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "CTX-10",
+      "phase": "05",
+      "phase_name": "Hardware Knowledge and Context Engine",
+      "target_release": "v0.6.0",
+      "title": "MCP context exposure",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "CTX-09"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "MCP context exposure"
+      ],
+      "acceptance": [
+        "Provide bounded and isolated context retrieval."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "WF-01",
+      "phase": "06",
+      "phase_name": "Agentic Workflow Engine",
+      "target_release": "v0.7.0",
+      "title": "Workflow schema",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "CTX-01",
+        "CTX-02",
+        "CTX-03",
+        "CTX-04",
+        "CTX-05",
+        "CTX-06",
+        "CTX-07",
+        "CTX-08",
+        "CTX-09",
+        "CTX-10"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Workflow schema"
+      ],
+      "acceptance": [
+        "Validate inputs, steps, dependencies, capabilities, resources, approvals, and outputs."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "WF-02",
+      "phase": "06",
+      "phase_name": "Agentic Workflow Engine",
+      "target_release": "v0.7.0",
+      "title": "DAG scheduler",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "WF-01"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "DAG scheduler"
+      ],
+      "acceptance": [
+        "Detect cycles and schedule bounded independent work."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "WF-03",
+      "phase": "06",
+      "phase_name": "Agentic Workflow Engine",
+      "target_release": "v0.7.0",
+      "title": "Workflow checkpointing",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "WF-02"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Workflow checkpointing"
+      ],
+      "acceptance": [
+        "Persist step states, evidence, and uncertain side effects."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "WF-04",
+      "phase": "06",
+      "phase_name": "Agentic Workflow Engine",
+      "target_release": "v0.7.0",
+      "title": "Workflow recovery",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "WF-03"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Workflow recovery"
+      ],
+      "acceptance": [
+        "Resume safely without replaying unverified physical writes."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "WF-05",
+      "phase": "06",
+      "phase_name": "Agentic Workflow Engine",
+      "target_release": "v0.7.0",
+      "title": "Agent routing",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "WF-04"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Agent routing"
+      ],
+      "acceptance": [
+        "Select roles deterministically from task and provider capability."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "WF-06",
+      "phase": "06",
+      "phase_name": "Agentic Workflow Engine",
+      "target_release": "v0.7.0",
+      "title": "Git worktree isolation",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "WF-05"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Git worktree isolation"
+      ],
+      "acceptance": [
+        "Isolate software work and preserve user changes during integration."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "WF-07",
+      "phase": "06",
+      "phase_name": "Agentic Workflow Engine",
+      "target_release": "v0.7.0",
+      "title": "Budgets and retries",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "WF-06"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Budgets and retries"
+      ],
+      "acceptance": [
+        "Enforce time, concurrency, invocation, and measurable usage budgets."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "WF-08",
+      "phase": "06",
+      "phase_name": "Agentic Workflow Engine",
+      "target_release": "v0.7.0",
+      "title": "Independent review",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "WF-07"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Independent review"
+      ],
+      "acceptance": [
+        "Track reviewer identity and review evidence separately from implementation."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "WF-09",
+      "phase": "06",
+      "phase_name": "Agentic Workflow Engine",
+      "target_release": "v0.7.0",
+      "title": "LangGraph assessment",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "WF-08"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "LangGraph assessment"
+      ],
+      "acceptance": [
+        "Assess optional adapter value; defer distributed orchestration without need."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "WF-10",
+      "phase": "06",
+      "phase_name": "Agentic Workflow Engine",
+      "target_release": "v0.7.0",
+      "title": "Firmware workflows",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "WF-09"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Firmware workflows"
+      ],
+      "acceptance": [
+        "Provide evidence-driven MCU engineering workflows."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "WF-11",
+      "phase": "06",
+      "phase_name": "Agentic Workflow Engine",
+      "target_release": "v0.7.0",
+      "title": "BSP workflows",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "WF-10"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "BSP workflows"
+      ],
+      "acceptance": [
+        "Provide evidence-driven Embedded Linux workflows."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "WF-12",
+      "phase": "06",
+      "phase_name": "Agentic Workflow Engine",
+      "target_release": "v0.7.0",
+      "title": "Troubleshooting workflows",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "WF-11"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Troubleshooting workflows"
+      ],
+      "acceptance": [
+        "Track hypotheses and select bounded evidence gathering operations."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "HIL-01",
+      "phase": "07",
+      "phase_name": "Simulation and Hardware-in-the-Loop",
+      "target_release": "v0.8.0",
+      "title": "Simulation interface",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "WF-01",
+        "WF-02",
+        "WF-03",
+        "WF-04",
+        "WF-05",
+        "WF-06",
+        "WF-07",
+        "WF-08",
+        "WF-09",
+        "WF-10",
+        "WF-11",
+        "WF-12"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Simulation interface"
+      ],
+      "acceptance": [
+        "Define simulator capabilities, execution, observation, and evidence contracts."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "HIL-02",
+      "phase": "07",
+      "phase_name": "Simulation and Hardware-in-the-Loop",
+      "target_release": "v0.8.0",
+      "title": "QEMU integration",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "HIL-01"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "QEMU integration"
+      ],
+      "acceptance": [
+        "Run explicit supported machine scenarios and report model limitations."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "HIL-03",
+      "phase": "07",
+      "phase_name": "Simulation and Hardware-in-the-Loop",
+      "target_release": "v0.8.0",
+      "title": "Renode integration",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "HIL-02"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Renode integration"
+      ],
+      "acceptance": [
+        "Run supported MCU simulation with versioned model configuration."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "HIL-04",
+      "phase": "07",
+      "phase_name": "Simulation and Hardware-in-the-Loop",
+      "target_release": "v0.8.0",
+      "title": "Zephyr Twister integration",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "HIL-03"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Zephyr Twister integration"
+      ],
+      "acceptance": [
+        "Preserve native matrix, pass, fail, and skip semantics."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "HIL-05",
+      "phase": "07",
+      "phase_name": "Simulation and Hardware-in-the-Loop",
+      "target_release": "v0.8.0",
+      "title": "labgrid assessment",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "HIL-04"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "labgrid assessment"
+      ],
+      "acceptance": [
+        "Assess lab reservation and controls under Antness policy."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "HIL-06",
+      "phase": "07",
+      "phase_name": "Simulation and Hardware-in-the-Loop",
+      "target_release": "v0.8.0",
+      "title": "Instrumentation interfaces",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "HIL-05"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Instrumentation interfaces"
+      ],
+      "acceptance": [
+        "Discover bounded instrument capabilities and classify stimulus operations."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "HIL-07",
+      "phase": "07",
+      "phase_name": "Simulation and Hardware-in-the-Loop",
+      "target_release": "v0.8.0",
+      "title": "Declarative test scenarios",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "HIL-06"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Declarative test scenarios"
+      ],
+      "acceptance": [
+        "Describe preconditions, inputs, tolerances, cleanup, and evidence."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "HIL-08",
+      "phase": "07",
+      "phase_name": "Simulation and Hardware-in-the-Loop",
+      "target_release": "v0.8.0",
+      "title": "Golden logs",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "HIL-07"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Golden logs"
+      ],
+      "acceptance": [
+        "Version reference output without normalizing meaningful errors."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "HIL-09",
+      "phase": "07",
+      "phase_name": "Simulation and Hardware-in-the-Loop",
+      "target_release": "v0.8.0",
+      "title": "Simulation fault injection",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "HIL-08"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Simulation fault injection"
+      ],
+      "acceptance": [
+        "Restrict controlled faults to designated simulation/lab targets."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "HIL-10",
+      "phase": "07",
+      "phase_name": "Simulation and Hardware-in-the-Loop",
+      "target_release": "v0.8.0",
+      "title": "Validation reports",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "HIL-09"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "firmware-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Validation reports"
+      ],
+      "acceptance": [
+        "Identify environment and artifacts, keeping unavailable hardware pending."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "REL-01",
+      "phase": "08",
+      "phase_name": "Production Readiness",
+      "target_release": "v0.9.0–v1.0.0",
+      "title": "Public API stabilization",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "HIL-01",
+        "HIL-02",
+        "HIL-03",
+        "HIL-04",
+        "HIL-05",
+        "HIL-06",
+        "HIL-07",
+        "HIL-08",
+        "HIL-09",
+        "HIL-10"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "release-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Public API stabilization"
+      ],
+      "acceptance": [
+        "Stabilize and document Python, CLI, JSON, plugin, workflow, MCP, and config contracts."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "REL-02",
+      "phase": "08",
+      "phase_name": "Production Readiness",
+      "target_release": "v0.9.0–v1.0.0",
+      "title": "Operating-system compatibility",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "REL-01"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "release-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Operating-system compatibility"
+      ],
+      "acceptance": [
+        "Validate individual core, CLI, toolchain, USB, and provider support on supported hosts."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "REL-03",
+      "phase": "08",
+      "phase_name": "Production Readiness",
+      "target_release": "v0.9.0–v1.0.0",
+      "title": "Complete documentation",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "REL-02"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "release-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Complete documentation"
+      ],
+      "acceptance": [
+        "Document installation, architecture, workflows, tracks, integrations, safety, and migration."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "REL-04",
+      "phase": "08",
+      "phase_name": "Production Readiness",
+      "target_release": "v0.9.0–v1.0.0",
+      "title": "Example projects",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "REL-03"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "release-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Example projects"
+      ],
+      "acceptance": [
+        "Provide reproducible MCU, Linux, agent, workflow, simulation, and HIL examples."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "REL-05",
+      "phase": "08",
+      "phase_name": "Production Readiness",
+      "target_release": "v0.9.0–v1.0.0",
+      "title": "Installation and updates",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "REL-04"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "release-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Installation and updates"
+      ],
+      "acceptance": [
+        "Support compatibility, migration, uninstall, and rollback safely."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "REL-06",
+      "phase": "08",
+      "phase_name": "Production Readiness",
+      "target_release": "v0.9.0–v1.0.0",
+      "title": "Supply-chain security",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "REL-05"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "release-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Supply-chain security"
+      ],
+      "acceptance": [
+        "Generate applicable SBOM and scans; document unresolved findings."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "REL-07",
+      "phase": "08",
+      "phase_name": "Production Readiness",
+      "target_release": "v0.9.0–v1.0.0",
+      "title": "Source and wheel distributions",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "REL-06"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "release-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Source and wheel distributions"
+      ],
+      "acceptance": [
+        "Build and verify release artifacts and package metadata."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "REL-08",
+      "phase": "08",
+      "phase_name": "Production Readiness",
+      "target_release": "v0.9.0–v1.0.0",
+      "title": "Publication workflows",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "REL-07"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "release-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Publication workflows"
+      ],
+      "acceptance": [
+        "Prepare release workflows without publishing absent authorization."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "REL-09",
+      "phase": "08",
+      "phase_name": "Production Readiness",
+      "target_release": "v0.9.0–v1.0.0",
+      "title": "Regression evaluation",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "REL-08"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "release-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "Regression evaluation"
+      ],
+      "acceptance": [
+        "Run applicable automated suites and write factual readiness report."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "REL-10",
+      "phase": "08",
+      "phase_name": "Production Readiness",
+      "target_release": "v0.9.0–v1.0.0",
+      "title": "SDK 1.0 release candidate",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "REL-09"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "release-engineer",
+      "estimated_complexity": "large",
+      "risk": "R0",
+      "deliverables": [
+        "SDK 1.0 release candidate"
+      ],
+      "acceptance": [
+        "Satisfy gates or publish a limited candidate status with blockers."
+      ],
+      "validation": {
+        "required": [
+          "unit",
+          "contract"
+        ],
+        "environment": "host"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Not started.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-04T00:00:00Z",
+      "updated_at": "2026-12-04T16:27:17+00:00"
+    },
+    {
+      "schema_version": 1,
+      "id": "FND-08-FOLLOWUP-01",
+      "phase": "01",
+      "phase_name": "Foundation and Developer Experience",
+      "target_release": "v0.2.0",
+      "title": "Run SDK validation in the locked project environment",
+      "priority": "P0",
+      "status": "COMPLETED",
+      "dependencies": [
+        "FND-08"
+      ],
+      "scope": {
+        "allowed_modules": [
+          "scripts/validate.sh"
+        ]
+      },
+      "owner_role": "release-engineer",
+      "estimated_complexity": "small",
+      "risk": "R0",
+      "deliverables": [
+        "SDK validation script executes unittest/evaluation suites with the locked offline uv environment when project manifests are available."
+      ],
+      "acceptance": [
+        "The repository validator does not silently use system Python without locked SDK dependencies.",
+        "Validation remains available for installed template checkouts without uv or SDK manifests.",
+        "The repository validator passes with cached locked dependencies and offline execution."
+      ],
+      "validation": {
+        "required": [
+          "integration"
+        ],
+        "environment": "host"
+      },
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "Repository validator now selects uv run --offline --locked for unittest and eval discovery when uv.lock and pyproject.toml exist, with its prior Python fallback preserved for template checkouts."
+        },
+        {
+          "kind": "review",
+          "summary": "Independent review confirmed correct locked environment selection, failure propagation, fallback behavior, and temp-file cleanup."
+        }
+      ],
+      "blockers": [],
+      "attempts": 1,
+      "implementation_notes": "Discovered when scripts/validate.sh ran under system Python without Pydantic after the SDK added its declared contract dependency.",
+      "related_adrs": [],
+      "files_modified": [
+        "scripts/validate.sh"
+      ],
+      "commit_reference": null,
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh"
+      ],
+      "validation_results": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh",
+          "environment": "host/Linux Python 3.12.3, locked offline SDK environment",
+          "result": "passed; existing Gemini/Copilot generated-pointer freshness warnings only"
+        }
+      ],
+      "created_at": "2026-12-04T18:23:55+00:00",
+      "updated_at": "2026-12-04T18:25:44+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-04T18:23:55+00:00",
+          "evidence": "SDK validation failed under system Python because Pydantic is intentionally project-managed; FND-08 requires offline validation."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-04T18:23:55+00:00",
+          "evidence": "Route repository tests and evals through the locked SDK environment while preserving no-uv template fallback."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-04T18:25:44+00:00",
+          "evidence": "Validation tests and evaluations use uv offline and locked when the SDK manifest is present."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-04T18:25:44+00:00",
+          "evidence": "Repository validation script passed end-to-end; shell syntax check passed."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-04T18:25:44+00:00",
+          "evidence": "Independent code review approved without findings."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-04T18:25:44+00:00",
+          "evidence": "Follow-up acceptance satisfied."
+        }
+      ]
+    }
+  ]
+}

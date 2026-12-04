@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "categories": {
+    "unit": {
+      "status": "passed",
+      "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s tests -q",
+      "result": "105 tests passed on host Linux CPython 3.12.3 using the locked uv environment."
+    },
+    "offline_evaluations": {
+      "status": "passed",
+      "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s evals -q",
+      "result": "17 offline evaluations passed on host Linux CPython 3.12.3."
+    },
+    "repository_validator": {
+      "status": "passed_with_warnings",
+      "command": "UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh",
+      "result": "PASS; stale Gemini/Copilot pointer warnings remain."
+    },
+    "host_project_inspection": {
+      "status": "passed",
+      "command": "python3 antness.py project inspect",
+      "result": "exit 0; this checkout is not detected as MCU or Linux project"
+    },
+    "host_doctor": {
+      "status": "incomplete",
+      "command": "python3 antness.py doctor",
+      "result": "exit 5; west, idf.py, bitbake absent; cmake and pytest available"
+    },
+    "simulation": {
+      "status": "not_run",
+      "reason": "No simulator scenario configured in this repository."
+    },
+    "hardware": {
+      "status": "not_run",
+      "reason": "No hardware operation authorized or needed."
+    },
+    "package_build": {
+      "status": "passed",
+      "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --out-dir /tmp/antness-core04-dist",
+      "result": "sdist and wheel built; isolated wheel smoke imported EventBus, loaded OperationEvent schema, consumed an event, and ran CLI --version."
+    },
+    "uv_workflows": {
+      "status": "passed",
+      "command": "uv sync; uv run antness --version; uv tool install .; uv tool install --editable .",
+      "result": "passed with --offline --no-build-isolation in host environment."
+    },
+    "isolated_wheel": {
+      "status": "passed",
+      "command": "pip install --target /tmp/antness-wheel-check; python -m antness --version; packaged build --track mcu in empty temporary project",
+      "result": "CLI and resources load outside source checkout; packaged build adapter returns structured no-build-system result."
+    },
+    "static_analysis": {
+      "status": "passed",
+      "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked ruff check src/antness tests; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked mypy src/antness",
+      "result": "SDK-scoped Ruff passed; strict mypy passed for 22 SDK source files."
+    },
+    "installer": {
+      "status": "passed_with_platform_limit",
+      "command": "installer integration tests, Linux link install twice, copy/user dry-run",
+      "result": "8 installer tests passed; Linux copy/link flow passed; rollback, conflicts, owned edits, and symlink containment passed. WSL/native Windows not run."
+    },
+    "python_compatibility": {
+      "status": "syntax_checked_runtime_pending",
+      "command": "AST parse with feature_version=(3,9) for src/antness/cli, src/antness/application, antness.py and legacy standalone scripts",
+      "result": "All parsed under Python 3.9 grammar. Python 3.9 interpreter is unavailable, so no runtime validation claim."
+    },
+    "package_ci": {
+      "status": "locally_validated",
+      "command": "uv sync --locked --all-groups --offline; run each sdk-package workflow step locally",
+      "result": "Locked install, offline static analysis/tests/coverage/CLI, sdist/wheel build, isolated wheel install and resource checks passed. GitHub-hosted workflow not run."
+    },
+    "coverage": {
+      "status": "passed",
+      "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q --cov=antness --cov-branch --cov-report=term-missing --cov-fail-under=80",
+      "result": "244 pytest tests + 61 subtests; 90.26% total branch coverage."
+    },
+    "cli_contract": {
+      "status": "passed",
+      "command": "uv run --offline --locked pytest -q tests/test_cli_parser.py tests/test_cli_app.py tests/test_antness_branding.py",
+      "result": "28 passed plus 44 subtests; command paths, argument placement, output contracts, unavailable capability status, and exit mapping covered."
+    },
+    "cli_package_smoke": {
+      "status": "passed",
+      "command": "uv build --offline; install wheel outside checkout; run antness --help and --format json flash; inspect importlib resources",
+      "result": "sdist/wheel built; isolated installed CLI and parser/rendering/application/branding resources passed; flash returned structured unavailable JSON with exit 5."
+    },
+    "event_bus": {
+      "status": "passed",
+      "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q --cov=antness.runtime.events --cov-branch --cov-report=term-missing tests/test_event_bus.py",
+      "result": "21 EventBus tests passed; 92.84% branch coverage on EventBus module."
+    },
+    "configuration": {
+      "status": "passed",
+      "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q --cov=antness --cov-branch --cov-report=term-missing --cov-fail-under=80; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python scripts/generate_contract_schemas.py --check",
+      "result": "Models, migration, loader, resolver, CLI integration, ownership, strict JSON, and no-write behavior passed; native Windows init --apply is unavailable pending safe platform-specific support."
+    }
+  },
+  "updated_at": "2026-12-04T19:17:25+00:00"
+}

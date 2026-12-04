@@ -1,0 +1,14 @@
+# Module map
+
+| Module | Current location | Target responsibility | Status |
+|---|---|---|---|
+| SDK CLI | `src/antness/cli/` | Parse commands, render output/branding, map exit codes, dispatch services | Modular parser/rendering/exit mapping; platform handlers pending |
+| Legacy CLI | `antness.py` | Compatibility entry point delegating to the SDK CLI | Implemented; Python 3.9 import validation pending |
+| Application services | `src/antness/application/` | Project, configuration, diagnostics, operation, and report services | Initial host-only services implemented |
+| Shared runtime | `shared/runtime/antness_runtime/` | Config resolution, risk, process and result helpers | Implemented; expansion pending |
+| MCU tools | `mcu/tools/` | Build, probe, serial, and flow operations | Implemented; adapters pending |
+| Harness knowledge | `.ai/` | Canonical rules, roles, skills, and agents | Implemented |
+| Installer/scripts | `install.sh`, `scripts/` | Project setup, validation, config sync, task gate | Implemented; safe ownership tracking pending |
+| Linux tools | — | Embedded Linux platform operations | Planned |
+| Agent protocols | `.ai/mcp/` | Existing integration definitions; SDK server pending | Partial |
+| Development management | `.antness-development/` | Roadmap, tasks, dependencies, checkpoints | Initial manifests implemented |

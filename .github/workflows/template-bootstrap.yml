@@ -16,11 +16,11 @@ permissions:
   issues: write
 
 env:
-  TEMPLATE_REPO: micron-iot/antness
+  TEMPLATE_REPO: engdiegomaia/antness
 
 jobs:
   bootstrap:
-    if: ${{ github.repository != 'micron-iot/antness' && github.run_number == 1 }}
+    if: ${{ github.repository != 'engdiegomaia/antness' && github.run_number == 1 }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5

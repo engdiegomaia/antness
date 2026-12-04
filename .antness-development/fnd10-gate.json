@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "task": "FND-10: legacy CLI compatibility",
+  "created_at": "2026-12-04T17:30:37+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Verify top-level antness.py delegates to the packaged CLI while preserving legacy imports",
+      "acceptance": "python3 antness.py and python -m antness expose the same package version, help, and CLI behavior; importing the root module reuses src/antness rather than duplicating command logic.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-04T17:30:37+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-04T17:31:24+00:00",
+          "evidence": "Expanded package-layout contracts to compare legacy script and module CLI help/version, JSON project inspection, and imported main-function identity."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-04T17:32:08+00:00",
+          "evidence": "Check passed: Ruff + strict mypy; package layout contracts (6 tests, 4 subtests) including root script/module parity, JSON project output, and imported main identity; 89 unittest tests; 17 offline evaluations; 106 pytest cases +61 subtests at 91% branch coverage; repository validator; Python 3.9 syntax parse for the shared entrypoint modules"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-04T17:32:09+00:00",
+          "evidence": "Reviewed root wrapper path bootstrap, package-version execution, command delegation, import identity, and parity assertions. Python 3.9 runtime could not be exercised because that interpreter is not installed; grammar-level compatibility was checked and not represented as runtime validation. No hardware used."
+        }
+      ],
+      "checks": [
+        {
+          "command": "Ruff + strict mypy; package layout contracts (6 tests, 4 subtests) including root script/module parity, JSON project output, and imported main identity; 89 unittest tests; 17 offline evaluations; 106 pytest cases +61 subtests at 91% branch coverage; repository validator; Python 3.9 syntax parse for the shared entrypoint modules",
+          "result": "passed",
+          "at": "2026-12-04T17:32:08+00:00"
+        }
+      ]
+    }
+  ]
+}

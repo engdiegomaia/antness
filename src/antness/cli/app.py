@@ -1,0 +1,253 @@
+"""Antness: hardware-aware embedded development CLI."""
+from __future__ import annotations
+
+import json
+import sys
+from collections.abc import Sequence
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from antness import __version__ as VERSION
+from antness.application.operations import load_latest_report, redact, run_operation
+from antness.application.projects import (
+    VALIDATION_LEVELS,
+    detect,
+    diagnose_project,
+    initialize_project,
+    inspect_project,
+    validate_config,
+)
+from antness.cli.exit_codes import ExitCode, for_status
+from antness.cli.parser import parse_args
+from antness.cli.rendering import (
+    ASCII_LOGO,
+    LOGO,
+    TAGLINE,
+    emit_error,
+    emit_output,
+    render_banner,
+    show_banner,
+    unavailable_result,
+)
+from antness.runtime.process import ProcessExecutor, ProcessRequest
+
+__all__ = [
+    "ASCII_LOGO",
+    "LOGO",
+    "TAGLINE",
+    "VALIDATION_LEVELS",
+    "VERSION",
+    "detect",
+    "diagnose_project",
+    "initialize_project",
+    "inspect_project",
+    "load_latest_report",
+    "main",
+    "redact",
+    "render_banner",
+    "run_operation",
+    "show_banner",
+    "validate_config",
+]
+
+def _find_mcu_build_adapter() -> Path | None:
+    """Locate the legacy build tool in a checkout or an installed wheel."""
+    package_root = Path(__file__).resolve().parents[1]
+    checkout_root = Path(__file__).resolve().parents[3]
+    candidates = (
+        checkout_root / "mcu/tools/build/scripts/build_cli.py",
+        package_root / "resources/mcu/tools/build/scripts/build_cli.py",
+    )
+    return next((candidate for candidate in candidates if candidate.is_file()), None)
+
+
+def _stream_process_output(stream: str, text: str) -> None:
+    """Write already-redacted process output to its matching terminal stream."""
+    output = sys.stdout if stream == "stdout" else sys.stderr
+    output.write(text)
+    output.flush()
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = parse_args(argv)
+    command_name = args.command
+    subcommand = getattr(args, "subcommand", None)
+    capability = f"{command_name} {subcommand}" if subcommand else command_name
+    supported = command_name in {"init", "doctor", "project", "build", "test", "report"}
+    supported = supported or (command_name == "workflow" and subcommand in {"list", "plan", "run"})
+    if not supported:
+        result = unavailable_result(capability, "This capability is not implemented in this SDK version.")
+        if command_name != "mcp":
+            show_banner(args)
+        emit_output(result, args.format, text=f"unavailable: {capability} — {result['message']}")
+        return int(ExitCode.UNAVAILABLE)
+
+    root = Path(args.project).resolve()
+    config = root / ".antness" / "project.json"
+    data = inspect_project(root)
+    if "configuration_error" in data:
+        emit_error(f"Invalid {config}: {data['configuration_error']}", args.format)
+        return int(ExitCode.INVALID_REQUEST)
+    config_errors = data.pop("configuration_errors")
+    detected = {"tracks": data["tracks"], "frameworks": data["frameworks"]}
+    if args.command in ("project", "doctor", "init"):
+        if args.command == "project" and args.action == "validate":
+            validation = {
+                "project": root.name,
+                "valid": not config_errors,
+                "errors": config_errors,
+            }
+            show_banner(args)
+            emit_output(
+                validation,
+                args.format,
+                text=f"{'valid' if validation['valid'] else 'invalid'}: project configuration — {root}",
+            )
+            return int(ExitCode.SUCCESS if validation["valid"] else ExitCode.INVALID_REQUEST)
+        if args.command == "doctor":
+            data = diagnose_project(root)
+        if args.command == "init":
+            data = initialize_project(root, apply=args.apply)
+            if "conflict" in data:
+                reason = data.get("conflict_reason")
+                detail = f": {reason}" if reason else ""
+                emit_error(f"Refusing to overwrite {data['conflict']}{detail}", args.format)
+                return int(ExitCode.INVALID_REQUEST)
+        show_banner(args)
+        emit_output(data, args.format, text=f"Antness {VERSION}: {args.command} - {root}\n{json.dumps(data, indent=2)}")
+        return int(ExitCode.SUCCESS if args.command != "doctor" or data["status"] == "ok" else ExitCode.UNAVAILABLE)
+    if args.command == "report":
+        report, error = load_latest_report(root)
+        if error:
+            emit_error(error, args.format)
+            return int(ExitCode.INVALID_REQUEST)
+        assert report is not None
+        label = report.get("workflow") or f"{report.get('track', 'unknown')} {report.get('operation', 'operation')}"
+        emit_output(
+            report,
+            args.format,
+            text=f"{report['status']}: {label} ({report['validated_on']}) — {report['result_file']}",
+        )
+        return int(for_status(str(report.get("status", "error"))))
+    if args.command == "workflow":
+        if config_errors:
+            emit_error("Invalid Antness configuration:\n- " + "\n- ".join(config_errors), args.format)
+            return int(ExitCode.INVALID_REQUEST)
+        workflows = data["configuration"].get("workflows", {})
+        if subcommand == "list":
+            names = sorted(workflows)
+            workflow_list: dict[str, Any] = {"workflows": names, "validated_on": "host"}
+            emit_output(workflow_list, args.format, text="\n".join(names) or "No workflows configured.")
+            return int(ExitCode.SUCCESS)
+        steps = workflows.get(args.name)
+        if steps is None:
+            emit_error(f"Unknown workflow '{args.name}'. Configured workflows: {', '.join(sorted(workflows)) or '(none)'}", args.format)
+            return int(ExitCode.INVALID_REQUEST)
+        plan = [{"track": step["track"], "operation": step["operation"], "target": args.target} for step in steps]
+        if subcommand == "plan" or args.dry_run:
+            outcome = {"workflow": args.name, "status": "planned", "steps": plan, "validated_on": "host"}
+            emit_output(outcome, args.format, text="\n".join(f"{i + 1}. {x['track']} {x['operation']}" for i, x in enumerate(plan)))
+            return int(ExitCode.SUCCESS)
+        outcomes = []
+        overall_start = datetime.now(timezone.utc).isoformat()
+        exit_code = int(ExitCode.SUCCESS)
+        for step in plan:
+            step_code, step_result = run_operation(
+                root,
+                data["configuration"],
+                step["track"],
+                step["operation"],
+                step["target"],
+                on_output=_stream_process_output if args.format == "text" else None,
+            )
+            outcomes.append(step_result)
+            if step_code:
+                exit_code = step_code
+                break
+        result_dir = root / data["configuration"].get("evidence", {}).get("directory", ".antness/results")
+        result_dir = result_dir.resolve(); result_dir.mkdir(parents=True, exist_ok=True)
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+        workflow_result = {"workflow": args.name, "status": "ok" if exit_code == 0 else "failed", "started_at": overall_start, "steps": outcomes, "validated_on": "hardware" if any(r["validated_on"] == "hardware" for r in outcomes) else ("simulator" if any(r["validated_on"] == "simulator" for r in outcomes) else ("target_build" if any(r["validated_on"] == "target_build" for r in outcomes) else "host"))}
+        workflow_path = result_dir / f"{stamp}-workflow-{args.name}.json"
+        workflow_result["result_file"] = str(workflow_path.relative_to(root))
+        workflow_path.write_text(json.dumps(workflow_result, indent=2) + "\n")
+        emit_output(
+            workflow_result,
+            args.format,
+            text=f"{workflow_result['status']}: workflow {args.name} ({len(outcomes)}/{len(steps)} steps); evidence: {workflow_result['result_file']}",
+        )
+        return exit_code
+    if args.command in ("build", "test"):
+        track = args.track or (detected["tracks"][0] if len(detected["tracks"]) == 1 else None)
+        if not track:
+            emit_error("Select --track mcu or --track linux (project detection is ambiguous or empty).", args.format)
+            return int(ExitCode.INVALID_REQUEST)
+        if config_errors:
+            emit_error("Invalid Antness configuration:\n- " + "\n- ".join(config_errors), args.format)
+            return int(ExitCode.INVALID_REQUEST)
+        track_config = data["configuration"].get("tracks", {}).get(track, {})
+        operation_spec = track_config.get(args.command)
+        # Keep established MCU build behavior when no project command is configured.
+        if track == "mcu" and args.command == "build" and operation_spec is None:
+            tool = _find_mcu_build_adapter()
+            if tool is None:
+                emit_error("MCU build adapter is not installed in this Antness distribution.", args.format, code="UNAVAILABLE")
+                return int(ExitCode.UNAVAILABLE)
+            command = [sys.executable, str(tool), "build", "--workspace", str(root)] + (args.args or [])
+            callback = _stream_process_output if args.format == "text" else None
+            adapter_result = ProcessExecutor().execute(
+                ProcessRequest(argv=command, cwd=root, on_output=callback)
+            )
+            if args.format == "json":
+                emit_output(
+                    {
+                        "operation": "build",
+                        "status": adapter_result.status.value,
+                        "validated_on": "host",
+                        "returncode": adapter_result.returncode,
+                        "exit_code": adapter_result.exit_code,
+                        "duration_ms": adapter_result.duration_ms,
+                        "stdout": adapter_result.stdout,
+                        "stderr": adapter_result.stderr,
+                        "stdout_truncated": adapter_result.stdout_truncated,
+                        "stderr_truncated": adapter_result.stderr_truncated,
+                        "output_events_dropped": adapter_result.output_events_dropped,
+                        "output_delivery_incomplete": adapter_result.output_delivery_incomplete,
+                        "process_termination_confirmed": adapter_result.process_termination_confirmed,
+                        "side_effect_state": adapter_result.side_effect_state,
+                        "warnings": list(adapter_result.warnings),
+                    },
+                    args.format,
+                )
+            elif adapter_result.error_message:
+                code = adapter_result.error_code.value if adapter_result.error_code else "EXECUTION_FAILED"
+                emit_error(adapter_result.error_message, args.format, code=code)
+            return int(ExitCode.SUCCESS) if adapter_result.ok else adapter_result.exit_code
+        if operation_spec is None:
+            emit_error(f"No {track}.{args.command} configured in {config}; Antness will not guess a command.", args.format)
+            return int(ExitCode.INVALID_REQUEST)
+        try:
+            exit_code, result = run_operation(
+                root,
+                data["configuration"],
+                track,
+                args.command,
+                args.target,
+                on_output=_stream_process_output if args.format == "text" else None,
+            )
+        except (OSError, ValueError) as e:
+            emit_error(str(e), args.format)
+            return int(ExitCode.INVALID_REQUEST)
+        emit_output(
+            result,
+            args.format,
+            text=f"{result['status']}: {track} {args.command} ({result['validated_on']}) in {result['duration_ms']} ms\nEvidence: {result['result_file']}\nLog: {result['log']}",
+        )
+        return exit_code
+    emit_error("This operation requires a configured Antness workflow; use 'antness init' and inspect the configuration first.", args.format)
+    return int(ExitCode.INVALID_REQUEST)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

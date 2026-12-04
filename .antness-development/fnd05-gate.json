@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "task": "FND-05: CLI modernization",
+  "created_at": "2026-12-04T17:16:45+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Separate CLI parsing, rendering, and exit-code mapping; register documented commands with explicit unavailable responses",
+      "acceptance": "Existing commands retain their argument placement, JSON output, and exit codes; all target CLI commands parse and unimplemented capabilities fail with a structured unavailable result and nonzero exit code.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-04T17:16:45+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-04T17:24:38+00:00",
+          "evidence": "Separated the public parser, output rendering/branding, and stable exit-code mapping. Added all documented CLI command paths, implemented project validation and workflow list/plan, and structured nonzero unavailable results for capabilities without backends. Preserved the legacy command paths and argument placement."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-04T17:28:34+00:00",
+          "evidence": "Check passed: Ruff and strict mypy passed; pytest 103 passed + 59 subtests at 91% branch coverage; unit 86 passed; evals 17 passed; scripts/validate.sh passed with existing stale adapter-pointer warnings; Python 3.9 syntax parse passed; wheel/sdist build and isolated CLI/resource/unavailable-command checks passed; workflow list passed with valid temporary project configuration."
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-04T17:29:27+00:00",
+          "evidence": "Reviewed command registration against the CLI specification, parser argument placement, implemented dispatch set, deterministic JSON error/unavailable output, exit-code mapping, banner suppression for MCP STDIO, and compatibility aliases. The two recorded verification failures were fixture/assertion mistakes; corrected reruns passed. No independent external review or hardware validation occurred."
+        }
+      ],
+      "checks": [
+        {
+          "command": "pytest -q tests/test_cli_parser.py tests/test_cli_app.py tests/test_antness_branding.py: one help-format assertion expected a non-wrapped phrase",
+          "result": "failed",
+          "at": "2026-12-04T17:27:15+00:00"
+        },
+        {
+          "command": "python3 -m antness workflow list --format json from repository root failed because the root has no .antness/project.json; missing configuration correctly maps to INVALID_REQUEST",
+          "result": "failed",
+          "at": "2026-12-04T17:27:52+00:00"
+        },
+        {
+          "command": "Ruff and strict mypy passed; pytest 103 passed + 59 subtests at 91% branch coverage; unit 86 passed; evals 17 passed; scripts/validate.sh passed with existing stale adapter-pointer warnings; Python 3.9 syntax parse passed; wheel/sdist build and isolated CLI/resource/unavailable-command checks passed; workflow list passed with valid temporary project configuration.",
+          "result": "passed",
+          "at": "2026-12-04T17:28:34+00:00"
+        }
+      ]
+    }
+  ]
+}

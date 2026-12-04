@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "task": "Make project installation conflict-safe",
+  "created_at": "2026-12-04T16:35:13+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Plan file-level installs, preserve unmanaged files, record ownership, backup managed updates, and rollback failures",
+      "acceptance": "Dry run writes nothing; unmanaged conflicts stop before mutation; repeated installs are idempotent; user-edited managed files are preserved; managed replacements have backups; symlink parents cannot escape target",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-04T16:35:13+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-04T16:35:13+00:00",
+          "evidence": "Replaced recursive overwrite installer with Python planner/apply engine and shell wrapper; added file manifest, atomic replacements, backup, rollback, conflict report, dry-run, and installer behavior tests."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-04T16:41:40+00:00",
+          "evidence": "Check passed: 42 unit tests; 17 offline evaluations; scripts/validate.sh; Linux link install twice; copy/user dry-run; rollback and symlink containment cases; Python 3.9 AST parse"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-04T16:41:40+00:00",
+          "evidence": "Security reviewer inspected the installer, found backup/source symlink issues, and confirmed fixes; dangling source symlink edge was corrected. Data-loss and path containment cases have regression tests. Native Windows/WSL remain unverified."
+        }
+      ],
+      "checks": [
+        {
+          "command": "42 unit tests; 17 offline evaluations; scripts/validate.sh; Linux link install twice; copy/user dry-run; rollback and symlink containment cases; Python 3.9 AST parse",
+          "result": "passed",
+          "at": "2026-12-04T16:41:40+00:00"
+        }
+      ]
+    }
+  ]
+}

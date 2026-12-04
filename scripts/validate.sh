@@ -149,7 +149,14 @@ done
 echo
 echo "Runtime tests"
 if [ -d tests ]; then
-  if python3 -m unittest discover -s tests -q >/tmp/ea-tests.$$ 2>&1; then
+  if command -v uv >/dev/null 2>&1 && [ -f pyproject.toml ] && [ -f uv.lock ]; then
+    if uv run --offline --locked python -m unittest discover -s tests -q >/tmp/ea-tests.$$ 2>&1; then
+      ok "runtime test suite passes (locked SDK environment)"
+    else
+      bad "runtime test suite fails in locked SDK environment:"
+      sed 's/^/      /' /tmp/ea-tests.$$
+    fi
+  elif python3 -m unittest discover -s tests -q >/tmp/ea-tests.$$ 2>&1; then
     ok "runtime test suite passes"
   else
     bad "runtime test suite fails:"
@@ -164,7 +171,14 @@ fi
 echo
 echo "Offline agent workflow evaluations"
 if [ -f evals/test_implementation_gate.py ]; then
-  if python3 -m unittest discover -s evals -q >/tmp/ea-evals.$$ 2>&1; then
+  if command -v uv >/dev/null 2>&1 && [ -f pyproject.toml ] && [ -f uv.lock ]; then
+    if uv run --offline --locked python -m unittest discover -s evals -q >/tmp/ea-evals.$$ 2>&1; then
+      ok "implementation gate evaluations pass (locked SDK environment)"
+    else
+      bad "implementation gate evaluations fail in locked SDK environment:"
+      sed 's/^/      /' /tmp/ea-evals.$$
+    fi
+  elif python3 -m unittest discover -s evals -q >/tmp/ea-evals.$$ 2>&1; then
     ok "implementation gate evaluations pass"
   else
     bad "implementation gate evaluations fail:"

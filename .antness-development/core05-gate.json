@@ -1,0 +1,287 @@
+{
+  "version": 1,
+  "task": "CORE-05: layered configuration",
+  "created_at": "2026-12-04T18:49:57+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Define versioned configuration models and fail-closed field ownership validation",
+      "acceptance": "Existing project.json integer v1 configs validate; local/state unversioned legacy documents are accepted without rewriting; unknown schema versions and wrong-layer project/machine fields fail deterministically; project-specific extra facts remain preservable.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-04T18:49:57+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-04T18:53:22+00:00",
+          "evidence": "Added frozen typed project/local/state configuration models, integer project schema-v1 compatibility, legacy unversioned local/state representation, deterministic ownership checks including Windows drive-relative path rejection, and unknown project-fact preservation."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-04T18:53:53+00:00",
+          "evidence": "Check passed: UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q --cov=antness --cov-branch --cov-report=term-missing --cov-fail-under=80"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-04T18:53:57+00:00",
+          "evidence": "Independent review approved after fixes for Windows drive-relative paths, explicit local-device/state-discovery mapping ownership, and separator-delimited project-fact aliases."
+        }
+      ],
+      "checks": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q --cov=antness --cov-branch --cov-report=term-missing --cov-fail-under=80",
+          "result": "passed",
+          "at": "2026-12-04T18:53:53+00:00"
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "title": "Add explicit legacy migrations, bounded non-writing loader, and provenance-aware resolver",
+      "acceptance": "Local/state v0 documents migrate explicitly and idempotently in memory; reads never write files; oversized/invalid/future documents fail closed; resolver returns field provenance and respects owner-restricted precedence with PATH only where applicable.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-04T18:54:36+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-04T19:00:40+00:00",
+          "evidence": "Added explicit local/state in-memory migrations, bounded duplicate-key-rejecting loader with workspace symlink containment and read-only behavior, and owner-aware source provenance resolver. Added migration, path, size, malformed document, no-write, precedence, and provenance regression tests; documented APIs."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-04T19:00:52+00:00",
+          "evidence": "Check passed: UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q --cov=antness --cov-branch --cov-report=term-missing --cov-fail-under=80; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s tests -v; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s evals -v; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked ruff check src/antness tests; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked mypy src/antness"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-04T19:02:39+00:00",
+          "evidence": "Independent review completed: one LOW issue remains (Python json parser accepts non-standard NaN/Infinity constants in preserved extras). Other config-layer review areas passed. The finding is explicitly carried into step 3 and must be fixed before CORE-05 acceptance."
+        }
+      ],
+      "checks": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q --cov=antness --cov-branch --cov-report=term-missing --cov-fail-under=80; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s tests -v; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s evals -v; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked ruff check src/antness tests; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked mypy src/antness",
+          "result": "passed",
+          "at": "2026-12-04T19:00:52+00:00"
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "title": "Reject non-standard JSON numeric constants in configuration documents",
+      "acceptance": "All JSON configuration files reject NaN, Infinity, and -Infinity deterministically, with regression coverage; rerun scoped validation and independent review.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-04T19:02:39+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-04T19:03:45+00:00",
+          "evidence": "Added parse_constant rejection for NaN, Infinity, and -Infinity in the single shared configuration JSON loader and regression cases for all tokens."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-04T19:03:45+00:00",
+          "evidence": "Check passed: UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q --cov=antness --cov-branch --cov-report=term-missing --cov-fail-under=80; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s tests -q; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s evals -q; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked ruff check src/antness tests; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked mypy src/antness"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-04T19:03:45+00:00",
+          "evidence": "Independent code review approved: all non-standard numeric constants are rejected through the shared parser; no additional findings."
+        }
+      ],
+      "checks": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q --cov=antness --cov-branch --cov-report=term-missing --cov-fail-under=80; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s tests -q; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s evals -q; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked ruff check src/antness tests; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked mypy src/antness",
+          "result": "passed",
+          "at": "2026-12-04T19:03:45+00:00"
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "title": "Integrate the layered configuration loader into CLI project validation and operation dispatch",
+      "acceptance": "Project inspection, project validation, build/test, and workflow operations consume a single bounded, ownership-validated configuration snapshot. Malformed/future/wrong-owner layer data blocks before subprocess side effects. Valid existing project.json and legacy unversioned local/state files remain compatible, and reading/inspection does not rewrite any config file.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-04T19:04:28+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-04T19:08:18+00:00",
+          "evidence": "Project validation now delegates to versioned Pydantic contracts; project inspection loads project/local/state via the bounded shared loader and returns sanitized typed project data. CLI configured build, test, and workflow dispatch consume that snapshot; invalid or wrong-owner layers fail before commands. Added CLI/service regression tests, corrected path ownership so absolute command executables remain command values, and documented migration/integration semantics."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-04T19:08:18+00:00",
+          "evidence": "Check passed: UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q --cov=antness --cov-branch --cov-report=term-missing --cov-fail-under=80; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s tests -q; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s evals -q; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked ruff check src/antness tests; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked mypy src/antness"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-04T19:08:36+00:00",
+          "evidence": "Independent review found one MEDIUM issue: project migration failures for unsupported versions escape the loader wrapper and can traceback in CLI paths. Finding is carried to step 5; CORE-05 remains open until fixed and re-reviewed. Other integration paths reviewed cleanly."
+        }
+      ],
+      "checks": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q --cov=antness --cov-branch --cov-report=term-missing --cov-fail-under=80; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s tests -q; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s evals -q; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked ruff check src/antness tests; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked mypy src/antness",
+          "result": "passed",
+          "at": "2026-12-04T19:08:18+00:00"
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "title": "Normalize migration failures into structured loader errors",
+      "acceptance": "Unsupported or malformed versions in project/local/state migration paths raise ConfigurationLoadError, never leak raw migration exceptions; project inspect/validate/build return structured CLI errors without traceback; regression tests cover future project versions.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-04T19:08:36+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-04T19:09:36+00:00",
+          "evidence": "Loader now translates project migration errors and explicitly requested local/state migration errors into ConfigurationLoadError. Added tests for unsupported/malformed versions and a CLI build regression proving unsupported project schema returns structured error without subprocess side effect or traceback."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-04T19:09:36+00:00",
+          "evidence": "Check passed: UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q tests/test_config_loader.py tests/test_cli_app.py"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-04T19:09:47+00:00",
+          "evidence": "Independent review approved migration error normalization and CLI behavior; no findings in the remediation."
+        }
+      ],
+      "checks": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q tests/test_config_loader.py tests/test_cli_app.py",
+          "result": "passed",
+          "at": "2026-12-04T19:09:36+00:00"
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "title": "Prevent project initialization from writing through escaping configuration-directory symlinks",
+      "acceptance": "init --apply validates an existing .antness directory is a directory contained by the workspace before creating project.json; escaping or dangling symlinks are rejected without writing outside the workspace; add application and CLI regressions.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-04T19:09:47+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-04T19:12:22+00:00",
+          "evidence": "Initialization now resolves and confines .antness before applying, rejects missing/dangling/escaping directory symlinks and non-directory destinations, and exclusively creates project.json without following the final file component. Added API/CLI tests proving no out-of-workspace file is written."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-04T19:12:22+00:00",
+          "evidence": "Check passed: UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q tests/test_application_services.py tests/test_cli_app.py; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked ruff check src/antness/application/projects.py tests/test_application_services.py tests/test_cli_app.py; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked mypy src/antness"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-04T19:13:02+00:00",
+          "evidence": "Independent path-safety review found one MEDIUM portability issue: the fallback path on systems without descriptor-relative no-follow open could follow a raced parent symlink. POSIX descriptor-relative path and static link checks passed. Finding carried to step 7; no broad approval yet."
+        }
+      ],
+      "checks": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q tests/test_application_services.py tests/test_cli_app.py; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked ruff check src/antness/application/projects.py tests/test_application_services.py tests/test_cli_app.py; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked mypy src/antness",
+          "result": "passed",
+          "at": "2026-12-04T19:12:22+00:00"
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "title": "Fail closed when init cannot securely create project.json relative to a validated directory handle",
+      "acceptance": "On platforms without descriptor-relative no-follow directory/file creation, init --apply refuses to write rather than using a path-based fallback; test that unsupported safe primitives produce no file and a structured conflict.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-04T19:13:02+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-04T19:13:44+00:00",
+          "evidence": "Removed the path-based fallback; initialization now fails closed when the platform lacks descriptor-relative no-follow creation support. The CLI includes a structured reason. Added API and CLI tests simulating unsupported primitives and asserting project.json remains absent."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-04T19:13:44+00:00",
+          "evidence": "Check passed: UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q tests/test_application_services.py tests/test_cli_app.py; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked ruff check src/antness/application/projects.py src/antness/cli/app.py tests/test_application_services.py tests/test_cli_app.py; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked mypy src/antness"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-04T19:14:26+00:00",
+          "evidence": "Independent review approved descriptor-relative no-follow creation and fail-closed unsupported-platform behavior; no remaining race found. Native Windows init --apply remains unavailable pending a platform-specific safe implementation."
+        }
+      ],
+      "checks": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q tests/test_application_services.py tests/test_cli_app.py; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked ruff check src/antness/application/projects.py src/antness/cli/app.py tests/test_application_services.py tests/test_cli_app.py; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked mypy src/antness",
+          "result": "passed",
+          "at": "2026-12-04T19:13:44+00:00"
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "title": "Normalize bounded JSON parser recursion and scalar conversion failures",
+      "acceptance": "Deeply nested or otherwise bounded JSON content that triggers RecursionError or parser ValueError becomes ConfigurationLoadError; add a regression test and ensure no raw traceback escapes project inspection.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-04T19:14:32+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-04T19:15:42+00:00",
+          "evidence": "The shared loader now catches parser ValueError and RecursionError while preserving deliberate ConfigurationLoadError messages. Added large-integer and deep-nesting loader cases, plus project-inspection structured-error coverage. Documented that init --apply fails closed without descriptor-relative no-follow filesystem support."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-04T19:15:42+00:00",
+          "evidence": "Check passed: UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q --cov=antness --cov-branch --cov-report=term-missing --cov-fail-under=80; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s tests -q; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s evals -q; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked ruff check src/antness tests; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked mypy src/antness; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python scripts/generate_contract_schemas.py --check"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-04T19:15:42+00:00",
+          "evidence": "Independent code review approved parser error normalization and documentation; no findings."
+        }
+      ],
+      "checks": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q --cov=antness --cov-branch --cov-report=term-missing --cov-fail-under=80; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s tests -q; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s evals -q; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked ruff check src/antness tests; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked mypy src/antness; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python scripts/generate_contract_schemas.py --check",
+          "result": "passed",
+          "at": "2026-12-04T19:15:42+00:00"
+        }
+      ]
+    }
+  ]
+}
