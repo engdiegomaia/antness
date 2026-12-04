@@ -53,6 +53,25 @@ def validate_config(config: dict) -> list[str]:
             cwd = spec.get("working_directory", ".")
             if not isinstance(cwd, str) or Path(cwd).is_absolute():
                 errors.append(f"{prefix}.working_directory: expected a relative path")
+    workflows = config.get("workflows", {})
+    if not isinstance(workflows, dict):
+        errors.append("workflows: expected an object keyed by workflow name")
+    else:
+        for name, steps in workflows.items():
+            prefix = f"workflows.{name}"
+            if not isinstance(steps, list) or not steps:
+                errors.append(f"{prefix}: expected a non-empty ordered list of steps")
+                continue
+            for index, step in enumerate(steps):
+                label = f"{prefix}[{index}]"
+                if not isinstance(step, dict):
+                    errors.append(f"{label}: expected an object")
+                    continue
+                track, operation = step.get("track"), step.get("operation")
+                if track not in ("mcu", "linux"):
+                    errors.append(f"{label}.track: expected mcu or linux")
+                elif operation not in ("build", "test") or not isinstance(tracks.get(track), dict) or not isinstance(tracks[track].get(operation), dict):
+                    errors.append(f"{label}.operation: expected a configured build or test operation for {track}")
     return errors
 
 
@@ -135,6 +154,12 @@ def main() -> int:
         add_common(action)
         action.add_argument("--args", nargs=argparse.REMAINDER, help="arguments passed to the existing tool")
     report = sub.add_parser("report", help="show latest operation evidence"); add_common(report)
+    workflow = sub.add_parser("workflow", help="run a named ordered workflow"); add_common(workflow)
+    workflow_sub = workflow.add_subparsers(dest="workflow_action", required=True)
+    workflow_run = workflow_sub.add_parser("run", help="run workflow steps in order")
+    add_common(workflow_run)
+    workflow_run.add_argument("name")
+    workflow_run.add_argument("--dry-run", action="store_true", help="show planned steps without executing")
     args = parser.parse_args()
     root = Path(args.project).resolve()
     config = root / ".antness" / "project.json"
@@ -170,8 +195,39 @@ def main() -> int:
         try: report = json.loads(reports[0].read_text())
         except (OSError, json.JSONDecodeError) as e:
             print(f"Invalid report {reports[0]}: {e}", file=sys.stderr); return 4
-        print(json.dumps(report, indent=2) if args.format == "json" else f"{report['status']}: {report['track']} {report['operation']} ({report['validated_on']}) — {report['result_file']}")
+        label = report.get("workflow") or f"{report.get('track', 'unknown')} {report.get('operation', 'operation')}"
+        print(json.dumps(report, indent=2) if args.format == "json" else f"{report['status']}: {label} ({report['validated_on']}) — {report['result_file']}")
         return 0 if report.get("status") == "ok" else 1
+    if args.command == "workflow":
+        if config_errors:
+            print("Invalid Antness configuration:\n- " + "\n- ".join(config_errors), file=sys.stderr); return 4
+        workflows = data["configuration"].get("workflows", {})
+        steps = workflows.get(args.name)
+        if steps is None:
+            print(f"Unknown workflow '{args.name}'. Configured workflows: {', '.join(sorted(workflows)) or '(none)'}", file=sys.stderr); return 4
+        plan = [{"track": step["track"], "operation": step["operation"], "target": args.target} for step in steps]
+        if args.dry_run:
+            outcome = {"workflow": args.name, "status": "planned", "steps": plan, "validated_on": "host"}
+            print(json.dumps(outcome, indent=2) if args.format == "json" else "\n".join(f"{i + 1}. {x['track']} {x['operation']}" for i, x in enumerate(plan)))
+            return 0
+        outcomes = []
+        overall_start = datetime.now(timezone.utc).isoformat()
+        exit_code = 0
+        for step in plan:
+            step_code, step_result = run_operation(root, data["configuration"], step["track"], step["operation"], step["target"])
+            outcomes.append(step_result)
+            if step_code:
+                exit_code = step_code
+                break
+        result_dir = root / data["configuration"].get("evidence", {}).get("directory", ".antness/results")
+        result_dir = result_dir.resolve(); result_dir.mkdir(parents=True, exist_ok=True)
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+        workflow_result = {"workflow": args.name, "status": "ok" if exit_code == 0 else "failed", "started_at": overall_start, "steps": outcomes, "validated_on": "hardware" if any(r["validated_on"] == "hardware" for r in outcomes) else ("simulator" if any(r["validated_on"] == "simulator" for r in outcomes) else ("target_build" if any(r["validated_on"] == "target_build" for r in outcomes) else "host"))}
+        workflow_path = result_dir / f"{stamp}-workflow-{args.name}.json"
+        workflow_result["result_file"] = str(workflow_path.relative_to(root))
+        workflow_path.write_text(json.dumps(workflow_result, indent=2) + "\n")
+        print(json.dumps(workflow_result, indent=2) if args.format == "json" else f"{workflow_result['status']}: workflow {args.name} ({len(outcomes)}/{len(steps)} steps); evidence: {workflow_result['result_file']}")
+        return exit_code
     if args.command in ("build", "test"):
         track = args.track or (detected["tracks"][0] if len(detected["tracks"]) == 1 else None)
         if not track:

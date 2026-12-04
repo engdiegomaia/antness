@@ -39,12 +39,21 @@ without a shell; use an explicit script when shell behavior is required.
       "test": {"command": "ctest --test-dir build", "working_directory": ".", "timeout": 600, "validated_on": "host"}
     }
   },
+  "workflows": {
+    "release-check": [
+      {"track": "linux", "operation": "build"},
+      {"track": "linux", "operation": "test"}
+    ]
+  },
   "evidence": {"directory": ".antness/results"}
 }
 ```
 
 Run `python3 antness.py doctor`, then `python3 antness.py build --track linux`,
 `python3 antness.py test --track linux`, and `python3 antness.py report --format json`.
+Run an ordered workflow with `python3 antness.py workflow run release-check`; add
+`--dry-run` to inspect the step plan without executing commands. Workflows stop at the
+first failing step and save an aggregate result alongside per-operation evidence.
 
 [![template](https://img.shields.io/badge/GitHub-use%20this%20template-2ea44f?logo=github)](https://github.com/micron-iot/antness/generate)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
