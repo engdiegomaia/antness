@@ -3,21 +3,19 @@
 Current phase: 03 — MCU and Embedded Linux Engines
 Target release: v0.4.0 (implementation in progress; release gates remain open)
 Branch: `feat/antness-branding`
-Latest implementation commit: `21cdc233` (CORE-12 contract testing).
+Latest implementation commit: `5812298` (EMB-01 platform backend interface).
 
 ## Tasks completed
 
 - Foundation FND-01 through FND-05 and FND-07 through FND-10.
-- CORE-01 through CORE-09, including contracts, process execution, event fan-out, layered configuration, deterministic risk, operation-bound approvals, artifact identity, and local SQLite evidence persistence.
-- CORE-10 development task manager and evidence-backed implementation gates, committed as `c9ae87f` with completion bookkeeping in `7ddcf44`.
-- CORE-11 versioned plugin contracts and pinned discovery/loading, committed as `348e1cf` with completion bookkeeping in `e3cb587`.
-- CORE-12 cross-module contract regression tests, committed as `21cdc233`; task completion state and recovery checkpoint are recorded in a follow-up bookkeeping commit.
+- CORE-01 through CORE-12, including shared contracts, runtime, policy, approvals, evidence storage, development management, plugin interfaces, and cross-module contract regression coverage.
+- EMB-01 vendor-neutral `PlatformBackend` protocol, immutable capability descriptors, request-bound dispatch, fail-closed unsupported operations, and result identity validation.
 
 ## Tasks pending
 
-- FND-06 native Windows and WSL installer validation; Phase 01 release gate remains pending.
-- EMB-01 — PlatformBackend interface is the next eligible task.
+- EMB-02 — migrate existing MCU build, probe, serial, and flow tools behind the new interface.
 - Remaining MCU/Linux backends, agent integrations, context, workflows, simulation, HIL, and production readiness.
+- FND-06 native Windows and WSL installer validation; Phase 01 release gate remains pending.
 - GitHub-hosted CI, native Python 3.9 runtime validation of standalone legacy tools, native Windows ACL validation, and physical hardware validation.
 
 ## Implemented capabilities
@@ -27,31 +25,30 @@ Latest implementation commit: `21cdc233` (CORE-12 contract testing).
 - Strict versioned contracts and packaged schemas.
 - Deterministic risk policy; approval lifecycle defaults to deny and binds operation, requester, parameters digest, target, backend, artifact hash, policy, timeout, expiry, and nonce.
 - Confined artifact registration and sealed verified snapshots for artifact-bound approval consumption.
-- `EvidenceStore` schema v1 for projects, targets, operations, events, artifacts, approvals, reservations, workflows, sessions, and validation evidence; bounded secret-safe records, sanitized export, foreign-key integrity, and terminal-history retention.
-- Development task manager validates the 90-task roadmap/dependency DAG, serializes atomic task updates, enforces evidence-backed lifecycle transitions, and isolates SDK gates from project runtime gates.
-- Cross-module contract test verifies trusted R3 classification, a distinct human approval and one-time consumption, event ordering, and strict model revalidation after SQLite reopen. The synthetic operation remains pending; no hardware action is represented as successful.
+- Local SQLite evidence schema for operations, events, artifacts, approvals, reservations, workflows, sessions, and validation records.
+- Platform backend interface for MCU/Linux tracks; standard operation names and explicit capabilities; request-bound dispatch validates backend selection and returned result identity.
 
 ## Tests executed
 
-- Pytest: 358 passed, 61 subtests passed.
+- Pytest: 365 passed, 61 subtests passed.
 - Unittest discovery: 108 passed.
 - Offline evaluations: 17 passed.
-- Ruff for `src` and `tests`; mypy for all 34 SDK source files; development manager validation; `git diff --check`.
-- Independent Python review approved CORE-12 after the validation-evidence wording was narrowed.
+- Ruff for `src` and `tests`; mypy for all 36 SDK source files; development manager validation; `git diff --check`.
+- Independent Python review approved EMB-01 after request, backend-selection, and result identity checks were added.
 
 ## Validation environment
 
-Host Linux, CPython 3.12.3. No simulator, physical hardware, GitHub-hosted workflow, native Windows ACL, native Windows/WSL installer, or live agent provider was exercised for CORE-12.
+Host Linux, CPython 3.12.3. No simulator, physical hardware, vendor toolchain, GitHub-hosted workflow, native Windows ACL, native Windows/WSL installer, or live agent provider was exercised for EMB-01.
 
 ## Known limitations
 
 - Phase 01 is not release-ready until FND-06 receives native Windows and WSL validation.
-- EvidenceStore is not yet wired to runtime operations or the approval lifecycle; those remain integration work.
+- The platform protocol defines a boundary only; no concrete SDK MCU/Linux backend uses it yet.
+- EvidenceStore is not yet wired to runtime operations or approval lifecycle.
 - Windows ACL and network-filesystem behavior are unverified.
 - No protected hardware backend or live human identity provider is connected.
 - Configured build/test commands run project-controlled code; the process executor is not an OS sandbox.
-- Whole-repository Ruff has pre-existing legacy/embedded findings outside the SDK lint scope.
 
 ## Next eligible implementation batch
 
-EMB-01 — define the `PlatformBackend` interface and capability declarations.
+EMB-02 — migrate existing MCU tools through the backend interface without changing their current safety controls.
