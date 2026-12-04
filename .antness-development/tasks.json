@@ -3588,7 +3588,7 @@
       "target_release": "v0.4.0",
       "title": "Migrate existing MCU tools",
       "priority": "P0",
-      "status": "REVIEWED",
+      "status": "COMPLETED",
       "dependencies": [
         "EMB-01"
       ],
@@ -3654,6 +3654,11 @@
           "kind": "review",
           "summary": "Independent Python review approved final MCU adapter, authorization boundary, cancellation handling, workspace confinement, and explicit unavailable deployment capabilities; final focused suite passed (60 tests).",
           "recorded_at": "2026-12-04T23:18:01+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "EMB-02 implementation, full host validation, independent review, and local milestone commit are complete. No hardware was accessed; deployment remains unavailable until a sealed artifact transport is implemented.",
+          "recorded_at": "2026-12-04T23:18:24+00:00"
         }
       ],
       "blockers": [],
@@ -3662,19 +3667,41 @@
       "related_adrs": [
         "ADR-0019"
       ],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
+      "files_modified": [
+        ".antness-development/emb02-implementation-gate.json",
+        "docs/adr/0019-mcu-legacy-tool-adapter.md",
+        "schemas/contracts/operation_result.schema.json",
+        "src/antness/core/models.py",
+        "src/antness/platforms/__init__.py",
+        "src/antness/platforms/base.py",
+        "src/antness/platforms/mcu.py",
+        "src/antness/runtime/process.py",
+        "src/antness/schemas/operation_result.schema.json",
+        "tests/test_contract_models.py",
+        "tests/test_mcu_backend.py",
+        "tests/test_platform_backend.py",
+        "tests/test_process_executor.py"
+      ],
+      "commit_reference": "d445574",
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run python -m unittest discover -s tests",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run python -m unittest discover -s evals",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run ruff check src tests",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run mypy src/antness",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run python scripts/development_manager.py validate",
+        "git diff --check"
+      ],
       "validation_results": [
         {
           "environment": "host",
-          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q; unittest tests/evals; Ruff src/tests; mypy src/antness; development_manager validate; git diff --check",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q; UV_CACHE_DIR=/tmp/antness-uv-cache uv run python -m unittest discover -s tests; UV_CACHE_DIR=/tmp/antness-uv-cache uv run python -m unittest discover -s evals; UV_CACHE_DIR=/tmp/antness-uv-cache uv run ruff check src tests; UV_CACHE_DIR=/tmp/antness-uv-cache uv run mypy src/antness; UV_CACHE_DIR=/tmp/antness-uv-cache uv run python scripts/development_manager.py validate; git diff --check",
           "result": "Host validation passed: pytest 384 plus 61 subtests; unittest 108; offline evals 17; Ruff all src/tests; mypy 37 SDK source files; development manifests valid; diff check clean.",
           "recorded_at": "2026-12-04T23:17:56+00:00"
         }
       ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T23:18:01+00:00",
+      "updated_at": "2026-12-04T23:18:24+00:00",
       "status_history": [
         {
           "status": "READY",
@@ -3700,6 +3727,11 @@
           "status": "REVIEWED",
           "at": "2026-12-04T23:18:01+00:00",
           "evidence": "Independent Python review approved final MCU adapter, authorization boundary, cancellation handling, workspace confinement, and explicit unavailable deployment capabilities; final focused suite passed (60 tests)."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-04T23:18:24+00:00",
+          "evidence": "EMB-02 implementation, full host validation, independent review, and local milestone commit are complete. No hardware was accessed; deployment remains unavailable until a sealed artifact transport is implemented."
         }
       ],
       "implementation_gate_file": "emb02-implementation-gate.json"
@@ -3712,7 +3744,7 @@
       "target_release": "v0.4.0",
       "title": "MCU build adapters",
       "priority": "P0",
-      "status": "BACKLOG",
+      "status": "READY",
       "dependencies": [
         "EMB-02"
       ],
@@ -3735,7 +3767,13 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "EMB-02 adapter, authorization boundary, cancellation and path-confinement behavior, contracts, host validation, review, and local milestone commit d445574 are complete.",
+          "recorded_at": "2026-12-04T23:19:08+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
       "implementation_notes": "Not started.",
@@ -3745,7 +3783,14 @@
       "validation_commands": [],
       "validation_results": [],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-04T23:19:08+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-04T23:19:08+00:00",
+          "evidence": "EMB-02 adapter, authorization boundary, cancellation and path-confinement behavior, contracts, host validation, review, and local milestone commit d445574 are complete."
+        }
+      ]
     },
     {
       "schema_version": 1,

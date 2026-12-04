@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "current_phase": "03",
+  "current_task": "EMB-02",
+  "status": "COMPLETED",
+  "completed_tasks": [
+    "FND-01", "FND-02", "FND-03", "FND-04", "FND-05", "FND-07", "FND-08", "FND-09", "FND-10",
+    "FND-08-FOLLOWUP-01", "CORE-01", "CORE-02", "CORE-03", "CORE-04", "CORE-05", "CORE-06",
+    "CORE-07", "CORE-08", "CORE-09", "CORE-10", "CORE-11", "CORE-12", "EMB-01", "EMB-02"
+  ],
+  "pending_tasks": [
+    "FND-06", "EMB-03", "EMB-04", "EMB-05", "EMB-06", "EMB-07", "EMB-08", "EMB-09", "EMB-10",
+    "EMB-11", "EMB-12", "EMB-13", "AGT-01", "AGT-02", "AGT-03", "AGT-04", "AGT-05", "AGT-06",
+    "AGT-07", "AGT-08", "AGT-09", "AGT-10", "AGT-11", "AGT-12", "CTX-01", "CTX-02", "CTX-03",
+    "CTX-04", "CTX-05", "CTX-06", "CTX-07", "CTX-08", "CTX-09", "CTX-10", "WF-01", "WF-02",
+    "WF-03", "WF-04", "WF-05", "WF-06", "WF-07", "WF-08", "WF-09", "WF-10", "WF-11", "WF-12",
+    "HIL-01", "HIL-02", "HIL-03", "HIL-04", "HIL-05", "HIL-06", "HIL-07", "HIL-08", "HIL-09",
+    "HIL-10", "REL-01", "REL-02", "REL-03", "REL-04", "REL-05", "REL-06", "REL-07", "REL-08",
+    "REL-09", "REL-10"
+  ],
+  "blocked_tasks": [],
+  "awaiting_approval_tasks": [],
+  "branch": "feat/antness-branding",
+  "current_commit": "d4455743a86509b0efbef9f44ab5477f80283a9e",
+  "implementation_commit": "d4455743a86509b0efbef9f44ab5477f80283a9e",
+  "working_tree": "EMB-02 implementation commit is local; this completion checkpoint and status manifest are being committed as a separate bookkeeping commit. No push or hardware operation occurred.",
+  "last_successful_validation": "Host Linux CPython 3.12.3: pytest 384 passed + 61 subtests; unittest 108; offline evals 17; Ruff src/tests; mypy 37 SDK source files; development manager validate; git diff --check; independent Python review approved.",
+  "last_failed_validation": "Independent review initially found arbitrary executable selection, pre-cancelled launch, workspace path escape, and advertised unavailable deployment operations. Each was fixed, tested, and approved in final review.",
+  "decisions": [
+    "Legacy MCU build, probe, serial, and flow commands are called only through bounded ProcessExecutor argument vectors.",
+    "R2+ target interactions require a trusted application authorizer. No authorizer is configured by default, so such operations fail closed.",
+    "Flash and combined deployment are not advertised or dispatched until the backend consumes approved sealed artifact bytes.",
+    "Build app/build paths from request or project/state configuration are resolved and confined to the selected workspace.",
+    "Pre-cancelled operations return CANCELLED with side_effect_state=not_started before authorization or process launch.",
+    "OperationResult details is schema 1.1 with an explicit strict 1.0 migration.",
+    "No physical hardware, simulator, network service, or remote publication was used."
+  ],
+  "remaining_acceptance_criteria": [
+    "EMB-03 MCU build-system adapters for Zephyr, ESP-IDF, CMake, Make, STM32, FreeRTOS, and NuttX remain pending.",
+    "FND-06 native Windows and WSL installer validation remains pending before Phase 01 release readiness.",
+    "Physical hardware validation remains pending and hardware writes require per-command user confirmation."
+  ],
+  "next_eligible_task": "EMB-03 — MCU build adapters",
+  "recovery_instructions": "Verify implementation commit d4455743a86509b0efbef9f44ab5477f80283a9e and this completion record. Continue with EMB-03 by inspecting existing build detection and backend behavior; preserve path confinement, pinned toolchains, and explicit project evidence.",
+  "updated_at": "2026-12-04T23:18:24+00:00"
+}
