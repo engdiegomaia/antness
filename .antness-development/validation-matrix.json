@@ -93,7 +93,14 @@
       "status": "passed",
       "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q --cov=antness --cov-branch --cov-report=term-missing --cov-fail-under=80; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python scripts/generate_contract_schemas.py --check",
       "result": "Models, migration, loader, resolver, CLI integration, ownership, strict JSON, and no-write behavior passed; native Windows init --apply is unavailable pending safe platform-specific support."
+    },
+    "development_manager": {
+      "status": "passed",
+      "command": "python3 scripts/development_manager.py validate; list --ready; CORE-10 lifecycle tests",
+      "result": "90 task manifests and dependency DAG validate; 19 focused manager tests pass; no hardware or runtime .antness gate accessed.",
+      "environment": "host Linux CPython 3.12.3",
+      "recorded_at": "2026-12-04T22:01:57+00:00"
     }
   },
-  "updated_at": "2026-12-04T19:17:25+00:00"
+  "updated_at": "2026-12-04T22:03:38+00:00"
 }

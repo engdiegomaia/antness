@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "task": "CORE-10",
+  "created_at": "2026-12-04T21:46:38+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Implement independent development task manager",
+      "acceptance": "CLI validates manifests, displays ready tasks, enforces dependencies and lifecycle, records evidence in versioned development state, and never reads or writes runtime .antness gate state.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-04T21:46:38+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-04T21:56:11+00:00",
+          "evidence": "Added the development task manager, strict task/dependency/roadmap validation, task lifecycle operations, serialized atomic updates, runtime gate isolation tests, docs, and ADR 0016."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-04T21:56:51+00:00",
+          "evidence": "Check passed: UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q tests; unittest discover -s tests/evals; targeted Ruff/mypy; manager validate; git diff --check"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-04T22:01:11+00:00",
+          "evidence": "Independent Python reviewer approved after fixing path escape, symlink, malformed manifest/gate data, Windows lock typing, and CLI routing findings. Final host validation passed: pytest 320 plus 48 subtests, unittest 108, offline evaluations 17, targeted Ruff/mypy, manager manifest validation, and diff check."
+        }
+      ],
+      "checks": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q tests; unittest discover -s tests/evals; targeted Ruff/mypy; manager validate; git diff --check",
+          "result": "passed",
+          "at": "2026-12-04T21:56:51+00:00"
+        }
+      ]
+    }
+  ]
+}

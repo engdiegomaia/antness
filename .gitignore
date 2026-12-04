@@ -73,3 +73,4 @@ session-*.log
 .antness/implementation.json
 .antness/install-manifest.json
 .antness/backups/
+.antness-development/.tasks.lock

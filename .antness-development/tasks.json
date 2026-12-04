@@ -2532,7 +2532,7 @@
         "docs/architecture/RISK_POLICY.md",
         "docs/adr/0013-single-use-operation-approvals.md"
       ],
-      "commit_reference": null,
+      "commit_reference": "964418fe437514097b456f8fde5202482b54e5e1",
       "validation_commands": [
         "uv run pytest -q tests",
         "uv run python -m unittest discover -s tests -q",
@@ -2582,7 +2582,7 @@
         }
       ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T20:53:36+00:00",
+      "updated_at": "2026-12-04T21:45:04+00:00",
       "status_history": [
         {
           "status": "READY",
@@ -2706,7 +2706,7 @@
         ".antness-development/core08-gate.json",
         ".antness-development/core08-implementation-gate.json"
       ],
-      "commit_reference": null,
+      "commit_reference": "f852453",
       "validation_commands": [
         "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q tests",
         "UV_CACHE_DIR=/tmp/antness-uv-cache uv run python -m unittest discover -s tests -q",
@@ -2748,7 +2748,7 @@
         }
       ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T21:11:18+00:00",
+      "updated_at": "2026-12-04T21:45:04+00:00",
       "status_history": [
         {
           "status": "BACKLOG",
@@ -2885,7 +2885,7 @@
         "docs/adr/0015-local-sqlite-evidence-store.md",
         ".antness-development/core09-implementation-gate.json"
       ],
-      "commit_reference": null,
+      "commit_reference": "107fa9f",
       "validation_commands": [
         "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q tests",
         "UV_CACHE_DIR=/tmp/antness-uv-cache uv run python -m unittest discover -s tests -q",
@@ -2927,7 +2927,7 @@
         }
       ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T21:44:12+00:00",
+      "updated_at": "2026-12-04T21:45:04+00:00",
       "status_history": [
         {
           "status": "BACKLOG",
@@ -2973,21 +2973,36 @@
       "target_release": "v0.3.0",
       "title": "Implementation gates",
       "priority": "P0",
-      "status": "BACKLOG",
+      "status": "REVIEWED",
       "dependencies": [
         "CORE-09"
       ],
       "scope": {
-        "allowed_modules": []
+        "allowed_modules": [
+          "scripts/development_manager.py",
+          "tests/test_development_manager.py",
+          "docs/architecture/DEVELOPMENT_MANAGEMENT.md",
+          "docs/adr/0016-sdk-development-task-manager.md",
+          ".antness-development/roadmap.json",
+          ".antness-development/dependencies.json"
+        ]
       },
       "owner_role": "firmware-engineer",
       "estimated_complexity": "large",
       "risk": "R0",
       "deliverables": [
-        "Implementation gates"
+        "Standard-library CLI to validate manifests, list dependency-ready tasks, and record lifecycle transitions.",
+        "Atomic, locked task updates preserve evidence for independent work; blocked, failed, approval, and deferred states can resume.",
+        "Completion requires validation evidence, review evidence, a local commit reference, and a reviewed per-task implementation gate.",
+        "SDK development state remains separate from project runtime .antness/implementation.json."
       ],
       "acceptance": [
-        "Integrate task evidence gates while keeping runtime and development gates distinct."
+        "Validate roadmap, task, and dependency schemas; reject mismatched IDs, unknown dependencies, cycles, invalid statuses, and incomplete evidence.",
+        "Enforce sequential BACKLOG -> READY -> IN_PROGRESS -> IMPLEMENTED -> VALIDATED -> REVIEWED -> COMPLETED transitions and dependency readiness.",
+        "Preserve independent task histories with atomic updates and cross-process locking.",
+        "Require validation command/result at VALIDATED, review evidence at REVIEWED, and commit plus fully reviewed implementation gate at COMPLETED.",
+        "Never read or write runtime .antness/implementation.json; test this boundary.",
+        "Expose machine-readable CLI commands and record actual validation/review evidence in persistent task state."
       ],
       "validation": {
         "required": [
@@ -2996,17 +3011,111 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "CORE-09 is completed and committed locally as 107fa9f; all direct task dependencies are satisfied.",
+          "recorded_at": "2026-12-04T21:50:23+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Implementing versioned development manifests manager with dependency checks, task evidence lifecycle, and an isolated CORE-10 implementation gate.",
+          "recorded_at": "2026-12-04T21:50:23+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "The manager CLI, evidence-preserving task lifecycle, gate-stage integration, path confinement, schema checks, and focused tests are implemented.",
+          "recorded_at": "2026-12-04T21:56:51+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python review completed with no remaining findings; final full host test/evaluation suite and targeted static checks passed.",
+          "recorded_at": "2026-12-04T22:01:11+00:00"
+        },
+        {
+          "kind": "validation",
+          "environment": "host Linux CPython 3.12.3",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q tests; unittest discover -s tests/evals; targeted Ruff/mypy; development_manager validate; git diff --check",
+          "result": "320 pytest passed plus 48 subtests; 108 unittest passed; 17 offline evaluations passed; targeted Ruff and mypy passed; 90-task manifests validated.",
+          "recorded_at": "2026-12-04T22:01:57+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
-      "related_adrs": [],
-      "files_modified": [],
+      "implementation_notes": "Implemented and independently reviewed. The manager is standard-library-only, stores SDK task state under .antness-development, and does not access project runtime gates. Local milestone commit is pending.",
+      "related_adrs": [
+        "0016"
+      ],
+      "files_modified": [
+        ".gitignore",
+        ".antness-development/dependencies.json",
+        ".antness-development/roadmap.json",
+        ".antness-development/tasks.json",
+        ".antness-development/execution-status.json",
+        ".antness-development/validation-matrix.json",
+        ".antness-development/checkpoints/2026-12-04-core09-evidence-store.json",
+        ".antness-development/checkpoints/2026-12-04-core10-development-manager.json",
+        ".antness-development/core10-implementation-gate.json",
+        "scripts/development_manager.py",
+        "tests/test_development_manager.py",
+        "docs/architecture/DEVELOPMENT_MANAGEMENT.md",
+        "docs/adr/0016-sdk-development-task-manager.md",
+        "docs/roadmap/STATUS.md"
+      ],
       "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q tests",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s tests -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python -m unittest discover -s evals -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked ruff check scripts/development_manager.py tests/test_development_manager.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked mypy scripts/development_manager.py",
+        "python3 scripts/development_manager.py validate",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q tests; unittest discover -s tests/evals; targeted Ruff/mypy; manager validate; git diff --check",
+          "result": "312 pytest tests plus 48 subtests, 108 unittest tests, and 17 offline evaluations passed on host Linux CPython 3.12.3; targeted Ruff and mypy passed; manifests validate and diff check is clean.",
+          "recorded_at": "2026-12-04T21:56:51+00:00"
+        },
+        {
+          "environment": "host Linux CPython 3.12.3",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q tests; unittest discover -s tests/evals; targeted Ruff/mypy; development_manager validate; git diff --check",
+          "result": "320 pytest passed plus 48 subtests; 108 unittest passed; 17 offline evaluations passed; targeted Ruff and mypy passed; 90-task manifests validated.",
+          "recorded_at": "2026-12-04T22:01:57+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-04T22:03:38+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-04T21:50:23+00:00",
+          "evidence": "CORE-09 is completed and committed locally as 107fa9f; all direct task dependencies are satisfied."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-04T21:50:23+00:00",
+          "evidence": "Implementing versioned development manifests manager with dependency checks, task evidence lifecycle, and an isolated CORE-10 implementation gate."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-04T21:56:51+00:00",
+          "evidence": "The manager CLI, evidence-preserving task lifecycle, gate-stage integration, path confinement, schema checks, and focused tests are implemented."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-04T21:56:51+00:00",
+          "evidence": "312 pytest tests plus 48 subtests, 108 unittest tests, and 17 offline evaluations passed on host Linux CPython 3.12.3; targeted Ruff and mypy passed; manifests validate and diff check is clean."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-04T22:01:11+00:00",
+          "evidence": "Independent Python review completed with no remaining findings; final full host test/evaluation suite and targeted static checks passed."
+        }
+      ],
+      "implementation_gate_file": "core10-implementation-gate.json"
     },
     {
       "schema_version": 1,

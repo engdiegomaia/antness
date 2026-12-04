@@ -100,8 +100,8 @@
   "blocked_tasks": [],
   "awaiting_approval_tasks": [],
   "branch": "feat/antness-branding",
-  "commit": "f852453",
-  "working_tree": "CORE-09 SQLite evidence store is host-validated and independently reviewed; preparing local milestone commit. No remote publishing or hardware operation.",
+  "commit": "107fa9f",
+  "working_tree": "CORE-09 committed locally as 107fa9f; checkout clean. CORE-10 is next eligible.",
   "last_successful_validation": "CORE-09 host Linux CPython 3.12.3: pytest 301 passed + 48 subtests; unittest 108 passed; offline evaluations 17 passed; Ruff; mypy clean across 31 SDK files; git diff --check; independent database review approved.",
   "last_failed_validation": "Intermediate CORE-09 reviews/tests found relationship, permission, bounded-export, retention, and approval-binding gaps; corrected and the final complete validation suite passed.",
   "decisions": [
@@ -119,15 +119,15 @@
     "No protected hardware backend or physical target currently uses the artifact registry; sealing is a Linux host validation only and unsupported systems fail closed."
   ],
   "next_eligible_task": "CORE-10",
-  "updated_at": "2026-12-04T21:44:12+00:00",
+  "updated_at": "2026-12-04T21:45:04+00:00",
   "created_at": "2026-12-04T21:44:12+00:00",
   "phase": "02",
   "active_branch": "feat/antness-branding",
-  "current_commit": "f852453",
+  "current_commit": "107fa9f",
   "remaining_acceptance_criteria": [
     "Complete CORE-10 through CORE-12 before claiming the Phase 02 acceptance gate.",
     "Native Windows/WSL installer validation for FND-06 remains pending.",
     "EvidenceStore is not yet integrated with runtime operations or approval lifecycle; integrate through CORE-10/12 without bypassing policy."
   ],
-  "recovery_instructions": "Inspect actual Git state and CORE-09 gate. CORE-09 is validated/reviewed and ready for its local milestone commit. After committing, continue with CORE-10 implementation gates while preserving the separate runtime .antness gate state."
+  "recovery_instructions": "Verify git status and commit 107fa9f. Continue with CORE-10: integrate the implementation gate and persistent SDK development-task state while keeping runtime .antness/implementation.json separate."
 }
