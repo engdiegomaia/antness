@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "task": "CORE-07: operation-bound human approval lifecycle",
+  "created_at": "2026-12-04T20:35:43+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Implement target-bound, one-time approval lifecycle with independent human authorization",
+      "acceptance": "The engine creates short-lived approval requests only for R2/R3 operations and denies R4 by default; request parameters, target, backend, artifact hash, policy revision, requester, timeout, expiry, and nonce are bound. A separately injected trusted human authority must validate decisions; requester self-approval is rejected. Consumption is atomic, single-use, and rejects replay, expiry, target/parameter/artifact/policy/requester substitution, denial, and concurrency races.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-04T20:35:43+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-04T20:47:04+00:00",
+          "evidence": "Added versioned timeout binding, in-memory short-lived approval engine, separate deny-by-default ApprovalAuthority, self-approval protection, R2/R3 request generation, R4 denial, atomic one-time consumption, binding checks, monotonic expiry, bounded store pruning, and negative/concurrency tests."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-04T20:47:04+00:00",
+          "evidence": "Check passed: uv run pytest -q tests/test_approvals.py tests/test_contract_models.py; uv run ruff check src/antness tests; uv run mypy src/antness; git diff --check"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-04T20:47:04+00:00",
+          "evidence": "Independent security code review approved after fixing monotonic-expiry and consumed/expired-store-capacity findings; no remaining findings."
+        }
+      ],
+      "checks": [
+        {
+          "command": "uv run pytest -q tests/test_approvals.py tests/test_contract_models.py; uv run ruff check src/antness tests; uv run mypy src/antness; git diff --check",
+          "result": "passed",
+          "at": "2026-12-04T20:47:04+00:00"
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "title": "Document approval semantics, trusted authority boundary, persistence limits, and contract migration",
+      "acceptance": "Architecture and ADR documentation describe exact request binding, independent human verification, default denial, R4 denial, one-time consumption, monotonic expiry, bounded process-local persistence, restart behavior, and the fact that no protected hardware operation is wired to this engine. Generated schemas match the canonical approval contract.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-04T20:47:04+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-04T20:52:47+00:00",
+          "evidence": "Documented the approval lifecycle, deny-by-default human trust boundary, monotonic expiry authority, bounded process-local store, restart behavior, and absent hardware integration. Versioned ApprovalRequest to 1.1 with an explicit strict 1.0 migration and regenerated checkout/package schemas."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-04T20:52:47+00:00",
+          "evidence": "Check passed: uv run pytest -q tests; uv run python -m unittest discover -s tests -q; uv run python -m unittest discover -s evals -q; uv run ruff check src/antness tests; uv run mypy src/antness; approval schema parity; git diff --check"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-04T20:52:47+00:00",
+          "evidence": "Independent security review approved code, docs, and 1.0-to-1.1 migration with no remaining findings; checkout and packaged schemas verified identical."
+        }
+      ],
+      "checks": [
+        {
+          "command": "uv run pytest -q tests; uv run python -m unittest discover -s tests -q; uv run python -m unittest discover -s evals -q; uv run ruff check src/antness tests; uv run mypy src/antness; approval schema parity; git diff --check",
+          "result": "passed",
+          "at": "2026-12-04T20:52:47+00:00"
+        }
+      ]
+    }
+  ]
+}

@@ -99,8 +99,8 @@
   ],
   "blocked_tasks": [],
   "active_branch": "feat/antness-branding",
-  "current_commit": "f6e4cbcbb7cc409c4ce8352c9a5bef211257d7f6",
-  "working_tree": "CORE-06 deterministic risk policy is implemented, host-validated, independently reviewed, and ready for a local milestone commit. No push, release, or hardware operation.",
+  "current_commit": "f56616a6a81a26a7db10ae0266aafccd39f6187d",
+  "working_tree": "CORE-06 is committed locally as f56616a. CORE-07 approval lifecycle is implemented, host-validated, independently reviewed, and ready for a local milestone commit; no push, release, or hardware operation.",
   "last_successful_validation": "CORE-06 host Linux CPython 3.12.3: pytest 247 passed + 48 subtests; unittest 108 passed; offline evaluations 17 passed; SDK Ruff; strict mypy (27 source files); git diff --check; independent code review approved.",
   "last_failed_validation": "Host system-Python unittest discovery lacks Pydantic and failed; rerun in the locked uv environment passed. Repository-wide Ruff reports legacy findings outside the SDK CI scope; SDK source/tests Ruff passed.",
   "decisions": [
@@ -116,5 +116,6 @@
     "Native Windows/WSL installer validation for FND-06 remains pending."
   ],
   "next_eligible_task": "CORE-07",
-  "recovery_instructions": "Inspect git and task state. CORE-06 is reviewed/validated and locally committed as its own milestone. Adopt embedded-security-engineer and start CORE-07 approval lifecycle using its explicit operation/target/parameters/artifact/policy binding requirements."
+  "recovery_instructions": "Inspect git and task state. CORE-06 is reviewed/validated and locally committed as its own milestone. Adopt embedded-security-engineer and start CORE-07 approval lifecycle using its explicit operation/target/parameters/artifact/policy binding requirements.",
+  "updated_at": "2026-12-04T20:54:20+00:00"
 }

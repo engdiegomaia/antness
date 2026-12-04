@@ -1,6 +1,7 @@
 """Versioned, strict data contracts for Antness operations and evidence."""
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping
 from enum import StrEnum
 from typing import Any, Literal, NoReturn, Self
@@ -213,6 +214,7 @@ class OperationEvent(ContractModel):
 
 
 class ApprovalRequest(ContractModel):
+    schema_version: Literal["1.1"] = "1.1"  # type: ignore[assignment]  # Per-contract version migration.
     approval_id: str = Field(min_length=1, max_length=128, pattern=_IDENTIFIER_PATTERN)
     operation_id: str = Field(min_length=1, max_length=128, pattern=_IDENTIFIER_PATTERN)
     requester_principal: str = Field(min_length=1, max_length=256)
@@ -222,6 +224,7 @@ class ApprovalRequest(ContractModel):
     backend: str | None = Field(default=None, max_length=128, pattern=_IDENTIFIER_PATTERN)
     artifact_sha256: str | None = Field(default=None, pattern=_SHA256_PATTERN)
     policy_revision: str = Field(min_length=1, max_length=128)
+    timeout_seconds: int = Field(default=1800, ge=1, le=86400)
     created_at: AwareDatetime
     expires_at: AwareDatetime
     nonce: str = Field(min_length=16, max_length=128, pattern=r"^[A-Za-z0-9_-]+$")
@@ -231,6 +234,40 @@ class ApprovalRequest(ContractModel):
         if self.expires_at <= self.created_at:
             raise ValueError("approval expiry must follow creation time")
         return self
+
+
+def migrate_approval_request_v1_0(payload: Mapping[str, Any]) -> ApprovalRequest:
+    """Explicitly migrate the strict 1.0 approval request to contract 1.1."""
+    if not isinstance(payload, Mapping):
+        raise TypeError("legacy approval request must be a mapping")
+    if payload.get("schema_version") != "1.0":
+        raise ValueError("approval request migration requires schema_version 1.0")
+    legacy_fields = {
+        "schema_version",
+        "approval_id",
+        "operation_id",
+        "requester_principal",
+        "operation",
+        "parameters_sha256",
+        "target",
+        "backend",
+        "artifact_sha256",
+        "policy_revision",
+        "created_at",
+        "expires_at",
+        "nonce",
+    }
+    extra = sorted(
+        repr(key)
+        for key in payload
+        if not isinstance(key, str) or key not in legacy_fields
+    )
+    if extra:
+        raise ValueError(f"legacy approval request has unsupported field(s): {', '.join(extra)}")
+    migrated = dict(payload)
+    migrated["schema_version"] = "1.1"
+    migrated["timeout_seconds"] = 1800
+    return ApprovalRequest.model_validate_json(json.dumps(migrated))
 
 
 class ApprovalDecision(ContractModel):

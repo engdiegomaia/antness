@@ -28,6 +28,7 @@ from antness.core.models import (
     ValidationEnvironment,
     ValidationEvidence,
     contract_schemas,
+    migrate_approval_request_v1_0,
 )
 
 ROOT = Path(__file__).parents[1]
@@ -56,6 +57,7 @@ def test_all_contract_schemas_match_models_and_packaged_copies() -> None:
     assert set(generated) == {model.__name__ for model in CONTRACT_MODELS}
 
     for model_name, expected in generated.items():
+        model = next(model for model in CONTRACT_MODELS if model.__name__ == model_name)
         filename = identifier_schema_name(model_name)
         checkout_schema = json.loads((SCHEMA_DIRECTORY / filename).read_text(encoding="utf-8"))
         package_schema = json.loads((PACKAGE_SCHEMA_DIRECTORY / filename).read_text(encoding="utf-8"))
@@ -63,7 +65,7 @@ def test_all_contract_schemas_match_models_and_packaged_copies() -> None:
         assert package_schema == expected
         assert checkout_schema["$schema"] == "https://json-schema.org/draft/2020-12/schema"
         assert checkout_schema["additionalProperties"] is False
-        assert checkout_schema["properties"]["schema_version"]["const"] == "1.0"
+        assert checkout_schema["properties"]["schema_version"]["const"] == model.model_fields["schema_version"].default
 
 
 def test_operation_request_round_trip_rejects_unknown_fields_and_versions() -> None:
@@ -199,8 +201,36 @@ def test_approval_request_is_target_bound_hashed_and_expires_after_creation() ->
         decision_id="decision_1",
     )
     assert decision.model_dump(mode="json")["outcome"] == "denied"
+    assert approval.schema_version == "1.1"
     with pytest.raises(ValidationError, match="expiry"):
         ApprovalRequest.model_validate({**approval.model_dump(), "expires_at": NOW})
+
+
+def test_approval_request_v1_0_migrates_explicitly_to_v1_1_with_default_timeout() -> None:
+    current = ApprovalRequest(
+        approval_id="approval_1",
+        operation_id="op_1",
+        requester_principal="agent:firmware-engineer",
+        operation="flash",
+        parameters_sha256=HASH,
+        target=target(),
+        policy_revision="sha256:policy-1",
+        created_at=NOW,
+        expires_at=NOW + timedelta(minutes=5),
+        nonce="non-reusable-approval-nonce-01",
+    )
+    legacy = current.model_dump(mode="json")
+    legacy["schema_version"] = "1.0"
+    legacy.pop("timeout_seconds")
+
+    migrated = migrate_approval_request_v1_0(legacy)
+
+    assert migrated.schema_version == "1.1"
+    assert migrated.timeout_seconds == 1800
+    with pytest.raises(ValueError, match="unsupported field"):
+        migrate_approval_request_v1_0({**legacy, "new_field": True})
+    with pytest.raises(ValueError, match="unsupported field"):
+        migrate_approval_request_v1_0({**legacy, 5: "invalid key"})
 
 
 def test_events_context_capability_and_validation_evidence_are_versioned() -> None:

@@ -2342,7 +2342,7 @@
         "docs/architecture/RISK_POLICY.md",
         "docs/adr/0012-trusted-deterministic-risk-registry.md"
       ],
-      "commit_reference": null,
+      "commit_reference": "f56616a6a81a26a7db10ae0266aafccd39f6187d",
       "validation_commands": [
         "uv run pytest -q tests",
         "uv run python -m unittest discover -s tests -q",
@@ -2384,7 +2384,7 @@
         }
       ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T20:33:40+00:00",
+      "updated_at": "2026-12-04T20:54:08+00:00",
       "status_history": [
         {
           "status": "READY",
@@ -2426,21 +2426,43 @@
       "target_release": "v0.3.0",
       "title": "Approval engine",
       "priority": "P0",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "CORE-06"
       ],
       "scope": {
-        "allowed_modules": []
+        "allowed_modules": [
+          "src/antness/policy/approvals.py",
+          "src/antness/policy/__init__.py",
+          "src/antness/core/models.py",
+          "src/antness/schemas/approval_request.schema.json",
+          "schemas/contracts/approval_request.schema.json",
+          "tests/test_approvals.py",
+          "tests/test_contract_models.py",
+          "docs/architecture/APPROVALS.md",
+          "docs/architecture/SAFETY_MODEL.md",
+          "docs/architecture/RISK_POLICY.md",
+          "docs/adr/0013-single-use-operation-approvals.md"
+        ]
       },
       "owner_role": "embedded-security-engineer",
       "estimated_complexity": "large",
       "risk": "R0",
       "deliverables": [
-        "Approval engine"
+        "Short-lived operation approval request and explicit decision lifecycle.",
+        "Trusted human authorization interface with a deny-by-default implementation.",
+        "Operation, requester, canonical parameters, target, backend, artifact, policy revision, timeout, expiry, and nonce binding.",
+        "Atomic, one-time approval consumption with replay and concurrency protection.",
+        "Versioned timeout field in the approval request contract and generated schemas."
       ],
       "acceptance": [
-        "Bind single-use approvals to operation, canonical parameters, target, artifact, policy, and expiry."
+        "Only classified R2/R3 operations can receive an approval request; R4 remains denied.",
+        "Request creation and consumption classify through the immutable trusted RiskEngine.",
+        "A separate trusted authority verifies human decisions; requester self-approval and agent identities are rejected.",
+        "Approval requests bind all execution identity and artifact fields, policy revision, timeout, expiration, and nonce.",
+        "Expired, denied, altered, replayed, and concurrently consumed approvals fail closed.",
+        "Monotonic time enforces the short expiry, and the bounded store prunes consumed/expired records safely.",
+        "Process restart invalidates pending approvals; no protected hardware path is advertised until integrated."
       ],
       "validation": {
         "required": [
@@ -2449,17 +2471,150 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "Added in-memory short-lived R2/R3 approval lifecycle with trusted authority interface, default denial, R4 rejection, exact binding, and atomic single-use consumption."
+        },
+        {
+          "kind": "implementation",
+          "summary": "Expiry uses monotonic time; consumed/expired entries are pruned within a bounded store. Process restart discards approvals and fails closed."
+        },
+        {
+          "kind": "contract",
+          "summary": "ApprovalRequest is schema 1.1 with timeout binding. Explicit strict 1.0 migration supplies the historical 1800-second default; checkout and package schemas regenerated."
+        },
+        {
+          "kind": "review",
+          "summary": "Independent security review approved code and documentation after correcting store exhaustion, wall-clock rollback, monotonic documentation, and strict schema-version migration findings."
+        },
+        {
+          "kind": "validation",
+          "environment": "Linux host CPython 3.12.3",
+          "command": "uv run pytest -q tests",
+          "result": "270 passed; 48 subtests passed."
+        },
+        {
+          "kind": "validation",
+          "environment": "Linux host CPython 3.12.3",
+          "command": "uv run python -m unittest discover -s tests -q",
+          "result": "108 tests passed."
+        },
+        {
+          "kind": "validation",
+          "environment": "Linux host CPython 3.12.3",
+          "command": "uv run python -m unittest discover -s evals -q",
+          "result": "17 offline evaluations passed."
+        },
+        {
+          "kind": "validation",
+          "environment": "Linux host CPython 3.12.3",
+          "command": "uv run ruff check src/antness tests && uv run mypy src/antness && approval schema parity && git diff --check",
+          "result": "All passed; strict mypy reports no issues in 28 source files."
+        }
+      ],
       "blockers": [],
-      "attempts": 0,
-      "implementation_notes": "Not started.",
-      "related_adrs": [],
-      "files_modified": [],
+      "attempts": 1,
+      "implementation_notes": "Approval state is intentionally process-local until CORE-09 persistence; the default authority denies all decisions and no protected hardware operation is integrated. Public timestamps are for display/interchange; monotonic time enforces in-process expiry.",
+      "related_adrs": [
+        "0013"
+      ],
+      "files_modified": [
+        "src/antness/policy/approvals.py",
+        "src/antness/policy/__init__.py",
+        "src/antness/core/models.py",
+        "src/antness/schemas/approval_request.schema.json",
+        "schemas/contracts/approval_request.schema.json",
+        "tests/test_approvals.py",
+        "tests/test_contract_models.py",
+        "docs/architecture/APPROVALS.md",
+        "docs/architecture/SAFETY_MODEL.md",
+        "docs/architecture/RISK_POLICY.md",
+        "docs/adr/0013-single-use-operation-approvals.md"
+      ],
       "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "validation_commands": [
+        "uv run pytest -q tests",
+        "uv run python -m unittest discover -s tests -q",
+        "uv run python -m unittest discover -s evals -q",
+        "uv run ruff check src/antness tests",
+        "uv run mypy src/antness",
+        "uv run python scripts/generate_contract_schemas.py",
+        "ApprovalRequest checkout/package schema parity",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host Linux CPython 3.12.3",
+          "command": "uv run pytest -q tests",
+          "result": "270 passed; 48 subtests passed.",
+          "recorded_at": "2026-12-04T20:53:36+00:00"
+        },
+        {
+          "environment": "host Linux CPython 3.12.3",
+          "command": "uv run python -m unittest discover -s tests -q",
+          "result": "108 tests passed.",
+          "recorded_at": "2026-12-04T20:53:36+00:00"
+        },
+        {
+          "environment": "host Linux CPython 3.12.3",
+          "command": "uv run python -m unittest discover -s evals -q",
+          "result": "17 offline evaluations passed.",
+          "recorded_at": "2026-12-04T20:53:36+00:00"
+        },
+        {
+          "environment": "host Linux CPython 3.12.3",
+          "command": "uv run ruff check src/antness tests && uv run mypy src/antness && git diff --check",
+          "result": "All passed; strict mypy reports no issues in 28 source files.",
+          "recorded_at": "2026-12-04T20:53:36+00:00"
+        },
+        {
+          "environment": "host Linux CPython 3.12.3",
+          "command": "ApprovalRequest checkout/package schema parity",
+          "result": "Both schema copies match canonical schema version 1.1.",
+          "recorded_at": "2026-12-04T20:53:36+00:00"
+        },
+        {
+          "environment": "code review",
+          "command": "independent security reviewer",
+          "result": "Approved with no remaining findings.",
+          "recorded_at": "2026-12-04T20:53:36+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-04T20:53:36+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-04T20:47:30+00:00",
+          "evidence": "CORE-06 is complete. Existing versioned ApprovalRequest/ApprovalDecision models were inspected; no approval engine or trusted human authority adapter exists."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-04T20:47:30+00:00",
+          "evidence": "Started the operation-bound approval engine and timeout contract extension. Implementation gate: .antness-development/core07-gate.json."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-04T20:53:36+00:00",
+          "evidence": "Approval lifecycle, versioned timeout contract, strict migration, docs, and tests implemented."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-04T20:53:36+00:00",
+          "evidence": "Full host pytest/unittest/evaluation suites, SDK Ruff, strict mypy, schema parity, and diff checks passed."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-04T20:53:36+00:00",
+          "evidence": "Independent security review approved after findings were fixed."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-04T20:53:36+00:00",
+          "evidence": "CORE-07 acceptance criteria satisfied; no live human identity provider or hardware integration was validated."
+        }
+      ]
     },
     {
       "schema_version": 1,

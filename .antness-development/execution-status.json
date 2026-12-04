@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "current_phase": "02",
-  "current_task": "CORE-07",
+  "current_task": "CORE-08",
   "status": "READY",
   "completed_tasks": [
     "FND-01",
@@ -19,11 +19,11 @@
     "FND-08-FOLLOWUP-01",
     "CORE-04",
     "CORE-05",
-    "CORE-06"
+    "CORE-06",
+    "CORE-07"
   ],
   "pending_tasks": [
     "FND-06",
-    "CORE-07",
     "CORE-08",
     "CORE-09",
     "CORE-10",
@@ -100,10 +100,10 @@
   "blocked_tasks": [],
   "awaiting_approval_tasks": [],
   "branch": "feat/antness-branding",
-  "commit": "f6e4cbcbb7cc409c4ce8352c9a5bef211257d7f6",
-  "working_tree": "CORE-06 deterministic risk policy is implemented, host-validated, independently reviewed, and ready for a local milestone commit. No push, release, or hardware operation.",
-  "last_successful_validation": "CORE-06 host Linux CPython 3.12.3: pytest 247 passed + 48 subtests; unittest 108 passed; offline evaluations 17 passed; SDK Ruff; strict mypy (27 source files); git diff --check; independent code review approved.",
-  "last_failed_validation": "Host system-Python unittest discovery lacks Pydantic and failed; rerun in the locked uv environment passed. Repository-wide Ruff reports legacy findings outside the SDK CI scope; SDK source/tests Ruff passed.",
+  "commit": "f56616a6a81a26a7db10ae0266aafccd39f6187d",
+  "working_tree": "CORE-06 is committed locally as f56616a. CORE-07 approval lifecycle is implemented, host-validated, independently reviewed, and ready for a local milestone commit; no push, release, or hardware operation.",
+  "last_successful_validation": "CORE-07 host Linux CPython 3.12.3: pytest 270 passed + 48 subtests; unittest 108 passed; offline evaluations 17 passed; SDK Ruff; strict mypy (28 files); ApprovalRequest v1.1 schema parity; git diff --check; independent security review approved.",
+  "last_failed_validation": "During CORE-07 development, intermediate schema migration, mypy contract-override, and Ruff checks failed while implementation was incomplete; each was corrected and the final complete validation suite passed.",
   "decisions": [
     "Core dependencies remain empty so local operation remains offline; optional extras follow once integrations and supported versions are verified.",
     "Package legacy MCU tools and shared runtime with the SDK wheel.",
@@ -115,6 +115,6 @@
     "Decoupled CORE-01 contract implementation from native Windows/WSL installer validation; those checks remain a Phase 01/release gate blocker (ADR 0011).",
     "Safe project initialization requires descriptor-relative no-follow creation; unsupported platforms return a structured conflict. Native Windows init --apply remains pending a safe platform-specific writer."
   ],
-  "next_eligible_task": "CORE-07",
-  "updated_at": "2026-12-04T20:33:40+00:00"
+  "next_eligible_task": "CORE-08",
+  "updated_at": "2026-12-04T20:54:20+00:00"
 }

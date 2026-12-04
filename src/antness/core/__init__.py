@@ -15,6 +15,7 @@ from antness.core.models import (
     TargetIdentity,
     ValidationEnvironment,
     ValidationEvidence,
+    migrate_approval_request_v1_0,
 )
 
 __all__ = [
@@ -32,4 +33,5 @@ __all__ = [
     "TargetIdentity",
     "ValidationEnvironment",
     "ValidationEvidence",
+    "migrate_approval_request_v1_0",
 ]

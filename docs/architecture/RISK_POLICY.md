@@ -36,10 +36,10 @@ currently registered.
 
 ## Authorization and limits
 
-Classification identifies risk; it does not grant permission. The approval engine,
-target-bound hardware authorization, and R4 execution path have not yet been implemented.
-No result from this classifier is evidence that hardware was accessed or that a human
-approved an operation.
+Classification identifies risk; it does not grant permission. The SDK has an in-memory
+approval lifecycle for R2/R3 requests, but no protected hardware operation is wired to it.
+R4 remains denied. No classifier result is evidence that hardware was accessed or that a
+human approved an operation. See [Approval lifecycle](APPROVALS.md).
 
 Configured builds and tests execute project-controlled commands. The shared process
 executor provides bounded execution, cancellation, and output capture, but is not an OS

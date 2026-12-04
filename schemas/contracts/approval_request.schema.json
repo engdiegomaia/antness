@@ -161,13 +161,20 @@
       "type": "string"
     },
     "schema_version": {
-      "const": "1.0",
-      "default": "1.0",
+      "const": "1.1",
+      "default": "1.1",
       "title": "Schema Version",
       "type": "string"
     },
     "target": {
       "$ref": "#/$defs/TargetIdentity"
+    },
+    "timeout_seconds": {
+      "default": 1800,
+      "maximum": 86400,
+      "minimum": 1,
+      "title": "Timeout Seconds",
+      "type": "integer"
     }
   },
   "required": [
