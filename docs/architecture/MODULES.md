@@ -5,6 +5,7 @@
 | SDK CLI | `src/antness/cli/` | Parse commands, render output/branding, map exit codes, dispatch services | Modular parser/rendering/exit mapping; platform handlers pending |
 | Legacy CLI | `antness.py` | Compatibility entry point delegating to the SDK CLI | Implemented; Python 3.9 import validation pending |
 | Application services | `src/antness/application/` | Project, configuration, diagnostics, operation, and report services | Initial host-only services implemented |
+| Platform backends | `src/antness/platforms/` | Vendor-neutral backend protocol, track identity, and per-operation capability declarations | Interface v1 implemented; concrete MCU/Linux adapters pending |
 | Shared runtime | `shared/runtime/antness_runtime/` | Config resolution, risk, process and result helpers | Implemented; expansion pending |
 | MCU tools | `mcu/tools/` | Build, probe, serial, and flow operations | Implemented; adapters pending |
 | Harness knowledge | `.ai/` | Canonical rules, roles, skills, and agents | Implemented |

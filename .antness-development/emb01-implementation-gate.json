@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "task": "EMB-01",
+  "created_at": "2026-12-04T22:31:41+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Define backend descriptor and capability gate",
+      "acceptance": "A typed backend protocol declares standard operation capabilities and unsupported or unknown operations fail explicitly before backend execution.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-04T22:31:41+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-04T22:36:53+00:00",
+          "evidence": "Added typed backend protocol, immutable operation descriptors, request-bound dispatch, selection and result identity checks, docs, ADR, and seven host-only contract tests."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-04T22:36:53+00:00",
+          "evidence": "Check passed: pytest 365 passed + 61 subtests; unittest 108; evals 17; Ruff src/tests; mypy src/antness"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-04T22:36:53+00:00",
+          "evidence": "Independent Python review approved the request-bound dispatcher after backend-selection binding was added."
+        }
+      ],
+      "checks": [
+        {
+          "command": "pytest 365 passed + 61 subtests; unittest 108; evals 17; Ruff src/tests; mypy src/antness",
+          "result": "passed",
+          "at": "2026-12-04T22:36:53+00:00"
+        }
+      ]
+    }
+  ]
+}

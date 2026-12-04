@@ -6,6 +6,8 @@
 - CLI, MCP, and future Python APIs call application services rather than backends
   directly.
 - Application services evaluate registered capabilities and policy before execution.
+- Platform adapters implement `PlatformBackend`; application policy must accept a request
+  before `dispatch_backend` validates and invokes that exact request.
 - SDK application services launch host commands only through `antness.runtime.process`;
   the legacy standalone MCU runtime remains a compatibility path until its adapter
   migration task is complete.
