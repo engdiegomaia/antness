@@ -6,7 +6,7 @@ Target release: v0.4.0 (implementation in progress; release gates remain open)
 
 Branch: `feat/antness-branding`
 
-Latest implementation commit: `e984355` (EMB-03 evidence-based Zephyr and ESP-IDF build selection).
+Latest implementation commit: `0d41c1b` (EMB-04 generic MCU backend routing).
 
 ## Completed tasks
 
@@ -15,10 +15,11 @@ Latest implementation commit: `e984355` (EMB-03 evidence-based Zephyr and ESP-ID
 - EMB-01 platform backend interface, capability checks, request-bound dispatch, and result identity validation.
 - EMB-02 MCU compatibility backend for existing build, probe, serial, and flow CLIs. It uses bounded process execution, confines build paths to the selected workspace, requires a trusted authorizer for R2+ target interactions, and blocks deployment until approved sealed artifact bytes can be consumed.
 - EMB-03 evidence-based MCU build-system detection for Zephyr and ESP-IDF, explicit mixed-workspace selection, guarded legacy CLI delegation, confined app/build paths, artifact hashing, and detection evidence in results.
+- EMB-04 bounded STM32Cube/FreeRTOS family evidence and aliases to a unique CMake/Make backend; NuttX remains a separate backend. Ambiguous selections fail before process execution.
 
 ## Pending work
 
-- EMB-04 generic MCU build adapters (CMake, Make, STM32, FreeRTOS, and NuttX); Zephyr/ESP-IDF real build validation remains pending because `west` and `idf.py` were unavailable in the host environment.
+- EMB-05 hardware discovery, then debug/serial and Embedded Linux adapters; Zephyr/ESP-IDF real build validation remains pending because `west` and `idf.py` were unavailable in the host environment.
 - Remaining MCU and Linux backends, agent integrations, context, workflows, simulation, HIL, and production readiness.
 - FND-06 native Windows and WSL installer validation; Phase 01 release gate remains pending.
 - GitHub-hosted CI, native Python 3.9 runtime validation of standalone legacy tools, native Windows ACL validation, and physical hardware validation.
@@ -36,6 +37,7 @@ Latest implementation commit: `e984355` (EMB-03 evidence-based Zephyr and ESP-ID
 ## Validation evidence
 
 - EMB-03 host validation: pytest 400 passed and 61 subtests passed; unittest 108 passed; offline evaluations 17 passed; Ruff clean for `src`/`tests`; mypy clean across 38 SDK source files; development manifest validation and `git diff --check` passed.
+- EMB-04 host validation: pytest 409 passed and 61 subtests passed; unittest 108 passed; offline evaluations 17 passed; Ruff clean for `src`/`tests`; mypy clean across 38 SDK source files; development manifest validation and `git diff --check` passed; independent Python review approved after mixed-workspace alias handling was corrected.
 - No `west` or `idf.py` executable was installed. No Zephyr/ESP-IDF firmware build, simulator run, or physical hardware validation was performed.
 - Independent Python review approved EMB-02 after executable path, pre-cancellation, workspace confinement, and capability advertisement findings were fixed.
 - Host Linux, CPython 3.12.3 only. No simulator, physical hardware, vendor toolchain, remote CI, native Windows/WSL validation, or live agent provider was exercised.
@@ -50,4 +52,4 @@ Latest implementation commit: `e984355` (EMB-03 evidence-based Zephyr and ESP-ID
 
 ## Next eligible implementation batch
 
-EMB-04 — Generic MCU build adapters. EMB-03 is complete at the host adapter and contract level; actual Zephyr/ESP-IDF toolchain builds and physical target validation remain pending. No physical hardware was accessed; hardware writes still require per-command user confirmation.
+EMB-05 — Hardware discovery. EMB-03/04 host adapters and contracts are complete; actual Zephyr/ESP-IDF toolchain builds and physical target validation remain pending. No physical hardware was accessed; hardware writes still require per-command user confirmation.

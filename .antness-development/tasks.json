@@ -3889,7 +3889,7 @@
       "target_release": "v0.4.0",
       "title": "Generic MCU build adapters",
       "priority": "P0",
-      "status": "REVIEWED",
+      "status": "COMPLETED",
       "dependencies": [
         "EMB-03"
       ],
@@ -3949,6 +3949,11 @@
           "kind": "review",
           "summary": "Independent Python review approved the code after fixing and testing mixed-workspace ambiguity. Full host tests and static analysis passed. No MCU toolchain or physical hardware was available or used.",
           "recorded_at": "2026-12-04T23:45:43+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "EMB-04 implementation commit 0d41c1b records the reviewed generic MCU backend routing. Full host validation and independent review passed. No firmware build or physical hardware validation was performed.",
+          "recorded_at": "2026-12-04T23:46:26+00:00"
         }
       ],
       "blockers": [],
@@ -3964,7 +3969,7 @@
         "docs/adr/0021-generic-mcu-build-adapters.md",
         "docs/architecture/MODULES.md"
       ],
-      "commit_reference": null,
+      "commit_reference": "0d41c1b8a0fcbfd13df4a199547a63cd9cdd2605",
       "validation_commands": [
         "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q",
         "UV_CACHE_DIR=/tmp/antness-uv-cache uv run python -m unittest discover -s tests -v",
@@ -3983,7 +3988,7 @@
         }
       ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T23:45:43+00:00",
+      "updated_at": "2026-12-04T23:46:26+00:00",
       "status_history": [
         {
           "status": "READY",
@@ -4009,6 +4014,11 @@
           "status": "REVIEWED",
           "at": "2026-12-04T23:45:43+00:00",
           "evidence": "Independent Python review approved the code after fixing and testing mixed-workspace ambiguity. Full host tests and static analysis passed. No MCU toolchain or physical hardware was available or used."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-04T23:46:26+00:00",
+          "evidence": "EMB-04 implementation commit 0d41c1b records the reviewed generic MCU backend routing. Full host validation and independent review passed. No firmware build or physical hardware validation was performed."
         }
       ],
       "implementation_gate_file": "emb04-implementation-gate.json"
@@ -4021,7 +4031,7 @@
       "target_release": "v0.4.0",
       "title": "Hardware discovery",
       "priority": "P0",
-      "status": "BACKLOG",
+      "status": "READY",
       "dependencies": [
         "EMB-04"
       ],
@@ -4044,7 +4054,13 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "EMB-04 completed and committed locally as 0d41c1b; the dependency graph identifies EMB-05 hardware discovery as the next actionable task.",
+          "recorded_at": "2026-12-04T23:46:47+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
       "implementation_notes": "Not started.",
@@ -4054,7 +4070,14 @@
       "validation_commands": [],
       "validation_results": [],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-04T23:46:47+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-04T23:46:47+00:00",
+          "evidence": "EMB-04 completed and committed locally as 0d41c1b; the dependency graph identifies EMB-05 hardware discovery as the next actionable task."
+        }
+      ]
     },
     {
       "schema_version": 1,
@@ -6340,7 +6363,7 @@
       "id": "REL-01",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0\u2013v1.0.0",
+      "target_release": "v0.9.0–v1.0.0",
       "title": "Public API stabilization",
       "priority": "P1",
       "status": "BACKLOG",
@@ -6392,7 +6415,7 @@
       "id": "REL-02",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0\u2013v1.0.0",
+      "target_release": "v0.9.0–v1.0.0",
       "title": "Operating-system compatibility",
       "priority": "P1",
       "status": "BACKLOG",
@@ -6435,7 +6458,7 @@
       "id": "REL-03",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0\u2013v1.0.0",
+      "target_release": "v0.9.0–v1.0.0",
       "title": "Complete documentation",
       "priority": "P1",
       "status": "BACKLOG",
@@ -6478,7 +6501,7 @@
       "id": "REL-04",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0\u2013v1.0.0",
+      "target_release": "v0.9.0–v1.0.0",
       "title": "Example projects",
       "priority": "P1",
       "status": "BACKLOG",
@@ -6521,7 +6544,7 @@
       "id": "REL-05",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0\u2013v1.0.0",
+      "target_release": "v0.9.0–v1.0.0",
       "title": "Installation and updates",
       "priority": "P1",
       "status": "BACKLOG",
@@ -6564,7 +6587,7 @@
       "id": "REL-06",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0\u2013v1.0.0",
+      "target_release": "v0.9.0–v1.0.0",
       "title": "Supply-chain security",
       "priority": "P1",
       "status": "BACKLOG",
@@ -6607,7 +6630,7 @@
       "id": "REL-07",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0\u2013v1.0.0",
+      "target_release": "v0.9.0–v1.0.0",
       "title": "Source and wheel distributions",
       "priority": "P1",
       "status": "BACKLOG",
@@ -6650,7 +6673,7 @@
       "id": "REL-08",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0\u2013v1.0.0",
+      "target_release": "v0.9.0–v1.0.0",
       "title": "Publication workflows",
       "priority": "P1",
       "status": "BACKLOG",
@@ -6693,7 +6716,7 @@
       "id": "REL-09",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0\u2013v1.0.0",
+      "target_release": "v0.9.0–v1.0.0",
       "title": "Regression evaluation",
       "priority": "P1",
       "status": "BACKLOG",
@@ -6736,7 +6759,7 @@
       "id": "REL-10",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0\u2013v1.0.0",
+      "target_release": "v0.9.0–v1.0.0",
       "title": "SDK 1.0 release candidate",
       "priority": "P1",
       "status": "BACKLOG",
