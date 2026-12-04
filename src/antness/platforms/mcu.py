@@ -23,6 +23,11 @@ from antness.core.models import (
 )
 from antness.evidence.artifacts import ArtifactRegistry, ArtifactRegistryError
 from antness.platforms.base import BackendDescriptor, PlatformOperation, PlatformTrack
+from antness.platforms.mcu_build import (
+    MCUBuildDetection,
+    detect_mcu_build_systems,
+    select_mcu_build_backend,
+)
 from antness.runtime.process import (
     MAX_OUTPUT_BYTES,
     ProcessErrorCode,
@@ -165,6 +170,16 @@ _UNAVAILABLE_OPERATIONS = frozenset(
         PlatformOperation.DEPLOY,
         PlatformOperation.FLOW_BUILD_FLASH,
         PlatformOperation.FLOW_VERIFY,
+    }
+)
+_BUILD_SYSTEM_OPERATIONS = frozenset(
+    {
+        PlatformOperation.DETECT,
+        PlatformOperation.INSPECT,
+        PlatformOperation.BUILD,
+        PlatformOperation.CLEAN,
+        PlatformOperation.ARTIFACTS,
+        PlatformOperation.BUILD_SIZE,
     }
 )
 
@@ -322,8 +337,46 @@ class LegacyMCUBackend:
             )
         try:
             parameters = dict(request.parameters)
+            detection: MCUBuildDetection | None = None
+            build_backend: str | None = None
+            if operation in _BUILD_SYSTEM_OPERATIONS:
+                detection = detect_mcu_build_systems(self.workspace)
+                configured_backend = self._configured_build_backend(parameters)
+                try:
+                    build_backend = select_mcu_build_backend(detection, configured_backend)
+                except ValueError as error:
+                    no_candidates = not detection.candidates
+                    return self._error_result(
+                        request,
+                        binding.risk,
+                        OperationErrorCode.UNSUPPORTED if no_candidates else OperationErrorCode.INVALID_REQUEST,
+                        str(error),
+                        OperationStatus.UNAVAILABLE if no_candidates else OperationStatus.DENIED,
+                        details={"build_detection": detection.to_details()},
+                    )
+                parameters["backend"] = build_backend
+            if operation in {PlatformOperation.DETECT, PlatformOperation.INSPECT}:
+                assert detection is not None and build_backend is not None
+                details = detection.to_details()
+                details["backend"] = build_backend
+                return OperationResult(
+                    operation_id=request.operation_id,
+                    operation=request.operation,
+                    status=OperationStatus.SUCCESS,
+                    risk=RiskLevel.R0,
+                    target=request.target,
+                    backend=self.descriptor.name,
+                    validated_on=ValidationEnvironment.HOST,
+                    duration_ms=0,
+                    details=details,
+                )
             if operation in {PlatformOperation.BUILD, PlatformOperation.CLEAN}:
-                self._validate_build_paths(parameters)
+                parameters.update(
+                    self._resolve_build_paths(
+                        parameters,
+                        require_app=operation is PlatformOperation.BUILD,
+                    )
+                )
             arguments = _validated_arguments(parameters, binding)
             timeout = request.parameters.get(
                 "timeout", min(request.timeout_seconds, binding.timeout_seconds)
@@ -367,7 +420,12 @@ class LegacyMCUBackend:
             if "--timeout" not in arguments and binding.tool in {"build", "probe", "flow"}:
                 arguments.extend(("--timeout", str(timeout)))
             arguments.extend(("--workspace", str(self.workspace), "--json"))
-            return self._invoke(request, binding, arguments, timeout, cancellation)
+            result = self._invoke(request, binding, arguments, timeout, cancellation)
+            return (
+                self._attach_build_detection(result, detection, build_backend)
+                if detection is not None
+                else result
+            )
         except (ValueError, OSError, FileNotFoundError) as error:
             return self._error_result(
                 request,
@@ -423,11 +481,17 @@ class LegacyMCUBackend:
                     return "flow serial stable ID must match the validated target identity"
         return None
 
-    def _validate_build_paths(self, parameters: dict[str, Any]) -> None:
+    def _resolve_build_paths(
+        self,
+        parameters: dict[str, Any],
+        *,
+        require_app: bool,
+    ) -> dict[str, str]:
         project_values = self._read_project_build_values(".antness/project.json")
         state_values = self._read_project_build_values(".antness/state.json")
+        resolved_paths: dict[str, str] = {}
         for key, parameter, default, must_exist in (
-            ("app_dir", "app", ".", True),
+            ("app_dir", "app", ".", require_app),
             ("build_dir", "build_dir", "build", False),
         ):
             value = parameters.get(
@@ -446,6 +510,8 @@ class LegacyMCUBackend:
                 raise ValueError(f"configured {key} escapes the selected workspace") from error
             if must_exist and not resolved.is_dir():
                 raise ValueError(f"configured {key} must identify a workspace directory")
+            resolved_paths[parameter] = str(resolved)
+        return resolved_paths
 
     def _read_project_build_values(self, relative_path: str) -> dict[str, Any]:
         config_dir = self.workspace / ".antness"
@@ -467,9 +533,35 @@ class LegacyMCUBackend:
             raise TypeError(f"build configuration in {relative_path} must contain an object")
         return {
             key: scoped_values[key] if key in scoped_values else data[key]
-            for key in ("app_dir", "build_dir")
+            for key in ("app_dir", "build_dir", "backend")
             if key in scoped_values or key in data
         }
+
+    def _configured_build_backend(self, parameters: dict[str, Any]) -> str | None:
+        project_values = self._read_project_build_values(".antness/project.json")
+        state_values = self._read_project_build_values(".antness/state.json")
+        configured = parameters.get(
+            "backend",
+            project_values.get("backend", state_values.get("backend")),
+        )
+        if configured is not None and not isinstance(configured, str):
+            raise TypeError("configured MCU build backend must be a string")
+        return configured
+
+    @staticmethod
+    def _attach_build_detection(
+        result: OperationResult,
+        detection: MCUBuildDetection | None,
+        selected_backend: str | None,
+    ) -> OperationResult:
+        payload = result.model_dump()
+        details = dict(result.details)
+        detection_details = detection.to_details() if detection is not None else {}
+        if selected_backend is not None:
+            detection_details["backend"] = selected_backend
+        details["build_detection"] = detection_details
+        payload["details"] = details
+        return OperationResult.model_validate(payload)
 
     @staticmethod
     def _target_matches(target: TargetIdentity, stable_id: str) -> bool:

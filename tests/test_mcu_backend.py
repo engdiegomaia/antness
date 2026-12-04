@@ -88,11 +88,15 @@ def legacy_result(status: str = "ok", **values: object) -> dict[str, object]:
     }
 
 
-def test_detect_uses_an_explicit_argv_and_preserves_structured_result(tmp_path: Path) -> None:
+def test_artifact_listing_uses_an_explicit_argv_and_preserves_structured_result(tmp_path: Path) -> None:
+    (tmp_path / "CMakeLists.txt").write_text("project(host_fixture)\n", encoding="utf-8")
     executor = FakeExecutor(legacy_result(backend="cmake"))
     backend = LegacyMCUBackend(tmp_path, executor=executor)  # type: ignore[arg-type]
 
-    result = dispatch_backend(backend, request())
+    result = dispatch_backend(
+        backend,
+        request(PlatformOperation.ARTIFACTS, parameters={"backend": "cmake"}),
+    )
 
     assert result.status is OperationStatus.SUCCESS
     assert result.backend == "mcu.tools"
@@ -103,7 +107,9 @@ def test_detect_uses_an_explicit_argv_and_preserves_structured_result(tmp_path: 
     argv = executor.requests[0].argv
     assert argv[1].endswith("mcu/tools/build/scripts/build_cli.py")
     assert argv[2:] == (
-        "detect",
+        "artifacts",
+        "--backend",
+        "cmake",
         "--timeout",
         "60",
         "--workspace",
@@ -113,6 +119,7 @@ def test_detect_uses_an_explicit_argv_and_preserves_structured_result(tmp_path: 
 
 
 def test_real_read_only_detection_preserves_legacy_status_and_backend(tmp_path: Path) -> None:
+    (tmp_path / "CMakeLists.txt").write_text("project(host_fixture)\n", encoding="utf-8")
     script = Path(__file__).resolve().parents[1] / "mcu/tools/build/scripts/build_cli.py"
     legacy = ProcessExecutor().execute(
         ProcessRequest(
@@ -139,12 +146,57 @@ def test_real_read_only_detection_preserves_legacy_status_and_backend(tmp_path: 
     )
 
     assert result.status is OperationStatus.SUCCESS
-    assert result.details["status"] == legacy_payload["status"]
     assert result.details["backend"] == legacy_payload["backend"] == "cmake"
-    assert result.model_dump(mode="json")["details"]["details"] == legacy_payload["details"]
+    assert result.details["candidates"] == ("cmake",)
+    assert result.details["evidence"] == ("CMakeLists.txt build entrypoint",)
+
+
+def test_detect_reports_no_build_markers_without_invoking_legacy_tool(tmp_path: Path) -> None:
+    executor = FakeExecutor(legacy_result())
+    backend = LegacyMCUBackend(tmp_path, executor=executor)  # type: ignore[arg-type]
+
+    result = dispatch_backend(backend, request(PlatformOperation.DETECT))
+
+    assert result.status is OperationStatus.UNAVAILABLE
+    assert result.errors[0].code.value == "unsupported"
+    assert result.details["build_detection"]["candidates"] == ()
+    assert executor.requests == []
+
+
+def test_mixed_project_detection_requires_selection_before_build(tmp_path: Path) -> None:
+    (tmp_path / "west.yml").write_text("manifest:\n", encoding="utf-8")
+    (tmp_path / "sdkconfig").write_text("CONFIG_IDF_TARGET=esp32\n", encoding="utf-8")
+    executor = FakeExecutor(legacy_result())
+    backend = LegacyMCUBackend(tmp_path, executor=executor)  # type: ignore[arg-type]
+
+    result = dispatch_backend(backend, request(PlatformOperation.BUILD))
+
+    assert result.status is OperationStatus.DENIED
+    assert "multiple MCU build systems" in result.errors[0].message
+    assert result.details["build_detection"]["candidates"] == ("idf", "west")
+    assert executor.requests == []
+
+
+def test_explicit_zephyr_selection_in_mixed_project_is_bound_to_evidence(tmp_path: Path) -> None:
+    (tmp_path / "west.yml").write_text("manifest:\n", encoding="utf-8")
+    (tmp_path / "sdkconfig").write_text("CONFIG_IDF_TARGET=esp32\n", encoding="utf-8")
+    executor = FakeExecutor(legacy_result(backend="west", action="build"))
+    backend = LegacyMCUBackend(tmp_path, executor=executor)  # type: ignore[arg-type]
+
+    result = dispatch_backend(
+        backend,
+        request(PlatformOperation.BUILD, parameters={"backend": "zephyr", "board": "fixture"}),
+    )
+
+    assert result.status is OperationStatus.SUCCESS
+    assert result.details["build_detection"]["backend"] == "west"
+    assert result.details["build_detection"]["ambiguous"] is True
+    assert "--backend" in executor.requests[0].argv
+    assert executor.requests[0].argv[executor.requests[0].argv.index("--backend") + 1] == "west"
 
 
 def test_parameter_validation_fails_before_any_subprocess(tmp_path: Path) -> None:
+    (tmp_path / "Makefile").write_text("all:\n\t@true\n", encoding="utf-8")
     executor = FakeExecutor(legacy_result())
     backend = LegacyMCUBackend(tmp_path, executor=executor)  # type: ignore[arg-type]
 
@@ -328,11 +380,16 @@ def test_authorized_serial_send_uses_exact_request_and_dispatches(tmp_path: Path
 
 
 def test_platform_dispatch_passes_cancellation_to_legacy_process(tmp_path: Path) -> None:
+    (tmp_path / "CMakeLists.txt").write_text("project(host_fixture)\n", encoding="utf-8")
     executor = FakeExecutor(legacy_result(backend="cmake"))
     backend = LegacyMCUBackend(tmp_path, executor=executor)  # type: ignore[arg-type]
     cancellation = Event()
 
-    result = dispatch_backend(backend, request(), cancellation=cancellation)
+    result = dispatch_backend(
+        backend,
+        request(PlatformOperation.ARTIFACTS, parameters={"backend": "cmake"}),
+        cancellation=cancellation,
+    )
 
     assert result.status is OperationStatus.SUCCESS
     assert executor.requests[0].cancellation is cancellation
@@ -369,6 +426,7 @@ def test_pre_cancelled_operation_does_not_authorize_or_start_tool(tmp_path: Path
 
 
 def test_arbitrary_build_executable_is_not_an_allowed_parameter(tmp_path: Path) -> None:
+    (tmp_path / "Makefile").write_text("all:\n\t@true\n", encoding="utf-8")
     executor = FakeExecutor(legacy_result())
     backend = LegacyMCUBackend(tmp_path, executor=executor)  # type: ignore[arg-type]
 
@@ -386,6 +444,7 @@ def test_arbitrary_build_executable_is_not_an_allowed_parameter(tmp_path: Path) 
 def test_build_paths_cannot_escape_workspace(tmp_path: Path, parameter: str) -> None:
     workspace = tmp_path / "workspace"
     workspace.mkdir()
+    (workspace / "CMakeLists.txt").write_text("project(path_fixture)\n", encoding="utf-8")
     outside = tmp_path / "external"
     outside.mkdir()
     executor = FakeExecutor(legacy_result())
@@ -406,6 +465,7 @@ def test_external_app_directory_in_project_config_is_rejected(tmp_path: Path) ->
     workspace = tmp_path / "workspace"
     ant_dir = workspace / ".antness"
     ant_dir.mkdir(parents=True)
+    (workspace / "CMakeLists.txt").write_text("project(config_fixture)\n", encoding="utf-8")
     external = tmp_path / "external-app"
     external.mkdir()
     (ant_dir / "project.json").write_text(
@@ -424,6 +484,7 @@ def test_external_app_directory_in_project_config_is_rejected(tmp_path: Path) ->
 def test_build_artifact_is_hashed_and_confined_to_workspace(tmp_path: Path) -> None:
     workspace = tmp_path / "workspace"
     workspace.mkdir()
+    (workspace / "west.yml").write_text("manifest:\n", encoding="utf-8")
     artifact_file = workspace / "build" / "firmware.elf"
     artifact_file.parent.mkdir()
     content = b"host-only simulated build output"
@@ -459,6 +520,7 @@ def test_build_artifact_is_hashed_and_confined_to_workspace(tmp_path: Path) -> N
 def test_artifact_symlink_is_not_registered(tmp_path: Path) -> None:
     workspace = tmp_path / "workspace"
     workspace.mkdir()
+    (workspace / "CMakeLists.txt").write_text("project(artifact_fixture)\n", encoding="utf-8")
     outside = tmp_path / "outside.elf"
     outside.write_bytes(b"outside project")
     artifact_dir = workspace / "build"

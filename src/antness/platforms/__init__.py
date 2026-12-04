@@ -14,6 +14,11 @@ from antness.platforms.base import (
     require_supported_operation,
 )
 from antness.platforms.mcu import LegacyMCUBackend
+from antness.platforms.mcu_build import (
+    MCUBuildDetection,
+    detect_mcu_build_systems,
+    select_mcu_build_backend,
+)
 
 __all__ = [
     "BackendContractError",
@@ -21,11 +26,14 @@ __all__ = [
     "BackendSelectionError",
     "CancellablePlatformBackend",
     "LegacyMCUBackend",
+    "MCUBuildDetection",
     "PlatformBackend",
     "PlatformOperation",
     "PlatformTrack",
     "UnknownPlatformOperationError",
     "UnsupportedPlatformOperationError",
+    "detect_mcu_build_systems",
     "dispatch_backend",
     "require_supported_operation",
+    "select_mcu_build_backend",
 ]

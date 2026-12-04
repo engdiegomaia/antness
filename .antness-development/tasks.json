@@ -3744,21 +3744,39 @@
       "target_release": "v0.4.0",
       "title": "MCU build adapters",
       "priority": "P0",
-      "status": "READY",
+      "status": "REVIEWED",
       "dependencies": [
         "EMB-02"
       ],
       "scope": {
-        "allowed_modules": []
+        "allowed_modules": [
+          "src/antness/platforms/mcu_build.py",
+          "src/antness/platforms/mcu.py",
+          "src/antness/platforms/__init__.py",
+          "tests/test_mcu_build_detection.py",
+          "tests/test_mcu_backend.py",
+          "docs/adr/0020-evidence-based-mcu-build-selection.md",
+          "docs/architecture/MODULES.md"
+        ]
       },
       "owner_role": "firmware-engineer",
       "estimated_complexity": "large",
       "risk": "R0",
       "deliverables": [
-        "MCU build adapters"
+        "Evidence-based MCU build-system detection for Zephyr and ESP-IDF",
+        "Explicit mixed-workspace selection and mismatch errors",
+        "Delegation through the guarded legacy build CLI",
+        "Workspace-confined app/build directories and artifact hashing",
+        "Host detection and backend contract tests",
+        "Documented architecture decision and limitations"
       ],
       "acceptance": [
-        "Support Zephyr and ESP-IDF with detected project evidence and artifact reporting."
+        "Zephyr and ESP-IDF selection comes from concrete, bounded workspace markers rather than directory names or marker order.",
+        "Mixed Zephyr/ESP-IDF or contradictory generic build markers are reported as ambiguous; no build starts without an explicit compatible selection.",
+        "Configured backend selection must match detected project evidence; aliases map deterministically to West and idf.py backend names.",
+        "Build and clean continue through the guarded legacy CLI and ProcessExecutor; app and build directories remain workspace-confined.",
+        "Build artifacts are hashed and results include backend detection evidence.",
+        "Host unit/contract tests, static analysis, independent Python review, and applicable legacy suites pass; no physical hardware action is run."
       ],
       "validation": {
         "required": [
@@ -3772,25 +3790,86 @@
           "kind": "implementation",
           "summary": "EMB-02 adapter, authorization boundary, cancellation and path-confinement behavior, contracts, host validation, review, and local milestone commit d445574 are complete.",
           "recorded_at": "2026-12-04T23:19:08+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Beginning the Zephyr and ESP-IDF backend batch after EMB-02 adapter and safety contracts were completed; first mapping actual project markers to explicit backend selection.",
+          "recorded_at": "2026-12-04T23:22:01+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Evidence-based Zephyr and ESP-IDF detection, explicit mixed-workspace selection, guarded legacy CLI delegation, path confinement, artifact hashing, contract tests, ADR-0020, and architecture status updates are implemented.",
+          "recorded_at": "2026-12-04T23:36:08+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python reviewer approved the final implementation after two detection false-positive findings were fixed. Full host validation passed (pytest 400 + 61 subtests, unittest 108, evals 17, Ruff, mypy, manifest validation, diff check). west/idf.py unavailable; no real build or hardware validation.",
+          "recorded_at": "2026-12-04T23:36:41+00:00"
         }
       ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
-      "related_adrs": [],
-      "files_modified": [],
+      "implementation_notes": "Zephyr and ESP-IDF are mapped to the existing guarded build CLI. Detection remains local and evidence-based; no toolchain revisions or external dependencies are changed.",
+      "related_adrs": [
+        "ADR-0020"
+      ],
+      "files_modified": [
+        "src/antness/platforms/mcu_build.py",
+        "src/antness/platforms/mcu.py",
+        "src/antness/platforms/__init__.py",
+        "tests/test_mcu_build_detection.py",
+        "tests/test_mcu_backend.py",
+        "docs/adr/0020-evidence-based-mcu-build-selection.md",
+        "docs/architecture/MODULES.md"
+      ],
       "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run python -m unittest discover -s tests -v",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run python -m unittest discover -s evals -v",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run ruff check src tests",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run mypy src/antness",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run python scripts/development_manager.py validate",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "git diff --check",
+          "result": "Full host checks passed: pytest 400 + 61 subtests; unittest 108; evals 17; Ruff clean; mypy clean (38 files); development manifests valid; diff check clean. Availability check found cmake/make but not west or idf.py. No firmware build or physical hardware validation.",
+          "recorded_at": "2026-12-04T23:36:30+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T23:19:08+00:00",
+      "updated_at": "2026-12-04T23:36:41+00:00",
       "status_history": [
         {
           "status": "READY",
           "at": "2026-12-04T23:19:08+00:00",
           "evidence": "EMB-02 adapter, authorization boundary, cancellation and path-confinement behavior, contracts, host validation, review, and local milestone commit d445574 are complete."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-04T23:22:01+00:00",
+          "evidence": "Beginning the Zephyr and ESP-IDF backend batch after EMB-02 adapter and safety contracts were completed; first mapping actual project markers to explicit backend selection."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-04T23:36:08+00:00",
+          "evidence": "Evidence-based Zephyr and ESP-IDF detection, explicit mixed-workspace selection, guarded legacy CLI delegation, path confinement, artifact hashing, contract tests, ADR-0020, and architecture status updates are implemented."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-04T23:36:30+00:00",
+          "evidence": "Full host checks passed: pytest 400 + 61 subtests; unittest 108; evals 17; Ruff clean; mypy clean (38 files); development manifests valid; diff check clean. Availability check found cmake/make but not west or idf.py. No firmware build or physical hardware validation."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-04T23:36:41+00:00",
+          "evidence": "Independent Python reviewer approved the final implementation after two detection false-positive findings were fixed. Full host validation passed (pytest 400 + 61 subtests, unittest 108, evals 17, Ruff, mypy, manifest validation, diff check). west/idf.py unavailable; no real build or hardware validation."
         }
-      ]
+      ],
+      "implementation_gate_file": "emb03-implementation-gate.json"
     },
     {
       "schema_version": 1,
@@ -6162,7 +6241,7 @@
       "id": "REL-01",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0–v1.0.0",
+      "target_release": "v0.9.0\u2013v1.0.0",
       "title": "Public API stabilization",
       "priority": "P1",
       "status": "BACKLOG",
@@ -6214,7 +6293,7 @@
       "id": "REL-02",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0–v1.0.0",
+      "target_release": "v0.9.0\u2013v1.0.0",
       "title": "Operating-system compatibility",
       "priority": "P1",
       "status": "BACKLOG",
@@ -6257,7 +6336,7 @@
       "id": "REL-03",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0–v1.0.0",
+      "target_release": "v0.9.0\u2013v1.0.0",
       "title": "Complete documentation",
       "priority": "P1",
       "status": "BACKLOG",
@@ -6300,7 +6379,7 @@
       "id": "REL-04",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0–v1.0.0",
+      "target_release": "v0.9.0\u2013v1.0.0",
       "title": "Example projects",
       "priority": "P1",
       "status": "BACKLOG",
@@ -6343,7 +6422,7 @@
       "id": "REL-05",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0–v1.0.0",
+      "target_release": "v0.9.0\u2013v1.0.0",
       "title": "Installation and updates",
       "priority": "P1",
       "status": "BACKLOG",
@@ -6386,7 +6465,7 @@
       "id": "REL-06",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0–v1.0.0",
+      "target_release": "v0.9.0\u2013v1.0.0",
       "title": "Supply-chain security",
       "priority": "P1",
       "status": "BACKLOG",
@@ -6429,7 +6508,7 @@
       "id": "REL-07",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0–v1.0.0",
+      "target_release": "v0.9.0\u2013v1.0.0",
       "title": "Source and wheel distributions",
       "priority": "P1",
       "status": "BACKLOG",
@@ -6472,7 +6551,7 @@
       "id": "REL-08",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0–v1.0.0",
+      "target_release": "v0.9.0\u2013v1.0.0",
       "title": "Publication workflows",
       "priority": "P1",
       "status": "BACKLOG",
@@ -6515,7 +6594,7 @@
       "id": "REL-09",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0–v1.0.0",
+      "target_release": "v0.9.0\u2013v1.0.0",
       "title": "Regression evaluation",
       "priority": "P1",
       "status": "BACKLOG",
@@ -6558,7 +6637,7 @@
       "id": "REL-10",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0–v1.0.0",
+      "target_release": "v0.9.0\u2013v1.0.0",
       "title": "SDK 1.0 release candidate",
       "priority": "P1",
       "status": "BACKLOG",
