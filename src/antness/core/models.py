@@ -177,6 +177,7 @@ class OperationRequest(ContractModel):
 
 
 class OperationResult(ContractModel):
+    schema_version: Literal["1.1"] = "1.1"  # type: ignore[assignment]  # Details are added in 1.1.
     operation_id: str = Field(min_length=1, max_length=128, pattern=_IDENTIFIER_PATTERN)
     operation: str = Field(min_length=1, max_length=128, pattern=r"^[a-z][a-z0-9_.-]*$")
     status: OperationStatus
@@ -186,6 +187,7 @@ class OperationResult(ContractModel):
     validated_on: ValidationEnvironment
     duration_ms: int = Field(ge=0)
     artifacts: tuple[Artifact, ...] = ()
+    details: dict[str, Any] = Field(default_factory=FrozenDict)
     warnings: tuple[str, ...] = ()
     errors: tuple[OperationError, ...] = ()
     started_at: AwareDatetime | None = None
@@ -201,6 +203,42 @@ class OperationResult(ContractModel):
         ):
             raise ValueError("completed_at cannot precede started_at")
         return self
+
+
+def migrate_operation_result_v1_0(payload: Mapping[str, Any]) -> OperationResult:
+    """Explicitly migrate the strict 1.0 result contract to details-bearing 1.1."""
+    if not isinstance(payload, Mapping):
+        raise TypeError("legacy operation result must be a mapping")
+    if payload.get("schema_version") != "1.0":
+        raise ValueError("operation result migration requires schema_version 1.0")
+    legacy_fields = {
+        "schema_version",
+        "operation_id",
+        "operation",
+        "status",
+        "risk",
+        "target",
+        "backend",
+        "validated_on",
+        "duration_ms",
+        "artifacts",
+        "warnings",
+        "errors",
+        "started_at",
+        "completed_at",
+        "exit_code",
+    }
+    extra = sorted(
+        repr(key)
+        for key in payload
+        if not isinstance(key, str) or key not in legacy_fields
+    )
+    if extra:
+        raise ValueError(f"legacy operation result has unsupported field(s): {', '.join(extra)}")
+    migrated = dict(payload)
+    migrated["schema_version"] = "1.1"
+    migrated["details"] = {}
+    return OperationResult.model_validate_json(json.dumps(migrated))
 
 
 class OperationEvent(ContractModel):

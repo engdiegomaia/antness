@@ -3588,40 +3588,121 @@
       "target_release": "v0.4.0",
       "title": "Migrate existing MCU tools",
       "priority": "P0",
-      "status": "BACKLOG",
+      "status": "REVIEWED",
       "dependencies": [
         "EMB-01"
       ],
       "scope": {
-        "allowed_modules": []
+        "allowed_modules": [
+          "src/antness/platforms",
+          "src/antness/core/models.py",
+          "schemas/contracts/operation_result.schema.json",
+          "src/antness/schemas/operation_result.schema.json",
+          "tests/test_mcu_backend.py",
+          "tests/test_platform_backend.py",
+          "tests/test_contract_models.py",
+          "docs/adr/0019-mcu-legacy-tool-adapter.md"
+        ]
       },
       "owner_role": "firmware-engineer",
       "estimated_complexity": "large",
       "risk": "R0",
       "deliverables": [
-        "Migrate existing MCU tools"
+        "Legacy MCU tool adapter using bounded vector subprocess execution",
+        "Explicit operation-to-tool mapping and structured status/error conversion",
+        "Target identity checks for probe and serial operations",
+        "Trusted authorization gate for target-interacting operations",
+        "Artifact hashing for build outputs and fail-closed flash limitation",
+        "Caller cancellation propagation and versioned OperationResult details contract",
+        "Host contract tests and migration ADR"
       ],
       "acceptance": [
-        "Adapt build, probe, serial, and flow tools without weakening risk controls."
+        "Build, detect, inspect, diagnostics, serial, and flow operations delegate only through ProcessExecutor with argument vectors, bounded output, and explicit timeouts.",
+        "Unknown parameters, mismatched backend selection, ambiguous target identity, and malformed tool results fail deterministically before an unsafe action.",
+        "Build app and build-directory paths from request and project configuration stay confined to the selected workspace.",
+        "R2 or higher MCU target operations fail closed without trusted SDK authorization; caller-supplied legacy confirmation tokens are rejected.",
+        "Flash and combined deployment remain unavailable until the backend consumes the exact artifact bytes bound to approval.",
+        "Build artifact results are confined and hashed; status, risk, target, and backend are preserved in structured results.",
+        "Cancellation reaches the process executor, and OperationResult schema 1.0 has an explicit strict migration to 1.1.",
+        "Host-only tests, static analysis, independent Python review, and the full legacy suites pass; no hardware write is executed."
       ],
       "validation": {
         "required": [
           "unit",
-          "contract"
+          "contract",
+          "security"
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "EMB-01 interface is complete and committed locally as 5812298; its completion checkpoint commit is fdbce7d.",
+          "recorded_at": "2026-12-04T22:38:11+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Identifying MCU tool contracts and scoped safety rules before writing adapters.",
+          "recorded_at": "2026-12-04T22:38:11+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Legacy MCU adapter, safety boundaries, workspace confinement, structured contracts, cancellation behavior, tests, and ADR-0019 are implemented.",
+          "recorded_at": "2026-12-04T23:17:49+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python review approved final MCU adapter, authorization boundary, cancellation handling, workspace confinement, and explicit unavailable deployment capabilities; final focused suite passed (60 tests).",
+          "recorded_at": "2026-12-04T23:18:01+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
-      "related_adrs": [],
+      "implementation_notes": "Default backend authorization denies target-interacting operations unless a trusted application authorizer is injected. Flash/build-flash/verify are intentionally unavailable until the legacy path-based tools can consume a sealed artifact snapshot. No physical hardware was accessed.",
+      "related_adrs": [
+        "ADR-0019"
+      ],
       "files_modified": [],
       "commit_reference": null,
       "validation_commands": [],
-      "validation_results": [],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q; unittest tests/evals; Ruff src/tests; mypy src/antness; development_manager validate; git diff --check",
+          "result": "Host validation passed: pytest 384 plus 61 subtests; unittest 108; offline evals 17; Ruff all src/tests; mypy 37 SDK source files; development manifests valid; diff check clean.",
+          "recorded_at": "2026-12-04T23:17:56+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-04T23:18:01+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-04T22:38:11+00:00",
+          "evidence": "EMB-01 interface is complete and committed locally as 5812298; its completion checkpoint commit is fdbce7d."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-04T22:38:11+00:00",
+          "evidence": "Identifying MCU tool contracts and scoped safety rules before writing adapters."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-04T23:17:49+00:00",
+          "evidence": "Legacy MCU adapter, safety boundaries, workspace confinement, structured contracts, cancellation behavior, tests, and ADR-0019 are implemented."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-04T23:17:56+00:00",
+          "evidence": "Host validation passed: pytest 384 plus 61 subtests; unittest 108; offline evals 17; Ruff all src/tests; mypy 37 SDK source files; development manifests valid; diff check clean."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-04T23:18:01+00:00",
+          "evidence": "Independent Python review approved final MCU adapter, authorization boundary, cancellation handling, workspace confinement, and explicit unavailable deployment capabilities; final focused suite passed (60 tests)."
+        }
+      ],
+      "implementation_gate_file": "emb02-implementation-gate.json"
     },
     {
       "schema_version": 1,

@@ -295,6 +295,11 @@
       "default": null,
       "title": "Completed At"
     },
+    "details": {
+      "additionalProperties": true,
+      "title": "Details",
+      "type": "object"
+    },
     "duration_ms": {
       "minimum": 0,
       "title": "Duration Ms",
@@ -338,8 +343,8 @@
       "$ref": "#/$defs/RiskLevel"
     },
     "schema_version": {
-      "const": "1.0",
-      "default": "1.0",
+      "const": "1.1",
+      "default": "1.1",
       "title": "Schema Version",
       "type": "string"
     },

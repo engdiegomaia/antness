@@ -135,7 +135,7 @@ def test_backend_descriptor_is_immutable_and_validates_its_contract() -> None:
 
 
 def test_platform_operation_contract_lists_required_backend_categories() -> None:
-    assert {operation.value for operation in PlatformOperation} == {
+    assert {
         "project.detect",
         "project.inspect",
         "project.validate",
@@ -145,4 +145,4 @@ def test_platform_operation_contract_lists_required_backend_categories() -> None
         "artifact.list",
         "deploy",
         "diagnostics",
-    }
+    }.issubset({operation.value for operation in PlatformOperation})

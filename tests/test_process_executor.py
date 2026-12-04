@@ -160,6 +160,19 @@ def test_cancellation_event_stops_process_without_retry() -> None:
     assert "running" in result.stdout
 
 
+def test_pre_cancelled_process_is_not_launched() -> None:
+    cancellation = threading.Event()
+    cancellation.set()
+
+    result = ProcessExecutor().execute(request("print('must not run')", cancellation=cancellation))
+
+    assert result.status is ProcessStatus.CANCELLED
+    assert result.error_code is ProcessErrorCode.CANCELLED
+    assert result.side_effect_state == "not_started"
+    assert result.process_termination_confirmed is True
+    assert result.stdout == ""
+
+
 @pytest.mark.skipif(os.name != "posix", reason="POSIX process-group lifecycle")
 def test_timeout_escalates_process_group_after_direct_child_exits() -> None:
     code = (

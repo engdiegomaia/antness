@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from enum import StrEnum
+from threading import Event
 from typing import Protocol, runtime_checkable
 
 from antness.core.models import OperationRequest, OperationResult
@@ -30,6 +31,27 @@ class PlatformOperation(StrEnum):
     ARTIFACTS = "artifact.list"
     DEPLOY = "deploy"
     DIAGNOSTICS = "diagnostics"
+    BUILD_SIZE = "build.size"
+    DEBUG_LIST = "device.list"
+    DEBUG_INFO = "device.inspect"
+    DEBUG_REGISTERS = "debug.read_registers"
+    DEBUG_MEMORY = "debug.read_memory"
+    DEBUG_HALT = "debug.halt"
+    DEBUG_RESUME = "debug.resume"
+    DEBUG_RESET = "debug.reset"
+    DEBUG_FLASH = "debug.flash"
+    DEBUG_WRITE_MEMORY = "debug.write_memory"
+    DEBUG_ERASE = "debug.erase"
+    DEBUG_RTT = "debug.rtt"
+    SERIAL_LIST = "serial.list"
+    SERIAL_CAPTURE = "serial.capture"
+    SERIAL_WAIT = "serial.wait_for"
+    SERIAL_SEND = "serial.send"
+    FLOW_PLAN = "flow.plan"
+    FLOW_DIAGNOSE = "flow.diagnose"
+    FLOW_BUILD_FLASH = "flow.build_flash"
+    FLOW_OBSERVE = "flow.observe"
+    FLOW_VERIFY = "flow.verify"
 
 
 @dataclass(frozen=True, slots=True)
@@ -95,6 +117,16 @@ class PlatformBackend(Protocol):
         """Execute one supported request after application policy has authorized it."""
 
 
+@runtime_checkable
+class CancellablePlatformBackend(Protocol):
+    """Optional extension for adapters that can stop an active operation."""
+
+    def execute_with_context(
+        self, request: OperationRequest, *, cancellation: Event | None = None
+    ) -> OperationResult:
+        """Execute while observing the caller's cancellation signal."""
+
+
 def require_supported_operation(
     backend: PlatformBackend,
     operation: PlatformOperation | str,
@@ -124,7 +156,12 @@ def _require_descriptor_operation(
     return normalized
 
 
-def dispatch_backend(backend: PlatformBackend, request: OperationRequest) -> OperationResult:
+def dispatch_backend(
+    backend: PlatformBackend,
+    request: OperationRequest,
+    *,
+    cancellation: Event | None = None,
+) -> OperationResult:
     """Check the exact request operation before invoking its selected backend."""
     if not isinstance(request, OperationRequest):
         raise TypeError("backend dispatch requires a validated OperationRequest")
@@ -136,7 +173,16 @@ def dispatch_backend(backend: PlatformBackend, request: OperationRequest) -> Ope
             f"request selects backend {request.backend!r}, not {descriptor.name!r}"
         )
     _require_descriptor_operation(descriptor, request.operation)
-    result = backend.execute(request)
+    if cancellation is not None:
+        if not isinstance(cancellation, Event):
+            raise TypeError("cancellation must be a threading.Event or None")
+        if not isinstance(backend, CancellablePlatformBackend):
+            raise TypeError("selected platform backend does not support cancellation")
+        result = backend.execute_with_context(request, cancellation=cancellation)
+    elif isinstance(backend, CancellablePlatformBackend):
+        result = backend.execute_with_context(request)
+    else:
+        result = backend.execute(request)
     if not isinstance(result, OperationResult):
         raise BackendContractError("platform backend returned a non-contract result")
     if (

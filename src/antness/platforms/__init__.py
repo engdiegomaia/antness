@@ -4,6 +4,7 @@ from antness.platforms.base import (
     BackendContractError,
     BackendDescriptor,
     BackendSelectionError,
+    CancellablePlatformBackend,
     PlatformBackend,
     PlatformOperation,
     PlatformTrack,
@@ -12,11 +13,14 @@ from antness.platforms.base import (
     dispatch_backend,
     require_supported_operation,
 )
+from antness.platforms.mcu import LegacyMCUBackend
 
 __all__ = [
     "BackendContractError",
     "BackendDescriptor",
     "BackendSelectionError",
+    "CancellablePlatformBackend",
+    "LegacyMCUBackend",
     "PlatformBackend",
     "PlatformOperation",
     "PlatformTrack",

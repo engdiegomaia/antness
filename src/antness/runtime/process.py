@@ -324,6 +324,22 @@ class ProcessExecutor:
     def execute(self, request: ProcessRequest) -> ProcessResult:
         started = time.monotonic()
         safe_argv = redact_argument_vector(request.argv)
+        if request.cancellation is not None and request.cancellation.is_set():
+            return ProcessResult(
+                argv=safe_argv,
+                status=ProcessStatus.CANCELLED,
+                returncode=None,
+                exit_code=130,
+                stdout="",
+                stderr="",
+                duration_ms=0,
+                error_code=ProcessErrorCode.CANCELLED,
+                error_message="process cancelled before launch",
+                process_termination_confirmed=True,
+                process_group_termination_confirmed=True,
+                termination_scope="none",
+                side_effect_state="not_started",
+            )
         stdout = _TailBuffer(request.max_output_bytes)
         stderr = _TailBuffer(request.max_output_bytes)
         dispatcher = _OutputDispatcher(request.on_output)

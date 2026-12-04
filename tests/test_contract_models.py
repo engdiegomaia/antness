@@ -29,6 +29,7 @@ from antness.core.models import (
     ValidationEvidence,
     contract_schemas,
     migrate_approval_request_v1_0,
+    migrate_operation_result_v1_0,
 )
 
 ROOT = Path(__file__).parents[1]
@@ -123,7 +124,7 @@ def test_operation_result_serializes_typed_nested_errors_artifacts_and_status() 
     )
 
     payload = json.loads(result.model_dump_json())
-    assert payload["schema_version"] == "1.0"
+    assert payload["schema_version"] == "1.1"
     assert payload["status"] == "failed"
     assert payload["risk"] == "R1"
     assert payload["artifacts"][0]["sha256"] == HASH
@@ -136,7 +137,7 @@ def test_documented_operation_result_example_validates_as_versioned_json() -> No
     result = OperationResult.model_validate_json(
         json.dumps(
             {
-                "schema_version": "1.0",
+                "schema_version": "1.1",
                 "operation_id": "op_001",
                 "operation": "build",
                 "status": "success",
@@ -154,6 +155,30 @@ def test_documented_operation_result_example_validates_as_versioned_json() -> No
 
     assert result.target == "stm32h743"
     assert result.status is OperationStatus.SUCCESS
+
+
+def test_operation_result_v1_0_requires_explicit_migration() -> None:
+    legacy = {
+        "schema_version": "1.0",
+        "operation_id": "op_001",
+        "operation": "build",
+        "status": "success",
+        "risk": "R1",
+        "target": "stm32h743",
+        "backend": "zephyr",
+        "validated_on": "host",
+        "duration_ms": 12,
+        "artifacts": [],
+        "warnings": [],
+        "errors": [],
+    }
+
+    migrated = migrate_operation_result_v1_0(legacy)
+
+    assert migrated.schema_version == "1.1"
+    assert migrated.details == {}
+    with pytest.raises(ValueError, match="unsupported field"):
+        migrate_operation_result_v1_0({**legacy, "unexpected": True})
 
 
 def test_target_artifact_and_operation_bounds_fail_deterministically() -> None:

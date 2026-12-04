@@ -1,0 +1,481 @@
+"""Host-only contract tests for the legacy MCU-tools backend adapter."""
+from __future__ import annotations
+
+import hashlib
+import json
+import sys
+from datetime import UTC, datetime
+from pathlib import Path
+from threading import Event
+
+import pytest
+
+from antness.core.models import (
+    OperationRequest,
+    OperationStatus,
+    RiskLevel,
+    TargetIdentity,
+    ValidationEnvironment,
+)
+from antness.platforms import (
+    BackendSelectionError,
+    LegacyMCUBackend,
+    PlatformOperation,
+    UnsupportedPlatformOperationError,
+    dispatch_backend,
+)
+from antness.runtime.process import (
+    ProcessExecutor,
+    ProcessRequest,
+    ProcessResult,
+    ProcessStatus,
+)
+
+NOW = datetime(2026, 12, 4, tzinfo=UTC)
+
+
+class FakeExecutor:
+    def __init__(self, result: dict[str, object], *, status: ProcessStatus = ProcessStatus.SUCCESS) -> None:
+        self.result = result
+        self.status = status
+        self.requests: list[ProcessRequest] = []
+
+    def execute(self, request: ProcessRequest) -> ProcessResult:
+        self.requests.append(request)
+        status = self.result.get("status")
+        exit_code = {"ok": 0, "confirmation_required": 3, "blocked": 4}.get(status, 1)
+        process_status = ProcessStatus.SUCCESS if exit_code == 0 else ProcessStatus.FAILED
+        return ProcessResult(
+            argv=tuple(request.argv),
+            status=self.status if self.status is not ProcessStatus.SUCCESS else process_status,
+            returncode=exit_code,
+            exit_code=exit_code,
+            stdout=json.dumps(self.result),
+            stderr="",
+            duration_ms=23,
+            process_termination_confirmed=True,
+            side_effect_state="completed",
+        )
+
+
+def request(
+    operation: PlatformOperation = PlatformOperation.DETECT,
+    *,
+    parameters: dict[str, object] | None = None,
+    target: TargetIdentity | None = None,
+    backend: str | None = "mcu.tools",
+) -> OperationRequest:
+    return OperationRequest(
+        operation_id="op-mcu-adapter",
+        operation=operation.value,
+        parameters=parameters or {},
+        target=target,
+        backend=backend,
+        requesting_principal="test:adapter",
+        correlation_id="corr-mcu-adapter",
+        created_at=NOW,
+    )
+
+
+def legacy_result(status: str = "ok", **values: object) -> dict[str, object]:
+    return {
+        "status": status,
+        "action": values.pop("action", "detect"),
+        "summary": "fixture result",
+        "validated_on": "host",
+        "details": {"evidence": ["fixture"]},
+        **values,
+    }
+
+
+def test_detect_uses_an_explicit_argv_and_preserves_structured_result(tmp_path: Path) -> None:
+    executor = FakeExecutor(legacy_result(backend="cmake"))
+    backend = LegacyMCUBackend(tmp_path, executor=executor)  # type: ignore[arg-type]
+
+    result = dispatch_backend(backend, request())
+
+    assert result.status is OperationStatus.SUCCESS
+    assert result.backend == "mcu.tools"
+    assert result.risk is RiskLevel.R0
+    assert result.validated_on is ValidationEnvironment.HOST
+    assert result.details["backend"] == "cmake"
+    assert len(executor.requests) == 1
+    argv = executor.requests[0].argv
+    assert argv[1].endswith("mcu/tools/build/scripts/build_cli.py")
+    assert argv[2:] == (
+        "detect",
+        "--timeout",
+        "60",
+        "--workspace",
+        str(tmp_path),
+        "--json",
+    )
+
+
+def test_real_read_only_detection_preserves_legacy_status_and_backend(tmp_path: Path) -> None:
+    script = Path(__file__).resolve().parents[1] / "mcu/tools/build/scripts/build_cli.py"
+    legacy = ProcessExecutor().execute(
+        ProcessRequest(
+            argv=(
+                sys.executable,
+                str(script),
+                "detect",
+                "--backend",
+                "cmake",
+                "--workspace",
+                str(tmp_path),
+                "--json",
+            ),
+            cwd=tmp_path,
+        )
+    )
+    assert legacy.status is ProcessStatus.SUCCESS
+    legacy_payload = json.loads(legacy.stdout)
+
+    adapter = LegacyMCUBackend(tmp_path)
+    result = dispatch_backend(
+        adapter,
+        request(PlatformOperation.DETECT, parameters={"backend": "cmake"}),
+    )
+
+    assert result.status is OperationStatus.SUCCESS
+    assert result.details["status"] == legacy_payload["status"]
+    assert result.details["backend"] == legacy_payload["backend"] == "cmake"
+    assert result.model_dump(mode="json")["details"]["details"] == legacy_payload["details"]
+
+
+def test_parameter_validation_fails_before_any_subprocess(tmp_path: Path) -> None:
+    executor = FakeExecutor(legacy_result())
+    backend = LegacyMCUBackend(tmp_path, executor=executor)  # type: ignore[arg-type]
+
+    result = dispatch_backend(
+        backend,
+        request(PlatformOperation.BUILD, parameters={"shell": "west flash"}),
+    )
+
+    assert result.status is OperationStatus.DENIED
+    assert result.errors[0].code.value == "invalid_request"
+    assert executor.requests == []
+
+
+def test_adapter_rejects_a_different_sdk_backend_binding(tmp_path: Path) -> None:
+    executor = FakeExecutor(legacy_result())
+    backend = LegacyMCUBackend(tmp_path, executor=executor)  # type: ignore[arg-type]
+
+    with pytest.raises(BackendSelectionError):
+        dispatch_backend(backend, request(backend="other.backend"))
+
+    assert executor.requests == []
+
+
+def test_probe_operation_requires_explicit_target_and_probe_identity(tmp_path: Path) -> None:
+    executor = FakeExecutor(legacy_result())
+    backend = LegacyMCUBackend(tmp_path, executor=executor)  # type: ignore[arg-type]
+    target = TargetIdentity(target_id="board-test", kind="board", model="STM32H743ZI")
+
+    missing_serial = dispatch_backend(
+        backend,
+        request(
+            PlatformOperation.DEBUG_INFO,
+            target=target,
+            parameters={"backend": "jlink", "device": "STM32H743ZI"},
+        ),
+    )
+    missing_target = dispatch_backend(
+        backend,
+        request(
+            PlatformOperation.DEBUG_INFO,
+            parameters={"backend": "jlink", "device": "STM32H743ZI", "serial": "probe-42"},
+        ),
+    )
+
+    assert missing_serial.status is OperationStatus.DENIED
+    assert missing_target.status is OperationStatus.DENIED
+    assert executor.requests == []
+
+
+def test_flash_is_unavailable_without_a_sealed_artifact_transport(tmp_path: Path) -> None:
+    artifact = tmp_path / "build" / "fw.hex"
+    artifact.parent.mkdir()
+    artifact.write_bytes(b"unprogrammed fixture artifact")
+    executor = FakeExecutor(
+        legacy_result(
+            "confirmation_required",
+            risk="high",
+            details={
+                "confirm_token": "fixture-token",
+                "what_is_at_stake": ["fixture only; no probe command ran"],
+            },
+            validated_on="host",
+        )
+    )
+    backend = LegacyMCUBackend(tmp_path, executor=executor)  # type: ignore[arg-type]
+    target = TargetIdentity(target_id="probe-42", kind="probe", model="STM32H743ZI")
+
+    flash_request = request(
+        PlatformOperation.DEBUG_FLASH,
+        target=target,
+        parameters={"device": "STM32H743ZI", "serial": "probe-42", "file": "build/fw.hex"},
+    )
+    result = backend.execute(flash_request)
+
+    assert result.status is OperationStatus.UNAVAILABLE
+    assert result.risk is RiskLevel.R3
+    assert result.errors[0].code.value == "unsupported"
+    assert result.validated_on is ValidationEnvironment.HOST
+    assert "sealed artifact" in result.errors[0].message
+    assert executor.requests == []
+    assert PlatformOperation.DEBUG_FLASH not in backend.descriptor.operations
+    with pytest.raises(UnsupportedPlatformOperationError):
+        dispatch_backend(backend, flash_request)
+
+
+def test_serial_send_fails_closed_without_trusted_authorizer(tmp_path: Path) -> None:
+    executor = FakeExecutor(legacy_result())
+    backend = LegacyMCUBackend(tmp_path, executor=executor)  # type: ignore[arg-type]
+    target = TargetIdentity(
+        target_id="usb-serial-fixture",
+        kind="board",
+        model="fixture-board",
+        serial_number="/dev/serial/by-id/usb-serial-fixture",
+    )
+
+    result = dispatch_backend(
+        backend,
+        request(
+            PlatformOperation.SERIAL_SEND,
+            target=target,
+            parameters={
+                "port": "/dev/serial/by-id/usb-serial-fixture",
+                "data": "status\\n",
+            },
+        ),
+    )
+
+    assert result.status is OperationStatus.PENDING
+    assert result.risk is RiskLevel.R3
+    assert result.errors[0].code.value == "approval_required"
+    assert executor.requests == []
+
+
+def test_caller_cannot_supply_legacy_confirmation_token(tmp_path: Path) -> None:
+    executor = FakeExecutor(legacy_result())
+    backend = LegacyMCUBackend(tmp_path, executor=executor)  # type: ignore[arg-type]
+    target = TargetIdentity(
+        target_id="probe-42",
+        kind="probe",
+        model="STM32H743ZI",
+    )
+
+    result = dispatch_backend(
+        backend,
+        request(
+            PlatformOperation.DEBUG_RESET,
+            target=target,
+            parameters={
+                "backend": "jlink",
+                "device": "STM32H743ZI",
+                "serial": "probe-42",
+                "confirm": "user-supplied-token",
+            },
+        ),
+    )
+
+    assert result.status is OperationStatus.DENIED
+    assert result.errors[0].code.value == "invalid_request"
+    assert executor.requests == []
+
+
+def test_authorized_serial_send_uses_exact_request_and_dispatches(tmp_path: Path) -> None:
+    class Authorizer:
+        def __init__(self) -> None:
+            self.requests: list[OperationRequest] = []
+
+        def authorize(self, operation: OperationRequest) -> bool:
+            self.requests.append(operation)
+            return operation.operation == PlatformOperation.SERIAL_SEND.value
+
+    executor = FakeExecutor(legacy_result())
+    authorizer = Authorizer()
+    backend = LegacyMCUBackend(
+        tmp_path,
+        executor=executor,  # type: ignore[arg-type]
+        authorizer=authorizer,
+    )
+    operation = request(
+        PlatformOperation.SERIAL_SEND,
+        target=TargetIdentity(
+                target_id="usb-serial-fixture",
+            kind="board",
+            model="fixture-board",
+                serial_number="/dev/serial/by-id/usb-serial-fixture",
+        ),
+        parameters={
+            "port": "/dev/serial/by-id/usb-serial-fixture",
+            "data": "status\\n",
+        },
+    )
+
+    result = dispatch_backend(backend, operation)
+
+    assert result.status is OperationStatus.SUCCESS
+    assert authorizer.requests == [operation]
+    assert len(executor.requests) == 1
+    argv = executor.requests[0].argv
+    assert argv[argv.index("--confirm") + 1] == hashlib.sha256(
+        b"send|/dev/serial/by-id/usb-serial-fixture"
+    ).hexdigest()[:8]
+
+
+def test_platform_dispatch_passes_cancellation_to_legacy_process(tmp_path: Path) -> None:
+    executor = FakeExecutor(legacy_result(backend="cmake"))
+    backend = LegacyMCUBackend(tmp_path, executor=executor)  # type: ignore[arg-type]
+    cancellation = Event()
+
+    result = dispatch_backend(backend, request(), cancellation=cancellation)
+
+    assert result.status is OperationStatus.SUCCESS
+    assert executor.requests[0].cancellation is cancellation
+
+
+def test_pre_cancelled_operation_does_not_authorize_or_start_tool(tmp_path: Path) -> None:
+    class Authorizer:
+        def authorize(self, operation: OperationRequest) -> bool:
+            raise AssertionError(f"pre-cancelled request must not authorize: {operation.operation}")
+
+    executor = FakeExecutor(legacy_result())
+    backend = LegacyMCUBackend(
+        tmp_path,
+        executor=executor,  # type: ignore[arg-type]
+        authorizer=Authorizer(),
+    )
+    cancellation = Event()
+    cancellation.set()
+    operation = request(PlatformOperation.DEBUG_RESET,
+                        target=TargetIdentity(
+                            target_id="probe-42", kind="probe", model="STM32H743ZI"
+                        ),
+                        parameters={
+                            "backend": "jlink",
+                            "device": "STM32H743ZI",
+                            "serial": "probe-42",
+                        })
+
+    result = dispatch_backend(backend, operation, cancellation=cancellation)
+
+    assert result.status is OperationStatus.CANCELLED
+    assert result.details["side_effect_state"] == "not_started"
+    assert executor.requests == []
+
+
+def test_arbitrary_build_executable_is_not_an_allowed_parameter(tmp_path: Path) -> None:
+    executor = FakeExecutor(legacy_result())
+    backend = LegacyMCUBackend(tmp_path, executor=executor)  # type: ignore[arg-type]
+
+    result = dispatch_backend(
+        backend,
+        request(PlatformOperation.BUILD, parameters={"tool": "/tmp/untrusted-builder"}),
+    )
+
+    assert result.status is OperationStatus.DENIED
+    assert result.errors[0].code.value == "invalid_request"
+    assert executor.requests == []
+
+
+@pytest.mark.parametrize("parameter", ["app", "build_dir"])
+def test_build_paths_cannot_escape_workspace(tmp_path: Path, parameter: str) -> None:
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    outside = tmp_path / "external"
+    outside.mkdir()
+    executor = FakeExecutor(legacy_result())
+    backend = LegacyMCUBackend(workspace, executor=executor)  # type: ignore[arg-type]
+
+    result = dispatch_backend(
+        backend,
+        request(PlatformOperation.BUILD, parameters={parameter: str(outside)}),
+    )
+
+    assert result.status is OperationStatus.DENIED
+    assert result.errors[0].code.value == "invalid_request"
+    assert "escapes the selected workspace" in result.errors[0].message
+    assert executor.requests == []
+
+
+def test_external_app_directory_in_project_config_is_rejected(tmp_path: Path) -> None:
+    workspace = tmp_path / "workspace"
+    ant_dir = workspace / ".antness"
+    ant_dir.mkdir(parents=True)
+    external = tmp_path / "external-app"
+    external.mkdir()
+    (ant_dir / "project.json").write_text(
+        json.dumps({"build": {"app_dir": str(external)}}), encoding="utf-8"
+    )
+    executor = FakeExecutor(legacy_result())
+    backend = LegacyMCUBackend(workspace, executor=executor)  # type: ignore[arg-type]
+
+    result = dispatch_backend(backend, request(PlatformOperation.BUILD))
+
+    assert result.status is OperationStatus.DENIED
+    assert result.errors[0].code.value == "invalid_request"
+    assert executor.requests == []
+
+
+def test_build_artifact_is_hashed_and_confined_to_workspace(tmp_path: Path) -> None:
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    artifact_file = workspace / "build" / "firmware.elf"
+    artifact_file.parent.mkdir()
+    content = b"host-only simulated build output"
+    artifact_file.write_bytes(content)
+    executor = FakeExecutor(
+        legacy_result(
+            action="build",
+            details={
+                "backend": "west",
+                "artifacts": [
+                    {
+                        "path": "build/firmware.elf",
+                        "absolute": str(artifact_file.resolve()),
+                        "bytes": len(content),
+                    }
+                ],
+            },
+        )
+    )
+    backend = LegacyMCUBackend(workspace, executor=executor)  # type: ignore[arg-type]
+
+    result = dispatch_backend(
+        backend,
+        request(PlatformOperation.BUILD, parameters={"backend": "west", "board": "fixture"}),
+    )
+
+    assert len(result.artifacts) == 1
+    assert result.artifacts[0].sha256 == hashlib.sha256(content).hexdigest()
+    assert result.artifacts[0].path == "build/firmware.elf"
+    assert result.artifacts[0].producing_operation_id == "op-mcu-adapter"
+
+
+def test_artifact_symlink_is_not_registered(tmp_path: Path) -> None:
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    outside = tmp_path / "outside.elf"
+    outside.write_bytes(b"outside project")
+    artifact_dir = workspace / "build"
+    artifact_dir.mkdir()
+    (artifact_dir / "linked.elf").symlink_to(outside)
+    executor = FakeExecutor(
+        legacy_result(
+            action="build",
+            details={
+                "backend": "cmake",
+                "artifacts": [{"path": "build/linked.elf", "absolute": str(outside)}],
+            },
+        )
+    )
+    backend = LegacyMCUBackend(workspace, executor=executor)  # type: ignore[arg-type]
+
+    result = dispatch_backend(backend, request(PlatformOperation.BUILD))
+
+    assert result.artifacts == ()
+    assert any("ignored unsafe or unavailable artifact" in warning for warning in result.warnings)
