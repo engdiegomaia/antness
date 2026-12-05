@@ -26,6 +26,7 @@ protocol revisions only when an adapter task begins.
 | Codex integration | OpenAI documents `codex exec`, an official Codex SDK, and app-server as distinct integration surfaces; app-server exposes persistent threads/events/approvals. | Start with the smallest local documented interface that meets needs. Do not introduce Agents API as a local-first requirement. |
 | Claude Agent SDK | A current official vendor assessment remains pending; no Anthropic SDK dependency is being added in this phase. | Recheck official docs, supported platforms, runtime requirements, and permission behavior before AGT-08. |
 | LangGraph | Optional workflow framework; no dependency or durable-execution claim has been accepted for Antness. | Build a small local workflow engine first; assess optional integration against actual recovery and human interruption requirements. |
+| BitBake / OpenEmbedded inspection | The BitBake manual documents `bitbake -e` as the parsed environment view, while layer inspection commands such as `bitbake-layers show-layers` require a configured build environment. | EMB-09 intentionally performs static, bounded workspace inspection only. It labels `MACHINE`, `DISTRO`, and `BBLAYERS` as hints, never claims expanded values, never sources environment scripts, and only checks executable availability through `PATH`. Build operations remain unavailable in this backend until controlled execution and policy integration are implemented. |
 
 ## Compatibility and dependency policy
 
@@ -61,6 +62,8 @@ because its documentation exists.
 - [Agent Skills donation announcement](https://www.anthropic.com/news/donating-agent-skills-to-the-agentic-ai-foundation)
 - [ACP upstream protocol repository](https://github.com/agentclientprotocol/agent-client-protocol)
 - [Codex integration choices](https://developers.openai.com/blog/codex-as-a-platform)
+- [BitBake user manual: environment variables](https://docs.yoctoproject.org/bitbake/dev/bitbake-user-manual/bitbake-user-manual-intro.html) and [metadata syntax](https://docs.yoctoproject.org/bitbake/dev/bitbake-user-manual/bitbake-user-manual-metadata.html)
+- [Yocto Project development manual: layers](https://docs.yoctoproject.org/dev-manual/layers.html)
 
 ## Not yet assessed in depth
 

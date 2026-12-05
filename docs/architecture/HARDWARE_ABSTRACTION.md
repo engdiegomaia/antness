@@ -12,13 +12,6 @@ requires a trusted authorizer, and verifies the configured server key from the s
 forwarding, file transfer, or deployment. Native Windows fails closed pending a safe
 reparse-point-aware file opener; POSIX and WSL are supported.
 
-The initial Embedded Linux SSH adapter takes an explicit `SSHHostProfile` and does not
-discover or scan remote systems. It accepts only a fixed set of read-only diagnostics,
-requires a trusted authorizer, and verifies the configured server key from the selected
-`known_hosts` file with strict OpenSSH checking. It does not expose arbitrary shell,
-forwarding, file transfer, or deployment. Native Windows fails closed pending a safe
-reparse-point-aware file opener; POSIX and WSL are supported.
-
 Each adapter declares supported capabilities and side effects. Reset, halt, resume,
 transmit, deployment, flash, and power control are classified according to their actual
 effects. Unsupported operations return structured unavailable errors. Simulator and
@@ -38,3 +31,13 @@ backends preserve operation identity, status, risk, and validation environment. 
 an operation does not prove that the backend has run it or that it succeeded. This
 interface remains the shared contract; the initial Linux SSH diagnostics adapter is in
 `src/antness/hardware/transports/ssh.py`, while other platform backends remain separate.
+
+`src/antness/platforms/yocto.py` provides read-only host inspection for Yocto/OpenEmbedded
+workspaces. It identifies build directories only from paired `conf/local.conf` and
+`conf/bblayers.conf` markers, rejects ambiguous selection without an explicit directory,
+and bounds layer, recipe, machine, KAS, and artifact metadata scans. Static `MACHINE`,
+`DISTRO`, and `BBLAYERS` text is reported as a hint; effective values remain unknown
+because BitBake overrides and parsing are not evaluated. Diagnostics only locate
+`bitbake` and `bitbake-layers` on `PATH`; they never source an environment script or run
+either tool. Build, clean, and deploy are not advertised. Paths are confined to the
+workspace and symlink traversal is rejected.

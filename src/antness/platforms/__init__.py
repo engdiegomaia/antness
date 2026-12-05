@@ -19,6 +19,7 @@ from antness.platforms.mcu_build import (
     detect_mcu_build_systems,
     select_mcu_build_backend,
 )
+from antness.platforms.yocto import YoctoBackend
 
 __all__ = [
     "BackendContractError",
@@ -32,6 +33,7 @@ __all__ = [
     "PlatformTrack",
     "UnknownPlatformOperationError",
     "UnsupportedPlatformOperationError",
+    "YoctoBackend",
     "detect_mcu_build_systems",
     "dispatch_backend",
     "require_supported_operation",
