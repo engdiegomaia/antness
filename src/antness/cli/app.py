@@ -30,6 +30,13 @@ from antness.cli.rendering import (
     show_banner,
     unavailable_result,
 )
+from antness.config.loader import ConfigurationLoadError, load_configuration_layers
+from antness.core.models import TargetIdentity
+from antness.hardware.discovery import (
+    DeviceDiscoveryError,
+    SerialPortDiscoveryProvider,
+    discover_devices,
+)
 from antness.runtime.process import ProcessExecutor, ProcessRequest
 
 __all__ = [
@@ -76,6 +83,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     capability = f"{command_name} {subcommand}" if subcommand else command_name
     supported = command_name in {"init", "doctor", "project", "build", "test", "report"}
     supported = supported or (command_name == "workflow" and subcommand in {"list", "plan", "run"})
+    supported = supported or (command_name == "device" and subcommand == "list")
     if not supported:
         result = unavailable_result(capability, "This capability is not implemented in this SDK version.")
         if command_name != "mcp":
@@ -84,6 +92,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         return int(ExitCode.UNAVAILABLE)
 
     root = Path(args.project).resolve()
+    if command_name == "device" and subcommand == "list" and not root.is_dir():
+        emit_error("Project path must be an existing directory", args.format)
+        return int(ExitCode.INVALID_REQUEST)
     config = root / ".antness" / "project.json"
     data = inspect_project(root)
     if "configuration_error" in data:
@@ -91,6 +102,38 @@ def main(argv: Sequence[str] | None = None) -> int:
         return int(ExitCode.INVALID_REQUEST)
     config_errors = data.pop("configuration_errors")
     detected = {"tracks": data["tracks"], "frameworks": data["frameworks"]}
+    if args.command == "device" and subcommand == "list":
+        configuration = data.get("configuration", {})
+        targets: Sequence[TargetIdentity] = ()
+        mappings: dict[str, dict[str, str]] = {}
+        if isinstance(configuration, dict) and configuration:
+            try:
+                loaded = load_configuration_layers(root)
+            except (ConfigurationLoadError, OSError) as config_error:
+                emit_error(f"Invalid Antness device configuration: {config_error}", args.format)
+                return int(ExitCode.INVALID_REQUEST)
+            targets = loaded.layers.project.targets or ()
+            mappings = loaded.layers.local.device_mappings or {}
+        try:
+            snapshot = discover_devices(
+                configured_targets=targets,
+                device_mappings=mappings,
+                providers=(SerialPortDiscoveryProvider(root),),
+            )
+        except (DeviceDiscoveryError, OSError, ValueError) as discovery_error:
+            emit_error(f"Device discovery failed: {discovery_error}", args.format)
+            return int(ExitCode.INVALID_REQUEST)
+        result = snapshot.model_dump(mode="json")
+        show_banner(args)
+        emit_output(
+            result,
+            args.format,
+            text="\n".join(
+                f"{device.state}: {device.target.target_id if device.target else device.stable_id or device.locator}"
+                for device in snapshot.devices
+            ) or "No configured targets or local serial resources found.",
+        )
+        return int(ExitCode.SUCCESS)
     if args.command in ("project", "doctor", "init"):
         if args.command == "project" and args.action == "validate":
             validation = {

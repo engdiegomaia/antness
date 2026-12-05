@@ -44,6 +44,21 @@ def test_project_configuration_preserves_v1_shape_and_unknown_project_facts() ->
     assert config.model_dump(mode="python")["toolchain"] == {"revision": "locked-by-project"}
 
 
+def test_project_configuration_validates_unique_target_identities() -> None:
+    data = project_document()
+    data["targets"] = [
+        {"target_id": "board-a", "kind": "board", "vendor": "Example", "model": "Board A"}
+    ]
+
+    config = ProjectConfiguration.model_validate(data)
+
+    assert config.targets is not None
+    assert config.targets[0].target_id == "board-a"
+    data["targets"] = [data["targets"][0], data["targets"][0]]
+    with pytest.raises(ValidationError, match="target IDs must be unique"):
+        ProjectConfiguration.model_validate(data)
+
+
 @pytest.mark.parametrize("schema_version", [0, 2, "1", True])
 def test_project_rejects_unknown_or_malformed_schema_versions(schema_version: object) -> None:
     data = project_document()
@@ -91,16 +106,59 @@ def test_windows_drive_relative_paths_are_not_portable_project_paths() -> None:
 
 
 def test_machine_local_device_mappings_and_cached_discovery_are_allowed() -> None:
+    project = project_document()
+    project["targets"] = [
+        {"target_id": "board-probe-1", "kind": "board", "model": "Fixture"}
+    ]
     layers = ConfigurationLayers.model_validate(
         {
-            "project": project_document(),
+            "project": project,
             "local": {"device_mappings": {"board-probe-1": {"port": "COM3"}}},
             "state": {"discovery": {"board": "observed-board"}},
         }
     )
 
-    assert layers.local.model_extra is not None
+    assert layers.local.device_mappings == {"board-probe-1": {"port": "COM3"}}
     assert layers.state.model_extra is not None
+
+
+def test_local_device_mappings_must_reference_configured_project_targets() -> None:
+    with pytest.raises(ValidationError, match="unknown project target IDs"):
+        ConfigurationLayers.model_validate(
+            {
+                "project": project_document(),
+                "local": {"device_mappings": {"removed-board": {"port": "COM3"}}},
+            }
+        )
+
+
+def test_project_target_and_local_mapping_lists_are_bounded() -> None:
+    data = project_document()
+    data["targets"] = [
+        {"target_id": f"board-{index}", "kind": "board"} for index in range(257)
+    ]
+    with pytest.raises(ValidationError, match="at most 256 items"):
+        ProjectConfiguration.model_validate(data)
+
+    mappings = {f"board-{index}": {"port": f"COM{index}"} for index in range(257)}
+    with pytest.raises(ValidationError, match="at most 256 items"):
+        LocalConfiguration.model_validate({"device_mappings": mappings})
+
+
+def test_local_device_mapping_requires_one_nonempty_locator() -> None:
+    with pytest.raises(ValidationError, match="exactly one"):
+        LocalConfiguration.model_validate(
+            {"device_mappings": {"board-1": {"port": "COM3", "probe_serial": "probe-1"}}}
+        )
+    with pytest.raises(ValidationError, match="exactly one"):
+        LocalConfiguration.model_validate({"device_mappings": {"board-1": {"port": ""}}})
+
+
+def test_local_device_mapping_locator_is_bounded() -> None:
+    with pytest.raises(ValidationError, match="at most 1024 characters"):
+        LocalConfiguration.model_validate(
+            {"device_mappings": {"board-1": {"port": "x" * 1025}}}
+        )
 
 
 def test_build_test_fields_are_strict_and_path_scoped() -> None:

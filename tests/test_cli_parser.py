@@ -1,6 +1,7 @@
 """Contracts for CLI command registration, argument placement, and unavailable tools."""
 from __future__ import annotations
 
+import argparse
 import contextlib
 import io
 import json
@@ -51,6 +52,13 @@ class CliParserTests(unittest.TestCase):
         self.assertIn("Flash a configured target (unavailable)", help_text)
         self.assertIn("(unavailable)", help_text)
         self.assertIn("report", help_text)
+        command_parser = build_parser()
+        command_action = next(action for action in command_parser._actions if action.dest == "command")
+        device_parser = command_action.choices["device"]
+        device_actions = next(
+            action for action in device_parser._actions if isinstance(action, argparse._SubParsersAction)
+        )
+        self.assertNotIn("(unavailable)", device_actions.choices["list"].format_help())
 
     def test_global_options_work_before_and_after_leaf_commands(self) -> None:
         before = parse_args(("--project", "/tmp/a", "project", "inspect", "--format", "json"))

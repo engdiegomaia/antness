@@ -9,6 +9,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from antness.core.models import TargetIdentity
+
 LOCAL_ONLY_KEYS = frozenset({"serial_no", "port", "operation_mode", "probe_serial", "adapter"})
 LOCAL_ONLY_SUFFIXES = ("_exe",)
 PROJECT_ONLY_HINTS = ("board", "soc", "device", "stack", "interface", "speed", "chip")
@@ -82,6 +84,7 @@ class ProjectConfiguration(ConfigurationModel):
     schema_version: Literal[1]
     project: ProjectFacts
     tracks: dict[str, TrackSettings]
+    targets: list[TargetIdentity] | None = Field(default=None, max_length=256)
     workflows: dict[str, list[WorkflowStep]] = Field(default_factory=dict)
     evidence: EvidenceSettings = Field(default_factory=EvidenceSettings)
 
@@ -97,6 +100,9 @@ class ProjectConfiguration(ConfigurationModel):
         unsupported = sorted(set(self.tracks) - {"mcu", "linux"})
         if unsupported:
             raise ValueError(f"unsupported track(s): {', '.join(unsupported)}")
+        target_ids = [target.target_id for target in self.targets or []]
+        if len(target_ids) != len(set(target_ids)):
+            raise ValueError("configured target IDs must be unique")
         for name, steps in self.workflows.items():
             if not steps:
                 raise ValueError(f"workflow {name!r} must contain at least one step")
@@ -113,6 +119,7 @@ class LocalConfiguration(ConfigurationModel):
     """Machine-local settings; absent version identifies an accepted legacy document."""
 
     schema_version: Literal[1] | None = None
+    device_mappings: dict[str, dict[str, str]] | None = Field(default=None, max_length=256)
 
     @model_validator(mode="before")
     @classmethod
@@ -124,6 +131,24 @@ class LocalConfiguration(ConfigurationModel):
         ):
             raise ValueError("local.json schema_version must be integer 1 when present")
         return value
+
+    @model_validator(mode="after")
+    def validate_device_mappings(self) -> LocalConfiguration:
+        for target_id, mapping in (self.device_mappings or {}).items():
+            if not target_id or len(target_id) > 128:
+                raise ValueError("device mapping target IDs must be non-empty and at most 128 characters")
+            locators = [mapping.get(key) for key in ("port", "stable_id", "probe_serial") if mapping.get(key)]
+            if len(locators) != 1:
+                raise ValueError(
+                    f"device mapping for {target_id!r} must contain exactly one NUL-free port, stable_id, or probe_serial"
+                )
+            locator = locators[0]
+            if locator is None or not locator or len(locator) > 1024 or "\x00" in locator:
+                raise ValueError(
+                    f"device mapping for {target_id!r} must use a non-empty NUL-free locator "
+                    "of at most 1024 characters"
+                )
+        return self
 
 
 class StateConfiguration(ConfigurationModel):
@@ -152,6 +177,13 @@ class ConfigurationLayers(ConfigurationModel):
 
     @model_validator(mode="after")
     def validate_ownership(self) -> ConfigurationLayers:
+        target_ids = {target.target_id for target in self.project.targets or []}
+        unknown_mappings = sorted(set(self.local.device_mappings or {}) - target_ids)
+        if unknown_mappings:
+            raise ValueError(
+                "local device mappings reference unknown project target IDs: "
+                + ", ".join(unknown_mappings)
+            )
         errors = layer_ownership_errors(
             self.project.model_dump(mode="python"),
             self.local.model_dump(mode="python", exclude_none=True),

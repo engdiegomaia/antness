@@ -102,7 +102,7 @@ def build_parser() -> argparse.ArgumentParser:
                 action_parsers,
                 action,
                 f"{action.capitalize()} {group_name}",
-                available=False,
+                available=group_name == "device" and action == "list",
             )
             if group_name == "agent" and action == "run":
                 leaf.add_argument("task")
