@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "current_phase": "03",
+  "current_task": "EMB-10",
+  "completed_tasks": [
+    "EMB-09"
+  ],
+  "pending_tasks": [
+    "EMB-10",
+    "EMB-11",
+    "EMB-12",
+    "EMB-13"
+  ],
+  "blocked_tasks": [
+    "EMB-06-OPENOCD-TARGETS"
+  ],
+  "awaiting_approval_tasks": [],
+  "branch": "feat/antness-branding",
+  "current_commit": "789287e",
+  "working_tree": "EMB-09 implementation commit 789287e is followed by a separate local milestone bookkeeping commit. This checkpoint uses the implementation hash as the task reference. No push or external publication occurred.",
+  "last_successful_validation": "EMB-09 host Linux CPython 3.12: pytest 543 passed + 61 subtests; unittest 108 passed; offline evals 17 passed; Ruff clean for src/tests; mypy clean across 45 SDK source files; scripts/validate.sh passed with pre-existing stale Gemini/Copilot pointer warnings; development manifest validation and git diff --check passed. Ten Yocto backend tests used synthetic workspaces. No BitBake/kas, remote target, simulator, or hardware accessed.",
+  "last_failed_validation": "A bare system-python unittest invocation could not import the project runtime because system Python lacks locked Pydantic; rerun under uv passed. A repository-wide Ruff run including legacy evals reports existing EXE001/import-order findings in eval scripts; the required Ruff src/tests run is clean.",
+  "decisions_made": [
+    "EMB-09 Yocto support is read-only and host-only: literal configuration is a hint, effective BitBake values remain unknown, and BitBake/kas are never invoked.",
+    "Layer paths and artifact directories must be explicitly in-workspace and symlink-free; artifact metadata is bounded and unhashed.",
+    "Implementation and milestone bookkeeping are committed separately; nothing is pushed."
+  ],
+  "remaining_acceptance_criteria": [
+    "EMB-09 criteria are satisfied by host fixtures; real Yocto build and target validation remain pending until a supported workspace/toolchain and explicit target are available.",
+    "EMB-06 OpenOCD SDK target actions remain unavailable pending safe trusted configuration or sandboxing.",
+    "Zephyr and ESP-IDF real build validation, simulation, physical hardware, native Windows/WSL, and GitHub-hosted CI remain pending."
+  ],
+  "next_eligible_task": "EMB-10 — Torizon backend",
+  "recovery_instructions": "Check git status and HEAD. EMB-09 implementation is committed locally as 789287e; commit the milestone bookkeeping separately before editing EMB-10. Read the Torizon OS skill and hardware safety rules first. Do not run deployment or access a target without explicit per-command authorization.",
+  "updated_at": "2026-12-05T02:18:45Z"
+}

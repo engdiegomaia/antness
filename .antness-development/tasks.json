@@ -4758,21 +4758,40 @@
       "target_release": "v0.4.0",
       "title": "Yocto backend",
       "priority": "P0",
-      "status": "READY",
+      "status": "COMPLETED",
       "dependencies": [
         "EMB-08"
       ],
       "scope": {
-        "allowed_modules": []
+        "allowed_modules": [
+          "src/antness/platforms/yocto.py",
+          "src/antness/platforms/__init__.py",
+          "tests/test_yocto_backend.py",
+          "docs/adr/0026-read-only-yocto-inspection.md",
+          "docs/architecture/MODULES.md",
+          "docs/architecture/HARDWARE_ABSTRACTION.md",
+          "docs/research/TECHNOLOGY_ASSESSMENT.md"
+        ]
       },
-      "owner_role": "firmware-engineer",
+      "owner_role": "bsp-engineer",
       "estimated_complexity": "large",
       "risk": "R0",
       "deliverables": [
-        "Yocto backend"
+        "Evidence-based discovery of Yocto build directories, configured layers, layer metadata, recipes, bbappends, machine metadata, and KAS files",
+        "Static configuration inspection that labels unresolved/effective values accurately and never sources environment scripts",
+        "Bounded inventory of BitBake artifacts under an explicitly selected in-workspace directory",
+        "Read-only BitBake dependency diagnostics without advertising unsupported builds or target writes",
+        "Host-only unit and backend contract tests using temporary synthetic workspaces"
       ],
       "acceptance": [
-        "Inspect workspaces, layers, recipes, machine, configuration, and BitBake artifacts."
+        "Build directories are selected from actual conf/local.conf and conf/bblayers.conf evidence; multiple candidates require an explicit in-workspace selection, and directory names alone never select a build.",
+        "Layer paths, recipe traversal, machine files, KAS descriptors, and artifact directories are bounded; symlinks are not followed and resolved paths must stay within the selected workspace.",
+        "Static MACHINE, DISTRO, and BBLAYERS values are reported as declarations/hints only; dynamic BitBake expansion is labeled unresolved and no effective values are fabricated.",
+        "Layer inspection reports layer.conf, bounded recipe/bbappend counts, machine metadata, and literal priority hints without executing recipe code.",
+        "Artifact inventory requires an explicit directory inside the workspace and returns bounded file metadata; it does not guess DEPLOY_DIR_IMAGE or hash unbounded image files.",
+        "BitBake availability is discovered from PATH only; environment scripts are not sourced and BitBake is not run by inspection or validation operations.",
+        "The backend advertises only implemented detect, inspect, validate, diagnostics, and artifact-list operations; build, clean, and deploy remain explicitly unsupported.",
+        "Host tests use temporary fixtures only and validate discovery, ambiguity, path/symlink boundaries, parsing bounds, artifact bounds, and dispatch contract; no BitBake build runs."
       ],
       "validation": {
         "required": [
@@ -4786,23 +4805,94 @@
           "kind": "implementation",
           "summary": "Dependency EMB-08 completed in local implementation commit ecfd919; full host validation and independent Python/security review passed; no network target or hardware accessed.",
           "recorded_at": "2026-12-05T02:03:20+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Starting Yocto backend after EMB-08 completion in local commits ecfd919 and 1132863. Adopted BSP engineer role; will read the scoped Yocto skill and implement evidence-based host inspection first. No Yocto workspace or target build is assumed.",
+          "recorded_at": "2026-12-05T02:03:54+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Implemented the bounded read-only Yocto backend, exported API, synthetic contract tests, and ADR/architecture/research updates; implementation gate reached REVIEWED.",
+          "recorded_at": "2026-12-05T02:16:08+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Reviewed against EMB-09 acceptance criteria and implementation gate. Build/clean/deploy remain unavailable; static values are hints; workspace scans are bounded and reject symlinks/path escape.",
+          "recorded_at": "2026-12-05T02:16:22+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "EMB-09 implementation, host validation, and review are complete in local implementation commit 789287e. BitBake was not run; no Yocto build workspace, remote target, or hardware was accessed.",
+          "recorded_at": "2026-12-05T02:16:59+00:00"
         }
       ],
       "blockers": [],
-      "attempts": 0,
-      "implementation_notes": "Not started.",
-      "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "attempts": 1,
+      "implementation_notes": "No Yocto workspace or BitBake installation is present on this host. Do not source oe-init-build-env or run kas/BitBake; this milestone delivers bounded read-only evidence and reports unresolved metadata accurately. Official BitBake documentation states bitbake -e reports values after parsing configuration; static parsing must not claim the same authority. Static declarations are hints and cannot establish effective BitBake values. Artifact listing is explicit, workspace-confined and bounded; no hashes are computed.",
+      "related_adrs": [
+        "ADR-0026"
+      ],
+      "files_modified": [
+        "src/antness/platforms/yocto.py",
+        "src/antness/platforms/__init__.py",
+        "tests/test_yocto_backend.py",
+        "docs/adr/0026-read-only-yocto-inspection.md",
+        "docs/architecture/MODULES.md",
+        "docs/architecture/HARDWARE_ABSTRACTION.md",
+        "docs/research/TECHNOLOGY_ASSESSMENT.md"
+      ],
+      "commit_reference": "789287e",
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run python -m unittest discover -s tests",
+        "python3 -m unittest discover -s evals",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run ruff check src tests",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run mypy src",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh",
+        "python3 scripts/development_manager.py validate",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "uv run pytest -q; uv run python -m unittest discover -s tests; python3 -m unittest discover -s evals; uv run ruff check src tests; uv run mypy src; ./scripts/validate.sh; python3 scripts/development_manager.py validate; git diff --check",
+          "result": "Passed on host Linux CPython 3.12: pytest 543 plus 61 subtests, unittest 108, offline evals 17, Ruff src/tests, mypy 45 SDK files, repository validator, development manifest validation, and diff check. Ten backend tests used synthetic Yocto fixtures only; BitBake, kas, remote targets, simulators, and hardware were not accessed.",
+          "recorded_at": "2026-12-05T02:16:16+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-05T02:03:20+00:00",
+      "updated_at": "2026-12-05T02:16:59+00:00",
       "status_history": [
         {
           "status": "READY",
           "at": "2026-12-05T02:03:20+00:00",
           "evidence": "Dependency EMB-08 completed in local implementation commit ecfd919; full host validation and independent Python/security review passed; no network target or hardware accessed."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-05T02:03:54+00:00",
+          "evidence": "Starting Yocto backend after EMB-08 completion in local commits ecfd919 and 1132863. Adopted BSP engineer role; will read the scoped Yocto skill and implement evidence-based host inspection first. No Yocto workspace or target build is assumed."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-05T02:16:08+00:00",
+          "evidence": "Implemented the bounded read-only Yocto backend, exported API, synthetic contract tests, and ADR/architecture/research updates; implementation gate reached REVIEWED."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-05T02:16:16+00:00",
+          "evidence": "Host Linux CPython 3.12 validation passed: pytest 543 + 61 subtests; unittest 108; offline evaluations 17; Ruff src/tests; mypy src; repository validator; development manifest validation. Yocto/BitBake, remote targets and hardware were not accessed."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-05T02:16:22+00:00",
+          "evidence": "Reviewed against EMB-09 acceptance criteria and implementation gate. Build/clean/deploy remain unavailable; static values are hints; workspace scans are bounded and reject symlinks/path escape."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-05T02:16:59+00:00",
+          "evidence": "EMB-09 implementation, host validation, and review are complete in local implementation commit 789287e. BitBake was not run; no Yocto build workspace, remote target, or hardware was accessed."
         }
       ]
     },
