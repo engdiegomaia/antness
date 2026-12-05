@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "task": "EMB-08",
+  "created_at": "2026-12-05T01:39:35+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Implement explicit profile-bound SSH diagnostic transport",
+      "acceptance": "Requests require explicit target identity, known-hosts and trusted R2 authorizer; invoke only fixed diagnostic commands through OpenSSH with strict host-key checking, bounded timeout/output, and fake-only tests.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-05T01:39:35+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-05T01:51:43+00:00",
+          "evidence": "Added profile-bound SSH diagnostics backend with known_hosts snapshot, strict OpenSSH options, fixed read-only command registry, canonical R2 authorization, bounds/cancellation, result mapping, and host-only tests. Registered diagnostics as a target-bound R2 capability. No remote connection occurred."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-05T02:00:38+00:00",
+          "evidence": "Full host validation passed: pytest 533 plus 61 subtests; unittest 108; evals 17; Ruff and mypy clean; repository validation passed; offline package build/install/import passed; OpenSSH 9.6 ssh -G option resolution passed without network access. No remote target or physical hardware accessed."
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-05T02:01:50+00:00",
+          "evidence": "Independent Python and security reviews approved after identity-key snapshotting, fail-closed no-follow handling, and temporary-path separator checks. Manual diff review confirmed fixed remote commands, exact target binding, trusted R2 authorization before process launch, bounded ProcessExecutor calls, and host-vs-hardware provenance. No network or target access."
+        }
+      ],
+      "checks": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q",
+          "result": "passed",
+          "at": "2026-12-05T02:00:38+00:00",
+          "summary": "passed: 533 passed, 61 subtests passed"
+        },
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run python -m unittest discover -s tests",
+          "result": "passed",
+          "at": "2026-12-05T02:00:38+00:00",
+          "summary": "passed: 108 tests"
+        },
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run python -m unittest discover -s evals",
+          "result": "passed",
+          "at": "2026-12-05T02:00:38+00:00",
+          "summary": "passed: 17 evaluations"
+        },
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run ruff check src tests && UV_CACHE_DIR=/tmp/antness-uv-cache uv run mypy src/antness",
+          "result": "passed",
+          "at": "2026-12-05T02:00:38+00:00",
+          "summary": "passed: Ruff clean; mypy clean across 44 source files"
+        },
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh",
+          "result": "passed",
+          "at": "2026-12-05T02:00:38+00:00",
+          "summary": "passed; pre-existing stale GEMINI.md and Copilot pointer warnings only"
+        },
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --no-build-isolation; offline wheel install/import from /tmp",
+          "result": "passed",
+          "at": "2026-12-05T02:00:38+00:00",
+          "summary": "passed: sdist/wheel built; installed wheel imports SSH backend and R2 capability outside checkout"
+        },
+        {
+          "command": "OpenSSH_9.6p1 ssh -G using generated fixture paths",
+          "result": "passed",
+          "at": "2026-12-05T02:00:38+00:00",
+          "summary": "passed strict known_hosts/auth option resolution; no network connection"
+        },
+        {
+          "command": "python3 scripts/development_manager.py validate; git diff --check",
+          "result": "passed",
+          "at": "2026-12-05T02:00:38+00:00",
+          "summary": "passed: all 90 task manifests valid; diff clean"
+        }
+      ]
+    }
+  ]
+}

@@ -6,7 +6,7 @@ Target release: v0.4.0 (implementation in progress; release gates remain open)
 
 Branch: `feat/antness-branding`
 
-Latest implementation commit: `0228738` (EMB-07 bounded guarded serial engine).
+Latest implementation commit: `ecfd919` (EMB-08 guarded Embedded Linux SSH diagnostics).
 
 ## Completed tasks
 
@@ -19,10 +19,11 @@ Latest implementation commit: `0228738` (EMB-07 bounded guarded serial engine).
 - EMB-05 read-only local serial discovery, configured targets, machine-local mappings, exact stable identity matching, reused-port and cross-transport protections, and structured `antness device list` output.
 - EMB-06 per-adapter debug capability preflight, OpenOCD SDK target fail-closed behavior, safe numeric debug operands, bounded memory reads, and exact probe-serial matching.
 - EMB-07 bounded stable-identity serial capture, wait, and send; canonical R2/R3 authorization; one-time parameter-bound send approvals; and structured partial-write/close/timeout outcomes.
+- EMB-08 OpenSSH transport for a fixed set of authorized Embedded Linux diagnostics, strict `known_hosts` verification, private snapshots bound to authorization, bounded timeout/output/cancellation, and R2 risk registration. Arbitrary shell and write/deployment operations are unavailable.
 
 ## Pending work
 
-- EMB-08 controlled SSH transport is next. EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing. Zephyr/ESP-IDF real build validation remains pending because `west` and `idf.py` were unavailable.
+- EMB-09 Yocto backend is next. EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing. Zephyr/ESP-IDF real build validation remains pending because `west` and `idf.py` were unavailable.
 - Remaining MCU and Linux backends, agent integrations, context, workflows, simulation, HIL, and production readiness.
 - FND-06 native Windows and WSL installer validation; Phase 01 release gate remains pending.
 - GitHub-hosted CI, native Python 3.9 runtime validation of standalone legacy tools, native Windows ACL validation, and physical hardware validation.
@@ -43,11 +44,14 @@ Latest implementation commit: `0228738` (EMB-07 bounded guarded serial engine).
 - EMB-04 host validation: pytest 409 passed and 61 subtests passed; unittest 108 passed; offline evaluations 17 passed; Ruff clean for `src`/`tests`; mypy clean across 38 SDK source files; development manifest validation and `git diff --check` passed; independent Python review approved after mixed-workspace alias handling was corrected.
 - EMB-05 host validation: pytest 435 passed and 61 subtests passed; unittest 108 passed; offline evaluations 17 passed; Ruff clean; mypy clean across 40 SDK source files; development manifest validation and `git diff --check` passed; source distribution and wheel built with the discovery module and serial CLI resource included; independent Python review approved. No physical hardware was queried.
 - EMB-06 host validation: pytest 476 passed and 61 subtests passed; unittest 108 passed; offline evaluations 17 passed; Ruff, mypy, manifest validation, and diff checks passed; offline wheel build and external-target installation verified the updated probe CLI resource; independent Python and security reviews approved. No debug utilities or physical probes were accessed.
+- EMB-08 host validation: pytest 533 passed and 61 subtests passed; unittest 108; offline evals 17; Ruff/mypy clean across 44 SDK files; `scripts/validate.sh` passed with pre-existing stale Gemini/Copilot pointer warnings; offline sdist/wheel build and external wheel import passed; OpenSSH 9.6 `ssh -G` parsed the strict options without network access. Independent Python and security reviewers approved. No remote host or physical hardware was accessed.
 - No `west` or `idf.py` executable was installed. No Zephyr/ESP-IDF firmware build, simulator run, or physical hardware validation was performed.
 - Independent Python review approved EMB-02 after executable path, pre-cancellation, workspace confinement, and capability advertisement findings were fixed.
 - Host Linux, CPython 3.12.3 only. No simulator, physical hardware, vendor toolchain, remote CI, native Windows/WSL validation, or live agent provider was exercised.
 
 ## Known limitations
+
+- SSH requires a provisioned `known_hosts` entry and owner-only private key; unknown or changed host keys fail closed. Only fixed read-only diagnostics are implemented. Native Windows SSH is unavailable until a safe no-follow profile-file opener is validated; POSIX/WSL are supported. No live SSH server or remote device was validated.
 
 - Phase 01 is not release-ready until FND-06 receives native Windows and WSL validation.
 - The MCU backend does not have a trusted human approval channel configured by default; target-interacting operations fail closed.
@@ -58,4 +62,4 @@ Latest implementation commit: `0228738` (EMB-07 bounded guarded serial engine).
 
 ## Next eligible implementation batch
 
-EMB-08 — Controlled SSH transport. EMB-07 implementation is committed locally as `0228738`; its final host validation and independent reviews passed. OpenOCD SDK target actions remain unavailable; actual Zephyr/ESP-IDF toolchain builds and physical target validation remain pending. No physical hardware or serial port was accessed; hardware writes still require per-command user confirmation.
+EMB-09 — Yocto backend. EMB-08 implementation is committed locally as `ecfd919`; its host validation and independent Python/security reviews passed. OpenSSH 9.6 option parsing used `ssh -G` only; no remote server, target, or physical hardware was accessed. OpenOCD SDK target actions remain unavailable; actual Zephyr/ESP-IDF toolchain builds and physical target validation remain pending.

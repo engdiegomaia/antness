@@ -4562,21 +4562,42 @@
       "target_release": "v0.4.0",
       "title": "SSH transport",
       "priority": "P0",
-      "status": "READY",
+      "status": "COMPLETED",
       "dependencies": [
         "EMB-07"
       ],
       "scope": {
-        "allowed_modules": []
+        "allowed_modules": [
+          "src/antness/hardware/transports/__init__.py",
+          "src/antness/hardware/transports/ssh.py",
+          "tests/test_ssh_transport.py",
+          "docs/adr/0025-controlled-ssh-transport.md",
+          "docs/architecture/HARDWARE_ABSTRACTION.md",
+          "docs/architecture/MODULES.md",
+          "src/antness/policy/defaults.py",
+          "tests/test_risk_policy.py",
+          "tests/test_ssh_platform.py"
+        ]
       },
-      "owner_role": "firmware-engineer",
+      "owner_role": "bsp-engineer",
       "estimated_complexity": "large",
-      "risk": "R0",
+      "risk": "R2",
       "deliverables": [
-        "SSH transport"
+        "Explicit immutable SSH target profile bound to TargetIdentity, with verified known_hosts path and required private-key identity",
+        "OpenSSH ProcessExecutor adapter with strict host-key checking, bounded connection/process/output limits, cancellation, and structured results",
+        "Finite read-only remote diagnostic registry; no generic shell command surface",
+        "Trusted R2 authorization before any network process launch",
+        "Host-only tests using a fake executor; no remote host connection"
       ],
       "acceptance": [
-        "Provide host-key verified, bounded Embedded Linux remote execution."
+        "Profile validation requires a board/host/network TargetIdentity, valid DNS/IP endpoint and username, an existing non-symlink known_hosts file, and a bounded port/timeout; optional identity keys must be regular private files.",
+        "OpenSSH invocation disables config/proxy/forwarding and password/keyboard-interactive auth, pins the explicit known_hosts file, sets StrictHostKeyChecking=yes and never accepts unknown or changed host keys.",
+        "Only registered read-only diagnostics are callable; caller-supplied command strings or arbitrary argv are rejected before authorization/execution.",
+        "A trusted authorizer must explicitly return True for the exact diagnostics OperationRequest and target before ProcessExecutor is invoked; missing, false, or throwing authorizers fail closed.",
+        "Process execution uses argument vectors, fixed remote command templates, bounded connect/request/output limits, exit-code preservation, cancellation, secret-safe structured errors, and reports remote termination uncertainty.",
+        "Tests validate profile/argv/host-key policy, command allowlist, authorizer ordering, timeout/cancellation/error mapping and output bounds with fake executors only; no SSH network connection is made.",
+        "SSH profile loading fails closed on hosts without O_NOFOLLOW support; native Windows transport remains unavailable pending a safe platform-specific file opener, while POSIX/WSL paths are supported.",
+        "OpenSSH receives private operation-local snapshots of the exact authorized known_hosts and identity bytes; unsafe temp directory paths containing percent, comma, or whitespace are rejected before ProcessExecutor."
       ],
       "validation": {
         "required": [
@@ -4590,23 +4611,142 @@
           "kind": "implementation",
           "summary": "Dependency EMB-07 completed in local implementation commit 022873816e1e9bb69421dd2160a559c8b2cfe7df; host validation and independent reviews passed; no hardware accessed.",
           "recorded_at": "2026-12-05T01:35:12+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Beginning the controlled SSH transport after EMB-07 dependency completion. Adopted BSP engineer role and reviewed Linux track safety plus host-only testing instructions; implementation will require explicit target profile, host-key verification, bounded command execution, and mock-only tests.",
+          "recorded_at": "2026-12-05T01:36:15+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Implemented explicit SSHHostProfile and Linux SSH backend using ProcessExecutor; host-key policy is strict and bound to known_hosts digest; only five fixed read-only diagnostics are exposed; trusted R2 authorizer sees canonical endpoint/key/timeout/output parameters; default risk registry declares diagnostics R2 and target-required. 46 targeted tests, Ruff, mypy, and diff check passed; OpenSSH 9.6 -G parsed options without connecting. No remote target/hardware accessed.",
+          "recorded_at": "2026-12-05T01:52:02+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python and security reviewers approved final EMB-08 changes. Manual review confirmed strict host-key verification, authorized trust/key snapshots, fixed remote diagnostic registry, exact target binding, authorization before process launch, bounded timeout/output/cancellation, no arbitrary shell, and host-vs-hardware provenance. No SSH server or hardware was contacted.",
+          "recorded_at": "2026-12-05T02:01:50+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "Implementation commit ecfd919 adds the guarded SSH transport and policy integration. Host tests, static checks, repository validation, wheel import, and OpenSSH 9.6 option resolution passed; independent Python and security reviews approved. No network target or physical hardware was accessed.",
+          "recorded_at": "2026-12-05T02:03:20+00:00"
         }
       ],
       "blockers": [],
-      "attempts": 0,
-      "implementation_notes": "Not started.",
-      "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "attempts": 1,
+      "implementation_notes": "Use the host OpenSSH client as an optional runtime executable rather than adding a Python dependency. Preserve a narrow read-only diagnostics surface; arbitrary remote shell and write/deploy actions remain unavailable. No actual target connections in this milestone. Native Windows is explicitly fail-closed until safe reparse-point handling is implemented and validated; POSIX and WSL use O_NOFOLLOW. OpenSSH snapshot paths containing token/option separators are rejected before launch. Independent Python and security reviews approved after fixes for exact identity-key snapshotting, platform no-follow enforcement, and safe OpenSSH option paths.",
+      "related_adrs": [
+        "ADR-0025"
+      ],
+      "files_modified": [
+        "src/antness/hardware/transports/__init__.py",
+        "src/antness/hardware/transports/ssh.py",
+        "src/antness/policy/defaults.py",
+        "tests/test_ssh_transport.py",
+        "tests/test_ssh_platform.py",
+        "tests/test_risk_policy.py",
+        "docs/adr/0025-controlled-ssh-transport.md",
+        "docs/architecture/HARDWARE_ABSTRACTION.md",
+        "docs/architecture/MODULES.md"
+      ],
+      "commit_reference": "ecfd919",
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run python -m unittest discover -s tests",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run python -m unittest discover -s evals",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run ruff check src tests",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run mypy src/antness",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --no-build-isolation",
+        "OpenSSH_9.6p1 ssh -G using generated fixture paths (no connection)",
+        "python3 scripts/development_manager.py validate; git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host Linux CPython 3.12.3",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q",
+          "result": "533 passed, 61 subtests passed"
+        },
+        {
+          "environment": "host Linux CPython 3.12.3",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run python -m unittest discover -s tests",
+          "result": "108 tests passed"
+        },
+        {
+          "environment": "host Linux CPython 3.12.3",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run python -m unittest discover -s evals",
+          "result": "17 evaluations passed"
+        },
+        {
+          "environment": "host Linux CPython 3.12.3",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run ruff check src tests; UV_CACHE_DIR=/tmp/antness-uv-cache uv run mypy src/antness",
+          "result": "Ruff clean; mypy clean across 44 SDK source files"
+        },
+        {
+          "environment": "host Linux CPython 3.12.3",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh",
+          "result": "Passed; existing stale GEMINI.md and .github/copilot-instructions.md warnings remain."
+        },
+        {
+          "environment": "host wheel",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --no-build-isolation; uv pip install --offline --no-deps --target /tmp/antness-emb08-wheel-check-final dist/antness_sdk-*.whl",
+          "result": "Source distribution and wheel built; installed wheel imports the SSH transport and registered R2 capability from outside the checkout."
+        },
+        {
+          "environment": "host OpenSSH 9.6p1",
+          "command": "ssh -G with generated host/key profile paths",
+          "result": "Strict host-key, configured known_hosts, disabled password/proxy/forwarding and no-TTY options resolved successfully; -G made no network connection."
+        },
+        {
+          "environment": "host-only mocked transport",
+          "command": "tests/test_ssh_transport.py and tests/test_ssh_platform.py",
+          "result": "43 targeted tests passed; all use fake executors, no SSH network connection."
+        },
+        {
+          "environment": "hardware",
+          "command": "not run",
+          "result": "No SSH server, remote target, serial port, or physical hardware was contacted."
+        },
+        {
+          "environment": "host",
+          "command": "Host validation batch: pytest 533 + 61 subtests; unittest 108; evals 17; Ruff/mypy; scripts/validate.sh; offline sdist/wheel build and external wheel import; OpenSSH 9.6 ssh -G (no network); development manifest validation and diff check",
+          "result": "All host validation checks passed. Independent Python and security reviews approved the corrected identity snapshot, O_NOFOLLOW fail-closed behavior, and temporary path guard. No target or hardware access occurred.",
+          "recorded_at": "2026-12-05T02:00:50+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-05T01:35:12+00:00",
+      "updated_at": "2026-12-05T02:03:20+00:00",
       "status_history": [
         {
           "status": "READY",
           "at": "2026-12-05T01:35:12+00:00",
           "evidence": "Dependency EMB-07 completed in local implementation commit 022873816e1e9bb69421dd2160a559c8b2cfe7df; host validation and independent reviews passed; no hardware accessed."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-05T01:36:15+00:00",
+          "evidence": "Beginning the controlled SSH transport after EMB-07 dependency completion. Adopted BSP engineer role and reviewed Linux track safety plus host-only testing instructions; implementation will require explicit target profile, host-key verification, bounded command execution, and mock-only tests."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-05T01:52:02+00:00",
+          "evidence": "Implemented explicit SSHHostProfile and Linux SSH backend using ProcessExecutor; host-key policy is strict and bound to known_hosts digest; only five fixed read-only diagnostics are exposed; trusted R2 authorizer sees canonical endpoint/key/timeout/output parameters; default risk registry declares diagnostics R2 and target-required. 46 targeted tests, Ruff, mypy, and diff check passed; OpenSSH 9.6 -G parsed options without connecting. No remote target/hardware accessed."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-05T02:00:50+00:00",
+          "evidence": "All host validation checks passed. Independent Python and security reviews approved the corrected identity snapshot, O_NOFOLLOW fail-closed behavior, and temporary path guard. No target or hardware access occurred."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-05T02:01:50+00:00",
+          "evidence": "Independent Python and security reviewers approved final EMB-08 changes. Manual review confirmed strict host-key verification, authorized trust/key snapshots, fixed remote diagnostic registry, exact target binding, authorization before process launch, bounded timeout/output/cancellation, no arbitrary shell, and host-vs-hardware provenance. No SSH server or hardware was contacted."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-05T02:03:20+00:00",
+          "evidence": "Implementation commit ecfd919 adds the guarded SSH transport and policy integration. Host tests, static checks, repository validation, wheel import, and OpenSSH 9.6 option resolution passed; independent Python and security reviews approved. No network target or physical hardware was accessed."
         }
       ]
     },
@@ -4618,7 +4758,7 @@
       "target_release": "v0.4.0",
       "title": "Yocto backend",
       "priority": "P0",
-      "status": "BACKLOG",
+      "status": "READY",
       "dependencies": [
         "EMB-08"
       ],
@@ -4641,7 +4781,13 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "Dependency EMB-08 completed in local implementation commit ecfd919; full host validation and independent Python/security review passed; no network target or hardware accessed.",
+          "recorded_at": "2026-12-05T02:03:20+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
       "implementation_notes": "Not started.",
@@ -4651,7 +4797,14 @@
       "validation_commands": [],
       "validation_results": [],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-05T02:03:20+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-05T02:03:20+00:00",
+          "evidence": "Dependency EMB-08 completed in local implementation commit ecfd919; full host validation and independent Python/security review passed; no network target or hardware accessed."
+        }
+      ]
     },
     {
       "schema_version": 1,
