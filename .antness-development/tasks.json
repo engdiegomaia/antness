@@ -4381,7 +4381,7 @@
       "target_release": "v0.4.0",
       "title": "Serial engine",
       "priority": "P0",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETED",
       "dependencies": [
         "EMB-06"
       ],
@@ -4389,9 +4389,11 @@
         "allowed_modules": [
           "src/antness/platforms/mcu.py",
           "mcu/tools/serial/scripts/serial_cli.py",
+          "shared/runtime/antness_runtime/serial_approval.py",
           "tests/test_mcu_backend.py",
           "tests/test_serial_cli.py",
-          "docs/adr/0024-serial-operation-boundaries.md",
+          "tests/test_serial_approval.py",
+          "docs/adr/0024-bounded-serial-operations.md",
           "docs/architecture/MODULES.md"
         ]
       },
@@ -4401,15 +4403,20 @@
       "deliverables": [
         "Stable-identity-bound serial capture, wait, and send through the shared ProcessExecutor",
         "Bounded capture, duration, timeout, baud, and structured failure handling",
-        "R3 authorization for potentially state-changing serial transmission before port access",
+        "R3 authorization plus a short-lived, one-time approval bound to serial target, effective baud, payload hash, timeout, and expected pattern",
         "Host-only tests using fake serial ports/resolvers/executors; no physical serial enumeration"
       ],
       "acceptance": [
-        "Serial SDK operations require a configured stable /dev/serial/by-id identity matching TargetIdentity; ambiguous and unstable paths fail before executor invocation.",
-        "Baud, capture duration, wait timeout, expected-pattern handling, output size, and cancellation are validated and bounded before port access.",
-        "Serial reads retain explicit R2 authorization; transmission retains R3 authorization and cannot be downgraded by CLI/project/local configuration.",
-        "Missing pyserial, port disconnects, malformed patterns/data, timeout, and output failures produce structured results without credential leakage.",
-        "Tests use fakes and do not enumerate or access physical serial hardware."
+        "Serial SDK operations require the exact stable /dev/serial/by-id path matching TargetIdentity; unstable and partial IDs fail before authorization or execution.",
+        "The CLI opens that exact stable path instead of the enumerated tty node.",
+        "Baud, capture duration, wait/send timeout, decoded payload size, capture output size, and matching work are bounded before port access.",
+        "The matcher supports literal text, anchors, and at most one .* or .+ gap using linear-time string operations; unsafe/general regex syntax is rejected.",
+        "Capture/wait retain R2 authorization; SDK send requires R3 trusted authorization and direct CLI send requires a five-minute, one-time approval in confirmation modes (including the default mode), bound to the exact stable target, effective baud, payload hash, timeout, and expected pattern before opening the port.",
+        "Approval tokens are stored as hashes in a private local SQLite database, consumed transactionally, rejected on replay/expiry/parameter substitution, and SDK-issued only after its trusted authorizer approves.",
+        "The SDK trusted authorizer receives a frozen canonical request with effective baud, effective timeout or capture duration, stable target, and decoded payload SHA-256 before it can approve transmission.",
+        "A relative approval-database override resolves against the same workspace in SDK and child CLI processes; finite fractional SDK wait/send timeouts remain consistent through authorization and CLI dispatch.",
+        "Action-specific options are rejected when they do not apply; invalid settings, patterns, payloads, disconnects, partial writes, close errors, and timeouts return structured outcomes.",
+        "Tests use fake resolvers, ports, authorizers, and executors; no physical serial devices are enumerated or accessed."
       ],
       "validation": {
         "required": [
@@ -4428,18 +4435,92 @@
           "kind": "implementation",
           "summary": "Inspected existing serial CLI and SDK adapter; beginning bounded host-contract work without opening serial ports or sending data.",
           "recorded_at": "2026-12-05T00:42:31+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Added bounded serial request validation, stable path identity, linear-time literal/wildcard matching, action-specific CLI options, exact stable-path opens, high-risk direct send confirmation, and structured partial/close failure outcomes.",
+          "recorded_at": "2026-12-05T01:40:00+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Implemented bounded stable-identity serial capture/wait/send; SDK authorization receives canonical effective baud/timeouts and decoded payload hash; direct/SDK send use five-minute one-time operation-bound approval stored as token hashes; relative DB override and fractional timeouts are consistent across the child process. Host tests use fake serial components only.",
+          "recorded_at": "2026-12-05T01:30:56+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python and security reviewers approved the final diff. Approval binding, canonical parameters, relative database paths, and fractional timeouts were reviewed; no hardware was accessed.",
+          "recorded_at": "2026-12-05T01:32:59+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "EMB-07 implementation is committed locally. Host suites, security/Python review, packaged resources, and repository validation passed; no physical serial hardware was accessed.",
+          "recorded_at": "2026-12-05T01:33:27+00:00"
         }
       ],
       "blockers": [],
-      "attempts": 0,
-      "implementation_notes": "Preserve the Python 3.9-compatible standalone serial CLI while enforcing SDK-side argument and policy boundaries. Do not open serial hardware during this task. Treat transmission as potentially state-changing even when the input looks like a status query.",
-      "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
+      "attempts": 1,
+      "implementation_notes": "Preserve Python 3.9-compatible standalone serial tooling. Host validation uses mocks only. The bounded pattern grammar intentionally does not implement general regular expressions. Direct serial transmission is high risk; approvals are one-time, expire after five minutes, and bind exact operation parameters. SDK approval issuance occurs only after trusted authorization.",
+      "related_adrs": [
+        "ADR-0024"
+      ],
+      "files_modified": [
+        "src/antness/platforms/mcu.py",
+        "mcu/tools/serial/scripts/serial_cli.py",
+        "shared/runtime/antness_runtime/serial_approval.py",
+        "tests/test_mcu_backend.py",
+        "tests/test_serial_cli.py",
+        "tests/test_serial_approval.py",
+        "docs/adr/0024-bounded-serial-operations.md",
+        "docs/architecture/MODULES.md"
+      ],
+      "commit_reference": "022873816e1e9bb69421dd2160a559c8b2cfe7df",
       "validation_commands": [],
-      "validation_results": [],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q",
+          "result": "500 passed, 61 subtests passed",
+          "recorded_at": "2026-12-05T01:40:00+00:00"
+        },
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run python -m unittest discover -s tests",
+          "result": "108 tests passed",
+          "recorded_at": "2026-12-05T01:40:00+00:00"
+        },
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run python -m unittest discover -s evals",
+          "result": "17 evaluations passed",
+          "recorded_at": "2026-12-05T01:40:00+00:00"
+        },
+        {
+          "environment": "host",
+          "command": "Ruff, mypy, development_manager.py validate, git diff --check, and ast.parse(feature_version=(3, 9)) on serial_cli.py",
+          "result": "All checks passed; legacy serial CLI parses with Python 3.9 grammar.",
+          "recorded_at": "2026-12-05T01:40:00+00:00"
+        },
+        {
+          "environment": "host wheel",
+          "command": "uv build --offline --no-build-isolation; uv pip install --offline --no-deps --target /tmp/antness-emb07-wheel-check; import packaged serial resource from /tmp",
+          "result": "Wheel built and installed to external target; packaged serial CLI contains the bounded matcher and R3 direct-send risk declaration.",
+          "recorded_at": "2026-12-05T01:40:00+00:00"
+        },
+        {
+          "environment": "hardware",
+          "command": "not run",
+          "result": "No serial ports were enumerated, opened, or sent data; physical UART behavior remains unverified.",
+          "recorded_at": "2026-12-05T01:40:00+00:00"
+        },
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh",
+          "result": "Host validation passed: full pytest 507 passed plus 61 subtests; unittest 108 passed; evals 17 passed; project validation script passed; Ruff and mypy passed; Python 3.9 AST parse passed; offline sdist/wheel built and wheel resources/runtime import verified. No hardware was accessed.",
+          "recorded_at": "2026-12-05T01:32:50+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-05T01:10:00+00:00",
+      "updated_at": "2026-12-05T01:33:27+00:00",
       "status_history": [
         {
           "status": "READY",
@@ -4450,6 +4531,26 @@
           "status": "IN_PROGRESS",
           "at": "2026-12-05T00:42:31+00:00",
           "evidence": "Inspected existing serial CLI and SDK adapter; beginning bounded host-contract work without opening serial ports or sending data."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-05T01:30:56+00:00",
+          "evidence": "Implemented bounded stable-identity serial capture/wait/send; SDK authorization receives canonical effective baud/timeouts and decoded payload hash; direct/SDK send use five-minute one-time operation-bound approval stored as token hashes; relative DB override and fractional timeouts are consistent across the child process. Host tests use fake serial components only."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-05T01:32:50+00:00",
+          "evidence": "Host validation passed: full pytest 507 passed plus 61 subtests; unittest 108 passed; evals 17 passed; project validation script passed; Ruff and mypy passed; Python 3.9 AST parse passed; offline sdist/wheel built and wheel resources/runtime import verified. No hardware was accessed."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-05T01:32:59+00:00",
+          "evidence": "Independent Python and security reviewers approved the final diff. Approval binding, canonical parameters, relative database paths, and fractional timeouts were reviewed; no hardware was accessed."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-05T01:33:27+00:00",
+          "evidence": "EMB-07 implementation is committed locally. Host suites, security/Python review, packaged resources, and repository validation passed; no physical serial hardware was accessed."
         }
       ]
     },
@@ -4461,7 +4562,7 @@
       "target_release": "v0.4.0",
       "title": "SSH transport",
       "priority": "P0",
-      "status": "BACKLOG",
+      "status": "READY",
       "dependencies": [
         "EMB-07"
       ],
@@ -4484,7 +4585,13 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "Dependency EMB-07 completed in local implementation commit 022873816e1e9bb69421dd2160a559c8b2cfe7df; host validation and independent reviews passed; no hardware accessed.",
+          "recorded_at": "2026-12-05T01:35:12+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
       "implementation_notes": "Not started.",
@@ -4494,7 +4601,14 @@
       "validation_commands": [],
       "validation_results": [],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-05T01:35:12+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-05T01:35:12+00:00",
+          "evidence": "Dependency EMB-07 completed in local implementation commit 022873816e1e9bb69421dd2160a559c8b2cfe7df; host validation and independent reviews passed; no hardware accessed."
+        }
+      ]
     },
     {
       "schema_version": 1,

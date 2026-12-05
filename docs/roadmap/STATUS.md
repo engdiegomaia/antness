@@ -6,7 +6,7 @@ Target release: v0.4.0 (implementation in progress; release gates remain open)
 
 Branch: `feat/antness-branding`
 
-Latest implementation commit: `7514b86` (EMB-06 guarded debug adapter capabilities).
+Latest implementation commit: `0228738` (EMB-07 bounded guarded serial engine).
 
 ## Completed tasks
 
@@ -18,10 +18,11 @@ Latest implementation commit: `7514b86` (EMB-06 guarded debug adapter capabiliti
 - EMB-04 bounded STM32Cube/FreeRTOS family evidence and aliases to a unique CMake/Make backend; NuttX remains a separate backend. Ambiguous selections fail before process execution.
 - EMB-05 read-only local serial discovery, configured targets, machine-local mappings, exact stable identity matching, reused-port and cross-transport protections, and structured `antness device list` output.
 - EMB-06 per-adapter debug capability preflight, OpenOCD SDK target fail-closed behavior, safe numeric debug operands, bounded memory reads, and exact probe-serial matching.
+- EMB-07 bounded stable-identity serial capture, wait, and send; canonical R2/R3 authorization; one-time parameter-bound send approvals; and structured partial-write/close/timeout outcomes.
 
 ## Pending work
 
-- EMB-07 serial engine is in progress; Embedded Linux adapters follow. EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing. Zephyr/ESP-IDF real build validation remains pending because `west` and `idf.py` were unavailable.
+- EMB-08 controlled SSH transport is next. EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing. Zephyr/ESP-IDF real build validation remains pending because `west` and `idf.py` were unavailable.
 - Remaining MCU and Linux backends, agent integrations, context, workflows, simulation, HIL, and production readiness.
 - FND-06 native Windows and WSL installer validation; Phase 01 release gate remains pending.
 - GitHub-hosted CI, native Python 3.9 runtime validation of standalone legacy tools, native Windows ACL validation, and physical hardware validation.
@@ -57,4 +58,4 @@ Latest implementation commit: `7514b86` (EMB-06 guarded debug adapter capabiliti
 
 ## Next eligible implementation batch
 
-EMB-07 — Serial engine. EMB-06 is committed locally as `7514b86`; its final host validation and independent reviews passed. OpenOCD SDK target actions remain unavailable; actual Zephyr/ESP-IDF toolchain builds and physical target validation remain pending. No physical hardware was accessed; hardware writes still require per-command user confirmation.
+EMB-08 — Controlled SSH transport. EMB-07 implementation is committed locally as `0228738`; its final host validation and independent reviews passed. OpenOCD SDK target actions remain unavailable; actual Zephyr/ESP-IDF toolchain builds and physical target validation remain pending. No physical hardware or serial port was accessed; hardware writes still require per-command user confirmation.
