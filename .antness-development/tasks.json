@@ -4173,7 +4173,7 @@
       "target_release": "v0.4.0",
       "title": "Debug adapters",
       "priority": "P0",
-      "status": "REVIEWED",
+      "status": "COMPLETED",
       "dependencies": [
         "EMB-05"
       ],
@@ -4265,6 +4265,11 @@
           "kind": "validation",
           "summary": "Final full host validation passed: 476 pytest tests plus 61 subtests, 108 unittest tests, 17 evaluations, Ruff, mypy, manifest validation, diff check, and installed-wheel resource check. No hardware access.",
           "recorded_at": "2026-12-05T01:05:00+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "EMB-06 implementation and acceptance gate completed; independent Python and security reviews approved, final full host validation passed, packaged CLI resource verified, and no hardware compatibility is claimed. Local milestone commit created.",
+          "recorded_at": "2026-12-05T00:41:54+00:00"
         }
       ],
       "blockers": [
@@ -4287,7 +4292,7 @@
         "docs/architecture/MODULES.md",
         "docs/research/TECHNOLOGY_ASSESSMENT.md"
       ],
-      "commit_reference": null,
+      "commit_reference": "7514b86ccef960f1fde483f40dc45989de2f9617",
       "validation_commands": [],
       "validation_results": [
         {
@@ -4334,7 +4339,7 @@
         }
       ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-05T01:05:00+00:00",
+      "updated_at": "2026-12-05T00:41:54+00:00",
       "status_history": [
         {
           "status": "READY",
@@ -4360,6 +4365,11 @@
           "status": "REVIEWED",
           "at": "2026-12-05T00:38:36+00:00",
           "evidence": "Independent Python and security reviews approve; all targeted and full host checks pass. No physical hardware accessed."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-05T00:41:54+00:00",
+          "evidence": "EMB-06 implementation and acceptance gate completed; independent Python and security reviews approved, final full host validation passed, packaged CLI resource verified, and no hardware compatibility is claimed. Local milestone commit created."
         }
       ]
     },
@@ -4371,21 +4381,35 @@
       "target_release": "v0.4.0",
       "title": "Serial engine",
       "priority": "P0",
-      "status": "BACKLOG",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "EMB-06"
       ],
       "scope": {
-        "allowed_modules": []
+        "allowed_modules": [
+          "src/antness/platforms/mcu.py",
+          "mcu/tools/serial/scripts/serial_cli.py",
+          "tests/test_mcu_backend.py",
+          "tests/test_serial_cli.py",
+          "docs/adr/0024-serial-operation-boundaries.md",
+          "docs/architecture/MODULES.md"
+        ]
       },
       "owner_role": "firmware-engineer",
       "estimated_complexity": "large",
       "risk": "R0",
       "deliverables": [
-        "Serial engine"
+        "Stable-identity-bound serial capture, wait, and send through the shared ProcessExecutor",
+        "Bounded capture, duration, timeout, baud, and structured failure handling",
+        "R3 authorization for potentially state-changing serial transmission before port access",
+        "Host-only tests using fake serial ports/resolvers/executors; no physical serial enumeration"
       ],
       "acceptance": [
-        "Discover ports and provide bounded configured capture/transmission."
+        "Serial SDK operations require a configured stable /dev/serial/by-id identity matching TargetIdentity; ambiguous and unstable paths fail before executor invocation.",
+        "Baud, capture duration, wait timeout, expected-pattern handling, output size, and cancellation are validated and bounded before port access.",
+        "Serial reads retain explicit R2 authorization; transmission retains R3 authorization and cannot be downgraded by CLI/project/local configuration.",
+        "Missing pyserial, port disconnects, malformed patterns/data, timeout, and output failures produce structured results without credential leakage.",
+        "Tests use fakes and do not enumerate or access physical serial hardware."
       ],
       "validation": {
         "required": [
@@ -4394,17 +4418,40 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "Dependency EMB-06 is completed in local commit 7514b86ccef960f1fde483f40dc45989de2f9617; serial engine is next in Phase 03.",
+          "recorded_at": "2026-12-05T00:42:31+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Inspected existing serial CLI and SDK adapter; beginning bounded host-contract work without opening serial ports or sending data.",
+          "recorded_at": "2026-12-05T00:42:31+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Preserve the Python 3.9-compatible standalone serial CLI while enforcing SDK-side argument and policy boundaries. Do not open serial hardware during this task. Treat transmission as potentially state-changing even when the input looks like a status query.",
       "related_adrs": [],
       "files_modified": [],
       "commit_reference": null,
       "validation_commands": [],
       "validation_results": [],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-05T01:10:00+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-05T00:42:31+00:00",
+          "evidence": "Dependency EMB-06 is completed in local commit 7514b86ccef960f1fde483f40dc45989de2f9617; serial engine is next in Phase 03."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-05T00:42:31+00:00",
+          "evidence": "Inspected existing serial CLI and SDK adapter; beginning bounded host-contract work without opening serial ports or sending data."
+        }
+      ]
     },
     {
       "schema_version": 1,

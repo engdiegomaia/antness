@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "current_phase": "03",
-  "current_task": "EMB-06",
-  "status": "READY",
+  "current_task": "EMB-07",
+  "status": "IN_PROGRESS",
   "completed_tasks": [
     "FND-01",
     "FND-02",
@@ -30,11 +30,11 @@
     "EMB-03",
     "EMB-04",
     "FND-08-FOLLOWUP-01",
-    "EMB-05"
+    "EMB-05",
+    "EMB-06"
   ],
   "pending_tasks": [
     "FND-06",
-    "EMB-06",
     "EMB-07",
     "EMB-08",
     "EMB-09",
@@ -100,10 +100,10 @@
   "blocked_tasks": [],
   "awaiting_approval_tasks": [],
   "branch": "feat/antness-branding",
-  "commit": "9aed1b2bfba6991648c88fa2e855a634f5fc4fad",
-  "working_tree": "EMB-05 implementation is committed locally as 9aed1b2; completion bookkeeping is being recorded separately. No push or physical hardware operation occurred.",
-  "last_successful_validation": "EMB-05 host Linux CPython 3.12.3: pytest 435 passed + 61 subtests; unittest 108 passed; offline evaluations 17 passed; Ruff clean for src/tests; mypy clean across 40 SDK source files; development manifest validation and git diff --check passed; offline sdist/wheel build succeeded and the wheel contains the discovery module and serial CLI resource. Independent Python review approved. No hardware was queried.",
-  "last_failed_validation": "Independent review found stale serial port reuse and probe/serial transport confusion. Exact mapping rules and regression tests were added; final review approved.",
+  "commit": "7514b86ccef960f1fde483f40dc45989de2f9617",
+  "working_tree": "EMB-06 implementation is committed locally as 7514b86; EMB-06 completion and EMB-07 start are being recorded in this bookkeeping commit. No push or physical hardware operation occurred.",
+  "last_successful_validation": "EMB-06 host Linux CPython 3.12.3: pytest 476 passed + 61 subtests; unittest 108 passed; offline evals 17 passed; Ruff and mypy clean; development manifest validation and git diff --check passed; offline wheel build/install verified the updated probe CLI resource. Independent Python and security reviews approved. No hardware accessed.",
+  "last_failed_validation": "EMB-06 reviews identified and corrected OpenOCD config side-effect risk, debugger operand injection, oversized reads, and conflicting target ID/probe serial selection; final reviews approved.",
   "decisions": [
     "Core dependencies remain empty so local operation remains offline; optional extras follow once integrations and supported versions are verified.",
     "Package legacy MCU tools and shared runtime with the SDK wheel.",
@@ -127,16 +127,20 @@
     "EMB-03 and EMB-04 were each recorded with a local implementation commit plus a separate completion bookkeeping commit; no commits were pushed.",
     "EMB-05 requires exact stable-ID matching; a reused port-only locator cannot bind a device that reports a stable identity.",
     "Probe serial mappings match only debug-probe transport observations; serial transport cannot claim a probe identity.",
-    "Create a local implementation commit at each milestone and a separate bookkeeping commit; do not push without authorization."
+    "Create a local implementation commit at each milestone and a separate bookkeeping commit; do not push without authorization.",
+    "EMB-06 declares no OpenOCD SDK target operations until project Tcl configuration can be safely constrained; the standalone legacy CLI remains separately guarded.",
+    "Debugger command numeric operands are bounded unsigned 64-bit integers; memory reads are limited to 1 MiB and rejected before authorization when invalid.",
+    "When a target declares a physical probe serial, adapter serial selection must match exactly; logical target ID is a fallback only when serial is absent.",
+    "EMB-06 implementation and completion bookkeeping use separate local commits; no commits are pushed."
   ],
-  "next_eligible_task": "EMB-06 \u2014 Debug adapters",
-  "updated_at": "2026-12-05T00:10:30+00:00",
+  "next_eligible_task": "EMB-07 — Serial engine",
+  "updated_at": "2026-12-05T01:10:00+00:00",
   "remaining_acceptance_criteria": [
-    "Integrate and validate debug adapters only as explicit, individually declared capabilities; protected target interactions remain unavailable without the required authorization and backend guarantees.",
-    "Implement target-bound reservations and prevent ambiguous device selection under EMB-12.",
-    "Perform real Zephyr/ESP-IDF toolchain validation when toolchains and representative projects are available.",
-    "FND-06 native Windows and WSL installer validation remains pending before Phase 01/v0.2.0 release readiness.",
-    "No physical target or hardware write has been validated or authorized in this SDK session."
+    "EMB-07 serial engine bounded settings, stable identity, capture, and R3 transmission authorization.",
+    "EMB-06 OpenOCD SDK target operations remain unavailable pending safe trusted configuration or sandboxing.",
+    "EMB-12 target-bound reservations are needed before safe concurrent use.",
+    "Actual Zephyr/ESP-IDF toolchain builds and physical target validation remain pending.",
+    "FND-06 native Windows and WSL installer validation remains pending before Phase 01/v0.2.0 release readiness."
   ],
-  "current_commit": "9aed1b2bfba6991648c88fa2e855a634f5fc4fad"
+  "current_commit": "7514b86ccef960f1fde483f40dc45989de2f9617"
 }

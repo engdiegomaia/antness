@@ -6,7 +6,7 @@ Target release: v0.4.0 (implementation in progress; release gates remain open)
 
 Branch: `feat/antness-branding`
 
-Latest implementation commit: `9aed1b2` (EMB-05 read-only local device discovery).
+Latest implementation commit: `7514b86` (EMB-06 guarded debug adapter capabilities).
 
 ## Completed tasks
 
@@ -17,10 +17,11 @@ Latest implementation commit: `9aed1b2` (EMB-05 read-only local device discovery
 - EMB-03 evidence-based MCU build-system detection for Zephyr and ESP-IDF, explicit mixed-workspace selection, guarded legacy CLI delegation, confined app/build paths, artifact hashing, and detection evidence in results.
 - EMB-04 bounded STM32Cube/FreeRTOS family evidence and aliases to a unique CMake/Make backend; NuttX remains a separate backend. Ambiguous selections fail before process execution.
 - EMB-05 read-only local serial discovery, configured targets, machine-local mappings, exact stable identity matching, reused-port and cross-transport protections, and structured `antness device list` output.
+- EMB-06 per-adapter debug capability preflight, OpenOCD SDK target fail-closed behavior, safe numeric debug operands, bounded memory reads, and exact probe-serial matching.
 
 ## Pending work
 
-- EMB-06 debug adapters is next; serial engine and Embedded Linux adapters follow. Zephyr/ESP-IDF real build validation remains pending because `west` and `idf.py` were unavailable in the host environment.
+- EMB-07 serial engine is in progress; Embedded Linux adapters follow. EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing. Zephyr/ESP-IDF real build validation remains pending because `west` and `idf.py` were unavailable.
 - Remaining MCU and Linux backends, agent integrations, context, workflows, simulation, HIL, and production readiness.
 - FND-06 native Windows and WSL installer validation; Phase 01 release gate remains pending.
 - GitHub-hosted CI, native Python 3.9 runtime validation of standalone legacy tools, native Windows ACL validation, and physical hardware validation.
@@ -40,6 +41,7 @@ Latest implementation commit: `9aed1b2` (EMB-05 read-only local device discovery
 - EMB-03 host validation: pytest 400 passed and 61 subtests passed; unittest 108 passed; offline evaluations 17 passed; Ruff clean for `src`/`tests`; mypy clean across 38 SDK source files; development manifest validation and `git diff --check` passed.
 - EMB-04 host validation: pytest 409 passed and 61 subtests passed; unittest 108 passed; offline evaluations 17 passed; Ruff clean for `src`/`tests`; mypy clean across 38 SDK source files; development manifest validation and `git diff --check` passed; independent Python review approved after mixed-workspace alias handling was corrected.
 - EMB-05 host validation: pytest 435 passed and 61 subtests passed; unittest 108 passed; offline evaluations 17 passed; Ruff clean; mypy clean across 40 SDK source files; development manifest validation and `git diff --check` passed; source distribution and wheel built with the discovery module and serial CLI resource included; independent Python review approved. No physical hardware was queried.
+- EMB-06 host validation: pytest 476 passed and 61 subtests passed; unittest 108 passed; offline evaluations 17 passed; Ruff, mypy, manifest validation, and diff checks passed; offline wheel build and external-target installation verified the updated probe CLI resource; independent Python and security reviews approved. No debug utilities or physical probes were accessed.
 - No `west` or `idf.py` executable was installed. No Zephyr/ESP-IDF firmware build, simulator run, or physical hardware validation was performed.
 - Independent Python review approved EMB-02 after executable path, pre-cancellation, workspace confinement, and capability advertisement findings were fixed.
 - Host Linux, CPython 3.12.3 only. No simulator, physical hardware, vendor toolchain, remote CI, native Windows/WSL validation, or live agent provider was exercised.
@@ -48,10 +50,11 @@ Latest implementation commit: `9aed1b2` (EMB-05 read-only local device discovery
 
 - Phase 01 is not release-ready until FND-06 receives native Windows and WSL validation.
 - The MCU backend does not have a trusted human approval channel configured by default; target-interacting operations fail closed.
+- SDK OpenOCD target actions are unavailable because project-controlled Tcl may access the target before safe identity binding; see ADR-0023.
 - Flash, deploy, build-flash, and verify are unavailable until the backend consumes the exact sealed artifact bytes bound to approval.
 - EvidenceStore is not yet wired to runtime operations or approval lifecycle.
 - Windows ACL and network-filesystem behavior are unverified. Configured project builds execute project-controlled code; ProcessExecutor is not an OS sandbox.
 
 ## Next eligible implementation batch
 
-EMB-06 — Debug adapters. EMB-03/04 host adapters and EMB-05 local discovery are complete; actual Zephyr/ESP-IDF toolchain builds and physical target validation remain pending. No physical hardware was accessed; hardware writes still require per-command user confirmation.
+EMB-07 — Serial engine. EMB-06 is committed locally as `7514b86`; its final host validation and independent reviews passed. OpenOCD SDK target actions remain unavailable; actual Zephyr/ESP-IDF toolchain builds and physical target validation remain pending. No physical hardware was accessed; hardware writes still require per-command user confirmation.
