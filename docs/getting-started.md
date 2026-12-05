@@ -13,7 +13,7 @@ On GitHub: **Use this template → Create a new repository**.
 
 Or from the CLI:
 ```bash
-gh repo create my-project --template micron-iot/antness --private --clone
+gh repo create my-project --template engdiegomaia/antness --private --clone
 cd my-project
 ```
 
@@ -82,7 +82,8 @@ git push
 ## B. Add to an existing project
 
 ```bash
-git clone https://github.com/micron-iot/antness ~/tools/antness
+git clone https://github.com/engdiegomaia/antness ~/tools/antness
+~/tools/antness/install.sh ~/work/my-bsp --track linux --dry-run
 ~/tools/antness/install.sh ~/work/my-bsp --track linux
 ```
 
@@ -92,8 +93,20 @@ git clone https://github.com/micron-iot/antness ~/tools/antness
 | `--mode copy` | self-contained copy — for handing a project to someone without the template |
 | `--user` | also installs shared and selected track harness sources into `~/.ai` for use across all projects |
 
-Then fill in the project-specific section of the generated `AGENTS.md`. Field-by-field
-templates are in `templates/mcu-project/` and `templates/linux-project/`.
+The installer plans all file operations before writing. Unmanaged conflicts stop the
+install without partial changes. `.antness/install-manifest.json` records installed file
+ownership; if a managed file was edited locally, updates stop and preserve that edit.
+Replacements of unchanged managed files receive a backup under `.antness/backups/`.
+`--mode link` requires symlink support and permissions on the host. Native Windows
+symlink behavior has not yet been validated, so use `--mode copy` there.
+Installation assumes a single writer to the target directory for the duration of the
+operation; the installer rechecks path containment before writes, but does not claim to
+defend against a hostile process racing filesystem changes concurrently.
+
+The generated `AGENTS.md` includes a hardware, software, command, and recovery template
+for each selected track. Complete every placeholder from project files and vendor
+documentation; the installer does not guess board details. The source templates are in
+`templates/mcu-project/` and `templates/linux-project/`.
 
 ---
 
@@ -115,6 +128,8 @@ canonical `AGENTS.md` directly when no `CLAUDE.md` is present in the repository 
 
 Checks skill and agent frontmatter, that names match filenames, that adapters are not
 stale, that there are no dangling symlinks, and that hooks are executable and parse.
+JSON validation skips files ignored by Git (such as vendored SDK JSONC files). Existing
+local harness directories such as `.codex/` are left untouched and do not fail validation.
 
 ## AI-assisted implementation
 

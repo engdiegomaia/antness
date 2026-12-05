@@ -14,7 +14,7 @@ have() { command -v "$1" >/dev/null 2>&1; }
 check_c() {
   local f="$1"
   if have clang-format && [ -f .clang-format ]; then
-    clang-format --dry-run --Werror "$f" 2>&1 | head -20 && true
+    clang-format --dry-run --Werror "$f" || status=1
   else
     skipped+=("clang-format ($f)")
   fi
@@ -38,7 +38,7 @@ check_c() {
 check_dts() {
   local f="$1"
   if have dtc; then
-    dtc -I dts -O dtb -o /dev/null "$f" 2>&1 | grep -v "^$" && status=1
+    dtc -I dts -O dtb -o /dev/null "$f" || status=1
   else
     skipped+=("dtc ($f)")
   fi

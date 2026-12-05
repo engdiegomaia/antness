@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Static plugin metadata that can be read without importing plugin code.",
+  "properties": {
+    "api_max_version_exclusive": {
+      "pattern": "(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\Z",
+      "title": "Api Max Version Exclusive",
+      "type": "string"
+    },
+    "api_min_version": {
+      "pattern": "(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\Z",
+      "title": "Api Min Version",
+      "type": "string"
+    },
+    "capabilities": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 64,
+      "minItems": 1,
+      "title": "Capabilities",
+      "type": "array"
+    },
+    "display_name": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Display Name",
+      "type": "string"
+    },
+    "plugin_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$",
+      "title": "Plugin Id",
+      "type": "string"
+    },
+    "required_dependencies": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 64,
+      "title": "Required Dependencies",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "supported_platforms": {
+      "items": {
+        "enum": [
+          "any",
+          "linux",
+          "win32",
+          "darwin"
+        ],
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Supported Platforms",
+      "type": "array"
+    },
+    "version": {
+      "pattern": "(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\Z",
+      "title": "Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "plugin_id",
+    "display_name",
+    "version",
+    "api_min_version",
+    "api_max_version_exclusive",
+    "capabilities",
+    "supported_platforms"
+  ],
+  "title": "PluginManifest",
+  "type": "object"
+}

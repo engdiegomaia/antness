@@ -77,14 +77,7 @@ fi
 
 echo
 echo "Vendor-specific config directories"
-vendor_dirs=0
-for d in .claude .codex .cursor .continue; do
-  if [ -e "$d" ]; then
-    bad "$d must not exist; keep harness sources in .ai/"
-    vendor_dirs=1
-  fi
-done
-[ $vendor_dirs -eq 0 ] && ok "none"
+ok "existing harness directories are left untouched; installer does not generate them"
 
 echo
 echo "Broken symlinks"
@@ -130,8 +123,16 @@ fi
 echo
 echo "JSON files"
 json_bad=0
-for j in $(find . -name '*.json' -not -path './.git/*' -not -path '*/node_modules/*' 2>/dev/null); do
+mapfile -d '' json_files < <(find . -type d \( -name .git -o -name node_modules \) -prune -o \
+  -type f -name '*.json' -print0 2>/dev/null)
+for j in "${json_files[@]}"; do
   case "$j" in *local.json) continue ;; esac
+  # Vendored SDKs and generated trees are often intentionally gitignored and may
+  # use JSONC syntax in files named .json. They are outside this project's inputs.
+  if git rev-parse --is-inside-work-tree >/dev/null 2>&1 &&
+     git check-ignore --no-index -q -- "$j" 2>/dev/null; then
+    continue
+  fi
   python3 -c "import json,sys; json.load(open(sys.argv[1]))" "$j" 2>/dev/null || {
     bad "$j is not valid JSON"; json_bad=1; }
 done
@@ -148,7 +149,14 @@ done
 echo
 echo "Runtime tests"
 if [ -d tests ]; then
-  if python3 -m unittest discover -s tests -q >/tmp/ea-tests.$$ 2>&1; then
+  if command -v uv >/dev/null 2>&1 && [ -f pyproject.toml ] && [ -f uv.lock ]; then
+    if uv run --offline --locked python -m unittest discover -s tests -q >/tmp/ea-tests.$$ 2>&1; then
+      ok "runtime test suite passes (locked SDK environment)"
+    else
+      bad "runtime test suite fails in locked SDK environment:"
+      sed 's/^/      /' /tmp/ea-tests.$$
+    fi
+  elif python3 -m unittest discover -s tests -q >/tmp/ea-tests.$$ 2>&1; then
     ok "runtime test suite passes"
   else
     bad "runtime test suite fails:"
@@ -163,7 +171,14 @@ fi
 echo
 echo "Offline agent workflow evaluations"
 if [ -f evals/test_implementation_gate.py ]; then
-  if python3 -m unittest discover -s evals -q >/tmp/ea-evals.$$ 2>&1; then
+  if command -v uv >/dev/null 2>&1 && [ -f pyproject.toml ] && [ -f uv.lock ]; then
+    if uv run --offline --locked python -m unittest discover -s evals -q >/tmp/ea-evals.$$ 2>&1; then
+      ok "implementation gate evaluations pass (locked SDK environment)"
+    else
+      bad "implementation gate evaluations fail in locked SDK environment:"
+      sed 's/^/      /' /tmp/ea-evals.$$
+    fi
+  elif python3 -m unittest discover -s evals -q >/tmp/ea-evals.$$ 2>&1; then
     ok "implementation gate evaluations pass"
   else
     bad "implementation gate evaluations fail:"
@@ -192,8 +207,8 @@ fi
 
 echo
 echo "Project context"
-if grep -q "Target hardware:\s*$" AGENTS.md 2>/dev/null; then
-  warn "AGENTS.md project-specific section is not filled in — agents will lack hardware context"
+if [ -f AGENTS.md ] && sed -n '/^## Project-specific context/,$p' AGENTS.md | grep -Eq '<[^>]+>|^[[:space:]]*Target hardware:[[:space:]]*$'; then
+  warn "AGENTS.md project-specific section still has placeholders — complete the hardware and recovery facts"
 fi
 
 echo

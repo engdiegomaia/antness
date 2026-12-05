@@ -1,0 +1,56 @@
+# Hardware abstraction
+
+Hardware identity, target profiles, debug probes, serial ports, network endpoints,
+reservations, and instruments belong behind explicit adapter interfaces. A discovered
+path such as `/dev/ttyUSB0` is not a stable device identity. Discovery begins with
+configured targets and safe local enumeration; arbitrary network scanning is excluded.
+
+The initial Embedded Linux SSH adapter takes an explicit `SSHHostProfile` and does not
+discover or scan remote systems. It accepts only a fixed set of read-only diagnostics,
+requires a trusted authorizer, and verifies the configured server key from the selected
+`known_hosts` file with strict OpenSSH checking. It does not expose arbitrary shell,
+forwarding, file transfer, or deployment. Native Windows fails closed pending a safe
+reparse-point-aware file opener; POSIX and WSL are supported.
+
+Each adapter declares supported capabilities and side effects. Reset, halt, resume,
+transmit, deployment, flash, and power control are classified according to their actual
+effects. Unsupported operations return structured unavailable errors. Simulator and
+hardware evidence remain distinct.
+
+The initial SDK interface lives in `src/antness/platforms/base.py`. A backend publishes
+an immutable descriptor with its name, version, track, and individually supported
+operations. The application dispatches through `dispatch_backend`, which checks the
+operation on the exact `OperationRequest` before invoking the adapter and rejects result
+identity mismatches. A request naming a backend must match the selected descriptor.
+Unknown operation names and operations absent from the descriptor fail closed.
+Capability checking does not authorize execution: application policy, target identity,
+reservations, and approval requirements remain separate prerequisites.
+
+The protocol accepts the shared `OperationRequest` and returns `OperationResult` so
+backends preserve operation identity, status, risk, and validation environment. Declaring
+an operation does not prove that the backend has run it or that it succeeded. This
+interface remains the shared contract; the initial Linux SSH diagnostics adapter is in
+`src/antness/hardware/transports/ssh.py`, while other platform backends remain separate.
+
+`src/antness/platforms/yocto.py` provides read-only host inspection for Yocto/OpenEmbedded
+workspaces. It identifies build directories only from paired `conf/local.conf` and
+`conf/bblayers.conf` markers, rejects ambiguous selection without an explicit directory,
+and bounds layer, recipe, machine, KAS, and artifact metadata scans. Static `MACHINE`,
+`DISTRO`, and `BBLAYERS` text is reported as a hint; effective values remain unknown
+because BitBake overrides and parsing are not evaluated. Diagnostics only locate
+`bitbake` and `bitbake-layers` on `PATH`; they never source an environment script or run
+either tool. Build, clean, and deploy are not advertised. Paths are confined to the
+workspace and symlink traversal is rejected.
+
+`src/antness/platforms/torizon.py` inspects local Compose and TorizonCore Builder
+configuration with the optional `torizon` extra. YAML is loaded with a safe loader,
+duplicate keys, aliases/cycles, oversized documents, and unsupported tags fail closed.
+Only selected service and image-customization fields are returned; path output is
+workspace-relative and remote URI values are redacted. Local image, overlay, include,
+Dockerfile, and output references are checked against the workspace. Compose inspection
+lists uninspected fields and flags selected broad-access declarations. This is not a
+Compose schema, runtime, container-security, or project-wide secret audit. `validate`
+means bounded static YAML and path checks only, and reports `validation_complete: false`.
+Docker, Compose, and `torizoncore-builder` availability is checked through `PATH` only.
+Image building, overlay application, SSH deployment, container launch, registry push,
+and OTA updates remain unavailable; declared deployment intent is not permission to act.

@@ -39,12 +39,12 @@ SECTION = "probe"
 # not get to downgrade how dangerous its own operations are.
 ACTION_RISK = {
     "list": "low",
-    "info": "low",
-    "regs": "low",
-    "read-mem": "low",
-    "rtt": "low",
-    "halt": "low",
-    "go": "low",
+    "info": "medium",       # several backends reset/halt to inspect the target
+    "regs": "medium",       # J-Link and OpenOCD halt the processor before reads
+    "read-mem": "medium",   # debug transports may halt the processor
+    "rtt": "medium",        # attaches a debug session to the live target
+    "halt": "medium",       # changes target execution state
+    "go": "medium",         # resumes target execution state
     "reset": "high",        # resets the running application; on a live system that is an outage
     "flash": "high",        # overwrites application flash
     "write-mem": "high",    # can corrupt a running system in ways that survive a reset
@@ -60,6 +60,43 @@ RISK_REASONS = {
 }
 
 BACKENDS = ("jlink", "openocd", "probe-rs", "pyocd")
+OPENOCD_SERIAL_DRIVERS = frozenset((
+    "arm-jtag-ew", "cmsis_dap", "esp_usb_jtag", "ft232r", "ftdi", "hla", "jlink",
+    "kitprog", "opendus", "openjtag", "osbdm", "presto", "rlink", "st-link",
+    "usb_blaster", "usbprog", "vsllink", "xds110",
+))
+_OPENOCD_SERIAL_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
+_DEBUG_NUMBER_PATTERN = re.compile(r"(?:0[xX][0-9a-fA-F]+|[0-9]+)\Z")
+
+
+def numeric_operand(value: Any, name: str) -> str:
+    """Return a canonical integer token safe for debugger command interpreters."""
+    if not isinstance(value, (str, int)) or isinstance(value, bool):
+        raise ConfigError("{} must be a decimal or hexadecimal integer".format(name))
+    raw = str(value)
+    if not _DEBUG_NUMBER_PATTERN.fullmatch(raw):
+        raise ConfigError("{} must be a decimal or hexadecimal integer".format(name))
+    base = 16 if raw.lower().startswith("0x") else 10
+    if len(raw) > (18 if base == 16 else 20):
+        raise ConfigError("{} exceeds the supported 64-bit range".format(name))
+    number = int(raw, base)
+    if number > 0xFFFFFFFFFFFFFFFF:
+        raise ConfigError("{} exceeds the supported 64-bit range".format(name))
+    return "0x{:x}".format(number)
+
+
+def memory_length(value: Any) -> int:
+    """Bound memory reads to a positive, manageable byte count."""
+    if type(value) is not int or not 1 <= value <= 1024 * 1024:
+        raise ConfigError("length must be an integer from 1 through 1048576")
+    return value
+
+
+def effective_action_risk(action: str, backend: Optional[str]) -> str:
+    """Treat project-controlled OpenOCD Tcl as high risk for every target action."""
+    if backend == "openocd" and action != "list":
+        return "high"
+    return ACTION_RISK[action]
 
 
 def confirmation_result(exc: ConfirmationRequired, backend: Optional[str]) -> Result:
@@ -173,9 +210,9 @@ def jlink_commands(action: str, args: argparse.Namespace) -> List[str]:
     if action == "regs":
         return ["h", "regs"]
     if action == "read-mem":
-        return ["h", "mem {} {}".format(args.address, hex(args.length))]
+        return ["h", "mem {} {}".format(numeric_operand(args.address, "address"), hex(memory_length(args.length)))]
     if action == "write-mem":
-        return ["h", "w4 {} {}".format(args.address, args.value)]
+        return ["h", "w4 {} {}".format(numeric_operand(args.address, "address"), numeric_operand(args.value, "value"))]
     raise ConfigError("action {} is not supported by the J-Link backend".format(action))
 
 
@@ -188,7 +225,25 @@ def openocd_argv(r: Resolver, args: argparse.Namespace, commands: List[str]) -> 
                                       describe="e.g. interface/stlink.cfg or interface/cmsis-dap.cfg")
     target_cfg = r.resolve_project("openocd_target", None, required=True,
                                    describe="e.g. target/stm32h7x.cfg")
-    argv = [exe, "-f", str(interface_cfg), "-f", str(target_cfg)]
+    adapter_driver = r.resolve_project(
+        "openocd_adapter_driver",
+        args.adapter_driver,
+        required=True,
+        describe="an OpenOCD adapter driver that supports adapter serial selection",
+    )
+    if not isinstance(adapter_driver, str) or adapter_driver not in OPENOCD_SERIAL_DRIVERS:
+        raise ConfigError("OpenOCD adapter driver does not support stable serial selection")
+    serial = r.resolve_tool("serial_no", args.serial)
+    if not serial or not _OPENOCD_SERIAL_PATTERN.fullmatch(str(serial)):
+        raise ConfigError("OpenOCD requires a safe, explicit debug-probe serial number")
+    selector_commands = [
+        "-c", "adapter driver {}".format(adapter_driver),
+        "-c", "adapter serial {}".format(serial),
+    ]
+    argv = [exe] + selector_commands + [
+        "-f", str(interface_cfg),
+        "-f", str(target_cfg),
+    ] + selector_commands
     for command in commands:
         argv += ["-c", command]
     argv += ["-c", "shutdown"]
@@ -214,9 +269,9 @@ def openocd_commands(action: str, args: argparse.Namespace) -> List[str]:
     if action == "go":
         return ["init", "resume"]
     if action == "read-mem":
-        return ["init", "halt", "mdb {} {}".format(args.address, args.length)]
+        return ["init", "halt", "mdb {} {}".format(numeric_operand(args.address, "address"), memory_length(args.length))]
     if action == "write-mem":
-        return ["init", "halt", "mww {} {}".format(args.address, args.value)]
+        return ["init", "halt", "mww {} {}".format(numeric_operand(args.address, "address"), numeric_operand(args.value, "value"))]
     raise ConfigError("action {} is not supported by the OpenOCD backend".format(action))
 
 
@@ -273,7 +328,9 @@ def pyocd_argv(r: Resolver, args: argparse.Namespace, action: str) -> List[str]:
     if action == "regs":
         return [exe, "cmd"] + common + ["-c", "reg"]
     if action == "read-mem":
-        return [exe, "cmd"] + common + ["-c", "read32 {} {}".format(args.address, args.length)]
+        return [exe, "cmd"] + common + [
+            "-c", "read32 {} {}".format(numeric_operand(args.address, "address"), memory_length(args.length))
+        ]
     raise ConfigError("action {} is not supported by the pyOCD backend".format(action))
 
 
@@ -308,6 +365,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--backend", choices=BACKENDS, help="override detection")
     parser.add_argument("--device", help="chip/device name for the backend")
     parser.add_argument("--serial", help="probe serial number (required when several are attached)")
+    parser.add_argument("--adapter-driver", help="OpenOCD driver; required for stable serial-bound target selection")
     parser.add_argument("--interface", help="SWD or JTAG (J-Link)")
     parser.add_argument("--speed", help="interface speed in kHz")
     parser.add_argument("--file", help="image to flash (.elf/.hex/.bin)")
@@ -395,13 +453,18 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     identity = target_identity(backend, r, args)
     reasons = list(RISK_REASONS.get(args.action, []))
+    operation_risk = effective_action_risk(args.action, backend)
+    if backend == "openocd" and args.action != "list":
+        reasons.append(
+            "OpenOCD interface and target configuration files are executable Tcl and may change target state"
+        )
     if args.action == "flash" and args.file:
         reasons.append("image: {} ({} bytes)".format(args.file, Path(args.file).stat().st_size))
     recovery = str(r.resolve_project("recovery_path", None,
                                      default="not recorded — add probe.recovery_path to project.json"))
 
     try:
-        warnings = check_operation(args.action, ACTION_RISK[args.action], r.operation_mode,
+        warnings = check_operation(args.action, operation_risk, r.operation_mode,
                                    target=identity, reasons=reasons, recovery=recovery,
                                    confirmed=args.confirm)
     except ConfirmationRequired as exc:
@@ -429,7 +492,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         summary = "{} timed out after {}s".format(args.action, args.timeout) if result.timed_out \
             else "{} failed (exit {})".format(args.action, result.returncode)
         return emit(
-            fail(args.action, summary, backend=backend, risk=ACTION_RISK[args.action],
+            fail(args.action, summary, backend=backend, risk=operation_risk,
                  details=details, parameter_context=r.parameter_context(), warnings=warnings,
                  duration_ms=timer.ms, validated_on="hardware",
                  next_steps=["Check the probe is attached and the target is powered",
@@ -447,7 +510,7 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     return emit(
         ok(args.action, "{} succeeded on {}".format(args.action, identity),
-           backend=backend, risk=ACTION_RISK[args.action], details=details,
+           backend=backend, risk=operation_risk, details=details,
            parameter_context=r.parameter_context(), warnings=warnings,
            duration_ms=timer.ms, validated_on="hardware"),
         args.json,

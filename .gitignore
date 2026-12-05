@@ -42,6 +42,14 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+*.egg-info/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
 
 # Editors / OS
 .vscode/
@@ -63,3 +71,6 @@ session-*.log
 .antness/local.json
 .antness/state.json
 .antness/implementation.json
+.antness/install-manifest.json
+.antness/backups/
+.antness-development/.tasks.lock

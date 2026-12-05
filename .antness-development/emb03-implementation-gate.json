@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "task": "EMB-03",
+  "created_at": "2026-12-04T23:22:01+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Implement evidence-based Zephyr and ESP-IDF build selection",
+      "acceptance": "Detect Zephyr and ESP-IDF from actual workspace markers, report evidence and ambiguity, require explicit compatible selection in mixed projects, and delegate build through the existing bounded legacy CLI with artifact hashing; do not run physical hardware actions.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-04T23:22:01+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-04T23:36:08+00:00",
+          "evidence": "Implementation complete; independent Python reviewer approved. Actual local project markers are detected without hardware access; no Zephyr or ESP-IDF toolchain was available."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-04T23:36:21+00:00",
+          "evidence": "Check passed: UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-04T23:36:30+00:00",
+          "evidence": "Independent Python review approved the final MCU build detection and backend delegation after addressing CMake comment parsing and nested-manifest false positives. Reviewer ran focused tests, Ruff and mypy. Review scope was code and host evidence only; no real firmware build or hardware validation."
+        }
+      ],
+      "checks": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q",
+          "result": "passed",
+          "at": "2026-12-04T23:36:21+00:00"
+        }
+      ]
+    }
+  ]
+}

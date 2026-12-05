@@ -1,0 +1,20 @@
+# Antness SDK roadmap
+
+The roadmap contains 89 implementation tasks across eight release workstreams. Task
+state and dependencies are maintained in `.antness-development/`; this document is a
+human-readable overview. Runtime project state remains under `.antness/`.
+
+| Phase | Workstream | Target | Tasks | Gate |
+|---|---|---|---:|---|
+| 01 | Foundation and Developer Experience | v0.2.0 | 10 | Installable package, compatible CLI, safe install, preserved behavior |
+| 02 | Core Runtime and Policy Engine | v0.3.0 | 12 | One policy-enforced execution path for implemented operations |
+| 03 | MCU and Embedded Linux Engines | v0.4.0 | 13 | Local inspection, diagnostics, builds, tests, device/evidence flows |
+| 04 | Agent Integration | v0.5.0 | 12 | Agent tools share the CLI runtime and policy boundary |
+| 05 | Hardware Knowledge and Context Engine | v0.6.0 | 10 | Local source-grounded retrieval with provenance |
+| 06 | Agentic Workflow Engine | v0.7.0 | 12 | Restart-safe workflow execution with safe recovery |
+| 07 | Simulation and Hardware-in-the-Loop | v0.8.0 | 10 | Reproducible simulation and clearly identified hardware evidence |
+| 08 | Production Readiness | v0.9.0–v1.0.0 | 10 | Stable contracts, packaging, security review, and release evidence |
+
+The current checkout remains the implementation authority. Planned integrations are not
+advertised as available until their task acceptance criteria and validation evidence are
+complete. No physical hardware or remote release action is implied by this roadmap.

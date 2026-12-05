@@ -6,7 +6,7 @@
 set -euo pipefail
 
 REMOTE="upstream"; REF="main"; DRY=0
-UPSTREAM_URL="https://github.com/micron-iot/antness.git"
+UPSTREAM_URL="https://github.com/engdiegomaia/antness.git"
 
 while [ $# -gt 0 ]; do
   case "$1" in

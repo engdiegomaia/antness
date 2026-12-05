@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "task": "FND-08 quality infrastructure",
+  "created_at": "2026-12-04T16:48:09+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Add deterministic package and offline CLI checks to CI",
+      "acceptance": "CI has a pinned uv action, installs from the lock, runs offline CLI entry points, builds distributions, and verifies packaged wheel resources outside the checkout.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-04T16:48:09+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-04T16:48:09+00:00",
+          "evidence": "Added sdk-package workflow job with pinned setup-uv action and pinned uv version, locked sync, offline CLI checks, source/wheel build, and an isolated wheel resource smoke check. Pinned setuptools build backend to the locally validated version."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-04T16:48:15+00:00",
+          "evidence": "Check passed: uv sync --locked --offline --no-build-isolation; 42 unittest tests; 17 offline evaluations; scripts/validate.sh; uv build --offline --no-build-isolation; install wheel outside checkout; CLI/version/resource smoke; YAML parse; git diff --check"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-04T16:48:15+00:00",
+          "evidence": "All listed local host checks passed. The package installation was tested from a temporary virtual environment outside the source tree. The GitHub-hosted workflow itself has not run. The CI checks use local build and CLI operations; they do not access hardware or publish artifacts."
+        }
+      ],
+      "checks": [
+        {
+          "command": "uv sync --locked --offline --no-build-isolation; 42 unittest tests; 17 offline evaluations; scripts/validate.sh; uv build --offline --no-build-isolation; install wheel outside checkout; CLI/version/resource smoke; YAML parse; git diff --check",
+          "result": "passed",
+          "at": "2026-12-04T16:48:15+00:00"
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "title": "Lock developer tools and meet host quality targets",
+      "acceptance": "Locked dev tools install offline; Ruff and mypy pass; pytest and offline evaluations pass; branch coverage meets at least 80%; package and wheel smoke checks pass.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-04T17:04:20+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-04T17:04:20+00:00",
+          "evidence": "Added locked development dependencies (pytest, Ruff, mypy, coverage), pytest source path, lint/type configuration, an 80% coverage gate, and CI steps. Added host tests for CLI and runtime edge cases and fixed strict typing/lint findings."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-04T17:04:20+00:00",
+          "evidence": "Check passed: uv sync --locked --all-groups --offline; ruff check src tests scripts/install_environment.py; mypy src/antness; coverage run --branch -m pytest -q; coverage report; unittest tests and evals; scripts/validate.sh; offline uv build; isolated wheel install and resource checks; YAML parse; git diff --check"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-04T17:04:20+00:00",
+          "evidence": "Inspected the diff. Modern type syntax is confined to Python 3.12 SDK modules; installer keeps Python 3.9 syntax/UTC compatibility. Lint has one documented broad-catch exception because installer rollback must cover all ordinary apply failures. Tests only use temporary host processes and simulated serial discovery; no device access."
+        }
+      ],
+      "checks": [
+        {
+          "command": "uv sync --locked --all-groups --offline; ruff check src tests scripts/install_environment.py; mypy src/antness; coverage run --branch -m pytest -q; coverage report; unittest tests and evals; scripts/validate.sh; offline uv build; isolated wheel install and resource checks; YAML parse; git diff --check",
+          "result": "passed",
+          "at": "2026-12-04T17:04:20+00:00"
+        }
+      ]
+    }
+  ]
+}

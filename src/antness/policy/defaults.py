@@ -1,0 +1,125 @@
+"""Trusted operation capabilities implemented by the current SDK release."""
+from __future__ import annotations
+
+from antness.core.models import Capability, RiskLevel
+from antness.core.registry import CapabilityRegistry, OperationDefinition, RiskCondition
+from antness.policy.risk import RiskEngine
+
+
+def build_default_risk_engine() -> RiskEngine:
+    """Build the immutable policy snapshot for implemented local SDK operations."""
+    definitions = (
+        OperationDefinition(
+            capability=Capability(
+                name="antness.project.initialize",
+                version="1.0",
+                operations=("project.initialize",),
+                risk=RiskLevel.R0,
+                description="Preview or initialize local Antness project configuration.",
+            ),
+            allowed_parameters=frozenset({"apply"}),
+            parameter_types={"apply": bool},
+            risk_conditions=(RiskCondition("apply", True, RiskLevel.R1),),
+        ),
+        OperationDefinition(
+            capability=Capability(
+                name="antness.project.inspect",
+                version="1.0",
+                operations=("project.inspect",),
+                risk=RiskLevel.R0,
+                description="Inspect project files and configuration without writing.",
+            ),
+        ),
+        OperationDefinition(
+            capability=Capability(
+                name="antness.project.validate",
+                version="1.0",
+                operations=("project.validate",),
+                risk=RiskLevel.R0,
+                description="Validate project configuration without executing project commands.",
+            ),
+        ),
+        OperationDefinition(
+            capability=Capability(
+                name="antness.doctor",
+                version="1.0",
+                operations=("doctor",),
+                risk=RiskLevel.R0,
+                description="Inspect local project markers and tool availability.",
+            ),
+        ),
+        _host_operation("build", "Build a configured MCU or embedded Linux project."),
+        _host_operation("test", "Run configured host or simulator project tests."),
+        OperationDefinition(
+            capability=Capability(
+                name="antness.linux.ssh.diagnostics",
+                version="1.0",
+                operations=("diagnostics",),
+                risk=RiskLevel.R2,
+                platforms=("linux",),
+                description="Collect one registered read-only diagnostic from an authorized Linux target over SSH.",
+            ),
+            required_parameters=frozenset({"diagnostic"}),
+            allowed_parameters=frozenset(
+                {
+                    "diagnostic",
+                    "hostname",
+                    "port",
+                    "username",
+                    "known_hosts_sha256",
+                    "identity_sha256",
+                    "connect_timeout_seconds",
+                    "max_output_bytes",
+                }
+            ),
+            parameter_types={
+                "diagnostic": str,
+                "hostname": str,
+                "port": int,
+                "username": str,
+                "known_hosts_sha256": str,
+                "identity_sha256": str,
+                "connect_timeout_seconds": int,
+                "max_output_bytes": int,
+            },
+            parameter_values={
+                "diagnostic": frozenset({"kernel", "os_release", "uptime", "memory", "storage"})
+            },
+            target_required=True,
+        ),
+        OperationDefinition(
+            capability=Capability(
+                name="antness.workflow.plan",
+                version="1.0",
+                operations=("workflow.list", "workflow.plan"),
+                risk=RiskLevel.R0,
+                description="List or plan configured workflow steps without executing them.",
+            ),
+        ),
+    )
+    return RiskEngine(CapabilityRegistry(definitions))
+
+
+def _host_operation(operation: str, description: str) -> OperationDefinition:
+    return OperationDefinition(
+        capability=Capability(
+            name=f"antness.host.{operation}",
+            version="1.0",
+            operations=(operation,),
+            risk=RiskLevel.R1,
+            platforms=("host",),
+            description=description,
+        ),
+        required_parameters=frozenset({"track", "command"}),
+        allowed_parameters=frozenset({"track", "command", "working_directory", "timeout"}),
+        parameter_types={
+            "track": str,
+            "command": str,
+            "working_directory": str,
+            "timeout": int,
+        },
+        parameter_values={"track": frozenset({"mcu", "linux"})},
+    )
+
+
+DEFAULT_RISK_ENGINE = build_default_risk_engine()

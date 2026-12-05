@@ -1,0 +1,57 @@
+{
+  "$defs": {
+    "OperationErrorCode": {
+      "enum": [
+        "invalid_request",
+        "not_found",
+        "unsupported",
+        "policy_denied",
+        "approval_required",
+        "timeout",
+        "cancelled",
+        "dependency_missing",
+        "execution_failed",
+        "artifact_invalid",
+        "target_mismatch",
+        "internal"
+      ],
+      "title": "OperationErrorCode",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "code": {
+      "$ref": "#/$defs/OperationErrorCode"
+    },
+    "details": {
+      "additionalProperties": true,
+      "title": "Details",
+      "type": "object"
+    },
+    "message": {
+      "maxLength": 4096,
+      "minLength": 1,
+      "title": "Message",
+      "type": "string"
+    },
+    "retryable": {
+      "default": false,
+      "title": "Retryable",
+      "type": "boolean"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "code",
+    "message"
+  ],
+  "title": "OperationError",
+  "type": "object"
+}

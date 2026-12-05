@@ -17,29 +17,36 @@ for f in "${files[@]}"; do
   case "$f" in *.md|*/docs/*) continue ;; esac
 
   # Key material
-  grep -nE 'BEGIN (RSA|EC|OPENSSH|PGP|DSA|ENCRYPTED)? ?PRIVATE KEY' "$f" \
-    && report "$f: private key material"
+  if grep -qE 'BEGIN (RSA|EC|OPENSSH|PGP|DSA|ENCRYPTED)? ?PRIVATE KEY' "$f"; then
+    report "$f: private key material"
+  fi
 
   # Common embedded credential patterns
-  grep -niE '^\s*(CONFIG_[A-Z_]*(PSK|PASSWORD|PASSPHRASE|WIFI_PASSWORD)|.*wifi[_-]?pass)\s*=\s*"[^"]{4,}"' "$f" \
-    && report "$f: Wi-Fi credential"
-  grep -niE '(api[_-]?key|secret[_-]?key|access[_-]?token|auth[_-]?token)\s*[:=]\s*["'"'"'][A-Za-z0-9_\-]{16,}' "$f" \
-    && report "$f: API key or token"
-  grep -nE 'root:[^*!:]{1,}:' "$f" && report "$f: non-locked root password hash"
+  if grep -qiE '^\s*(CONFIG_[A-Z_]*(PSK|PASSWORD|PASSPHRASE|WIFI_PASSWORD)|.*wifi[_-]?pass)\s*=\s*"[^"]{4,}"' "$f"; then
+    report "$f: Wi-Fi credential"
+  fi
+  if grep -qiE '(api[_-]?key|secret[_-]?key|access[_-]?token|auth[_-]?token)\s*[:=]\s*["'"'"'][A-Za-z0-9_\-]{16,}' "$f"; then
+    report "$f: API key or token"
+  fi
+  if grep -qE 'root:[^*!:]{1,}:' "$f"; then
+    report "$f: non-locked root password hash"
+  fi
 
   # Yocto / Buildroot specific
   case "$f" in
     *local.conf|*.bb|*.bbappend|*defconfig|*sdkconfig*|*prj.conf)
-      grep -nE 'debug-tweaks|allow-empty-password|empty-root-password' "$f" \
-        && report "$f: debug image feature — must not reach a production image"
+      if grep -qE 'debug-tweaks|allow-empty-password|empty-root-password' "$f"; then
+        report "$f: debug image feature — must not reach a production image"
+      fi
       ;;
   esac
 
   # Containers
   case "$f" in
     Dockerfile*|*docker-compose*.yml|*.yaml)
-      grep -niE '^\s*(ENV|ARG)?\s*[A-Z_]*(PASSWORD|TOKEN|SECRET|KEY)\s*[:=]\s*\S{8,}' "$f" \
-        && report "$f: credential in container configuration"
+      if grep -qiE '^\s*(ENV|ARG)?\s*[A-Z_]*(PASSWORD|TOKEN|SECRET|KEY)\s*[:=]\s*\S{8,}' "$f"; then
+        report "$f: credential in container configuration"
+      fi
       ;;
   esac
 done

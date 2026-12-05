@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "task": "CORE-03: process lifecycle handling",
+  "created_at": "2026-12-04T18:17:52+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Separate direct process and process-group termination evidence; escalate and verify POSIX group cleanup",
+      "acceptance": "On POSIX timeout/cancellation, terminate the process group even if the direct child exits first; report tree cleanup only when the group is absent; keep all waits bounded and preserve exit status.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-04T18:17:52+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-04T18:20:01+00:00",
+          "evidence": "ProcessResult now separates direct-process confirmation from POSIX process-group confirmation. Timeout/cancellation cleanup signals the group, waits bounded grace, escalates SIGKILL if members remain, and reports cleanup uncertainty. Added resistant-descendant regression coverage and documented detached descendants/Windows limits."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-04T18:23:08+00:00",
+          "evidence": "Check passed: UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q --cov=antness --cov-branch --cov-report=term-missing --cov-fail-under=80"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-04T18:23:12+00:00",
+          "evidence": "Independent review found no process lifecycle issues; its one documentation wording finding was corrected and confirmed. Native Windows behavior remains explicitly unvalidated."
+        }
+      ],
+      "checks": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q --cov=antness --cov-branch --cov-report=term-missing --cov-fail-under=80",
+          "result": "passed",
+          "at": "2026-12-04T18:23:08+00:00"
+        }
+      ]
+    }
+  ]
+}

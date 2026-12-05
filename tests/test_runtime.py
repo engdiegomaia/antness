@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Tests for shared/runtime/antness_runtime.
 
 Standard library only, no pytest — this has to run on a build host that has
@@ -16,7 +15,7 @@ import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "shared" / "runtime"))
 
-from antness_runtime import config, result, risk  # noqa: E402
+from antness_runtime import config, result, risk
 
 
 def workspace_with(project=None, local=None, state=None):

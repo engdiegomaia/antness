@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "current_phase": "03",
+  "current_task": "EMB-06",
+  "completed_tasks": [
+    "EMB-05"
+  ],
+  "pending_tasks": [
+    "EMB-06",
+    "EMB-07",
+    "EMB-08",
+    "EMB-09",
+    "EMB-10",
+    "EMB-11",
+    "EMB-12",
+    "EMB-13"
+  ],
+  "blocked_tasks": [],
+  "awaiting_approval_tasks": [],
+  "branch": "feat/antness-branding",
+  "current_commit": "9aed1b2bfba6991648c88fa2e855a634f5fc4fad",
+  "working_tree": "Implementation commit is clean; roadmap status, task lifecycle, execution status, and this checkpoint are in the separate bookkeeping change. No push or physical hardware operation occurred.",
+  "last_successful_validation": "Host Linux CPython 3.12.3: pytest 435 passed + 61 subtests; unittest 108; offline evals 17; Ruff clean; mypy clean across 40 SDK files; development manifests valid; git diff --check clean; offline sdist/wheel built with packaged discovery module and serial CLI resource. Independent Python review approved. No physical hardware queried.",
+  "last_failed_validation": "Review found stale serial port and cross-transport probe mapping risks; both were fixed with regression tests and final review approved.",
+  "decisions_made": [
+    "Configured TargetIdentity records are shared project facts; transport paths remain machine-local.",
+    "A port-only mapping does not bind an observed device that has a stable identity; exact stable-ID matching is required.",
+    "Probe serial mappings are restricted to debug-probe transport observations.",
+    "Discovery remains read-only, bounded, host-local, and does not scan networks or write hardware."
+  ],
+  "remaining_acceptance_criteria": [
+    "Continue EMB-06 debug adapter integration with explicit capability and policy boundaries.",
+    "Implement reservations under EMB-12; actual Zephyr/ESP-IDF toolchain and physical hardware validation remain pending.",
+    "FND-06 Windows and WSL installer validation remains a release gate blocker."
+  ],
+  "next_eligible_task": "EMB-06 \u2014 Debug adapters",
+  "recovery_instructions": "Check git status and HEAD first. Read docs/roadmap/STATUS.md and this checkpoint. EMB-05 is complete in local commit 9aed1b2; EMB-06 is READY in the development manager. Do not push or access hardware without authorization."
+}

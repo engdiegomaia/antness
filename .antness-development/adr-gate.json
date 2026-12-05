@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "task": "FND-09 foundation architecture decisions",
+  "created_at": "2026-12-04T16:48:49+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Record package, architecture, configuration, branding, contracts, and compatibility decisions",
+      "acceptance": "Accepted ADRs cover modular architecture, Python support, package manager, public contracts, dependency isolation, configuration layers, branding resources, and legacy compatibility.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-04T16:48:49+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-04T16:48:49+00:00",
+          "evidence": "Eight accepted ADRs exist under docs/adr and cover all eight foundation decision areas."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-04T16:48:49+00:00",
+          "evidence": "Check passed: Check all eight expected ADR files and accepted status; git diff --check"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-04T16:48:49+00:00",
+          "evidence": "Inspected all ADR statements against pyproject, package layout, configuration contract, legacy compatibility, and user-approved artwork preservation."
+        }
+      ],
+      "checks": [
+        {
+          "command": "Check all eight expected ADR files and accepted status; git diff --check",
+          "result": "passed",
+          "at": "2026-12-04T16:48:49+00:00"
+        }
+      ]
+    }
+  ]
+}

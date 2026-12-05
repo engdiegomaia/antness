@@ -1,0 +1,139 @@
+"""Argument parser construction for the public Antness command surface."""
+from __future__ import annotations
+
+import argparse
+from collections.abc import Sequence
+
+from antness import __version__
+
+
+def _add_common_options(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--project", default=argparse.SUPPRESS, help="project directory")
+    parser.add_argument("--track", choices=("mcu", "linux"), default=argparse.SUPPRESS)
+    parser.add_argument("--target", default=argparse.SUPPRESS)
+    parser.add_argument("--format", choices=("text", "json"), default=argparse.SUPPRESS)
+    parser.add_argument("--verbose", action="store_true", default=argparse.SUPPRESS)
+    parser.add_argument("--no-color", action="store_true", default=argparse.SUPPRESS)
+    parser.add_argument("--no-banner", action="store_true", default=argparse.SUPPRESS)
+
+
+def _leaf(
+    group: argparse._SubParsersAction[argparse.ArgumentParser],
+    name: str,
+    help_text: str,
+    *,
+    available: bool = True,
+) -> argparse.ArgumentParser:
+    parser = group.add_parser(name, help=help_text if available else f"{help_text} (unavailable)")
+    _add_common_options(parser)
+    return parser
+
+
+def build_parser() -> argparse.ArgumentParser:
+    """Build the stable command tree without performing application work."""
+    parser = argparse.ArgumentParser(
+        prog="antness",
+        description="Antness — hardware-aware embedded development framework",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument("--project", default=".", help="project directory")
+    parser.add_argument("--track", choices=("mcu", "linux"))
+    parser.add_argument("--target")
+    parser.add_argument("--format", choices=("text", "json"), default="text")
+    parser.add_argument("--verbose", action="store_true")
+    parser.add_argument("--no-color", action="store_true")
+    parser.add_argument("--no-banner", action="store_true", help="disable startup artwork")
+    parser.add_argument("--version", action="version", version=f"Antness {__version__}")
+
+    commands = parser.add_subparsers(dest="command", required=True)
+    _leaf(commands, "init", "preview or create Antness project configuration").add_argument(
+        "--apply", action="store_true", help="write the displayed configuration"
+    )
+    _leaf(commands, "setup", "inspect or prepare the local Antness environment", available=False)
+    _leaf(commands, "doctor", "diagnose project tools and setup")
+
+    project = _leaf(commands, "project", "inspect and validate project configuration")
+    project.add_argument("action", nargs="?", default="inspect", choices=("inspect", "validate"))
+
+    for command in ("build", "test"):
+        _leaf(commands, command, f"run configured {command} command").add_argument(
+            "--args", nargs=argparse.REMAINDER, help="arguments passed to the existing tool"
+        )
+    for command in ("clean", "flash", "monitor", "debug"):
+        _leaf(commands, command, f"{command.capitalize()} a configured target", available=False)
+    _leaf(commands, "report", "show latest operation evidence")
+
+    workflow = _leaf(commands, "workflow", "inspect and run configured workflows")
+    workflow_actions = workflow.add_subparsers(dest="subcommand", required=True)
+    for action in ("list", "status", "resume", "cancel"):
+        _leaf(
+            workflow_actions,
+            action,
+            f"{action.capitalize()} workflow execution",
+            available=action == "list",
+        )
+    for action in ("plan", "run"):
+        leaf = _leaf(workflow_actions, action, f"{action.capitalize()} a named workflow")
+        leaf.add_argument("name")
+        if action == "run":
+            leaf.add_argument("--dry-run", action="store_true", help="show planned steps without executing")
+
+    command_groups = {
+        "device": ("list", "inspect", "reserve", "release"),
+        "agent": ("list", "run", "resume", "status", "cancel"),
+        "skill": ("list", "inspect", "install", "validate"),
+        "context": ("index", "search", "inspect"),
+        "harness": ("detect", "install", "validate"),
+        "evidence": ("list", "inspect", "export"),
+    }
+    help_text = {
+        "device": "discover and manage target reservations",
+        "agent": "inspect and run agent sessions",
+        "skill": "inspect and validate agent skills",
+        "context": "index and search project context",
+        "harness": "inspect compatible agent harnesses",
+        "evidence": "inspect and export validation evidence",
+    }
+    for group_name, actions in command_groups.items():
+        group = _leaf(commands, group_name, help_text[group_name])
+        action_parsers = group.add_subparsers(dest="subcommand", required=True)
+        for action in actions:
+            leaf = _leaf(
+                action_parsers,
+                action,
+                f"{action.capitalize()} {group_name}",
+                available=group_name == "device" and action == "list",
+            )
+            if group_name == "agent" and action == "run":
+                leaf.add_argument("task")
+            elif group_name == "agent" and action in ("resume", "status", "cancel"):
+                leaf.add_argument("session_id")
+            elif group_name == "skill" and action in ("inspect", "install"):
+                leaf.add_argument("skill")
+            elif group_name == "context" and action == "search":
+                leaf.add_argument("query")
+            elif group_name == "device" and action in ("inspect", "reserve"):
+                leaf.add_argument("target_id")
+            elif group_name == "device" and action == "release":
+                leaf.add_argument("lease_id")
+            elif group_name == "evidence" and action in ("inspect", "export"):
+                leaf.add_argument("evidence_id")
+            if group_name == "harness" and action == "install":
+                leaf.add_argument("--dry-run", action="store_true")
+                leaf.add_argument("--mode", choices=("copy", "link"), default="copy")
+
+    mcp = _leaf(commands, "mcp", "run the local engineering tools protocol server")
+    mcp_actions = mcp.add_subparsers(dest="subcommand", required=True)
+    serve = _leaf(
+        mcp_actions,
+        "serve",
+        "serve Antness tools over an agent protocol",
+        available=False,
+    )
+    serve.add_argument("--transport", choices=("stdio",), default="stdio")
+    return parser
+
+
+def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
+    """Parse CLI arguments independently from command dispatch."""
+    return build_parser().parse_args(argv)

@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "task": "EMB-05",
+  "created_at": "2026-12-04T23:51:14+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Model targets and discover local serial resources without guessing identity",
+      "acceptance": "Validate configured TargetIdentity values in project configuration, keep transport paths in local mappings, enumerate through the existing serial CLI with bounded ProcessExecutor execution, distinguish stable and unstable identities, map exact locators, and expose deterministic JSON with no device writes or network scans.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-04T23:51:14+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-05T00:05:37+00:00",
+          "evidence": "Implemented versioned project target records and bounded machine-local mappings; added read-only serial discovery through ProcessExecutor, exact stable identity matching, ambiguity reporting, structured device list output, and missing-path handling. No hardware access."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-05T00:05:41+00:00",
+          "evidence": "Check passed: uv run --offline --locked pytest -q; unittest discover -s tests; unittest discover -s evals; Ruff; mypy src/antness; development_manager validate; uv build --offline; wheel resource inspection; git diff --check"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-05T00:09:18+00:00",
+          "evidence": "Independent Python reviewer approved the bounded local-discovery implementation, including stable/unstable identity distinctions, state validation, missing-path handling, reused-port safety, and transport-specific probe serial mapping."
+        }
+      ],
+      "checks": [
+        {
+          "command": "uv run --offline --locked pytest -q; unittest discover -s tests; unittest discover -s evals; Ruff; mypy src/antness; development_manager validate; uv build --offline; wheel resource inspection; git diff --check",
+          "result": "passed",
+          "at": "2026-12-05T00:05:41+00:00"
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "title": "Harden transport identity mapping against reused device nodes",
+      "acceptance": "Port-only mappings cannot bind observations with a stable identity; probe serial mappings match only debug probes; providers reject contradictory identity/state combinations.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-05T00:09:18+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-05T00:09:18+00:00",
+          "evidence": "Added type-aware identity mapping, blocked reused port-node and cross-transport probe bindings, and enforced state/identity invariants with regression tests."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-05T00:09:39+00:00",
+          "evidence": "Check passed: uv run --offline --locked pytest -q; python -m unittest discover -s tests; python -m unittest discover -s evals; ruff check src tests; mypy src/antness; development_manager validate; uv build --offline; wheel resource check; git diff --check"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-05T00:09:39+00:00",
+          "evidence": "Independent Python reviewer approved the final identity matching, port-node reuse handling, transport-specific probe serial matching, configuration bounds, state invariants, and missing-path errors."
+        }
+      ],
+      "checks": [
+        {
+          "command": "uv run --offline --locked pytest -q; python -m unittest discover -s tests; python -m unittest discover -s evals; ruff check src tests; mypy src/antness; development_manager validate; uv build --offline; wheel resource check; git diff --check",
+          "result": "passed",
+          "at": "2026-12-05T00:09:39+00:00"
+        }
+      ]
+    }
+  ]
+}
