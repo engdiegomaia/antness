@@ -4173,21 +4173,45 @@
       "target_release": "v0.4.0",
       "title": "Debug adapters",
       "priority": "P0",
-      "status": "READY",
+      "status": "REVIEWED",
       "dependencies": [
         "EMB-05"
       ],
       "scope": {
-        "allowed_modules": []
+        "allowed_modules": [
+          "src/antness/hardware/backends/__init__.py",
+          "src/antness/hardware/backends/debug.py",
+          "src/antness/platforms/mcu.py",
+          "mcu/tools/probe/scripts/probe_cli.py",
+          "tests/test_debug_backend_capabilities.py",
+          "tests/test_mcu_backend.py",
+          "tests/test_probe_cli.py",
+          "docs/adr/0023-debug-backend-capabilities.md",
+          "docs/architecture/MODULES.md",
+          "docs/research/TECHNOLOGY_ASSESSMENT.md"
+        ]
       },
       "owner_role": "firmware-engineer",
       "estimated_complexity": "large",
       "risk": "R0",
       "deliverables": [
-        "Debug adapters"
+        "Versioned, vendor-neutral capability declarations for J-Link, OpenOCD, probe-rs, and pyOCD",
+        "Pre-dispatch rejection of missing/unknown adapters and unsupported actions",
+        "OpenOCD target operations fail closed until trusted configuration or an effective sandbox is available",
+        "Preserved routing through the existing guarded probe CLI and shared ProcessExecutor for supported adapters",
+        "Host contract tests for adapter capabilities, negative dispatch, serial selector safety, and policy preservation",
+        "Documented upstream interfaces, licensing, process isolation, and validation limits"
       ],
       "acceptance": [
-        "Integrate OpenOCD, J-Link, probe-rs, and pyOCD as explicit capabilities."
+        "Adapters declare exact SDK-supported operations; OpenOCD declares no target actions until project-controlled Tcl configuration can be constrained safely.",
+        "Explicit backend selection is validated against the capability registry and never silently replaced by another backend.",
+        "Unsupported operations and missing backend selection are rejected before ProcessExecutor invocation.",
+        "R3 or otherwise state-changing actions retain the existing deterministic authorization gate; no adapter bypasses it.",
+        "Supported SDK invocation reuses the existing probe CLI with argument vectors and bounded ProcessExecutor execution; no vendor SDK becomes a required dependency.",
+        "Tests use fake executors/resolvers and do not enumerate or access physical probes.",
+        "Upstream CLI, licensing, and OS access requirements are documented with source links; compatibility claims remain explicitly unverified without native tools.",
+        "Debugger-interpreter addresses and values accept only bounded decimal or hexadecimal integers; memory-read length is bounded and invalid command syntax is rejected before authorization or subprocess execution.",
+        "If a target declares a probe serial number, selected adapter serial must match it exactly; logical target ID fallback applies only when serial number is absent."
       ],
       "validation": {
         "required": [
@@ -4201,23 +4225,141 @@
           "kind": "implementation",
           "summary": "Dependency EMB-05 completed and committed locally as 9aed1b2bfba6991648c88fa2e855a634f5fc4fad; debug-adapter integration is now eligible for implementation.",
           "recorded_at": "2026-12-05T00:10:16+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Audited the existing probe CLI and shared runtime: four backends exist, but the SDK currently advertises aggregate debug operations and backend-specific unsupported actions can reach the tool before rejection. Selected a bounded host-only capability registry and pre-dispatch validation; physical probes will not be accessed.",
+          "recorded_at": "2026-12-05T00:13:56+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Implemented capability preflight and closed SDK OpenOCD target actions after security review found that project-controlled Tcl can access a target before serial binding; retained supported J-Link, probe-rs, and pyOCD paths.",
+          "recorded_at": "2026-12-05T00:30:00+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Closed debugger-command injection through memory addresses/values by enforcing decimal/hex numeric operands and a bounded memory-read length in both SDK preflight and legacy adapter; added negative tests proving rejection before authorization/process execution.",
+          "recorded_at": "2026-12-05T00:40:00+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Applied the 1 MiB memory-read bound before SDK authorization and tightened target identity matching so a declared probe serial overrides a conflicting logical target ID.",
+          "recorded_at": "2026-12-05T00:50:00+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "EMB-06 implementation complete: capability declarations, unsupported-operation preflight, OpenOCD target-action fail-closed behavior, interpreter-safe numeric operands, 1 MiB read limit, and exact serial precedence.",
+          "recorded_at": "2026-12-05T00:38:36+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python and security reviews approve; all targeted and full host checks pass. No physical hardware accessed.",
+          "recorded_at": "2026-12-05T00:38:36+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python and security reviewers approved after regressions covered unsupported OpenOCD execution, debugger command injection, oversized reads, and conflicting target identifiers.",
+          "recorded_at": "2026-12-05T01:05:00+00:00"
+        },
+        {
+          "kind": "validation",
+          "summary": "Final full host validation passed: 476 pytest tests plus 61 subtests, 108 unittest tests, 17 evaluations, Ruff, mypy, manifest validation, diff check, and installed-wheel resource check. No hardware access.",
+          "recorded_at": "2026-12-05T01:05:00+00:00"
         }
       ],
-      "blockers": [],
-      "attempts": 0,
-      "implementation_notes": "Not started.",
-      "related_adrs": [],
-      "files_modified": [],
+      "blockers": [
+        "OpenOCD SDK target actions remain unavailable because project-controlled Tcl configuration can perform target side effects before Antness establishes target identity. Revisit only after implementing trusted constrained profiles or an effective sandbox."
+      ],
+      "attempts": 1,
+      "implementation_notes": "Bounded scope: capability metadata and pre-dispatch validation for the four adapters already supported by mcu/tools/probe. SDK target calls require explicit backend selection. OpenOCD target operations fail closed because configured Tcl can access hardware before Antness can establish target identity; serial reassertion does not resolve this. The separately guarded legacy CLI retains explicit risk confirmation and serial validation. Do not implement new hardware writes, redistribute vendor binaries, or claim hardware compatibility. J-Link/OpenOCD/pyOCD command-interpreter numeric operands are now strictly validated; SDK operands are rejected before the authorization hook, and the legacy CLI independently validates operands for direct use. SDK target matching now prefers the declared physical probe serial and rejects conflicting logical target ID values.",
+      "related_adrs": [
+        "ADR-0023"
+      ],
+      "files_modified": [
+        "src/antness/hardware/backends/__init__.py",
+        "src/antness/hardware/backends/debug.py",
+        "src/antness/platforms/mcu.py",
+        "mcu/tools/probe/scripts/probe_cli.py",
+        "tests/test_debug_backend_capabilities.py",
+        "tests/test_mcu_backend.py",
+        "tests/test_probe_cli.py",
+        "docs/adr/0023-debug-backend-capabilities.md",
+        "docs/architecture/MODULES.md",
+        "docs/research/TECHNOLOGY_ASSESSMENT.md"
+      ],
       "commit_reference": null,
       "validation_commands": [],
-      "validation_results": [],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "Full host validation above",
+          "result": "473 pytest tests plus 61 subtests passed; 108 unittest tests passed; 17 evals passed; Ruff, mypy, manifest validation, and diff check passed. No native debug tools or physical probes were accessed.",
+          "recorded_at": "2026-12-05T00:38:36+00:00"
+        },
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q",
+          "result": "476 passed, 61 subtests passed",
+          "recorded_at": "2026-12-05T01:05:00+00:00"
+        },
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run python -m unittest discover -s tests",
+          "result": "108 tests passed",
+          "recorded_at": "2026-12-05T01:05:00+00:00"
+        },
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run python -m unittest discover -s evals",
+          "result": "17 evaluations passed",
+          "recorded_at": "2026-12-05T01:05:00+00:00"
+        },
+        {
+          "environment": "host",
+          "command": "ruff check src tests; mypy src/antness; development_manager.py validate; git diff --check",
+          "result": "All checks passed; 90-task development manifest valid.",
+          "recorded_at": "2026-12-05T01:05:00+00:00"
+        },
+        {
+          "environment": "host wheel",
+          "command": "uv build --offline --no-build-isolation; uv pip install --offline --no-deps --target /tmp/antness-emb06-wheel-check dist/antness_sdk-0.1.0-py3-none-any.whl; import installed antness.platforms.mcu._tool_script from /tmp",
+          "result": "Wheel built and installed to an external target directory using existing environment dependencies; packaged probe CLI resource resolved and contained the guarded numeric operand implementation.",
+          "recorded_at": "2026-12-05T01:05:00+00:00"
+        },
+        {
+          "environment": "hardware",
+          "command": "not run",
+          "result": "No native probe utilities or physical hardware were accessed; hardware compatibility remains unverified.",
+          "recorded_at": "2026-12-05T01:05:00+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-05T00:10:16+00:00",
+      "updated_at": "2026-12-05T01:05:00+00:00",
       "status_history": [
         {
           "status": "READY",
           "at": "2026-12-05T00:10:16+00:00",
           "evidence": "Dependency EMB-05 completed and committed locally as 9aed1b2bfba6991648c88fa2e855a634f5fc4fad; debug-adapter integration is now eligible for implementation."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-05T00:13:56+00:00",
+          "evidence": "Audited the existing probe CLI and shared runtime: four backends exist, but the SDK currently advertises aggregate debug operations and backend-specific unsupported actions can reach the tool before rejection. Selected a bounded host-only capability registry and pre-dispatch validation; physical probes will not be accessed."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-05T00:38:36+00:00",
+          "evidence": "EMB-06 implementation complete: capability declarations, unsupported-operation preflight, OpenOCD target-action fail-closed behavior, interpreter-safe numeric operands, 1 MiB read limit, and exact serial precedence."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-05T00:38:36+00:00",
+          "evidence": "473 pytest tests plus 61 subtests passed; 108 unittest tests passed; 17 evals passed; Ruff, mypy, manifest validation, and diff check passed. No native debug tools or physical probes were accessed."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-05T00:38:36+00:00",
+          "evidence": "Independent Python and security reviews approve; all targeted and full host checks pass. No physical hardware accessed."
         }
       ]
     },

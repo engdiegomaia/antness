@@ -1,6 +1,6 @@
 # Technology assessment
 
-Research snapshot: 2026-12-04. This is an implementation-selection note, not a claim
+Research snapshot: 2026-12-05. This is an implementation-selection note, not a claim
 that Antness integrates or validates the listed projects. Pin exact dependencies and
 protocol revisions only when an adapter task begins.
 
@@ -15,6 +15,10 @@ protocol revisions only when an adapter task begins.
 | QEMU | QEMU documents machine-specific system emulation, multiple architectures, device models, and explicit unsupported/model differences. | Require explicit machine configuration and report simulator limitations; never claim board equivalence generically. |
 | Renode | Official documentation describes Robot Framework based automated tests and `renode-test`. | Candidate MCU simulation adapter; bind evidence to simulator version and platform model. |
 | probe-rs | Official docs describe probe enumeration, flashing, debug, memory read/write, halt/reset, and a remote mode whose remote feature is optional. | Useful backend candidate, but operations need distinct policy capabilities; memory write/flash are not inspection. |
+| OpenOCD | The official user guide documents `-f` Tcl config files, `-s` search paths, and `-c` commands; `adapter serial` is honored only by listed drivers. Config scripts can run commands and startup may expose GDB/Telnet/Tcl servers. Official source is GPL-2.0-or-later. | Keep it an optional external executable. The SDK currently advertises no OpenOCD target actions because project Tcl can access a target before Antness can establish identity; serial selection before/after config processing is insufficient. Re-enable only with trusted constrained configs or an effective sandbox. The standalone legacy CLI remains separately risk-gated. Do not vendor or link OpenOCD. |
+| SEGGER J-Link | The official Commander guide documents command files and target-selection flags (`-Device`, `-If`, `-Speed`, USB serial selection). Command files contain executable tool commands; the software pack is distributed by SEGGER. | Keep installation and licensing external. Bind configured probe serial and target identity; generate command files only from validated inputs. |
+| pyOCD | Official docs describe `pyocd list`, unique probe IDs, and target selection. Target-interacting commands need an explicit probe when selection would otherwise be interactive. The project is Apache-2.0 licensed. | Optional external executable/library; use a complete unique ID and explicit target. Do not add it to core dependencies. |
+| probe-rs | Official docs describe a standalone CLI, ARM/RISC-V/Xtensa and multiple probe support, memory write, halt/run, reset, and flash. Project metadata indicates Apache-2.0/MIT. | Optional external executable. Declare operation support per adapter; flash, erase, reset, and writes remain behind existing policy. |
 | labgrid | Docs describe coordinator, exporters, clients, resource places, mutual exclusion, and direct client-to-exporter access. | Potential optional remote lab adapter. Its coordinator/resource model does not replace Antness approval and policy. |
 | MCP | Current SDK documentation shows protocol revisions and transport/API evolution; available SDK lines are revision-specific. | Do not hand-roll protocol. Pin a supported Python SDK and negotiated spec version when AGT-01 starts; keep stdio clean. |
 | Agent Skills | Anthropic announced donation of the open Agent Skills specification to the Agentic AI Foundation in October 2026. The filesystem format is a good match for the canonical `.ai/` tree. | Validate metadata and compatibility; continue treating bundled scripts as untrusted executable code. |
@@ -28,9 +32,10 @@ protocol revisions only when an adapter task begins.
 The repository's existing standalone tools use Python 3.9-compatible syntax. The SDK
 core target is Python 3.12+, so legacy tools will retain their current compatibility
 until migration and parity tests are complete. The active environment is Python 3.12.3.
-The inspected checkout has `uv`, `cmake`, and `pytest`; it lacks `west`, `idf.py`, and
-`bitbake`. No hardware, simulator, MCP SDK, provider SDK, or document parser was
-installed or exercised during this assessment.
+The inspected checkout has `uv`, `cmake`, and `pytest`; it lacks `west`, `idf.py`,
+`bitbake`, OpenOCD, J-Link Commander, probe-rs, and pyOCD. No physical hardware,
+simulator, MCP SDK, provider SDK, or document parser was installed or exercised during
+this assessment.
 
 Optional integrations should be extras, not core requirements. Verify package license,
 supported Python/OS versions, APIs, security model, maintenance status, and exact version
@@ -47,6 +52,10 @@ because its documentation exists.
 - [QEMU system emulation](https://www.qemu.org/docs/master/system/index.html) and [machine targets](https://www.qemu.org/docs/master/system/targets.html)
 - [Renode automated testing](https://renode.readthedocs.io/en/latest/introduction/testing.html)
 - [probe-rs CLI](https://probe.rs/docs/tools/probe-rs/) and [project overview](https://probe.rs/docs/)
+- [OpenOCD user guide: running and configuration](https://openocd.org/doc/html/Running.html), [project license](https://github.com/openocd-org/openocd/blob/master/COPYING)
+- [SEGGER J-Link Commander](https://kb.segger.com/J-Link_Commander)
+- [pyOCD debug probe identity and selection](https://pyocd.io/docs/debug_probes.html), [pyOCD project/license metadata](https://github.com/pyocd/pyOCD)
+- [probe-rs project and licensing metadata](https://github.com/probe-rs)
 - [labgrid overview](https://labgrid.readthedocs.io/en/stable/overview.html)
 - [MCP Python SDK](https://py.sdk.modelcontextprotocol.io/) and [MCP specification](https://modelcontextprotocol.io/specification/)
 - [Agent Skills donation announcement](https://www.anthropic.com/news/donating-agent-skills-to-the-agentic-ai-foundation)
@@ -55,7 +64,7 @@ because its documentation exists.
 
 ## Not yet assessed in depth
 
-PlatformIO, OpenOCD, SEGGER J-Link, pyOCD, Twister, TorizonCore Builder, PyMuPDF,
+PlatformIO, Twister, TorizonCore Builder, PyMuPDF,
 Docling, pyelftools, SQLite FTS5 deployment behavior, CMSIS-SVD parsers, OpenTelemetry,
 MkDocs Material, and the named agent-assisted embedded products (Embedder, CMSIS
 Developer Assistant, CodeFusion Studio, Agentic HIL, McuBuddy, EdgeEmbed HIL SDK,

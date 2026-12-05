@@ -283,6 +283,266 @@ def test_probe_operation_requires_explicit_target_and_probe_identity(tmp_path: P
     assert executor.requests == []
 
 
+def test_probe_operation_rejects_conflicting_target_id_and_probe_serial(tmp_path: Path) -> None:
+    executor = FakeExecutor(legacy_result())
+    backend = LegacyMCUBackend(tmp_path, executor=executor)  # type: ignore[arg-type]
+    target = TargetIdentity(
+        target_id="logical-board-id",
+        kind="board",
+        model="STM32H743ZI",
+        serial_number="actual-probe-serial",
+    )
+
+    result = dispatch_backend(
+        backend,
+        request(
+            PlatformOperation.DEBUG_INFO,
+            target=target,
+            parameters={
+                "backend": "jlink",
+                "device": target.model,
+                "serial": "logical-board-id",
+            },
+        ),
+    )
+
+    assert result.status is OperationStatus.DENIED
+    assert result.errors[0].code.value == "target_mismatch"
+    assert executor.requests == []
+
+
+def test_debug_action_unsupported_by_selected_adapter_fails_before_executor(tmp_path: Path) -> None:
+    executor = FakeExecutor(legacy_result())
+    backend = LegacyMCUBackend(tmp_path, executor=executor)  # type: ignore[arg-type]
+    target = TargetIdentity(target_id="probe-test", kind="probe", model="STM32H743ZI")
+
+    result = dispatch_backend(
+        backend,
+        request(
+            PlatformOperation.DEBUG_REGISTERS,
+            target=target,
+            parameters={"backend": "probe-rs", "device": target.model, "serial": "probe-test"},
+        ),
+    )
+
+    assert result.status is OperationStatus.UNAVAILABLE
+    assert result.errors[0].code.value == "unsupported"
+    assert "does not support action 'regs'" in result.errors[0].message
+    assert executor.requests == []
+
+
+def test_debug_action_unknown_explicit_adapter_fails_before_executor(tmp_path: Path) -> None:
+    executor = FakeExecutor(legacy_result())
+    backend = LegacyMCUBackend(tmp_path, executor=executor)  # type: ignore[arg-type]
+    target = TargetIdentity(target_id="probe-test", kind="probe", model="STM32H743ZI")
+
+    result = dispatch_backend(
+        backend,
+        request(
+            PlatformOperation.DEBUG_INFO,
+            target=target,
+            parameters={"backend": "unregistered", "device": target.model, "serial": "probe-test"},
+        ),
+    )
+
+    assert result.status is OperationStatus.DENIED
+    assert result.errors[0].code.value == "invalid_request"
+    assert "unknown debug adapter" in result.errors[0].message
+    assert executor.requests == []
+
+
+def test_debug_action_requires_explicit_backend_before_executor(tmp_path: Path) -> None:
+    executor = FakeExecutor(legacy_result())
+    backend = LegacyMCUBackend(tmp_path, executor=executor)  # type: ignore[arg-type]
+    target = TargetIdentity(target_id="probe-test", kind="probe", model="STM32H743ZI")
+
+    result = dispatch_backend(
+        backend,
+        request(
+            PlatformOperation.DEBUG_INFO,
+            target=target,
+            parameters={"device": target.model, "serial": "probe-test"},
+        ),
+    )
+
+    assert result.status is OperationStatus.DENIED
+    assert result.errors[0].code.value == "invalid_request"
+    assert "explicit registered backend" in result.errors[0].message
+    assert executor.requests == []
+
+
+def test_openocd_target_action_fails_closed_for_project_controlled_tcl(tmp_path: Path) -> None:
+    ant_dir = tmp_path / ".antness"
+    ant_dir.mkdir()
+    (ant_dir / "project.json").write_text(
+        json.dumps(
+            {
+                "probe": {
+                    "backend": "openocd",
+                    "openocd_interface": "interface/cmsis-dap.cfg",
+                    "openocd_target": "target/stm32h7x.cfg",
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    executor = FakeExecutor(legacy_result())
+    class Authorizer:
+        calls = 0
+
+        def authorize(self, _request: OperationRequest) -> bool:
+            self.calls += 1
+            return True
+
+    authorizer = Authorizer()
+    backend = LegacyMCUBackend(
+        tmp_path,
+        executor=executor,  # type: ignore[arg-type]
+        authorizer=authorizer,
+    )
+    target = TargetIdentity(target_id="probe-test", kind="probe", model="STM32H743ZI")
+
+    result = dispatch_backend(
+        backend,
+        request(
+            PlatformOperation.DEBUG_INFO,
+            target=target,
+            parameters={"backend": "openocd", "device": target.model, "serial": "probe-test"},
+        ),
+    )
+
+    assert result.status is OperationStatus.UNAVAILABLE
+    assert result.errors[0].code.value == "unsupported"
+    assert "does not support action 'info'" in result.errors[0].message
+    assert authorizer.calls == 0
+    assert executor.requests == []
+
+
+@pytest.mark.parametrize(
+    "address",
+    ["0x2000\nreset", "0x2000;erase", "0x2000} reset", "9" * 5000],
+)
+def test_debug_memory_rejects_command_syntax_before_authorization_or_executor(
+    tmp_path: Path, address: str
+) -> None:
+    class Authorizer:
+        calls = 0
+
+        def authorize(self, _request: OperationRequest) -> bool:
+            self.calls += 1
+            return True
+
+    authorizer = Authorizer()
+    executor = FakeExecutor(legacy_result())
+    backend = LegacyMCUBackend(
+        tmp_path,
+        executor=executor,  # type: ignore[arg-type]
+        authorizer=authorizer,
+    )
+    target = TargetIdentity(target_id="probe-test", kind="probe", model="STM32H743ZI")
+
+    result = dispatch_backend(
+        backend,
+        request(
+            PlatformOperation.DEBUG_MEMORY,
+            target=target,
+            parameters={
+                "backend": "jlink",
+                "device": target.model,
+                "serial": "probe-test",
+                "address": address,
+                "length": 16,
+            },
+        ),
+    )
+
+    assert result.status is OperationStatus.DENIED
+    assert result.errors[0].code.value == "invalid_request"
+    assert authorizer.calls == 0
+    assert executor.requests == []
+
+
+def test_debug_memory_rejects_oversized_length_before_authorization_or_executor(
+    tmp_path: Path,
+) -> None:
+    class Authorizer:
+        calls = 0
+
+        def authorize(self, _request: OperationRequest) -> bool:
+            self.calls += 1
+            return True
+
+    authorizer = Authorizer()
+    executor = FakeExecutor(legacy_result())
+    backend = LegacyMCUBackend(
+        tmp_path,
+        executor=executor,  # type: ignore[arg-type]
+        authorizer=authorizer,
+    )
+    target = TargetIdentity(target_id="probe-test", kind="probe", model="STM32H743ZI")
+
+    result = dispatch_backend(
+        backend,
+        request(
+            PlatformOperation.DEBUG_MEMORY,
+            target=target,
+            parameters={
+                "backend": "jlink",
+                "device": target.model,
+                "serial": "probe-test",
+                "address": "0x20000000",
+                "length": 1024 * 1024 + 1,
+            },
+        ),
+    )
+
+    assert result.status is OperationStatus.DENIED
+    assert result.errors[0].code.value == "invalid_request"
+    assert authorizer.calls == 0
+    assert executor.requests == []
+
+
+def test_supported_debug_action_uses_guarded_probe_cli_after_authorization(tmp_path: Path) -> None:
+    class Authorizer:
+        def authorize(self, _request: OperationRequest) -> bool:
+            return True
+
+    executor = FakeExecutor(legacy_result(backend="probe-rs", action="info"))
+    backend = LegacyMCUBackend(
+        tmp_path,
+        executor=executor,  # type: ignore[arg-type]
+        authorizer=Authorizer(),
+    )
+    target = TargetIdentity(
+        target_id="probe-test",
+        kind="probe",
+        model="STM32H743ZI",
+        serial_number="probe-test",
+    )
+
+    result = dispatch_backend(
+        backend,
+        request(
+            PlatformOperation.DEBUG_INFO,
+            target=target,
+            parameters={
+                "backend": "probe-rs",
+                "device": target.model,
+                "serial": "probe-test",
+            },
+        ),
+    )
+
+    assert result.status is OperationStatus.SUCCESS
+    assert len(executor.requests) == 1
+    argv = executor.requests[0].argv
+    assert argv[1].endswith("mcu/tools/probe/scripts/probe_cli.py")
+    assert argv[2] == "info"
+    assert argv[argv.index("--backend") + 1] == "probe-rs"
+    assert argv[argv.index("--device") + 1] == target.model
+    assert argv[argv.index("--serial") + 1] == "probe-test"
+
+
 def test_flash_is_unavailable_without_a_sealed_artifact_transport(tmp_path: Path) -> None:
     artifact = tmp_path / "build" / "fw.hex"
     artifact.parent.mkdir()

@@ -5,7 +5,7 @@
 | SDK CLI | `src/antness/cli/` | Parse commands, render output/branding, map exit codes, dispatch services | Modular parser/rendering/exit mapping; platform handlers pending |
 | Legacy CLI | `antness.py` | Compatibility entry point delegating to the SDK CLI | Implemented; Python 3.9 import validation pending |
 | Application services | `src/antness/application/` | Project, configuration, diagnostics, operation, and report services | Initial host-only services implemented |
-| Hardware discovery | `src/antness/hardware/` | Configured target identities and bounded local transport discovery | Read-only serial discovery and `device list` implemented; debug probe and network adapters pending |
+| Hardware discovery | `src/antness/hardware/` | Configured target identities, bounded local transport discovery, and optional adapter capability metadata | Read-only serial discovery and `device list` implemented; J-Link, probe-rs, and pyOCD capability declarations are enforced before SDK dispatch; OpenOCD target actions fail closed pending safe trusted configuration; debug probe enumeration and network adapters pending |
 | Platform backends | `src/antness/platforms/` | Vendor-neutral backend protocol, build-system and MCU-family evidence detection, track identity, and per-operation capability declarations | Interface v1 and guarded legacy MCU adapter implemented; Zephyr/ESP-IDF, generic CMake/Make, STM32Cube, FreeRTOS, and NuttX detection available; Linux adapters pending |
 | Shared runtime | `shared/runtime/antness_runtime/` | Config resolution, risk, process and result helpers | Implemented; expansion pending |
 | MCU tools | `mcu/tools/` | Build, probe, serial, and flow operations | Implemented; adapters pending |

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import sys
 from dataclasses import dataclass
 from hashlib import sha256
@@ -22,6 +23,11 @@ from antness.core.models import (
     ValidationEnvironment,
 )
 from antness.evidence.artifacts import ArtifactRegistry, ArtifactRegistryError
+from antness.hardware.backends.debug import (
+    UnknownDebugAdapterError,
+    UnsupportedDebugActionError,
+    require_debug_action,
+)
 from antness.platforms.base import BackendDescriptor, PlatformOperation, PlatformTrack
 from antness.platforms.mcu_build import (
     MCUBuildDetection,
@@ -69,9 +75,7 @@ def _binding(tool: str, action: str, risk: RiskLevel, parameters: str, timeout: 
 
 
 _BUILD_PARAMETERS = "backend board app preset build_dir jobs pristine timeout"
-_PROBE_PARAMETERS = (
-    "backend device serial interface speed file address length value halt timeout"
-)
+_PROBE_PARAMETERS = "backend device serial interface speed file address length value halt timeout"
 _SERIAL_PARAMETERS = "port baud duration timeout pattern expect data"
 _FLOW_PARAMETERS = "board serial_no port pattern pristine observe_timeout timeout"
 
@@ -150,6 +154,8 @@ _FLAG_BY_PARAMETER = {
 _BOOLEAN_PARAMETERS = frozenset({"pristine", "halt"})
 _INTEGER_PARAMETERS = frozenset({"jobs", "length", "baud", "timeout"})
 _FLOAT_PARAMETERS = frozenset({"duration", "observe_timeout"})
+_DEBUG_NUMERIC_PARAMETERS = frozenset({"address", "value"})
+_DEBUG_NUMBER = re.compile(r"(?:0[xX][0-9a-fA-F]+|[0-9]+)\Z")
 _STRING_PARAMETERS = frozenset(_FLAG_BY_PARAMETER) - _BOOLEAN_PARAMETERS - _INTEGER_PARAMETERS - _FLOAT_PARAMETERS
 _PROBE_OPERATIONS = frozenset(
     operation
@@ -212,12 +218,30 @@ def _validated_arguments(parameters: dict[str, Any], binding: _ToolBinding) -> l
         if name in _INTEGER_PARAMETERS:
             if type(value) is not int or value <= 0:
                 raise ValueError(f"parameter {name!r} must be a positive integer")
+            if (
+                binding.tool == "probe"
+                and binding.action == "read-mem"
+                and name == "length"
+                and value > 1024 * 1024
+            ):
+                raise ValueError("parameter 'length' must not exceed 1048576 bytes")
             arguments.extend((_FLAG_BY_PARAMETER[name], str(value)))
             continue
         if name in _FLOAT_PARAMETERS:
             if type(value) not in (int, float) or not math.isfinite(value) or value <= 0:
                 raise ValueError(f"parameter {name!r} must be a positive number")
             arguments.extend((_FLAG_BY_PARAMETER[name], str(value)))
+            continue
+        if name in _DEBUG_NUMERIC_PARAMETERS:
+            if not isinstance(value, str) or not _DEBUG_NUMBER.fullmatch(value):
+                raise ValueError(f"parameter {name!r} must be a decimal or hexadecimal integer")
+            base = 16 if value.lower().startswith("0x") else 10
+            if len(value) > (18 if base == 16 else 20):
+                raise ValueError(f"parameter {name!r} exceeds the supported 64-bit range")
+            number = int(value, base)
+            if number > 0xFFFFFFFFFFFFFFFF:
+                raise ValueError(f"parameter {name!r} exceeds the supported 64-bit range")
+            arguments.extend((_FLAG_BY_PARAMETER[name], f"0x{number:x}"))
             continue
         if name not in _STRING_PARAMETERS or not isinstance(value, str) or not value or "\x00" in value:
             raise ValueError(f"parameter {name!r} must be a non-empty string")
@@ -326,6 +350,25 @@ class LegacyMCUBackend:
                 f"unsupported parameter(s): {', '.join(unexpected)}",
                 OperationStatus.DENIED,
             )
+        if binding.tool == "probe" and operation in _PROBE_OPERATIONS:
+            try:
+                require_debug_action(request.parameters.get("backend"), binding.action)
+            except UnknownDebugAdapterError as error:
+                return self._error_result(
+                    request,
+                    binding.risk,
+                    OperationErrorCode.INVALID_REQUEST,
+                    str(error),
+                    OperationStatus.DENIED,
+                )
+            except UnsupportedDebugActionError as error:
+                return self._error_result(
+                    request,
+                    binding.risk,
+                    OperationErrorCode.UNSUPPORTED,
+                    str(error),
+                    OperationStatus.UNAVAILABLE,
+                )
         target_error = self._validate_target(request, operation)
         if target_error:
             return self._error_result(
@@ -565,7 +608,9 @@ class LegacyMCUBackend:
 
     @staticmethod
     def _target_matches(target: TargetIdentity, stable_id: str) -> bool:
-        return target.target_id == stable_id or target.serial_number == stable_id
+        if target.serial_number is not None:
+            return target.serial_number == stable_id
+        return target.target_id == stable_id
 
     def _invoke(
         self,
