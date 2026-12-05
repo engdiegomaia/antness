@@ -19,6 +19,7 @@ from antness.platforms.mcu_build import (
     detect_mcu_build_systems,
     select_mcu_build_backend,
 )
+from antness.platforms.torizon import TorizonBackend
 from antness.platforms.yocto import YoctoBackend
 
 __all__ = [
@@ -31,6 +32,7 @@ __all__ = [
     "PlatformBackend",
     "PlatformOperation",
     "PlatformTrack",
+    "TorizonBackend",
     "UnknownPlatformOperationError",
     "UnsupportedPlatformOperationError",
     "YoctoBackend",

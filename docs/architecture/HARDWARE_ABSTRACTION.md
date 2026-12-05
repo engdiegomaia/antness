@@ -41,3 +41,16 @@ because BitBake overrides and parsing are not evaluated. Diagnostics only locate
 `bitbake` and `bitbake-layers` on `PATH`; they never source an environment script or run
 either tool. Build, clean, and deploy are not advertised. Paths are confined to the
 workspace and symlink traversal is rejected.
+
+`src/antness/platforms/torizon.py` inspects local Compose and TorizonCore Builder
+configuration with the optional `torizon` extra. YAML is loaded with a safe loader,
+duplicate keys, aliases/cycles, oversized documents, and unsupported tags fail closed.
+Only selected service and image-customization fields are returned; path output is
+workspace-relative and remote URI values are redacted. Local image, overlay, include,
+Dockerfile, and output references are checked against the workspace. Compose inspection
+lists uninspected fields and flags selected broad-access declarations. This is not a
+Compose schema, runtime, container-security, or project-wide secret audit. `validate`
+means bounded static YAML and path checks only, and reports `validation_complete: false`.
+Docker, Compose, and `torizoncore-builder` availability is checked through `PATH` only.
+Image building, overlay application, SSH deployment, container launch, registry push,
+and OTA updates remain unavailable; declared deployment intent is not permission to act.

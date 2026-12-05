@@ -27,6 +27,8 @@ protocol revisions only when an adapter task begins.
 | Claude Agent SDK | A current official vendor assessment remains pending; no Anthropic SDK dependency is being added in this phase. | Recheck official docs, supported platforms, runtime requirements, and permission behavior before AGT-08. |
 | LangGraph | Optional workflow framework; no dependency or durable-execution claim has been accepted for Antness. | Build a small local workflow engine first; assess optional integration against actual recovery and human interruption requirements. |
 | BitBake / OpenEmbedded inspection | The BitBake manual documents `bitbake -e` as the parsed environment view, while layer inspection commands such as `bitbake-layers show-layers` require a configured build environment. | EMB-09 intentionally performs static, bounded workspace inspection only. It labels `MACHINE`, `DISTRO`, and `BBLAYERS` as hints, never claims expanded values, never sources environment scripts, and only checks executable availability through `PATH`. Build operations remain unavailable in this backend until controlled execution and policy integration are implemented. |
+| TorizonCore Builder | Toradex documents `tcbuild.yaml` as YAML configuration for image customization, including base image input, Device Tree/overlay paths, Compose bundle, and output; current command documentation marks direct `dto deploy` as deprecated in favor of building an image. | EMB-10 parses selected local declarations only. It does not validate compatibility against a kernel/device tree, build images, deploy to a device, or push updates. Deployment requires future target-bound approval and a validated executor. |
+| PyYAML | Current PyPI metadata reports PyYAML 6.0.4 under MIT and Python >=3.10. Its `safe_load` uses `SafeLoader`, which recognizes standard YAML tags rather than constructing arbitrary Python objects. | Keep PyYAML optional in the `torizon` extra and development group. Bound input size, aliases, nodes, and nesting; reject duplicate keys and alias/cycle expansion; do not make YAML parsing a core runtime requirement. |
 
 ## Compatibility and dependency policy
 
@@ -64,6 +66,9 @@ because its documentation exists.
 - [Codex integration choices](https://developers.openai.com/blog/codex-as-a-platform)
 - [BitBake user manual: environment variables](https://docs.yoctoproject.org/bitbake/dev/bitbake-user-manual/bitbake-user-manual-intro.html) and [metadata syntax](https://docs.yoctoproject.org/bitbake/dev/bitbake-user-manual/bitbake-user-manual-metadata.html)
 - [Yocto Project development manual: layers](https://docs.yoctoproject.org/dev-manual/layers.html)
+- [Toradex TorizonCore Builder overview](https://developer.toradex.com/torizon/os-customization/torizoncore-builder-overview/), [configuration and commands manual](https://developer.toradex.com/torizon/os-customization/torizoncore-builder-tool-commands-manual/), and [Device Tree overlays on Torizon](https://developer.toradex.com/torizon/os-customization/use-cases/device-tree-overlays-on-torizon/)
+- [Docker Compose deploy specification](https://docs.docker.com/reference/compose-file/deploy/)
+- [PyYAML package metadata](https://pypi.org/project/PyYAML/) and [PyYAML safe loader documentation](https://pyyaml.org/wiki/PyYAMLDocumentation)
 
 ## Not yet assessed in depth
 
