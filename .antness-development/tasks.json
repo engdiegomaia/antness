@@ -4904,21 +4904,45 @@
       "target_release": "v0.4.0",
       "title": "Torizon backend",
       "priority": "P0",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "EMB-09"
       ],
       "scope": {
-        "allowed_modules": []
+        "allowed_modules": [
+          "src/antness/platforms/torizon.py",
+          "src/antness/platforms/__init__.py",
+          "tests/test_torizon_backend.py",
+          "docs/adr/0027-read-only-torizon-inspection.md",
+          "docs/architecture/MODULES.md",
+          "docs/architecture/HARDWARE_ABSTRACTION.md",
+          "docs/research/TECHNOLOGY_ASSESSMENT.md",
+          "pyproject.toml",
+          "uv.lock",
+          "README.md",
+          ".antness-development/emb10-implementation-gate.json"
+        ]
       },
-      "owner_role": "firmware-engineer",
+      "owner_role": "bsp-engineer",
       "estimated_complexity": "large",
       "risk": "R0",
       "deliverables": [
-        "Torizon backend"
+        "Evidence-based inspection of Compose application and TorizonCore Builder configuration",
+        "Bounded inspection of overlay and artifact references without following symlinks or executing project files",
+        "Explicit availability diagnostics for Docker, Compose, and TorizonCore Builder without launching them",
+        "Deployment policy boundary that does not expose an execution path until trusted target identity and approval integration are available",
+        "Host-only synthetic fixtures covering container, overlay, artifact, path, and unsupported deployment behavior"
       ],
       "acceptance": [
-        "Inspect container and overlay workflows with protected deployment operations."
+        "Detect Torizon projects using actual Compose/TorizonCore Builder evidence; directory names alone do not select the backend.",
+        "Parse Compose YAML and tcbuild configuration without interpolation, extension loading, shell execution, or remote image pulls; report unknown/dynamic fields explicitly.",
+        "Inspect only bounded in-workspace files and references; reject symlink traversal and path escape.",
+        "Report container images, device mappings, volumes, restart policy, resource limits, Compose files, overlay declarations, machine/version hints, and output declarations when literal and present.",
+        "Do not claim an overlay matches a kernel or board without source evidence; distinguish declared metadata from runtime observation.",
+        "Check Docker, Docker Compose, and TorizonCore Builder availability through PATH only; do not launch them during inspection or diagnostics.",
+        "Never execute container deployment, overlay deploy, remote shell, registry push, update, or fleet operation; protected deployment remains unavailable pending target-bound R3 approval and a separately validated executor.",
+        "Advertise only operations actually implemented; build, deploy, and device actions fail closed.",
+        "Host tests use temporary synthetic fixtures and cover parsing bounds, ambiguous selection, symlink/path boundaries, inventory, and dispatch capability contract."
       ],
       "validation": {
         "required": [
@@ -4927,17 +4951,108 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "Dependency EMB-09 completed in local implementation and bookkeeping commits 789287e and b4a0628; host validation and manifest checks passed.",
+          "recorded_at": "2026-12-05T02:20:30+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Starting bounded read-only Torizon project inspection as BSP engineer. Read the Torizon OS skill and hardware safety rules; no target access or deployment is authorized.",
+          "recorded_at": "2026-12-05T02:20:30+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Implemented read-only Torizon Compose/tcbuild inspection, bounded secure YAML and paths, redaction, cancellation, host fixtures, and docs; build/deployment remain unavailable.",
+          "recorded_at": "2026-12-05T02:52:09+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python/security/container review approved final bounded host-only implementation after fixes for FIFO opens, URI secrets/signatures, cancellation, broad mounts, and scope disclosures. No Torizon build or target validation was claimed.",
+          "recorded_at": "2026-12-05T02:52:45+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "EMB-10 implementation committed locally as 2398159 after host validation and independent Python, security, and Torizon container reviews. Build/deploy remain unavailable; no Docker, TorizonCore Builder, remote target, simulator, or physical hardware was used.",
+          "recorded_at": "2026-12-05T02:54:03+00:00"
+        }
+      ],
       "blockers": [],
-      "attempts": 0,
-      "implementation_notes": "Not started.",
-      "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "attempts": 1,
+      "implementation_notes": "Read-only host backend only. Safe YAML parsing is bounded before construction; path reads use descriptor-relative O_NOFOLLOW and O_NONBLOCK; declared paths must remain inside the workspace; outputs redact URI credentials. Compose and Torizon validation is deliberately partial. Build/deploy/device operations, Docker/TCB execution, remote access, simulation, and hardware validation remain unavailable or unverified.",
+      "related_adrs": [
+        "ADR-0027"
+      ],
+      "files_modified": [
+        "src/antness/platforms/torizon.py",
+        "src/antness/platforms/__init__.py",
+        "tests/test_torizon_backend.py",
+        "docs/adr/0027-read-only-torizon-inspection.md",
+        "docs/architecture/MODULES.md",
+        "docs/architecture/HARDWARE_ABSTRACTION.md",
+        "docs/research/TECHNOLOGY_ASSESSMENT.md",
+        "pyproject.toml",
+        "uv.lock",
+        "README.md",
+        ".antness-development/emb10-implementation-gate.json"
+      ],
+      "commit_reference": "2398159",
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline pytest -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline python -m unittest discover -s tests -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline python -m unittest discover -s evals -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline ruff check src tests",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline ruff format --check src/antness/platforms/torizon.py tests/test_torizon_backend.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline mypy src",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache bash scripts/validate.sh",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --no-build-isolation",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv lock --check --offline",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline validation suite; bash scripts/validate.sh; uv build; uv lock --check; git diff --check",
+          "result": "Passed on host Linux CPython 3.12.3: pytest 565 + 61 subtests; unittest 108; offline evals 17; Ruff src/tests; changed-file format check; mypy 46 files; scripts/validate.sh; offline sdist/wheel build; uv lock --check; git diff --check. scripts/validate.sh reported only the existing stale Gemini/Copilot pointer warnings. No Docker/TCB, network target, simulator, or hardware accessed.",
+          "recorded_at": "2026-12-05T02:55:02Z"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-05T02:54:03+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-05T02:20:30+00:00",
+          "evidence": "Dependency EMB-09 completed in local implementation and bookkeeping commits 789287e and b4a0628; host validation and manifest checks passed."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-05T02:20:30+00:00",
+          "evidence": "Starting bounded read-only Torizon project inspection as BSP engineer. Read the Torizon OS skill and hardware safety rules; no target access or deployment is authorized."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-05T02:52:09+00:00",
+          "evidence": "Implemented read-only Torizon Compose/tcbuild inspection, bounded secure YAML and paths, redaction, cancellation, host fixtures, and docs; build/deployment remain unavailable."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-05T02:52:45+00:00",
+          "evidence": "Host Linux CPython 3.12 passed pytest 565 + 61 subtests, unittest 108, evals 17, Ruff src/tests, changed-file format, mypy 46 source files, scripts/validate.sh, offline wheel/sdist build, locked dependency check, and diff check. Synthetic fixtures only; no Docker, TorizonCore Builder, network, simulator, or hardware operation."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-05T02:52:45+00:00",
+          "evidence": "Independent Python/security/container review approved final bounded host-only implementation after fixes for FIFO opens, URI secrets/signatures, cancellation, broad mounts, and scope disclosures. No Torizon build or target validation was claimed."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-05T02:54:03+00:00",
+          "evidence": "EMB-10 implementation committed locally as 2398159 after host validation and independent Python, security, and Torizon container reviews. Build/deploy remain unavailable; no Docker, TorizonCore Builder, remote target, simulator, or physical hardware was used."
+        }
+      ],
+      "implementation_gate_file": "emb10-implementation-gate.json"
     },
     {
       "schema_version": 1,
