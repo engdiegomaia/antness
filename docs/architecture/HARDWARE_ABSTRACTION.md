@@ -5,6 +5,20 @@ reservations, and instruments belong behind explicit adapter interfaces. A disco
 path such as `/dev/ttyUSB0` is not a stable device identity. Discovery begins with
 configured targets and safe local enumeration; arbitrary network scanning is excluded.
 
+The initial Embedded Linux SSH adapter takes an explicit `SSHHostProfile` and does not
+discover or scan remote systems. It accepts only a fixed set of read-only diagnostics,
+requires a trusted authorizer, and verifies the configured server key from the selected
+`known_hosts` file with strict OpenSSH checking. It does not expose arbitrary shell,
+forwarding, file transfer, or deployment. Native Windows fails closed pending a safe
+reparse-point-aware file opener; POSIX and WSL are supported.
+
+The initial Embedded Linux SSH adapter takes an explicit `SSHHostProfile` and does not
+discover or scan remote systems. It accepts only a fixed set of read-only diagnostics,
+requires a trusted authorizer, and verifies the configured server key from the selected
+`known_hosts` file with strict OpenSSH checking. It does not expose arbitrary shell,
+forwarding, file transfer, or deployment. Native Windows fails closed pending a safe
+reparse-point-aware file opener; POSIX and WSL are supported.
+
 Each adapter declares supported capabilities and side effects. Reset, halt, resume,
 transmit, deployment, flash, and power control are classified according to their actual
 effects. Unsupported operations return structured unavailable errors. Simulator and
@@ -22,4 +36,5 @@ reservations, and approval requirements remain separate prerequisites.
 The protocol accepts the shared `OperationRequest` and returns `OperationResult` so
 backends preserve operation identity, status, risk, and validation environment. Declaring
 an operation does not prove that the backend has run it or that it succeeded. This
-milestone defines the interface only; MCU and Linux backend adapters are separate tasks.
+interface remains the shared contract; the initial Linux SSH diagnostics adapter is in
+`src/antness/hardware/transports/ssh.py`, while other platform backends remain separate.

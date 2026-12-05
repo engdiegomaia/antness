@@ -72,6 +72,33 @@ def test_default_policy_assigns_registered_risk_and_only_elevates_apply() -> Non
     assert engine.classify(request("project.inspect")).risk is RiskLevel.R0
 
 
+def test_ssh_diagnostics_are_registered_as_target_bound_r2_operations() -> None:
+    engine = build_default_risk_engine()
+    target = TargetIdentity(target_id="linux-board-1", kind="network")
+
+    assert engine.classify(request("diagnostics", {"diagnostic": "kernel"}, target=target)).risk is RiskLevel.R2
+    assert engine.classify(
+        request(
+            "diagnostics",
+            {
+                "diagnostic": "kernel",
+                "hostname": "board.example",
+                "port": 22,
+                "username": "engineer",
+                "known_hosts_sha256": "a" * 64,
+                "identity_sha256": "b" * 64,
+                "connect_timeout_seconds": 10,
+                "max_output_bytes": 128_000,
+            },
+            target=target,
+        )
+    ).risk is RiskLevel.R2
+    with pytest.raises(InvalidOperationParametersError, match="unsupported"):
+        engine.classify(request("diagnostics", {"diagnostic": "kernel; id"}, target=target))
+    with pytest.raises(TargetRequiredError):
+        engine.classify(request("diagnostics", {"diagnostic": "kernel"}))
+
+
 def test_unknown_operations_fail_closed_and_duplicate_registrations_are_rejected() -> None:
     engine = build_default_risk_engine()
     with pytest.raises(UnknownCapabilityError, match="unregistered operation"):

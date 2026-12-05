@@ -52,6 +52,43 @@ def build_default_risk_engine() -> RiskEngine:
         _host_operation("test", "Run configured host or simulator project tests."),
         OperationDefinition(
             capability=Capability(
+                name="antness.linux.ssh.diagnostics",
+                version="1.0",
+                operations=("diagnostics",),
+                risk=RiskLevel.R2,
+                platforms=("linux",),
+                description="Collect one registered read-only diagnostic from an authorized Linux target over SSH.",
+            ),
+            required_parameters=frozenset({"diagnostic"}),
+            allowed_parameters=frozenset(
+                {
+                    "diagnostic",
+                    "hostname",
+                    "port",
+                    "username",
+                    "known_hosts_sha256",
+                    "identity_sha256",
+                    "connect_timeout_seconds",
+                    "max_output_bytes",
+                }
+            ),
+            parameter_types={
+                "diagnostic": str,
+                "hostname": str,
+                "port": int,
+                "username": str,
+                "known_hosts_sha256": str,
+                "identity_sha256": str,
+                "connect_timeout_seconds": int,
+                "max_output_bytes": int,
+            },
+            parameter_values={
+                "diagnostic": frozenset({"kernel", "os_release", "uptime", "memory", "storage"})
+            },
+            target_required=True,
+        ),
+        OperationDefinition(
+            capability=Capability(
                 name="antness.workflow.plan",
                 version="1.0",
                 operations=("workflow.list", "workflow.plan"),
