@@ -1,11 +1,14 @@
 """Compatibility backend that delegates to the existing guarded MCU tools."""
 from __future__ import annotations
 
+import importlib
+import importlib.util
 import json
 import math
 import re
 import sys
 from dataclasses import dataclass
+from functools import lru_cache
 from hashlib import sha256
 from pathlib import Path
 from threading import Event
@@ -156,6 +159,7 @@ _INTEGER_PARAMETERS = frozenset({"jobs", "length", "baud", "timeout"})
 _FLOAT_PARAMETERS = frozenset({"duration", "observe_timeout"})
 _DEBUG_NUMERIC_PARAMETERS = frozenset({"address", "value"})
 _DEBUG_NUMBER = re.compile(r"(?:0[xX][0-9a-fA-F]+|[0-9]+)\Z")
+_STABLE_SERIAL_PREFIX = "/dev/serial/by-id/"
 _STRING_PARAMETERS = frozenset(_FLAG_BY_PARAMETER) - _BOOLEAN_PARAMETERS - _INTEGER_PARAMETERS - _FLOAT_PARAMETERS
 _PROBE_OPERATIONS = frozenset(
     operation
@@ -202,6 +206,109 @@ def _tool_script(tool: str) -> Path:
     raise FileNotFoundError(f"packaged MCU {tool} tool is unavailable")
 
 
+@lru_cache(maxsize=1)
+def _shared_tool_runtime() -> Any:
+    """Load the standard-library-only runtime bundled beside legacy tools."""
+    package_root = Path(__file__).resolve().parents[1]
+    candidates = (
+        package_root / "resources" / "shared" / "runtime" / "antness_runtime",
+        Path(__file__).resolve().parents[3] / "shared" / "runtime" / "antness_runtime",
+    )
+    package_dir = next((candidate for candidate in candidates if (candidate / "__init__.py").is_file()), None)
+    if package_dir is None:
+        raise FileNotFoundError("bundled Antness tool runtime is unavailable")
+    package_name = "_antness_shared_tool_runtime"
+    spec = importlib.util.spec_from_file_location(
+        package_name,
+        package_dir / "__init__.py",
+        submodule_search_locations=[str(package_dir)],
+    )
+    if spec is None or spec.loader is None:
+        raise ImportError("bundled Antness tool runtime cannot be loaded")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[package_name] = module
+    try:
+        spec.loader.exec_module(module)
+        module.__dict__["serial_approval"] = importlib.import_module(f"{package_name}.serial_approval")
+        return module
+    except Exception:
+        sys.modules.pop(package_name, None)
+        raise
+
+
+def _canonicalize_serial_parameters(
+    workspace: Path,
+    parameters: dict[str, Any],
+    binding: _ToolBinding,
+    request_timeout: int,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    runtime = _shared_tool_runtime()
+    try:
+        resolver = runtime.Resolver("serial", workspace)
+        baud_value = resolver.resolve(
+            "baud", parameters.get("baud"), default=115200, layers=("cli", "project", "state", "default")
+        )
+    except Exception as error:
+        raise ValueError("serial configuration could not be resolved") from error
+    if type(baud_value) is int:
+        baud = baud_value
+    elif isinstance(baud_value, str) and baud_value and all(char in "0123456789" for char in baud_value):
+        baud = int(baud_value)
+    else:
+        raise ValueError("configured serial baud must be an integer")
+    if not 50 <= baud <= 4_000_000:
+        raise ValueError("configured serial baud must be between 50 and 4000000")
+    canonical = dict(parameters)
+    canonical["baud"] = baud
+    if binding.action == "capture":
+        canonical["duration"] = float(parameters.get("duration", min(10, request_timeout, binding.timeout_seconds)))
+    else:
+        default_timeout = min(30, request_timeout, binding.timeout_seconds)
+        canonical["timeout"] = parameters.get("timeout", default_timeout)
+    approval_parameters = dict(canonical)
+    if binding.action == "send":
+        try:
+            payload = runtime.serial_approval.decode_serial_payload(canonical["data"])
+        except Exception as error:
+            raise ValueError("serial payload could not be canonicalized") from error
+        approval_parameters["payload_sha256"] = sha256(payload).hexdigest()
+    return canonical, approval_parameters
+
+
+def _request_with_parameters(
+    request: OperationRequest, parameters: dict[str, Any]
+) -> OperationRequest:
+    return OperationRequest(
+        operation_id=request.operation_id,
+        operation=request.operation,
+        parameters=parameters,
+        target=request.target,
+        backend=request.backend,
+        requesting_principal=request.requesting_principal,
+        correlation_id=request.correlation_id,
+        created_at=request.created_at,
+        timeout_seconds=request.timeout_seconds,
+    )
+
+
+def _issue_sdk_serial_approval(workspace: Path, parameters: dict[str, Any]) -> str:
+    runtime = _shared_tool_runtime()
+    payload = runtime.serial_approval.decode_serial_payload(parameters["data"])
+    operation = runtime.serial_approval.serial_operation(
+        "send",
+        parameters["port"],
+        parameters["baud"],
+        payload,
+        float(parameters["timeout"]),
+        parameters.get("expect"),
+    )
+    database_path = runtime.serial_approval.serial_approval_database_path(workspace)
+    token = runtime.serial_approval.issue_serial_approval(operation, database_path=database_path)
+    if not isinstance(token, str):
+        raise TypeError("serial approval issuer returned an invalid token")
+    return token
+
+
 def _validated_arguments(parameters: dict[str, Any], binding: _ToolBinding) -> list[str]:
     unknown = sorted(set(parameters) - binding.parameters)
     if unknown:
@@ -209,6 +316,13 @@ def _validated_arguments(parameters: dict[str, Any], binding: _ToolBinding) -> l
     arguments = [binding.action]
     for name in sorted(parameters):
         value = parameters[name]
+        if binding.tool == "serial" and name == "timeout":
+            if type(value) not in (int, float) or not math.isfinite(value) or value <= 0:
+                raise ValueError("parameter 'timeout' must be a positive finite number")
+            if value > binding.timeout_seconds:
+                raise ValueError("serial timeout exceeds the operation limit")
+            arguments.extend((_FLAG_BY_PARAMETER[name], str(value)))
+            continue
         if name in _BOOLEAN_PARAMETERS:
             if type(value) is not bool:
                 raise ValueError(f"parameter {name!r} must be a boolean")
@@ -218,6 +332,8 @@ def _validated_arguments(parameters: dict[str, Any], binding: _ToolBinding) -> l
         if name in _INTEGER_PARAMETERS:
             if type(value) is not int or value <= 0:
                 raise ValueError(f"parameter {name!r} must be a positive integer")
+            if binding.tool == "serial" and name == "baud" and not 50 <= value <= 4_000_000:
+                raise ValueError("parameter 'baud' must be between 50 and 4000000")
             if (
                 binding.tool == "probe"
                 and binding.action == "read-mem"
@@ -230,8 +346,14 @@ def _validated_arguments(parameters: dict[str, Any], binding: _ToolBinding) -> l
         if name in _FLOAT_PARAMETERS:
             if type(value) not in (int, float) or not math.isfinite(value) or value <= 0:
                 raise ValueError(f"parameter {name!r} must be a positive number")
+            if binding.tool == "serial" and name == "duration" and value > binding.timeout_seconds:
+                raise ValueError("serial capture duration exceeds the operation limit")
             arguments.extend((_FLAG_BY_PARAMETER[name], str(value)))
             continue
+        if binding.tool == "serial" and name in {"pattern", "expect"}:
+            _validate_serial_pattern(value, name)
+        if binding.tool == "serial" and name == "data":
+            _validate_serial_payload(value)
         if name in _DEBUG_NUMERIC_PARAMETERS:
             if not isinstance(value, str) or not _DEBUG_NUMBER.fullmatch(value):
                 raise ValueError(f"parameter {name!r} must be a decimal or hexadecimal integer")
@@ -247,6 +369,87 @@ def _validated_arguments(parameters: dict[str, Any], binding: _ToolBinding) -> l
             raise ValueError(f"parameter {name!r} must be a non-empty string")
         arguments.extend((_FLAG_BY_PARAMETER[name], value))
     return arguments
+
+
+def _validate_serial_pattern(value: Any, name: str) -> None:
+    if not isinstance(value, str) or not value or len(value) > 256:
+        raise ValueError(f"parameter {name!r} must be a non-empty pattern of at most 256 characters")
+    _serial_pattern_parts(value, name)
+
+
+def _serial_pattern_parts(value: str, name: str) -> tuple[str, str, bool, bool, int | None]:
+    anchored_start = value.startswith("^")
+    anchored_end = value.endswith("$") and not value.endswith(r"\$")
+    body = value[int(anchored_start) : len(value) - int(anchored_end) if anchored_end else None]
+    prefix: list[str] = []
+    suffix: list[str] = []
+    current = prefix
+    wildcard: int | None = None
+    index = 0
+    while index < len(body):
+        char = body[index]
+        if char == "\\":
+            index += 1
+            if index >= len(body) or body[index] not in r".^$*+\\":
+                raise ValueError(f"parameter {name!r} uses an unsupported escape")
+            current.append(body[index])
+        elif char == "." and index + 1 < len(body) and body[index + 1] in "*+":
+            if wildcard is not None:
+                raise ValueError(f"parameter {name!r} supports at most one .* or .+ wildcard")
+            wildcard = 0 if body[index + 1] == "*" else 1
+            current = suffix
+            index += 1
+        elif char in "^$*+?()[]{}|.":
+            raise ValueError(f"parameter {name!r} uses unsupported pattern syntax")
+        else:
+            current.append(char)
+        index += 1
+    if not prefix and not suffix and wildcard is None:
+        raise ValueError(f"parameter {name!r} must contain a literal or wildcard")
+    return "".join(prefix), "".join(suffix), anchored_start, anchored_end, wildcard
+
+
+def _validate_serial_payload(value: Any) -> None:
+    if not isinstance(value, str) or not value:
+        raise ValueError("parameter 'data' must be non-empty text")
+    if len(value) > 4096:
+        raise ValueError("serial payload exceeds 4096 characters")
+    try:
+        decoded = value.encode("utf-8").decode("unicode_escape").encode("latin-1")
+    except (UnicodeError, ValueError) as error:
+        raise ValueError("serial payload contains an invalid escape or unsupported character") from error
+    if len(decoded) > 4096:
+        raise ValueError("serial payload exceeds 4096 bytes")
+
+
+def _validate_serial_operation(
+    parameters: dict[str, Any], binding: _ToolBinding, request_timeout: int
+) -> None:
+    if binding.action != "capture" and "duration" in parameters:
+        raise ValueError("duration is only valid for serial capture")
+    if binding.action != "wait-for" and "pattern" in parameters:
+        raise ValueError("pattern is only valid for serial wait-for")
+    if binding.action != "send" and ({"data", "expect"} & set(parameters)):
+        raise ValueError("data and expect are only valid for serial send")
+    if binding.action == "capture" and "timeout" in parameters:
+        raise ValueError("timeout is only valid for serial wait-for and send")
+    if binding.action == "send" and not parameters.get("data"):
+        raise ValueError("serial send requires non-empty data")
+    if binding.action == "wait-for" and not parameters.get("pattern"):
+        raise ValueError("serial wait-for requires a pattern")
+    setting = "duration" if binding.action == "capture" else "timeout"
+    limit = min(binding.timeout_seconds, request_timeout)
+    default = min(10.0, limit) if setting == "duration" else min(30.0, limit)
+    value = parameters.get(setting, default)
+    if type(value) not in (int, float) or not math.isfinite(value) or not 0 < value <= limit:
+        raise ValueError(f"serial {setting} must be positive and within the {limit}-second operation limit")
+
+
+def _is_stable_serial_path(value: Any) -> bool:
+    if not isinstance(value, str) or not value.startswith(_STABLE_SERIAL_PREFIX):
+        return False
+    identifier = value[len(_STABLE_SERIAL_PREFIX) :]
+    return bool(identifier and identifier not in {".", ".."} and not any(char in identifier for char in "/\\\x00\r\n"))
 
 
 def _validation_environment(value: Any) -> ValidationEnvironment:
@@ -420,15 +623,28 @@ class LegacyMCUBackend:
                         require_app=operation is PlatformOperation.BUILD,
                     )
                 )
+            if binding.tool == "serial" and operation in _SERIAL_OPERATIONS:
+                _validate_serial_operation(parameters, binding, request.timeout_seconds)
+                parameters, authorization_parameters = _canonicalize_serial_parameters(
+                    self.workspace, parameters, binding, request.timeout_seconds
+                )
+                request = _request_with_parameters(request, authorization_parameters)
             arguments = _validated_arguments(parameters, binding)
             timeout = request.parameters.get(
                 "timeout", min(request.timeout_seconds, binding.timeout_seconds)
             )
-            if type(timeout) is not int or not 1 <= timeout <= request.timeout_seconds:
+            if binding.tool == "serial":
+                if (
+                    type(timeout) not in (int, float)
+                    or not math.isfinite(timeout)
+                    or not 0 < timeout <= request.timeout_seconds
+                ):
+                    raise ValueError("serial timeout must be positive, finite, and within the request timeout")
+            elif type(timeout) is not int or not 1 <= timeout <= request.timeout_seconds:
                 raise ValueError("parameter 'timeout' must be an integer within the request timeout")
             if timeout > binding.timeout_seconds:
                 raise ValueError("parameter 'timeout' exceeds this MCU action's configured maximum")
-        except (ValueError, TypeError, OSError, FileNotFoundError) as error:
+        except (ValueError, TypeError, OSError, FileNotFoundError, ImportError, AttributeError) as error:
             return self._error_result(
                 request,
                 binding.risk,
@@ -451,9 +667,23 @@ class LegacyMCUBackend:
             token_target = f"{parameters['backend']}:{parameters['device']}:{parameters['serial']}"
             arguments.extend(("--confirm", _legacy_confirmation_token(binding.action, token_target)))
         elif binding.tool == "serial" and operation in _SERIAL_OPERATIONS:
-            arguments.extend(
-                ("--confirm", _legacy_confirmation_token(binding.action, str(parameters["port"])))
-            )
+            if operation is PlatformOperation.SERIAL_SEND:
+                try:
+                    approval = _issue_sdk_serial_approval(self.workspace, parameters)
+                except Exception as error:  # noqa: BLE001 - approval failures must fail closed
+                    return self._error_result(
+                        request,
+                        binding.risk,
+                        OperationErrorCode.POLICY_DENIED,
+                        f"serial approval could not be prepared: {error}",
+                        OperationStatus.DENIED,
+                        details={"side_effect_state": "not_started"},
+                    )
+                arguments.extend(("--confirm", approval))
+            else:
+                arguments.extend(
+                    ("--confirm", _legacy_confirmation_token(binding.action, str(parameters["port"])))
+                )
         elif operation is PlatformOperation.FLOW_OBSERVE:
             action = "wait-for" if parameters.get("pattern") else "capture"
             arguments.extend(
@@ -499,7 +729,7 @@ class LegacyMCUBackend:
             if request.target is None:
                 return "serial operation requires an explicit target identity"
             port = request.parameters.get("port")
-            if not isinstance(port, str) or not port.startswith("/dev/serial/by-id/"):
+            if not isinstance(port, str) or not _is_stable_serial_path(port):
                 return "serial operation requires a stable /dev/serial/by-id path"
             if not self._target_matches(request.target, port):
                 return "serial stable ID must match the validated target identity"
@@ -518,11 +748,12 @@ class LegacyMCUBackend:
                 return "flow probe serial must match the validated target identity"
             if operation in {PlatformOperation.FLOW_VERIFY, PlatformOperation.FLOW_OBSERVE}:
                 port = request.parameters.get("port")
-                if not isinstance(port, str) or not port.startswith("/dev/serial/by-id/"):
+                if not isinstance(port, str) or not _is_stable_serial_path(port):
                     return "flow observation requires a stable /dev/serial/by-id path"
                 if not self._target_matches(request.target, port):
                     return "flow serial stable ID must match the validated target identity"
         return None
+
 
     def _resolve_build_paths(
         self,
@@ -617,7 +848,7 @@ class LegacyMCUBackend:
         request: OperationRequest,
         binding: _ToolBinding,
         arguments: list[str],
-        timeout: int,
+        timeout: float,
         cancellation: Event | None = None,
     ) -> OperationResult:
         script = _tool_script(binding.tool)
@@ -708,7 +939,7 @@ class LegacyMCUBackend:
         self,
         request: OperationRequest,
         binding: _ToolBinding,
-        timeout: int,
+        timeout: float,
     ) -> float:
         parameters = request.parameters
         if binding.tool == "serial":

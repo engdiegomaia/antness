@@ -24,6 +24,7 @@ from antness.platforms import (
     UnsupportedPlatformOperationError,
     dispatch_backend,
 )
+from antness.platforms.mcu import _shared_tool_runtime
 from antness.runtime.process import (
     ProcessExecutor,
     ProcessRequest,
@@ -607,6 +608,64 @@ def test_serial_send_fails_closed_without_trusted_authorizer(tmp_path: Path) -> 
     assert executor.requests == []
 
 
+@pytest.mark.parametrize(
+    ("operation", "parameters"),
+    [
+        (PlatformOperation.SERIAL_CAPTURE, {"port": "/dev/ttyUSB0"}),
+        (PlatformOperation.SERIAL_SEND, {"port": "/dev/serial/by-id/usb-serial-fixture"}),
+        (
+            PlatformOperation.SERIAL_WAIT,
+            {"port": "/dev/serial/by-id/usb-serial-fixture", "pattern": "a.*a.*a.*a.*z"},
+        ),
+        (
+            PlatformOperation.SERIAL_SEND,
+            {"port": "/dev/serial/by-id/usb-serial-fixture", "data": "x" * 4097},
+        ),
+        (
+            PlatformOperation.SERIAL_CAPTURE,
+            {"port": "/dev/serial/by-id/usb-serial-fixture", "baud": 4_000_001},
+        ),
+        (
+            PlatformOperation.SERIAL_CAPTURE,
+            {"port": "/dev/serial/by-id/usb-serial-fixture", "duration": 61.0},
+        ),
+    ],
+)
+def test_invalid_serial_contract_fails_before_authorizer_or_executor(
+    tmp_path: Path,
+    operation: PlatformOperation,
+    parameters: dict[str, object],
+) -> None:
+    class Authorizer:
+        calls = 0
+
+        def authorize(self, _request: OperationRequest) -> bool:
+            self.calls += 1
+            return True
+
+    authorizer = Authorizer()
+    executor = FakeExecutor(legacy_result())
+    backend = LegacyMCUBackend(
+        tmp_path,
+        executor=executor,  # type: ignore[arg-type]
+        authorizer=authorizer,
+    )
+    target = TargetIdentity(
+        target_id="serial-board",
+        kind="board",
+        model="fixture-board",
+        serial_number="/dev/serial/by-id/usb-serial-fixture",
+    )
+    operation_parameters = {**parameters, "baud": parameters.get("baud", 115200)}
+
+    result = dispatch_backend(backend, request(operation, target=target, parameters=operation_parameters))
+
+    assert result.status is OperationStatus.DENIED
+    assert result.errors[0].code.value in {"invalid_request", "target_mismatch"}
+    assert authorizer.calls == 0
+    assert executor.requests == []
+
+
 def test_caller_cannot_supply_legacy_confirmation_token(tmp_path: Path) -> None:
     executor = FakeExecutor(legacy_result())
     backend = LegacyMCUBackend(tmp_path, executor=executor)  # type: ignore[arg-type]
@@ -635,7 +694,18 @@ def test_caller_cannot_supply_legacy_confirmation_token(tmp_path: Path) -> None:
     assert executor.requests == []
 
 
-def test_authorized_serial_send_uses_exact_request_and_dispatches(tmp_path: Path) -> None:
+def test_authorized_serial_send_uses_exact_request_and_dispatches(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    relative_database = "serial-approval-sdk-relative-test.sqlite3"
+    monkeypatch.setenv("ANTNESS_SERIAL_APPROVAL_DB", relative_database)
+
+    config = tmp_path / ".antness"
+    config.mkdir()
+    (config / "project.json").write_text(
+        json.dumps({"serial": {"baud": 230400}}), encoding="utf-8"
+    )
+
     class Authorizer:
         def __init__(self) -> None:
             self.requests: list[OperationRequest] = []
@@ -668,12 +738,81 @@ def test_authorized_serial_send_uses_exact_request_and_dispatches(tmp_path: Path
     result = dispatch_backend(backend, operation)
 
     assert result.status is OperationStatus.SUCCESS
-    assert authorizer.requests == [operation]
+    assert len(authorizer.requests) == 1
+    authorized = authorizer.requests[0]
+    assert authorized.operation_id == operation.operation_id
+    assert authorized.target == operation.target
+    assert authorized.parameters["port"] == "/dev/serial/by-id/usb-serial-fixture"
+    assert authorized.parameters["baud"] == 230400
+    assert authorized.parameters["timeout"] == 30
+    assert authorized.parameters["data"] == "status\\n"
+    assert authorized.parameters["payload_sha256"] == hashlib.sha256(b"status\n").hexdigest()
     assert len(executor.requests) == 1
     argv = executor.requests[0].argv
-    assert argv[argv.index("--confirm") + 1] == hashlib.sha256(
-        b"send|/dev/serial/by-id/usb-serial-fixture"
-    ).hexdigest()[:8]
+    assert argv[argv.index("--baud") + 1] == "230400"
+    assert argv[argv.index("--timeout") + 1] == "30"
+    token = argv[argv.index("--confirm") + 1]
+    runtime = _shared_tool_runtime()
+    approval = runtime.serial_approval.serial_operation(
+        "send",
+        "/dev/serial/by-id/usb-serial-fixture",
+        230400,
+        b"status\n",
+        30.0,
+        None,
+    )
+    database_path = runtime.serial_approval.serial_approval_database_path(tmp_path)
+    assert database_path == tmp_path / relative_database
+    assert database_path.is_file()
+    assert not (Path.cwd() / relative_database).exists()
+    assert runtime.serial_approval.consume_serial_approval(
+        token, approval, database_path=database_path
+    )
+    assert not runtime.serial_approval.consume_serial_approval(
+        token, approval, database_path=database_path
+    )
+
+
+def test_serial_sdk_accepts_bounded_fractional_send_timeout(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("ANTNESS_SERIAL_APPROVAL_DB", str(tmp_path / "serial-approvals.sqlite3"))
+
+    class Authorizer:
+        authorized_request: OperationRequest | None = None
+
+        def authorize(self, operation: OperationRequest) -> bool:
+            self.authorized_request = operation
+            return True
+
+    authorizer = Authorizer()
+    executor = FakeExecutor(legacy_result())
+    backend = LegacyMCUBackend(
+        tmp_path,
+        executor=executor,  # type: ignore[arg-type]
+        authorizer=authorizer,
+    )
+    operation = request(
+        PlatformOperation.SERIAL_SEND,
+        target=TargetIdentity(
+            target_id="fractional-serial-fixture",
+            kind="board",
+            model="fixture-board",
+            serial_number="/dev/serial/by-id/fractional-serial-fixture",
+        ),
+        parameters={
+            "port": "/dev/serial/by-id/fractional-serial-fixture",
+            "data": "status\\n",
+            "timeout": 0.25,
+        },
+    )
+
+    result = dispatch_backend(backend, operation)
+
+    assert result.status is OperationStatus.SUCCESS
+    assert authorizer.authorized_request is not None
+    assert authorizer.authorized_request.parameters["timeout"] == 0.25
+    assert executor.requests[0].argv[executor.requests[0].argv.index("--timeout") + 1] == "0.25"
 
 
 def test_platform_dispatch_passes_cancellation_to_legacy_process(tmp_path: Path) -> None:

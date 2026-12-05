@@ -7,8 +7,8 @@
 | Application services | `src/antness/application/` | Project, configuration, diagnostics, operation, and report services | Initial host-only services implemented |
 | Hardware discovery | `src/antness/hardware/` | Configured target identities, bounded local transport discovery, and optional adapter capability metadata | Read-only serial discovery and `device list` implemented; J-Link, probe-rs, and pyOCD capability declarations are enforced before SDK dispatch; OpenOCD target actions fail closed pending safe trusted configuration; debug probe enumeration and network adapters pending |
 | Platform backends | `src/antness/platforms/` | Vendor-neutral backend protocol, build-system and MCU-family evidence detection, track identity, and per-operation capability declarations | Interface v1 and guarded legacy MCU adapter implemented; Zephyr/ESP-IDF, generic CMake/Make, STM32Cube, FreeRTOS, and NuttX detection available; Linux adapters pending |
-| Shared runtime | `shared/runtime/antness_runtime/` | Config resolution, risk, process and result helpers | Implemented; expansion pending |
-| MCU tools | `mcu/tools/` | Build, probe, serial, and flow operations | Implemented; adapters pending |
+| Shared runtime | `shared/runtime/antness_runtime/` | Config resolution, risk, process and result helpers | Implemented; serial transmission approvals are operation-bound, expiring, one-time local records |
+| MCU tools | `mcu/tools/` | Build, probe, serial, and flow operations | Build/probe/flow tools implemented; serial contracts enforce stable identity, bounded settings, linear matching, and R3 transmission policy; physical-port behavior remains unverified |
 | Harness knowledge | `.ai/` | Canonical rules, roles, skills, and agents | Implemented |
 | Installer/scripts | `install.sh`, `scripts/` | Project setup, validation, config sync, task gate | Implemented; safe ownership tracking pending |
 | Linux tools | — | Embedded Linux platform operations | Planned |
