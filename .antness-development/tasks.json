@@ -4031,21 +4031,42 @@
       "target_release": "v0.4.0",
       "title": "Hardware discovery",
       "priority": "P0",
-      "status": "READY",
+      "status": "COMPLETED",
       "dependencies": [
         "EMB-04"
       ],
       "scope": {
-        "allowed_modules": []
+        "allowed_modules": [
+          "src/antness/config/models.py",
+          "src/antness/hardware/__init__.py",
+          "src/antness/hardware/discovery.py",
+          "src/antness/cli/app.py",
+          "tests/test_config_models.py",
+          "tests/test_hardware_discovery.py",
+          "tests/test_cli_device_discovery.py",
+          "tests/test_cli_parser.py",
+          "docs/adr/0022-local-device-discovery.md",
+          "docs/architecture/MODULES.md"
+        ]
       },
       "owner_role": "firmware-engineer",
       "estimated_complexity": "large",
       "risk": "R0",
       "deliverables": [
-        "Hardware discovery"
+        "Validated project target identities and machine-local device mappings",
+        "Bounded read-only local serial-resource discovery through the existing serial tool",
+        "Exact mapping of local device locators to configured targets without guessing identity",
+        "Functional structured antess device list command",
+        "Contract and host tests for stable, unstable, ambiguous, and unavailable resources",
+        "Documented local discovery boundaries and future probe/network adapters"
       ],
       "acceptance": [
-        "Model configured devices and safe local enumeration with stable identity."
+        "Configured target identities are versioned project facts; transport locators remain in local configuration.",
+        "Serial enumeration reuses the existing bounded serial CLI and ProcessExecutor; no shell command or network scan is used.",
+        "Stable by-id identity is distinguished from unstable device nodes; unstable enumeration never creates or guesses a board identity.",
+        "Configured target mapping uses exact local locator matches; duplicate matches are marked ambiguous and missing matches remain not observed.",
+        "antness device list returns deterministic structured output and bounded diagnostics without connecting to or changing target state.",
+        "Host unit/contract suites, static analysis, independent Python review, and legacy evaluations pass; no hardware validation is claimed."
       ],
       "validation": {
         "required": [
@@ -4059,23 +4080,88 @@
           "kind": "implementation",
           "summary": "EMB-04 completed and committed locally as 0d41c1b; the dependency graph identifies EMB-05 hardware discovery as the next actionable task.",
           "recorded_at": "2026-12-04T23:46:47+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started local hardware discovery after inspecting TargetIdentity, project/local/state ownership rules, serial enumeration, probe enumeration, and the device CLI placeholder. Chosen scope reuses the serial tool and does not probe or write targets.",
+          "recorded_at": "2026-12-04T23:51:14+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Read-only device discovery is implemented. Configured target facts and bounded local mappings are validated; serial enumeration delegates through ProcessExecutor; stable identities map exactly; reused port nodes cannot bind a device with a different stable ID; probe serials cannot bind serial transports; missing paths produce structured errors. No hardware was accessed.",
+          "recorded_at": "2026-12-05T00:09:18+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python review approved after regression fixes for reused serial port identities and probe/serial transport confusion. No findings remain in the reviewed scope; no hardware was queried.",
+          "recorded_at": "2026-12-05T00:09:40+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "EMB-05 implementation and acceptance gate completed; independent review passed, full host validation passed, and no hardware validation is claimed. Local implementation commit created.",
+          "recorded_at": "2026-12-05T00:10:02+00:00"
         }
       ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
-      "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
+      "implementation_notes": "Role: firmware-engineer. Reuse TargetIdentity and existing serial CLI enumeration; project targets are shared facts while device_mappings remain local. Probe serial identification and network discovery remain future adapters.",
+      "related_adrs": [
+        "ADR-0022"
+      ],
+      "files_modified": [
+        "src/antness/config/models.py",
+        "src/antness/hardware/__init__.py",
+        "src/antness/hardware/discovery.py",
+        "src/antness/cli/app.py",
+        "tests/test_config_models.py",
+        "tests/test_hardware_discovery.py",
+        "tests/test_cli_device_discovery.py",
+        "tests/test_cli_parser.py",
+        "docs/adr/0022-local-device-discovery.md",
+        "docs/architecture/MODULES.md"
+      ],
+      "commit_reference": "9aed1b2",
       "validation_commands": [],
-      "validation_results": [],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q; python -m unittest discover -s tests; python -m unittest discover -s evals; ruff check src tests; mypy src/antness; python scripts/development_manager.py validate; uv build --offline; wheel resource check; git diff --check",
+          "result": "Final host Linux CPython 3.12.3 validation passed: pytest 435 + 61 subtests, unittest 108, offline evals 17, Ruff clean, mypy clean for 40 source files, development manifests valid, diff check clean, and sdist/wheel build succeeded with discovery and serial CLI resources present. No hardware queried or validated.",
+          "recorded_at": "2026-12-05T00:09:39+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T23:46:47+00:00",
+      "updated_at": "2026-12-05T00:10:02+00:00",
       "status_history": [
         {
           "status": "READY",
           "at": "2026-12-04T23:46:47+00:00",
           "evidence": "EMB-04 completed and committed locally as 0d41c1b; the dependency graph identifies EMB-05 hardware discovery as the next actionable task."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-04T23:51:14+00:00",
+          "evidence": "Started local hardware discovery after inspecting TargetIdentity, project/local/state ownership rules, serial enumeration, probe enumeration, and the device CLI placeholder. Chosen scope reuses the serial tool and does not probe or write targets."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-05T00:09:18+00:00",
+          "evidence": "Read-only device discovery is implemented. Configured target facts and bounded local mappings are validated; serial enumeration delegates through ProcessExecutor; stable identities map exactly; reused port nodes cannot bind a device with a different stable ID; probe serials cannot bind serial transports; missing paths produce structured errors. No hardware was accessed."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-05T00:09:39+00:00",
+          "evidence": "Final host Linux CPython 3.12.3 validation passed: pytest 435 + 61 subtests, unittest 108, offline evals 17, Ruff clean, mypy clean for 40 source files, development manifests valid, diff check clean, and sdist/wheel build succeeded with discovery and serial CLI resources present. No hardware queried or validated."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-05T00:09:40+00:00",
+          "evidence": "Independent Python review approved after regression fixes for reused serial port identities and probe/serial transport confusion. No findings remain in the reviewed scope; no hardware was queried."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-05T00:10:02+00:00",
+          "evidence": "EMB-05 implementation and acceptance gate completed; independent review passed, full host validation passed, and no hardware validation is claimed. Local implementation commit created."
         }
       ]
     },
@@ -4087,7 +4173,7 @@
       "target_release": "v0.4.0",
       "title": "Debug adapters",
       "priority": "P0",
-      "status": "BACKLOG",
+      "status": "READY",
       "dependencies": [
         "EMB-05"
       ],
@@ -4110,7 +4196,13 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "Dependency EMB-05 completed and committed locally as 9aed1b2bfba6991648c88fa2e855a634f5fc4fad; debug-adapter integration is now eligible for implementation.",
+          "recorded_at": "2026-12-05T00:10:16+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
       "implementation_notes": "Not started.",
@@ -4120,7 +4212,14 @@
       "validation_commands": [],
       "validation_results": [],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-05T00:10:16+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-05T00:10:16+00:00",
+          "evidence": "Dependency EMB-05 completed and committed locally as 9aed1b2bfba6991648c88fa2e855a634f5fc4fad; debug-adapter integration is now eligible for implementation."
+        }
+      ]
     },
     {
       "schema_version": 1,
