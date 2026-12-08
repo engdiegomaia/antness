@@ -5279,7 +5279,7 @@
       "target_release": "v0.4.0",
       "title": "Reference projects",
       "priority": "P0",
-      "status": "BACKLOG",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "EMB-12"
       ],
@@ -5302,7 +5302,18 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "EMB-12 is completed; reference project acceptance covers MCU, Linux, Yocto, and Torizon examples.",
+          "recorded_at": "2026-12-08T15:22:41+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Inspecting pinned toolchain conventions and adding reproducible, hardware-safe reference projects.",
+          "recorded_at": "2026-12-08T15:22:41+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
       "implementation_notes": "Not started.",
@@ -5312,7 +5323,19 @@
       "validation_commands": [],
       "validation_results": [],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-08T15:22:41+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-08T15:22:41+00:00",
+          "evidence": "EMB-12 is completed; reference project acceptance covers MCU, Linux, Yocto, and Torizon examples."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-08T15:22:41+00:00",
+          "evidence": "Inspecting pinned toolchain conventions and adding reproducible, hardware-safe reference projects."
+        }
+      ]
     },
     {
       "schema_version": 1,

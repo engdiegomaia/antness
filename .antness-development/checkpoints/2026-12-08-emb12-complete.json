@@ -101,7 +101,7 @@
   "awaiting_approval_tasks": [],
   "branch": "feat/antness-branding",
   "commit": "7a7af63",
-  "working_tree": "EMB-11 and EMB-12 implementation commits are local (6a037a9, 7a7af63). EMB-12 bookkeeping is being recorded separately. No push or hardware access.",
+  "working_tree": "EMB-11 and EMB-12 are implemented, validated, reviewed, and committed locally (6a037a9, 7a7af63), with bookkeeping through f7b2f92. EMB-13 is in progress; repository currently has only project template skeletons and no reference examples. No push or hardware access.",
   "last_successful_validation": "Host Linux CPython 3.12.3: EMB-11 targeted suite 45 passed; EMB-12 EvidenceStore/CLI suite 50 passed + 41 subtests; changed-file Ruff checks passed. No remote target or hardware accessed.",
   "last_failed_validation": "EMB-12 initial CLI tests found TTL argparse placement unreachable; corrected and reran successfully.",
   "decisions": [
@@ -144,14 +144,14 @@
     "EMB-10 implementation and bookkeeping are separate local commits; neither is pushed. No Torizon tool, remote target, simulator, or hardware was used."
   ],
   "next_eligible_task": "EMB-13 \u2014 Reference projects",
-  "updated_at": "2026-12-08T15:22:10+00:00",
+  "updated_at": "2026-12-08T15:23:28+00:00",
   "remaining_acceptance_criteria": [
     "EMB-13 reproducible MCU, Linux, Yocto, and Torizon reference projects.",
     "EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing.",
     "Vendor toolchain builds, physical hardware, native Windows/WSL, and GitHub-hosted CI remain unvalidated."
   ],
-  "current_commit": "7a7af63",
-  "recovery_instructions": "Check git status and HEAD. EMB-12 implementation is committed as 7a7af63; complete bookkeeping and continue with reproducible MCU, Linux, Yocto, and Torizon reference projects. Do not access hardware.",
+  "current_commit": "f7b2f92",
+  "recovery_instructions": "Read EMB-13 acceptance and applicable track rules. Add reproducible MCU, generic Embedded Linux, Yocto, and Torizon examples using pinned inputs; validate host-side only and do not access hardware.",
   "decisions_made": [
     "EMB-11 fixed read-only SSH diagnostics passed 45 focused host tests.",
     "EMB-12 exclusive leases use SQLite immediate transactions; leases expire in UTC and release is owner-bound.",
