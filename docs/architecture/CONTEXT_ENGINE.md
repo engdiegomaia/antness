@@ -104,3 +104,28 @@ are rejected. The layout and distinction between section and program-header tabl
 follow the [ELF ABI header](https://gabi.xinuos.com/elf/02-eheader.html),
 [section](https://gabi.xinuos.com/elf/03-sheader.html), and
 [program-loading](https://gabi.xinuos.com/elf/08-pheader.html) definitions.
+
+## CTX-06 DWARF debug and source-line inspection
+
+`DwarfParser` accepts the same indexed ELF document identity and provenance as
+`ElfParser`. It reports the names, sizes, and compression state of recognized
+`.debug_*`/`.zdebug_*` sections, and decodes uncompressed `.debug_line` tables for
+DWARF versions 2 through 5 into directory/file indexes and address/line rows. DWARF 5
+string paths may use bounded `.debug_line_str` or `.debug_str` references. Line-table
+units, input bytes, directory/file entries, strings, forms, and emitted rows are bounded;
+malformed unit/header/opcode lengths, unsupported forms, invalid indexes, compressed
+line/string sections, and out-of-range string references fail closed.
+
+For DWARF v2–v4, callers must pass `legacy_address_size` from the corresponding
+compilation-unit metadata because those line headers do not declare address width and
+ELF class alone does not establish it for every ABI. DWARF v5 line tables declare their
+address width directly; segmented line addresses are unsupported.
+
+This is a line-table subset, not a general DWARF reader: `.debug_info` and other debug
+sections are inventoried but not decoded; relocations are not applied; source files are
+never opened; and the ELF is never executed or loaded. In particular, addresses from
+relocatable objects remain raw line-program addresses and are not runtime or linked
+addresses. The supported line-header and state-machine layout follows the
+[DWARF 5 standard](https://dwarfstd.org/doc/DWARF5.pdf); versions 2–4 use their legacy
+file and directory tables as specified by those versions. Directory and file entries
+share one aggregate per-input budget across all line units.

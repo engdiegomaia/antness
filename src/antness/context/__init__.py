@@ -10,6 +10,15 @@ from antness.context.documents import (
     DocumentSourceMetadata,
     IndexedDocument,
 )
+from antness.context.dwarf import (
+    DwarfDebugSection,
+    DwarfInfo,
+    DwarfLineFile,
+    DwarfLineRow,
+    DwarfLineTable,
+    DwarfParseError,
+    DwarfParser,
+)
 from antness.context.elf import (
     ElfFile,
     ElfParseError,
@@ -61,6 +70,13 @@ __all__ = [
     "DocumentSearchVersionError",
     "DocumentSizeLimitError",
     "DocumentSourceMetadata",
+    "DwarfDebugSection",
+    "DwarfInfo",
+    "DwarfLineFile",
+    "DwarfLineRow",
+    "DwarfLineTable",
+    "DwarfParseError",
+    "DwarfParser",
     "ElfFile",
     "ElfParseError",
     "ElfParser",
