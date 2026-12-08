@@ -7,6 +7,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict
 
 from antness import __version__
+from antness.application.mcp import execute_mcp_operation
 from antness.application.projects import diagnose_project, inspect_project, validate_config
 
 
@@ -64,32 +65,44 @@ def create_server(project_root: Path) -> Any:
         name="Antness SDK",
         version=__version__,
         instructions=(
-            "Read-only project inspection tools. These tools do not run project commands, "
-            "access targets, change files, or perform hardware operations."
+            "Project source and configuration inspection tools. These tools do not run project "
+            "commands, access targets, or perform hardware operations. Each call records bounded "
+            "metadata and a digest (not the result contents) in .antness/state/evidence.sqlite3."
         ),
     )
 
     @server.tool()
     def project_inspect() -> ProjectInspectionResult:
         """Inspect project markers and its validated Antness configuration."""
-        return _inspection_result(inspect_project(root))
+        return execute_mcp_operation(
+            root,
+            "project.inspect",
+            lambda: _inspection_result(inspect_project(root)),
+        )
 
     @server.tool()
     def project_validate() -> ProjectValidationResult:
         """Validate the Antness project configuration without writing changes."""
-        inspection = inspect_project(root)
-        config = inspection.get("configuration")
-        errors = (
-            [str(inspection["configuration_error"])]
-            if "configuration_error" in inspection
-            else validate_config(config) if config is not None else inspection["configuration_errors"]
-        )
-        return ProjectValidationResult(valid=not errors, errors=errors)
+        def validate() -> ProjectValidationResult:
+            inspection = inspect_project(root)
+            config = inspection.get("configuration")
+            errors = (
+                [str(inspection["configuration_error"])]
+                if "configuration_error" in inspection
+                else validate_config(config) if config is not None else inspection["configuration_errors"]
+            )
+            return ProjectValidationResult(valid=not errors, errors=errors)
+
+        return execute_mcp_operation(root, "project.validate", validate)
 
     @server.tool()
     def project_diagnose() -> ProjectDiagnosticsResult:
         """Report project markers, configuration status, and host tool availability."""
-        return ProjectDiagnosticsResult(**diagnose_project(root))
+        return execute_mcp_operation(
+            root,
+            "doctor",
+            lambda: ProjectDiagnosticsResult(**diagnose_project(root)),
+        )
 
     return server
 
