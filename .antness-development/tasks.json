@@ -7006,7 +7006,7 @@
       "target_release": "v0.6.0",
       "title": "Local search",
       "priority": "P1",
-      "status": "READY",
+      "status": "COMPLETED",
       "dependencies": [
         "CTX-02"
       ],
@@ -7034,23 +7034,90 @@
           "kind": "implementation",
           "summary": "Dependency CTX-02 is complete in local commit ed412c2; verified bounded document parsing is available as the local-search input.",
           "recorded_at": "2026-12-08T19:27:29+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started local persistent search over CTX-02 parsed documents. The store will use a separate SQLite database, stable document-ID references, and explicit exact target-ID associations; no external sources or hardware.",
+          "recorded_at": "2026-12-08T19:29:28+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Implemented isolated SQLite FTS5 local search with stable sha256 document references, exact target-ID filters, bounded literal queries/results/per-document and aggregate text storage, deterministic ranking, redacted excerpts, protected local database paths, public exports, tests, and architecture docs.",
+          "recorded_at": "2026-12-08T19:49:36+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python review approved the final FTS5 store, stable document references, target filtering, bounds, and path protections with no remaining findings.",
+          "recorded_at": "2026-12-08T19:50:02+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "CTX-03 FTS5 search implementation and host validation are complete in local commit f9b3afa. Independent review found no remaining issues. No remote push, target, simulator, or hardware operation occurred.",
+          "recorded_at": "2026-12-08T19:50:25+00:00"
         }
       ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Dedicated versioned SQLite FTS5 store for ParsedDocument records bound to canonical IndexedDocument identities; stable sha256 references, exact any-of target-ID filtering, bounded literal queries/results/per-document and aggregate text, deterministic ranking, redacted clipped excerpts, and POSIX protected no-follow database paths. No external fetches, source writes, or hardware facts are inferred.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "files_modified": [
+        "docs/architecture/CONTEXT_ENGINE.md",
+        "src/antness/context/__init__.py",
+        "src/antness/context/documents.py",
+        "src/antness/context/search.py",
+        "tests/test_document_search.py"
+      ],
+      "commit_reference": "f9b3afa",
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run ruff check src/antness/context tests/test_document_index.py tests/test_document_parsers.py tests/test_document_search.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run mypy src tests/test_document_index.py tests/test_document_parsers.py tests/test_document_search.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache bash scripts/validate.sh",
+        "python3 scripts/development_manager.py validate",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv lock --offline --check",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --wheel --out-dir /tmp/antness-ctx03-dist",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q; uv run ruff check src/antness/context tests/test_document_index.py tests/test_document_parsers.py tests/test_document_search.py; uv run mypy src tests/test_document_index.py tests/test_document_parsers.py tests/test_document_search.py; UV_CACHE_DIR=/tmp/antness-uv-cache bash scripts/validate.sh; python3 scripts/development_manager.py validate; uv lock --offline --check; uv build --offline --wheel --out-dir /tmp/antness-ctx03-dist; git diff --check",
+          "result": "Host Linux validation passed: 683 pytest tests and 61 subtests; Ruff passed for changed context and tests; mypy passed across 63 SDK source files and context tests; scripts/validate.sh, manifest validation, offline lock check, offline wheel build, and diff check passed. No target, simulator, or hardware was used.",
+          "recorded_at": "2026-12-08T19:49:51+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-08T19:27:29+00:00",
+      "updated_at": "2026-12-08T19:50:25+00:00",
       "status_history": [
         {
           "status": "READY",
           "at": "2026-12-08T19:27:29+00:00",
           "evidence": "Dependency CTX-02 is complete in local commit ed412c2; verified bounded document parsing is available as the local-search input."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-08T19:29:28+00:00",
+          "evidence": "Started local persistent search over CTX-02 parsed documents. The store will use a separate SQLite database, stable document-ID references, and explicit exact target-ID associations; no external sources or hardware."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-08T19:49:36+00:00",
+          "evidence": "Implemented isolated SQLite FTS5 local search with stable sha256 document references, exact target-ID filters, bounded literal queries/results/per-document and aggregate text storage, deterministic ranking, redacted excerpts, protected local database paths, public exports, tests, and architecture docs."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-08T19:49:51+00:00",
+          "evidence": "Host Linux validation passed: 683 pytest tests and 61 subtests; Ruff passed for changed context and tests; mypy passed across 63 SDK source files and context tests; scripts/validate.sh, manifest validation, offline lock check, offline wheel build, and diff check passed. No target, simulator, or hardware was used."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-08T19:50:02+00:00",
+          "evidence": "Independent Python review approved the final FTS5 store, stable document references, target filtering, bounds, and path protections with no remaining findings."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-08T19:50:25+00:00",
+          "evidence": "CTX-03 FTS5 search implementation and host validation are complete in local commit f9b3afa. Independent review found no remaining issues. No remote push, target, simulator, or hardware operation occurred."
         }
       ]
     },
@@ -7062,7 +7129,7 @@
       "target_release": "v0.6.0",
       "title": "CMSIS-SVD parser",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "READY",
       "dependencies": [
         "CTX-03"
       ],
@@ -7085,7 +7152,13 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "Dependency CTX-03 is complete in local commit f9b3afa; stable local search over bounded parsed documents is available for the CMSIS-SVD parser.",
+          "recorded_at": "2026-12-08T19:51:37+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
       "implementation_notes": "Not started.",
@@ -7095,7 +7168,14 @@
       "validation_commands": [],
       "validation_results": [],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-08T19:51:37+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-08T19:51:37+00:00",
+          "evidence": "Dependency CTX-03 is complete in local commit f9b3afa; stable local search over bounded parsed documents is available for the CMSIS-SVD parser."
+        }
+      ]
     },
     {
       "schema_version": 1,

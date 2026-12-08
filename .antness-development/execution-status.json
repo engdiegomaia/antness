@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "current_phase": "05",
-  "current_task": "CTX-03",
+  "current_task": "CTX-04",
   "status": "READY",
   "completed_tasks": [
     "FND-01",
@@ -52,11 +52,11 @@
     "AGT-11",
     "AGT-12",
     "CTX-01",
-    "CTX-02"
+    "CTX-02",
+    "CTX-03"
   ],
   "pending_tasks": [
     "FND-06",
-    "CTX-03",
     "CTX-04",
     "CTX-05",
     "CTX-06",
@@ -100,10 +100,10 @@
   "blocked_tasks": [],
   "awaiting_approval_tasks": [],
   "branch": "feat/antness-branding",
-  "commit": "ed412c2",
-  "working_tree": "CTX-02 implementation is committed locally as ed412c2; this checkpoint records its completion and CTX-03 readiness. No external document source, remote push, target, simulator, or hardware operation occurred.",
-  "last_successful_validation": "Host Linux, CPython 3.12.3: full pytest 664 passed and 61 subtests; changed-file Ruff passed; mypy passed across 61 SDK source files plus parser/index tests; scripts/validate.sh and development_manager validate passed; offline wheel build included antness.context.parsers and runtime.process; git diff --check passed. Independent Python review found no remaining findings. Poppler 24.02.0 extracted a generated local PDF fixture. No external source, target, simulator, or physical hardware was accessed.",
-  "last_failed_validation": "Recovered during CTX-02: the first scripts/validate.sh invocation used the read-only default uv cache and failed to create temporary files; rerunning with UV_CACHE_DIR=/tmp/antness-uv-cache passed. An initial verbatim-stdout test assumed deterministic cross-stream callback order; the assertion was corrected to be order-independent and the full suite passed. No unresolved product validation failure remains. Repository-wide Ruff still reports 318 pre-existing findings in unrelated files.",
+  "commit": "f9b3afa",
+  "working_tree": "CTX-03 implementation is committed locally as f9b3afa; roadmap, execution status, and checkpoint bookkeeping are being synchronized separately. CTX-04 is ready. No external document source, remote push, target, simulator, or hardware operation occurred.",
+  "last_successful_validation": "Host Linux, CPython 3.12.3: full pytest 683 passed and 61 subtests; changed context Ruff passed; mypy passed across 63 SDK source files and context tests; scripts/validate.sh, development_manager validate, uv lock --offline --check, offline wheel build, and git diff check passed. SQLite 3.45.1 FTS5 filesystem protections and search behavior passed host tests. Independent Python review found no remaining issues. No target, simulator, or physical hardware was used.",
+  "last_failed_validation": "CTX-02 had a first scripts/validate.sh invocation using the read-only default uv cache; rerunning with UV_CACHE_DIR=/tmp/antness-uv-cache passed. The CTX-02 callback-order test was corrected to reflect independent stdout/stderr reader ordering and the full suite passed. No unresolved product validation failure remains. Repository-wide Ruff still reports 318 pre-existing findings in unrelated files.",
   "decisions": [
     "Core dependencies remain empty so local operation remains offline; optional extras follow once integrations and supported versions are verified.",
     "Package legacy MCU tools and shared runtime with the SDK wheel.",
@@ -150,17 +150,17 @@
     "AGT-10 provider contracts normalize only provider/session identity, streaming events, cancellation, and permission notifications; resume, authorization, live execution, and operation evidence remain outside the contract.",
     "AGT-11 mock providers are exact-prompt in-memory fixtures with deterministic session IDs; their outputs are test events only and never Antness operation or validation evidence.",
     "AGT-12 records mock and configured live-provider checks under distinct validation categories. The record is operator-reported metadata, not proof of provider execution; no live provider was configured or contacted.",
-    "CTX-01 uses an in-memory bounded index; revision, provenance, and license identifiers are caller-declared and not verified. It does not parse content or fetch external sources; durable search belongs to CTX-03.",
-    "CTX-02 parsers consume only hash-verified local bytes, support strict UTF-8 selected source and XML/SVD plus opt-in exact-version Poppler PDF extraction, enforce resource bounds, do not execute source or fetch external content, and do not claim semantic hardware facts."
+    "CTX-02 parsers consume only hash-verified local bytes, support strict UTF-8 selected source and XML/SVD plus opt-in exact-version Poppler PDF extraction, enforce resource bounds, do not execute source or fetch external content, and do not claim semantic hardware facts.",
+    "CTX-01 keeps a bounded in-memory metadata index; CTX-02 adds bounded local parsers; CTX-03 adds a separate POSIX-protected SQLite FTS5 index keyed by canonical document IDs. Search filters use explicit exact target IDs and do not infer hardware compatibility."
   ],
-  "next_eligible_task": "CTX-03 — Local search",
-  "updated_at": "2026-12-08T19:28:52+00:00",
+  "next_eligible_task": "CTX-04 — CMSIS-SVD parser",
+  "updated_at": "2026-12-08T19:51:57+00:00",
   "remaining_acceptance_criteria": [
     "EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing.",
     "Zephyr, ESP-IDF, Yocto, and Torizon real builds; physical hardware; native Windows/WSL; and GitHub-hosted CI remain unvalidated.",
     "Codex and Claude provider runtime integrations remain unavailable until shared provider contracts and complete Antness operation/approval mediation are implemented.",
     "A configured live-provider validation run remains unexecuted; record one only after an authorized real check."
   ],
-  "current_commit": "ed412c2",
-  "recovery_instructions": "Read docs/roadmap/STATUS.md and this checkpoint. CTX-02 is complete in local commit ed412c2. CTX-03 — Local search is dependency-ready; implement SQLite FTS5 search with stable document references and target filters. Preserve host-only validation and do not access external document sources, targets, simulators, or hardware."
+  "current_commit": "f9b3afa",
+  "recovery_instructions": "Read docs/roadmap/STATUS.md and this checkpoint. CTX-03 is complete in local commit f9b3afa. CTX-04 — CMSIS-SVD parser is ready; inspect bounded SVD structures, preserve indexed source provenance and stable references, and add host tests. No external sources, target, simulator, or hardware operation."
 }

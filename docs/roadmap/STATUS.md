@@ -6,7 +6,7 @@ Target release: v0.6.0 (implementation in progress; release gates remain open)
 
 Branch: `feat/antness-branding`
 
-Latest implementation commit: `ed412c2` (CTX-02 bounded document parser adapters).
+Latest implementation commit: `f9b3afa` (CTX-03 bounded SQLite FTS5 local search).
 
 ## Completed tasks
 
@@ -39,10 +39,11 @@ Latest implementation commit: `ed412c2` (CTX-02 bounded document parser adapters
 - AGT-12 strict provider-validation records persist mock and configured live-provider checks under distinct evidence categories. Live records require an opaque configuration UUID; records contain no credentials or provider output and remain operator-reported classifications, not proof of provider execution.
 - CTX-01 bounded in-memory index for caller-selected local documents with deterministic content hashes and caller-supplied revision, provenance, and license metadata. Descriptor-relative reads reject path escapes, symlinks, non-regular files, oversized documents, and files that change while hashing.
 - CTX-02 bounded strict UTF-8 source and XML/SVD extraction plus opt-in exact-version Poppler PDF text extraction. Parsers consume hash-verified indexed bytes, enforce input/output/XML/process limits, reject DTD/entities and malformed or non-UTF-8 XML, and return stable document IDs with extracted-text hashes. PDF stdout is captured verbatim for content while diagnostics remain redacted. No source is executed and no external document source is fetched.
+- CTX-03 isolated versioned SQLite FTS5 search over parsed documents, with canonical stable `sha256:<document_id>` references, exact any-of target-ID filters, bounded literal queries/results/storage, deterministic ranking, and redacted excerpts. Database paths require POSIX no-follow access and protected directory chains; unsupported platforms fail closed. Search does not fetch documents or infer target compatibility.
 
 ## Pending work
 
-- CTX-03 SQLite FTS5 local search with stable references and target filters is next. No live provider was configured or contacted during AGT-12; a configured live-provider check remains to be recorded only after an authorized real check. AGT-07/08 assessments and AGT-09/10 protocol/contracts intentionally do not expose provider runtime execution before complete Antness operation/approval mediation exists. EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing. Zephyr/ESP-IDF and Yocto real build validation remain pending because `west`, `idf.py`, and a Yocto workspace/BitBake were unavailable.
+- CTX-04 CMSIS-SVD semantic parser is next. No live provider was configured or contacted during AGT-12; a configured live-provider check remains to be recorded only after an authorized real check. AGT-07/08 assessments and AGT-09/10 protocol/contracts intentionally do not expose provider runtime execution before complete Antness operation/approval mediation exists. EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing. Zephyr/ESP-IDF and Yocto real build validation remain pending because `west`, `idf.py`, and a Yocto workspace/BitBake were unavailable.
 - Remaining MCU and Linux backends, agent integrations, context, workflows, simulation, HIL, and production readiness.
 - FND-06 native Windows and WSL installer validation; Phase 01 release gate remains pending.
 - GitHub-hosted CI, native Python 3.9 runtime validation of standalone legacy tools, native Windows ACL validation, and physical hardware validation.
@@ -87,6 +88,7 @@ Latest implementation commit: `ed412c2` (CTX-02 bounded document parser adapters
 - AGT-12 host validation: full pytest 634 passed and 61 subtests; Ruff passed for changed files; mypy passed across 57 source/test files; `scripts/validate.sh` and development manifest validation passed; offline wheel build includes the validation contract and evidence store. Repository-wide Ruff still reports 318 pre-existing findings in unrelated files. No live provider was configured or contacted; no target, simulator, or physical hardware was accessed.
 - CTX-01 host validation: full pytest 646 passed and 61 subtests; changed-package Ruff and mypy passed across 59 files; `scripts/validate.sh` and development manifest validation passed; offline wheel includes `antness.context`. Only host fixtures were indexed. No external source, target, simulator, or physical hardware was accessed.
 - CTX-02 host validation: full pytest 664 passed and 61 subtests; Ruff passed for changed runtime/context/tests; mypy passed across 61 SDK source files plus parser/index tests; `scripts/validate.sh`, development manifest validation, offline wheel build, and `git diff --check` passed. Independent Python review found no remaining findings. Poppler 24.02.0 extracted a generated local PDF fixture. No external document source, target, simulator, or physical hardware was accessed.
+- CTX-03 host validation: full pytest 683 passed and 61 subtests; changed-context Ruff and mypy passed across 63 SDK source files and context tests; `scripts/validate.sh`, development manifest validation, offline lock check, offline wheel build, and `git diff --check` passed. SQLite 3.45.1 FTS5 integration and filesystem protections passed host tests; independent Python review found no remaining findings. No target, simulator, or physical hardware was accessed.
 - No `west` or `idf.py` executable was installed. No Zephyr/ESP-IDF firmware build, simulator run, or physical hardware validation was performed.
 - Independent Python review approved EMB-02 after executable path, pre-cancellation, workspace confinement, and capability advertisement findings were fixed.
 - Host Linux, CPython 3.12.3 only. No simulator, physical hardware, vendor toolchain, remote CI, native Windows/WSL validation, or live agent provider was exercised.
@@ -103,7 +105,8 @@ Latest implementation commit: `ed412c2` (CTX-02 bounded document parser adapters
 - Flash, deploy, build-flash, and verify are unavailable until the backend consumes the exact sealed artifact bytes bound to approval.
 - EvidenceStore is wired to the fixed MCP inspection calls only; other operation and approval lifecycles are not yet connected. MCP has no trusted human approval channel, so target-bound and higher-risk operations remain unavailable.
 - Windows ACL and network-filesystem behavior are unverified. Configured project builds execute project-controlled code; ProcessExecutor is not an OS sandbox.
+- `SQLiteDocumentSearch` currently requires POSIX `O_NOFOLLOW` and a protected directory chain; native Windows context-search validation and ACL-safe database access remain pending.
 
 ## Next eligible implementation batch
 
-CTX-03 — Local search, dependent on completed CTX-02. CTX-02 is committed locally as `ed412c2`; CTX-01 and CTX-02 provide bounded indexing and parsing for local documents. No external source, target, simulator, or hardware was accessed. Nothing was pushed.
+CTX-04 — CMSIS-SVD parser, dependent on completed CTX-03. CTX-03 is committed locally as `f9b3afa`; CTX-01 through CTX-03 provide bounded local indexing, parsing, and search. No external source, target, simulator, or hardware was accessed. Nothing was pushed.
