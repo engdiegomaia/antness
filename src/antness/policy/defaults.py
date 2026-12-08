@@ -48,6 +48,17 @@ def build_default_risk_engine() -> RiskEngine:
                 description="Inspect local project markers and tool availability.",
             ),
         ),
+        OperationDefinition(
+            capability=Capability(
+                name="antness.context.search",
+                version="1.0",
+                operations=("context.search",),
+                risk=RiskLevel.R0,
+                description=(
+                    "Search pre-indexed project context using a bounded query and exact target filter."
+                ),
+            ),
+        ),
         _host_operation("build", "Build a configured MCU or embedded Linux project."),
         _host_operation("test", "Run configured host or simulator project tests."),
         OperationDefinition(

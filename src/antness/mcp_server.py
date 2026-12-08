@@ -2,13 +2,24 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from antness import __version__
 from antness.application.mcp import execute_mcp_operation
 from antness.application.projects import diagnose_project, inspect_project, validate_config
+from antness.context.search import (
+    DEFAULT_MAX_QUERY_BYTES,
+    DocumentSearchError,
+    DocumentSearchValidationError,
+    SearchResult,
+    SQLiteDocumentSearch,
+)
+
+DEFAULT_MCP_CONTEXT_RESULTS = 10
+MAX_MCP_CONTEXT_RESULTS = 20
+_TARGET_ID_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$"
 
 
 class ProjectInspectionResult(BaseModel):
@@ -40,6 +51,25 @@ class ProjectDiagnosticsResult(ProjectInspectionResult):
     status: Literal["ok", "incomplete"]
 
 
+class ContextSearchRequest(BaseModel):
+    """Strict controls for target-scoped MCP context retrieval."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    query: str = Field(min_length=1, max_length=DEFAULT_MAX_QUERY_BYTES)
+    target_id: str = Field(min_length=1, max_length=128, pattern=_TARGET_ID_PATTERN)
+    limit: int = Field(default=DEFAULT_MCP_CONTEXT_RESULTS, ge=1, le=MAX_MCP_CONTEXT_RESULTS)
+
+
+class ContextSearchResponse(BaseModel):
+    """Bounded target-filtered search results with no unbounded document body."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    target_id: str = Field(min_length=1, max_length=128, pattern=_TARGET_ID_PATTERN)
+    results: tuple[SearchResult, ...] = Field(max_length=MAX_MCP_CONTEXT_RESULTS)
+
+
 def _inspection_result(inspection: dict[str, Any]) -> ProjectInspectionResult:
     return ProjectInspectionResult(
         project=inspection["project"],
@@ -51,11 +81,26 @@ def _inspection_result(inspection: dict[str, Any]) -> ProjectInspectionResult:
     )
 
 
-def create_server(project_root: Path) -> Any:
-    """Create an MCP server scoped to one existing project directory."""
+def create_server(
+    project_root: Path,
+    *,
+    context_search: SQLiteDocumentSearch | None = None,
+) -> Any:
+    """Create an MCP server scoped to one project and its optional context index."""
     root = project_root.expanduser().resolve(strict=True)
     if not root.is_dir():
         raise ValueError("MCP project root must be a directory")
+    if context_search is not None:
+        if not isinstance(context_search, SQLiteDocumentSearch):
+            raise TypeError("context_search must be a validated SQLiteDocumentSearch")
+        expected_path = (root / ".antness" / "state" / "context-search.sqlite3").resolve()
+        actual_path = context_search.path.resolve(strict=True)
+        try:
+            actual_path.relative_to(root)
+        except ValueError as error:
+            raise ValueError("context search database must stay inside the selected project") from error
+        if actual_path != expected_path:
+            raise ValueError("context search must use the dedicated project context database")
     try:
         from mcp.server import MCPServer
     except ImportError as error:
@@ -66,7 +111,8 @@ def create_server(project_root: Path) -> Any:
         version=__version__,
         instructions=(
             "Project source and configuration inspection tools. These tools do not run project "
-            "commands, access targets, or perform hardware operations. Each call records bounded "
+            "commands, access targets, or perform hardware operations. Optional context search "
+            "requires an indexed project-local database and an exact target ID. Each call records bounded "
             "metadata and a digest (not the result contents) in .antness/state/evidence.sqlite3."
         ),
     )
@@ -103,6 +149,39 @@ def create_server(project_root: Path) -> Any:
             "doctor",
             lambda: ProjectDiagnosticsResult(**diagnose_project(root)),
         )
+
+    if context_search is not None:
+        search_store = context_search
+
+        @server.tool(name="context_search")
+        def search_project_context(
+            query: Annotated[str, Field(min_length=1, max_length=DEFAULT_MAX_QUERY_BYTES)],
+            target_id: Annotated[str, Field(min_length=1, max_length=128, pattern=_TARGET_ID_PATTERN)],
+            limit: Annotated[int, Field(ge=1, le=MAX_MCP_CONTEXT_RESULTS)] = DEFAULT_MCP_CONTEXT_RESULTS,
+        ) -> ContextSearchResponse:
+            """Search only documents explicitly associated with one exact target ID."""
+            try:
+                request = ContextSearchRequest(query=query, target_id=target_id, limit=limit)
+            except ValidationError as error:
+                raise ValueError("context search request violates its bounded input contract") from error
+
+            def search() -> ContextSearchResponse:
+                try:
+                    results = tuple(
+                        result.model_copy(update={"target_ids": (request.target_id,)})
+                        for result in search_store.search(
+                            request.query,
+                            target_ids=(request.target_id,),
+                            limit=request.limit,
+                        )
+                    )
+                except DocumentSearchValidationError as error:
+                    raise ValueError("context search request is invalid") from error
+                except DocumentSearchError as error:
+                    raise ValueError("context search is unavailable") from error
+                return ContextSearchResponse(target_id=request.target_id, results=results)
+
+            return execute_mcp_operation(root, "context.search", search)
 
     return server
 

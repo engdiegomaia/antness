@@ -28,7 +28,7 @@ from antness.evidence.store import EvidenceStore
 from antness.policy.defaults import DEFAULT_RISK_ENGINE
 from antness.policy.risk import RiskClassificationError
 
-_MCP_OPERATIONS = frozenset({"project.inspect", "project.validate", "doctor"})
+_MCP_OPERATIONS = frozenset({"project.inspect", "project.validate", "doctor", "context.search"})
 _MAX_RESULT_BYTES = 4_000_000
 
 

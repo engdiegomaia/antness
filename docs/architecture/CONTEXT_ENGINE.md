@@ -180,3 +180,27 @@ caller is authenticated, a parser executed, an observation happened on physical
 hardware, or a derivation is correct. `TargetContextResolver` marks only the supplied
 target identity fields as declared by the caller. It does not relabel parsed document
 declarations as observations or infer physical wiring.
+
+## CTX-10 MCP context retrieval
+
+The MCP server can expose `context_search` when its caller supplies an existing
+`SQLiteDocumentSearch` for the selected project's dedicated
+`.antness/state/context-search.sqlite3` database. The server rejects an index outside
+that project-local path. Without an explicitly supplied search index, only the fixed
+project inspection tools are registered.
+
+Every search requires one exact stable target ID. Query input is limited to 512 UTF-8
+bytes and 32 literal terms; callers can request at most 20 results. Each result carries
+bounded metadata and a redacted excerpt of at most 2 KiB, never a full document. MCP
+evidence stores only the result digest and byte count, not the query or excerpts. The
+tool is registered as a fixed R0 local operation and does not access a target or perform
+hardware operations.
+
+An embedded MCP host can enable retrieval with:
+
+```python
+search = SQLiteDocumentSearch(project_root / ".antness" / "state" / "context-search.sqlite3")
+server = create_server(project_root, context_search=search)
+```
+
+Index creation and updates remain caller-controlled through the local context APIs.
