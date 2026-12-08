@@ -73,8 +73,8 @@ class DocumentIndex:
 
     The index hashes caller-selected regular files but never parses their contents,
     fetches external sources, or persists data. Descriptor-relative no-follow opens
-    are used; unsupported platforms fail closed. Later context tasks own parsing and
-    durable full-text search.
+    are used; unsupported platforms fail closed. Parser and search modules consume
+    its verified identities without widening its file-access responsibilities.
     """
 
     __slots__ = ("_lock", "_max_document_bytes", "_max_documents", "_records", "_root")

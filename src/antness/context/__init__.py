@@ -19,6 +19,14 @@ from antness.context.parsers import (
     PopplerPdfTextParser,
     UnsupportedDocumentTypeError,
 )
+from antness.context.search import (
+    DocumentSearchError,
+    DocumentSearchUnavailableError,
+    DocumentSearchValidationError,
+    DocumentSearchVersionError,
+    SearchResult,
+    SQLiteDocumentSearch,
+)
 
 __all__ = [
     "DocumentIndex",
@@ -28,6 +36,10 @@ __all__ = [
     "DocumentParseError",
     "DocumentParser",
     "DocumentSafetyError",
+    "DocumentSearchError",
+    "DocumentSearchUnavailableError",
+    "DocumentSearchValidationError",
+    "DocumentSearchVersionError",
     "DocumentSizeLimitError",
     "DocumentSourceMetadata",
     "IndexedDocument",
@@ -35,5 +47,7 @@ __all__ = [
     "PdfParserConfigurationError",
     "PdfParserUnavailableError",
     "PopplerPdfTextParser",
+    "SQLiteDocumentSearch",
+    "SearchResult",
     "UnsupportedDocumentTypeError",
 ]

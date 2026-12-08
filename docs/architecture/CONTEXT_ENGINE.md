@@ -35,4 +35,23 @@ The process runner is not an OS sandbox, so the configured Poppler executable mu
 trusted. A PDF is not parsed when no adapter is configured.
 
 All parser outputs retain the indexed document ID and a SHA-256 of extracted text. Durable
-search remains the responsibility of CTX-03.
+search is provided by `antness.context.SQLiteDocumentSearch`.
+
+## CTX-03 persistent local search
+
+`SQLiteDocumentSearch` uses a separate explicit SQLite database with FTS5, mode-0600
+database files, a protected parent directory, and a versioned schema. POSIX no-follow
+access is required; platforms where it cannot be verified fail closed. It stores only
+parsed text tied to a validated
+`IndexedDocument`/`ParsedDocument` pair; it never reads source paths. Each result uses the
+content-derived document ID and `sha256:<document_id>` as stable references, carries the
+source/parser hashes and declared provenance/license fields, and includes exact associated
+target IDs. A supplied target filter matches only documents linked to one of those exact
+IDs; without a filter, all indexed documents may match.
+
+Queries are bounded plain text, tokenized and quoted before FTS5 matching, with all terms
+required. SQL values are bound parameters. Result count, document count, per-document text,
+aggregate indexed text, target associations, and query size are capped. Search excerpts
+use the shared credential redactor. The database does not infer hardware compatibility or
+validate caller-declared target associations; it does not fetch external sources or write
+to document files. SQLite builds without FTS5 fail closed.
