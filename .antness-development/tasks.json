@@ -6762,7 +6762,7 @@
       "target_release": "v0.6.0",
       "title": "Document ingestion",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "AGT-01",
         "AGT-02",
@@ -6796,17 +6796,82 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "All declared dependencies AGT-01 through AGT-12 are completed; context task is now dependency-eligible.",
+          "recorded_at": "2026-12-08T18:04:38+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started host-only metadata indexing for caller-selected local technical documents; no parsers, external sources, credentials, targets, simulators, or hardware.",
+          "recorded_at": "2026-12-08T18:04:38+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Host-side local document metadata index implemented with caller-declared revision/provenance/license, bounded SHA-256 identity, and path/symlink/size protections. No parsers, network fetches, target, simulator, or hardware.",
+          "recorded_at": "2026-12-08T18:08:16+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Review passed against CTX-01 acceptance; the index returns explicit revision/hash/provenance/license metadata for local files and rejects unsafe inputs. No parsing, external fetch, persistence, or hardware claims.",
+          "recorded_at": "2026-12-08T18:09:33+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "Implemented deterministic bounded local document indexing with caller-declared revision, provenance, and license metadata. Host validation passed: 646 pytest tests and 61 subtests; changed-package Ruff; mypy across 59 source/test files; scripts/validate.sh; development manifest validation; offline wheel contains antness.context. No external source, target, simulator, or hardware was accessed.",
+          "recorded_at": "2026-12-08T18:10:00+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
       "implementation_notes": "Not started.",
       "related_adrs": [],
       "files_modified": [],
-      "commit_reference": null,
+      "commit_reference": "d0383a0",
       "validation_commands": [],
-      "validation_results": [],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "Host validation: full pytest, changed-package Ruff, mypy, scripts/validate.sh, development_manager validate, offline wheel build",
+          "result": "646 pytest tests and 61 subtests passed; changed-file Ruff clean; mypy clean across 59 files; project validation and task manifest validation passed; offline wheel contains antness.context. No source document outside host fixtures was indexed; no target, simulator, or hardware.",
+          "recorded_at": "2026-12-08T18:09:32+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-08T18:10:00+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-08T18:04:38+00:00",
+          "evidence": "All declared dependencies AGT-01 through AGT-12 are completed; context task is now dependency-eligible."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-08T18:04:38+00:00",
+          "evidence": "Started host-only metadata indexing for caller-selected local technical documents; no parsers, external sources, credentials, targets, simulators, or hardware."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-08T18:08:16+00:00",
+          "evidence": "Host-side local document metadata index implemented with caller-declared revision/provenance/license, bounded SHA-256 identity, and path/symlink/size protections. No parsers, network fetches, target, simulator, or hardware."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-08T18:09:32+00:00",
+          "evidence": "646 pytest tests and 61 subtests passed; changed-file Ruff clean; mypy clean across 59 files; project validation and task manifest validation passed; offline wheel contains antness.context. No source document outside host fixtures was indexed; no target, simulator, or hardware."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-08T18:09:33+00:00",
+          "evidence": "Review passed against CTX-01 acceptance; the index returns explicit revision/hash/provenance/license metadata for local files and rejects unsafe inputs. No parsing, external fetch, persistence, or hardware claims."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-08T18:10:00+00:00",
+          "evidence": "Implemented deterministic bounded local document indexing with caller-declared revision, provenance, and license metadata. Host validation passed: 646 pytest tests and 61 subtests; changed-package Ruff; mypy across 59 source/test files; scripts/validate.sh; development manifest validation; offline wheel contains antness.context. No external source, target, simulator, or hardware was accessed."
+        }
+      ]
     },
     {
       "schema_version": 1,

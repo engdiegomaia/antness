@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "current_phase": "05",
-  "current_task": "CTX-01",
+  "current_task": "CTX-02",
   "status": "READY",
   "completed_tasks": [
     "FND-01",
@@ -50,11 +50,11 @@
     "AGT-09",
     "AGT-10",
     "AGT-11",
-    "AGT-12"
+    "AGT-12",
+    "CTX-01"
   ],
   "pending_tasks": [
     "FND-06",
-    "CTX-01",
     "CTX-02",
     "CTX-03",
     "CTX-04",
@@ -100,10 +100,10 @@
   "blocked_tasks": [],
   "awaiting_approval_tasks": [],
   "branch": "feat/antness-branding",
-  "commit": "361af8e",
-  "working_tree": "AGT-12 implementation is committed locally as 361af8e. Completion and checkpoint bookkeeping are separate. CTX-01 is dependency-eligible. No provider request, remote push, target, simulator, or hardware operation occurred.",
-  "last_successful_validation": "Host Linux, CPython 3.12.3: 634 pytest tests and 61 subtests passed; changed-file Ruff clean; mypy clean across 57 files; scripts/validate.sh and development_manager validate passed; offline wheel contains agents/validation.py and evidence/store.py. No live provider, target, simulator, or physical hardware was used.",
-  "last_failed_validation": "Repository-wide Ruff reports 318 pre-existing findings in unrelated files; changed-file Ruff passes. Initial wheel build attempted network access and failed DNS resolution; offline wheel build succeeded from the cached pinned backend.",
+  "commit": "d0383a0",
+  "working_tree": "CTX-01 implementation is committed locally as d0383a0. Completion and checkpoint bookkeeping are separate. CTX-02 is dependency-eligible. No external document source, remote push, target, simulator, or hardware operation occurred.",
+  "last_successful_validation": "Host Linux, CPython 3.12.3: 646 pytest tests and 61 subtests passed; changed-package Ruff clean; mypy clean across 59 source/test files; scripts/validate.sh and development_manager validate passed; offline wheel contains antness.context. Only host test fixtures were indexed; no external source, target, simulator, or physical hardware was used.",
+  "last_failed_validation": "Repository-wide Ruff reports 318 pre-existing findings in unrelated files; changed-file Ruff passes. An initial wheel build attempted network access and failed DNS resolution; offline wheel build succeeded from the cached pinned backend.",
   "decisions": [
     "Core dependencies remain empty so local operation remains offline; optional extras follow once integrations and supported versions are verified.",
     "Package legacy MCU tools and shared runtime with the SDK wheel.",
@@ -149,16 +149,18 @@
     "AGT-09 implements ACP v1 over caller-injected streams only; no agent process launcher, OS sandbox, optional filesystem/terminal capabilities, or hardware approval bypass is exposed.",
     "AGT-10 provider contracts normalize only provider/session identity, streaming events, cancellation, and permission notifications; resume, authorization, live execution, and operation evidence remain outside the contract.",
     "AGT-11 mock providers are exact-prompt in-memory fixtures with deterministic session IDs; their outputs are test events only and never Antness operation or validation evidence.",
-    "AGT-12 records mock and configured live-provider checks under distinct validation categories. The record is operator-reported metadata, not proof of provider execution; no live provider was configured or contacted."
+    "AGT-12 records mock and configured live-provider checks under distinct validation categories. The record is operator-reported metadata, not proof of provider execution; no live provider was configured or contacted.",
+    "CTX-01 uses an in-memory bounded index; revision, provenance, and license identifiers are caller-declared and not verified. It does not parse content or fetch external sources; durable search belongs to CTX-03."
   ],
-  "next_eligible_task": "CTX-01 — Document ingestion",
-  "updated_at": "2026-12-08T18:02:28+00:00",
+  "next_eligible_task": "CTX-02 — Document parser adapters",
+  "updated_at": "2026-12-08T18:10:40+00:00",
   "remaining_acceptance_criteria": [
     "EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing.",
     "Zephyr, ESP-IDF, Yocto, and Torizon real builds; physical hardware; native Windows/WSL; and GitHub-hosted CI remain unvalidated.",
     "Codex and Claude provider runtime integrations remain unavailable until shared provider contracts and complete Antness operation/approval mediation are implemented.",
-    "A configured live-provider validation run remains unexecuted; record one only after an authorized real check."
+    "A configured live-provider validation run remains unexecuted; record one only after an authorized real check.",
+    "CTX-02 must add bounded parsing for selected source, PDF, and hardware document types before local search is implemented."
   ],
-  "current_commit": "361af8e",
-  "recovery_instructions": "Read docs/roadmap/STATUS.md and this checkpoint. AGT-12 is complete in local commit 361af8e. CTX-01 is dependency-eligible; FND-06 remains pending native Windows/WSL validation and does not block CTX-01. No live provider or hardware was accessed. Do not push."
+  "current_commit": "d0383a0",
+  "recovery_instructions": "Read docs/roadmap/STATUS.md and this checkpoint. CTX-01 is complete in local commit d0383a0. CTX-02 is dependency-eligible; implement bounded parsers without external fetches or target access. No hardware operation or push."
 }
