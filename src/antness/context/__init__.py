@@ -27,8 +27,19 @@ from antness.context.search import (
     SearchResult,
     SQLiteDocumentSearch,
 )
+from antness.context.svd import (
+    CmsisSvdError,
+    CmsisSvdParser,
+    SvdDevice,
+    SvdField,
+    SvdPeripheral,
+    SvdRegister,
+    SvdSourceProvenance,
+)
 
 __all__ = [
+    "CmsisSvdError",
+    "CmsisSvdParser",
     "DocumentIndex",
     "DocumentIndexError",
     "DocumentIntegrityError",
@@ -49,5 +60,10 @@ __all__ = [
     "PopplerPdfTextParser",
     "SQLiteDocumentSearch",
     "SearchResult",
+    "SvdDevice",
+    "SvdField",
+    "SvdPeripheral",
+    "SvdRegister",
+    "SvdSourceProvenance",
     "UnsupportedDocumentTypeError",
 ]

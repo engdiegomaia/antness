@@ -55,3 +55,30 @@ aggregate indexed text, target associations, and query size are capped. Search e
 use the shared credential redactor. The database does not infer hardware compatibility or
 validate caller-declared target associations; it does not fetch external sources or write
 to document files. SQLite builds without FTS5 fail closed.
+
+## CTX-04 CMSIS-SVD semantic inspection
+
+`CmsisSvdParser` reads only an indexed `.svd` file through `DocumentIndex.read_content()`;
+the current bytes must still match the indexed SHA-256. The result contains immutable
+device, peripheral, register, and field records. Each device result carries the indexed
+document ID and content hash together with the caller-declared relative path, revision,
+provenance, and license identifier. These source declarations are preserved, not verified
+against a vendor catalog.
+
+The parser reports peripheral base addresses, register absolute addresses (including
+nested cluster offsets), effective register size and access where stated by the device,
+peripheral, cluster, or register, and field offsets/widths from the CMSIS-SVD `bitOffset` plus
+`bitWidth`, `lsb` plus `msb`, or `bitRange` encodings. Peripheral, register, and field
+arrays are represented by their declared count and increment without expanding entries.
+The register list uses qualified cluster names. Addresses and field ranges come from the
+selected document; they are not independently verified hardware facts.
+
+Input is capped at 16 MiB, XML depth at 64, and XML elements at 100,000 by default.
+DTD/entity declarations, malformed or non-UTF-8 XML, oversized arrays, invalid address
+or bit-range values, and unresolved `derivedFrom` inheritance are rejected. Cluster
+arrays are also rejected because this flattened result does not expand cluster address
+strides. The parser is a semantic subset, not full XSD validation; unsupported SVD
+constructs are not interpreted as inherited or expanded facts. CMSIS-SVD defines
+register offsets relative to their enclosing peripheral/cluster and the field range
+encodings described above; see the [peripheral reference](https://arm-software.github.io/CMSIS_5/SVD/html/elem_peripherals.html)
+and [register/field reference](https://arm-software.github.io/CMSIS_5/SVD/html/elem_registers.html).
