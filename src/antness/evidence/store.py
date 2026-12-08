@@ -13,6 +13,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal, Self
 
+from antness.agents.validation import ProviderValidationRecord
 from antness.core.models import (
     ApprovalDecision,
     ApprovalRequest,
@@ -321,6 +322,26 @@ class EvidenceStore:
                     "INSERT INTO validation_artifacts(evidence_id, project_id, artifact_id) VALUES (?, ?, ?)",
                     (evidence.evidence_id, project_id, artifact_id),
                 )
+
+    def save_provider_validation_evidence(
+        self,
+        evidence: ProviderValidationRecord,
+        *,
+        project_id: str,
+        operation_id: str | None = None,
+    ) -> None:
+        """Persist provider provenance under a source-specific evidence category.
+
+        The record is an operator-supplied validation report, not proof that a
+        provider was contacted or that its output is safe to execute.
+        """
+        if not isinstance(evidence, ProviderValidationRecord):
+            raise TypeError("evidence must be a validated ProviderValidationRecord")
+        self.save_validation_evidence(
+            evidence.to_validation_evidence(),
+            project_id=project_id,
+            operation_id=operation_id,
+        )
 
     def save_record(
         self,

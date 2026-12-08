@@ -73,3 +73,12 @@ contract tests. Tests configure exact prompt replies, event sequences, and optio
 messages; session identifiers are stable within each fixture instance. The mock advertises
 no optional capability by default, validates emitted events against the same provider
 contract, and never launches a process or writes operation evidence.
+
+`antness.agents.validation.ProviderValidationRecord` keeps provider checks in the existing
+validation-evidence store under separate `agent_provider_mock` and `agent_provider_live`
+categories. Live-provider records require an opaque UUID reference to a configured profile;
+mock records use the reserved `mock` provider identity and cannot include a live profile
+reference. The record contains no credentials, prompts, or provider output. It is an
+operator-reported classification of a check, not proof that Antness contacted the provider
+or that provider output is safe to execute. No live provider was configured or contacted
+for the AGT-12 host validation.
