@@ -6881,7 +6881,7 @@
       "target_release": "v0.6.0",
       "title": "Document parser adapters",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "CTX-01"
       ],
@@ -6904,17 +6904,99 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "CTX-01 is complete; bounded metadata records and safe local document reads are available as parser inputs.",
+          "recorded_at": "2026-12-08T19:05:19+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started bounded host parsers for selected UTF-8 source, SVD/XML, and explicitly configured version-pinned PDF text extraction; no external document source, provider, target, simulator, or hardware.",
+          "recorded_at": "2026-12-08T19:05:20+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Implemented bounded source, XML/SVD, and explicitly configured PDF parser adapters over hash-verified local documents; added process stdout fidelity control, regression tests, and architecture docs. Independent review found no remaining issues.",
+          "recorded_at": "2026-12-08T19:24:08+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python review found no remaining findings after UTF-16 XML and PDF stdout fidelity fixes; all final host validation passed.",
+          "recorded_at": "2026-12-08T19:25:04+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "CTX-02 implementation and host validation are complete in local commit ed412c2; independent review found no remaining issues. No remote push, simulator, or hardware operation occurred.",
+          "recorded_at": "2026-12-08T19:26:03+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Strict UTF-8 source and XML/SVD text extraction over hash-verified indexed bytes; optional exact-version Poppler PDF extraction with bounded ProcessExecutor execution and verbatim bounded stdout capture; parser outputs retain stable document identity and extracted-text SHA-256. No source execution or external fetches.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "files_modified": [
+        "docs/architecture/CONTEXT_ENGINE.md",
+        "docs/architecture/PROCESS_EXECUTION.md",
+        "src/antness/context/__init__.py",
+        "src/antness/context/documents.py",
+        "src/antness/context/parsers.py",
+        "src/antness/runtime/process.py",
+        "tests/test_document_parsers.py",
+        "tests/test_process_executor.py"
+      ],
+      "commit_reference": "ed412c2",
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run ruff check src/antness/runtime/process.py src/antness/context tests/test_process_executor.py tests/test_document_index.py tests/test_document_parsers.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run mypy src tests/test_document_index.py tests/test_document_parsers.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache bash scripts/validate.sh",
+        "python3 scripts/development_manager.py validate",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --wheel --out-dir /tmp/antness-ctx02-dist",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q; uv run ruff check src/antness/runtime/process.py src/antness/context tests/test_process_executor.py tests/test_document_index.py tests/test_document_parsers.py; uv run mypy src tests/test_document_index.py tests/test_document_parsers.py; UV_CACHE_DIR=/tmp/antness-uv-cache bash scripts/validate.sh; python3 scripts/development_manager.py validate; uv build --offline --wheel --out-dir /tmp/antness-ctx02-dist; git diff --check",
+          "result": "Host Linux validation passed: 664 pytest tests and 61 subtests, changed-file Ruff, mypy across 61 SDK source files and parser/index tests, scripts/validate.sh with writable uv cache, development manifest validation, offline wheel build, and git diff check. No simulator or physical hardware was used.",
+          "recorded_at": "2026-12-08T19:24:54+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-08T19:26:03+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-08T19:05:19+00:00",
+          "evidence": "CTX-01 is complete; bounded metadata records and safe local document reads are available as parser inputs."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-08T19:05:20+00:00",
+          "evidence": "Started bounded host parsers for selected UTF-8 source, SVD/XML, and explicitly configured version-pinned PDF text extraction; no external document source, provider, target, simulator, or hardware."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-08T19:24:08+00:00",
+          "evidence": "Implemented bounded source, XML/SVD, and explicitly configured PDF parser adapters over hash-verified local documents; added process stdout fidelity control, regression tests, and architecture docs. Independent review found no remaining issues."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-08T19:24:54+00:00",
+          "evidence": "Host Linux validation passed: 664 pytest tests and 61 subtests, changed-file Ruff, mypy across 61 SDK source files and parser/index tests, scripts/validate.sh with writable uv cache, development manifest validation, offline wheel build, and git diff check. No simulator or physical hardware was used."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-08T19:25:04+00:00",
+          "evidence": "Independent Python review found no remaining findings after UTF-16 XML and PDF stdout fidelity fixes; all final host validation passed."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-08T19:26:03+00:00",
+          "evidence": "CTX-02 implementation and host validation are complete in local commit ed412c2; independent review found no remaining issues. No remote push, simulator, or hardware operation occurred."
+        }
+      ]
     },
     {
       "schema_version": 1,
@@ -6924,7 +7006,7 @@
       "target_release": "v0.6.0",
       "title": "Local search",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "READY",
       "dependencies": [
         "CTX-02"
       ],
@@ -6947,7 +7029,13 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "Dependency CTX-02 is complete in local commit ed412c2; verified bounded document parsing is available as the local-search input.",
+          "recorded_at": "2026-12-08T19:27:29+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
       "implementation_notes": "Not started.",
@@ -6957,7 +7045,14 @@
       "validation_commands": [],
       "validation_results": [],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-08T19:27:29+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-08T19:27:29+00:00",
+          "evidence": "Dependency CTX-02 is complete in local commit ed412c2; verified bounded document parsing is available as the local-search input."
+        }
+      ]
     },
     {
       "schema_version": 1,
