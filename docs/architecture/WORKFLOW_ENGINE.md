@@ -9,3 +9,18 @@ Checkpoints distinguish completed, unstarted, failed, interrupted, and uncertain
 effect steps. Recovery must reconcile target state before retrying uncertain hardware
 operations. The current implementation is a sequential configured build/test workflow
 in `antness.py`; the DAG engine is planned.
+
+## Workflow definition contracts
+
+`antness.workflows.WorkflowDefinition` provides the versioned declarative contract used
+to define a future DAG. It validates bounded typed inputs and outputs, unique step IDs,
+dependency references and cycles, logical resource claims, approval requirements, and
+workflow output bindings. `WorkflowSchemaValidator` resolves each operation against a
+trusted `CapabilityRegistry` and requires the exact registered capability name and
+version.
+
+The contract validates and copies JSON-compatible runtime inputs and outputs within
+per-value and aggregate size limits. Resource claims and approval requirements are
+declarations only: they do not schedule resources, grant approvals, or execute operations.
+The existing `config.WorkflowStep` format remains the compatibility contract for current
+configured build/test workflows.
