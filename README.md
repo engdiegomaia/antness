@@ -90,6 +90,12 @@ generic host build/test commands can run only when explicitly configured in a pr
 No AI provider is required for local inspection, configuration, diagnostics, or the
 existing MCU tooling. No live agent-provider integration is claimed as implemented.
 
+The optional MCP server exposes only read-only project inspection, configuration
+validation, and host diagnostics over stdio. Install it with `uv sync --extra mcp`, then
+run `antness mcp serve --transport stdio --project <project-directory>`. The MCP extra
+requires Python 3.11 or newer. It does not expose build/test execution, arbitrary commands,
+deployment, or hardware-write operations.
+
 ## Configure build and test
 
 Add explicit commands under a track in `.antness/project.json`:

@@ -127,12 +127,14 @@ class CliParserTests(unittest.TestCase):
         stdout = _TerminalBuffer()
         with (
             patch.object(sys, "argv", ["antness", "mcp", "serve", "--transport", "stdio"]),
+            patch("antness.mcp_server.run_server") as run_server,
             contextlib.redirect_stdout(stdout),
             contextlib.redirect_stderr(io.StringIO()),
         ):
             result = main()
 
-        self.assertEqual(result, ExitCode.UNAVAILABLE)
+        self.assertEqual(result, ExitCode.SUCCESS)
+        run_server.assert_called_once()
         self.assertNotIn("ANTNESS", stdout.getvalue())
         self.assertNotIn("\x1b[", stdout.getvalue())
 

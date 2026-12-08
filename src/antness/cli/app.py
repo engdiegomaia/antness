@@ -81,6 +81,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
     command_name = args.command
     subcommand = getattr(args, "subcommand", None)
+    if command_name == "mcp" and subcommand == "serve":
+        root = Path(args.project).expanduser().resolve()
+        if not root.is_dir():
+            print("MCP project path must be an existing directory", file=sys.stderr)
+            return int(ExitCode.INVALID_REQUEST)
+        try:
+            from antness.mcp_server import run_server
+
+            run_server(root)
+        except (OSError, RuntimeError, ValueError) as server_error:
+            print(f"MCP server could not start: {server_error}", file=sys.stderr)
+            return int(ExitCode.UNAVAILABLE)
+        return int(ExitCode.SUCCESS)
     capability = f"{command_name} {subcommand}" if subcommand else command_name
     supported = command_name in {"init", "doctor", "project", "build", "test", "report"}
     supported = supported or (command_name == "workflow" and subcommand in {"list", "plan", "run"})
@@ -101,22 +114,22 @@ def main(argv: Sequence[str] | None = None) -> int:
             emit_error("Project path must be an existing directory", args.format)
             return int(ExitCode.INVALID_REQUEST)
         try:
-            result = (
+            reservation_result = (
                 reserve_target(root, args.target_id, ttl_seconds=args.ttl_seconds)
                 if subcommand == "reserve"
                 else release_target(root, args.lease_id)
             )
-        except (ReservationError, OSError, ValueError) as error:
-            emit_error(f"Device reservation failed: {error}", args.format)
+        except (ReservationError, OSError, ValueError) as reservation_error:
+            emit_error(f"Device reservation failed: {reservation_error}", args.format)
             return int(ExitCode.INVALID_REQUEST)
         show_banner(args)
         emit_output(
-            result,
+            reservation_result,
             args.format,
             text=(
-                f"reserved: {result['target_id']} until {result['reservation']['expires_at']}"
+                f"reserved: {reservation_result['target_id']} until {reservation_result['reservation']['expires_at']}"
                 if subcommand == "reserve"
-                else f"released: {result['reservation_id']}"
+                else f"released: {reservation_result['reservation_id']}"
             ),
         )
         return int(ExitCode.SUCCESS)
