@@ -159,6 +159,26 @@ def test_descriptor_exposes_only_remote_diagnostics() -> None:
         _REMOTE_COMMANDS[SSHRemoteDiagnostic.KERNEL] = ("sh", "-c", "unexpected")  # type: ignore[index]
 
 
+@pytest.mark.parametrize(
+    ("diagnostic", "command"),
+    [
+        ("peripherals", "cat /proc/interrupts"),
+        ("network", "cat /proc/net/dev"),
+        ("media", "cat /proc/partitions"),
+    ],
+)
+def test_emb11_diagnostics_use_only_registered_read_only_commands(
+    tmp_path: Path, diagnostic: str, command: str
+) -> None:
+    backend, authorizer, executor = make_backend(tmp_path)
+
+    result = dispatch_backend(backend, request(diagnostic=diagnostic))
+
+    assert result.status is OperationStatus.SUCCESS
+    assert authorizer.requests[0].parameters["diagnostic"] == diagnostic
+    assert executor.requests[0].argv[-1] == command
+
+
 def test_ssh_profile_validates_endpoint_and_private_key_mode(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="owner"):
         profile(tmp_path, mode=0o644)

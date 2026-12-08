@@ -25,8 +25,9 @@ silently trusting a first connection.
   forwarding, local commands, multiplexing, and TTY allocation. Unknown or changed keys
   therefore fail closed; Antness never bootstraps trust with `ssh-keyscan` or
   `accept-new`.
-- Expose only a fixed initial registry of read-only diagnostics: kernel identity, OS
-  release, uptime, memory summary, and storage summary. Arbitrary command strings,
+- Expose only a fixed registry of read-only diagnostics: kernel identity, OS release,
+  uptime, memory summary, filesystem summary, peripheral interrupt counters, network
+  interface counters, and block-media partition inventory. Arbitrary command strings,
   deploy, file transfer, port forwarding, and interactive shell operations are not part
   of this adapter.
 - Require an injected trusted authorizer to approve the canonical request before

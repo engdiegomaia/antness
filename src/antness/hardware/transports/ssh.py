@@ -57,6 +57,9 @@ class SSHRemoteDiagnostic(StrEnum):
     UPTIME = "uptime"
     MEMORY = "memory"
     STORAGE = "storage"
+    PERIPHERALS = "peripherals"
+    NETWORK = "network"
+    MEDIA = "media"
 
 
 _REMOTE_COMMANDS = MappingProxyType({
@@ -65,6 +68,9 @@ _REMOTE_COMMANDS = MappingProxyType({
     SSHRemoteDiagnostic.UPTIME: ("uptime",),
     SSHRemoteDiagnostic.MEMORY: ("cat", "/proc/meminfo"),
     SSHRemoteDiagnostic.STORAGE: ("df", "-P"),
+    SSHRemoteDiagnostic.PERIPHERALS: ("cat", "/proc/interrupts"),
+    SSHRemoteDiagnostic.NETWORK: ("cat", "/proc/net/dev"),
+    SSHRemoteDiagnostic.MEDIA: ("cat", "/proc/partitions"),
 })
 
 

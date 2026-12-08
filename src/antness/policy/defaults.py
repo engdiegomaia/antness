@@ -83,7 +83,18 @@ def build_default_risk_engine() -> RiskEngine:
                 "max_output_bytes": int,
             },
             parameter_values={
-                "diagnostic": frozenset({"kernel", "os_release", "uptime", "memory", "storage"})
+                "diagnostic": frozenset(
+                    {
+                        "kernel",
+                        "os_release",
+                        "uptime",
+                        "memory",
+                        "storage",
+                        "peripherals",
+                        "network",
+                        "media",
+                    }
+                )
             },
             target_required=True,
         ),

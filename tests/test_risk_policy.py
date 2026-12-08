@@ -76,7 +76,19 @@ def test_ssh_diagnostics_are_registered_as_target_bound_r2_operations() -> None:
     engine = build_default_risk_engine()
     target = TargetIdentity(target_id="linux-board-1", kind="network")
 
-    assert engine.classify(request("diagnostics", {"diagnostic": "kernel"}, target=target)).risk is RiskLevel.R2
+    for diagnostic in (
+        "kernel",
+        "os_release",
+        "uptime",
+        "memory",
+        "storage",
+        "peripherals",
+        "network",
+        "media",
+    ):
+        assert engine.classify(
+            request("diagnostics", {"diagnostic": diagnostic}, target=target)
+        ).risk is RiskLevel.R2
     assert engine.classify(
         request(
             "diagnostics",
