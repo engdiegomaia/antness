@@ -81,13 +81,26 @@ def test_transition_requires_dependency_and_sequential_evidence(tmp_path: Path) 
     _gate(tmp_path, "TASK-2", "verified", "passed")
     manager.transition(tmp_path, "TASK-2", "VALIDATED", "3 tests passed", command="pytest -q")
     _gate(tmp_path, "TASK-2", "reviewed", "passed")
-    manager.transition(tmp_path, "TASK-2", "REVIEWED", "independent review approved")
+    with pytest.raises(manager.ManagerError, match="requires a printable reviewer identity"):
+        manager.transition(tmp_path, "TASK-2", "REVIEWED", "independent review approved")
+    manager.transition(
+        tmp_path,
+        "TASK-2",
+        "REVIEWED",
+        "independent review approved",
+        reviewer_identity="python-reviewer-agent",
+    )
 
     saved = json.loads((tmp_path / ".antness-development/tasks.json").read_text(encoding="utf-8"))
     task = next(item for item in saved["tasks"] if item["id"] == "TASK-2")
     assert task["status"] == "REVIEWED"
+    assert task["reviewer_identity_required"] is True
     assert len(task["status_history"]) == 5
     assert task["validation_results"][0]["command"] == "pytest -q"
+    implementation_evidence = next(item for item in task["evidence"] if item["kind"] == "implementation")
+    review_evidence = next(item for item in task["evidence"] if item["kind"] == "review")
+    assert "reviewer_identity" not in implementation_evidence
+    assert review_evidence["reviewer_identity"] == "python-reviewer-agent"
 
 
 def test_task_lifecycle_can_reconcile_gate_that_is_already_reviewed(tmp_path: Path) -> None:
@@ -98,7 +111,13 @@ def test_task_lifecycle_can_reconcile_gate_that_is_already_reviewed(tmp_path: Pa
 
     manager.transition(tmp_path, "TASK-1", "IMPLEMENTED", "implementation recorded")
     manager.transition(tmp_path, "TASK-1", "VALIDATED", "host checks passed", command="pytest -q")
-    manager.transition(tmp_path, "TASK-1", "REVIEWED", "independent review passed")
+    manager.transition(
+        tmp_path,
+        "TASK-1",
+        "REVIEWED",
+        "independent review passed",
+        reviewer_identity="python-reviewer-agent",
+    )
     manager.transition(tmp_path, "TASK-1", "COMPLETED", "milestone committed", commit="abc123")
 
     saved = json.loads((tmp_path / ".antness-development/tasks.json").read_text(encoding="utf-8"))
@@ -276,6 +295,69 @@ def test_cli_advance_routes_validation_command_without_overwriting_subcommand(
 
     assert result == 0
     assert json.loads(capsys.readouterr().out)["to"] == "READY"
+
+
+def test_cli_advance_records_reviewer_identity(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    task = _task("TASK-1")
+    task.update({"status": "VALIDATED", "validation_results": [{"result": "passed"}]})
+    _fixture(tmp_path, [task])
+    _gate(tmp_path, "TASK-1", "reviewed", "passed")
+
+    result = manager.main(
+        [
+            "--root",
+            str(tmp_path),
+            "advance",
+            "TASK-1",
+            "--to",
+            "REVIEWED",
+            "--evidence",
+            "review passed",
+            "--reviewer",
+            "reviewer:python-agent",
+        ]
+    )
+
+    assert result == 0
+    assert json.loads(capsys.readouterr().out)["to"] == "REVIEWED"
+    saved = json.loads((tmp_path / ".antness-development/tasks.json").read_text(encoding="utf-8"))
+    review = next(item for item in saved["tasks"][0]["evidence"] if item["kind"] == "review")
+    assert review["reviewer_identity"] == "reviewer:python-agent"
+
+
+@pytest.mark.parametrize(
+    "evidence,match",
+    [
+        ({"kind": "review", "reviewer_identity": "  "}, "invalid reviewer identity"),
+        ({"kind": "implementation", "reviewer_identity": "reviewer"}, "review evidence"),
+        ({"kind": "review", "reviewer_identity": 42}, "invalid reviewer identity"),
+    ],
+)
+def test_manifest_rejects_malformed_or_misplaced_reviewer_identity(
+    tmp_path: Path, evidence: dict[str, object], match: str
+) -> None:
+    task = _task("TASK-1")
+    task["evidence"] = [evidence]
+    _fixture(tmp_path, [task])
+
+    with pytest.raises(manager.ManagerError, match=match):
+        manager.validate(tmp_path)
+
+
+def test_manifest_requires_reviewer_identity_for_new_review_records(tmp_path: Path) -> None:
+    task = _task("TASK-1")
+    task.update(
+        {
+            "status": "REVIEWED",
+            "reviewer_identity_required": True,
+            "validation_results": [{"result": "passed"}],
+            "evidence": [{"kind": "review", "summary": "reviewed"}],
+        }
+    )
+    _fixture(tmp_path, [task])
+
+    with pytest.raises(manager.ManagerError, match="requires reviewer identity"):
+        manager.validate(tmp_path)
 
 
 @pytest.mark.parametrize(
