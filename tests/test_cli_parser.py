@@ -62,8 +62,13 @@ class CliParserTests(unittest.TestCase):
         skill_actions = next(
             action for action in skill_parser._actions if isinstance(action, argparse._SubParsersAction)
         )
+        harness_parser = command_action.choices["harness"]
+        harness_actions = next(
+            action for action in harness_parser._actions if isinstance(action, argparse._SubParsersAction)
+        )
         self.assertNotIn("(unavailable)", device_actions.choices["list"].format_help())
         self.assertNotIn("(unavailable)", skill_actions.choices["validate"].format_help())
+        self.assertNotIn("(unavailable)", harness_actions.choices["detect"].format_help())
 
     def test_global_options_work_before_and_after_leaf_commands(self) -> None:
         before = parse_args(("--project", "/tmp/a", "project", "inspect", "--format", "json"))

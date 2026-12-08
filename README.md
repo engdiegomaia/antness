@@ -105,6 +105,10 @@ Validate the canonical Agent Skills tree with `uv sync --extra skills` followed 
 scope extensions, declared skill dependencies, and local resource paths. It inventories
 bundled scripts as untrusted files and never executes them.
 
+Inspect configured Antness harness clients with `antness --project . harness detect`. This
+reports known project/user entry points and executable availability without reading
+configuration contents or changing user-owned files.
+
 ## Configure build and test
 
 Add explicit commands under a track in `.antness/project.json`:

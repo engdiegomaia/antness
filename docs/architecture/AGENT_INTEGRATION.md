@@ -25,3 +25,9 @@ contract (`name`, `description`, `license`, `compatibility`, `metadata`, and
 dependencies. Markdown resources and declared skill dependencies must remain within the
 catalog and resolve. Bundled scripts are size-bounded, reported as untrusted resources, and
 never executed by validation. YAML parsing is isolated in the optional `skills` extra.
+
+`antness harness detect` reports known client executables and project/user instruction
+markers for Claude Code, OpenAI Codex, Cursor, Gemini CLI, GitHub Copilot, and Continue.
+It only inspects marker metadata and bounded VS Code extension directory names; it never
+reads configuration contents or writes project or user files. A detected marker is a
+presence signal, not proof that a harness loads the complete `.ai/` source tree.

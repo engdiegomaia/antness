@@ -116,6 +116,20 @@ def main(argv: Sequence[str] | None = None) -> int:
             summary += "\n" + "\n".join(f"- {error}" for error in errors)
         emit_output(skills_result, args.format, text=summary)
         return int(ExitCode.SUCCESS if skills_result["valid"] else ExitCode.INVALID_REQUEST)
+    if command_name == "harness" and subcommand == "detect":
+        from antness.application.harness import detect_harnesses
+
+        try:
+            result = detect_harnesses(Path(args.project).expanduser())
+        except (OSError, RuntimeError, ValueError) as discovery_error:
+            emit_error(f"Harness discovery could not run: {discovery_error}", args.format)
+            return int(ExitCode.INVALID_REQUEST)
+        emit_output(
+            result,
+            args.format,
+            text=f"{result['summary']} No configuration contents were read or files changed.",
+        )
+        return int(ExitCode.SUCCESS)
     capability = f"{command_name} {subcommand}" if subcommand else command_name
     supported = command_name in {"init", "doctor", "project", "build", "test", "report"}
     supported = supported or (command_name == "workflow" and subcommand in {"list", "plan", "run"})

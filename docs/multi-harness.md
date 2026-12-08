@@ -50,6 +50,12 @@ must be versioned belong under .ai/adapters/ and must not duplicate the canonica
 For Aider, a typical entrypoint is to read AGENTS.md. Other generic tools should be
 configured to read the same file before acting.
 
+Run `antness --project <directory> harness detect` to inspect supported client
+executables and known project/user entry-point markers. Detection is read-only: it
+reports marker paths and states without reading configuration contents or changing
+user-owned files. A present marker is evidence that an integration may be configured;
+it does not prove that the client loads every Antness source file.
+
 ## Keeping pointers in sync
 
 Run:
