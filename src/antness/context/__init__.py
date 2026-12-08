@@ -1,5 +1,14 @@
 """Local, source-grounded technical context indexing."""
 
+from antness.context.devicetree import (
+    DeviceTreeInfo,
+    DeviceTreeNode,
+    DeviceTreeParseError,
+    DeviceTreeParser,
+    DeviceTreeProperty,
+    DeviceTreeRelationship,
+    DeviceTreeSourceProvenance,
+)
 from antness.context.documents import (
     DocumentIndex,
     DocumentIndexError,
@@ -57,6 +66,13 @@ from antness.context.svd import (
 __all__ = [
     "CmsisSvdError",
     "CmsisSvdParser",
+    "DeviceTreeInfo",
+    "DeviceTreeNode",
+    "DeviceTreeParseError",
+    "DeviceTreeParser",
+    "DeviceTreeProperty",
+    "DeviceTreeRelationship",
+    "DeviceTreeSourceProvenance",
     "DocumentIndex",
     "DocumentIndexError",
     "DocumentIntegrityError",

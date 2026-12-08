@@ -129,3 +129,22 @@ addresses. The supported line-header and state-machine layout follows the
 [DWARF 5 standard](https://dwarfstd.org/doc/DWARF5.pdf); versions 2–4 use their legacy
 file and directory tables as specified by those versions. Directory and file entries
 share one aggregate per-input budget across all line units.
+
+## CTX-07 Device Tree declarations
+
+`DeviceTreeParser` accepts explicitly indexed `.dtb` and `.dtbo` blobs in FDT versions
+16 and 17. It validates the big-endian header, exact indexed total size, block ranges,
+reservation terminator, structure tokens, padding, node/property order, and string
+offsets. Results preserve indexed provenance and expose node paths, declared
+parent/child edges, property byte length/SHA-256/hex, unique `phandle` or
+`linux,phandle` declarations, and resolvable scalar `interrupt-parent` references.
+Bounds cover input bytes, node count, property count, reservations, and tree depth.
+Other property encodings remain opaque; the parser does not infer bindings, bus
+addresses, cell formats, or additional references.
+
+The output represents declarations in one indexed blob. It does not merge overlays,
+read DTS includes, validate schema bindings, access a live tree, or claim that a
+declared node or relationship reflects physical wiring. The binary layout follows the
+[Flattened Devicetree format](https://devicetree-specification.readthedocs.io/en/stable/flattened-format.html);
+the node hierarchy, property values, and phandle declarations follow the
+[Devicetree structure and conventions](https://devicetree-specification.readthedocs.io/en/stable/devicetree-basics.html).
