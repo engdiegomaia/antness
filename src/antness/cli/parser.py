@@ -114,6 +114,8 @@ def build_parser() -> argparse.ArgumentParser:
                 leaf.add_argument("query")
             elif group_name == "device" and action in ("inspect", "reserve"):
                 leaf.add_argument("target_id")
+                if action == "reserve":
+                    leaf.add_argument("--ttl-seconds", type=int, default=900)
             elif group_name == "device" and action == "release":
                 leaf.add_argument("lease_id")
             elif group_name == "evidence" and action in ("inspect", "export"):

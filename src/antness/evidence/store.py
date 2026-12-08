@@ -64,6 +64,10 @@ class EvidenceStoreValidationError(EvidenceStoreError):
     """A record is invalid, oversized, or contains an invalid relationship."""
 
 
+class EvidenceStoreConflictError(EvidenceStoreError):
+    """A target already has a live reservation or a lease check failed."""
+
+
 class EvidenceStore:
     """Persist engineering records in a local SQLite database.
 
@@ -376,6 +380,96 @@ class EvidenceStore:
                 f"INSERT INTO {table}({column_sql}) VALUES ({placeholders})",
                 values,
             )
+
+    def reserve_target(
+        self,
+        *,
+        reservation_id: str,
+        project_id: str,
+        target_id: str,
+        owner: str,
+        expires_at: datetime,
+        now: datetime | None = None,
+    ) -> dict[str, Any]:
+        """Atomically acquire an expiring exclusive lease for a registered target."""
+        for value, label in ((reservation_id, "reservation_id"), (project_id, "project_id"),
+                             (target_id, "target_id"), (owner, "owner")):
+            _validate_id(value, label)
+        current = now or datetime.now(UTC)
+        if current.tzinfo is None or expires_at.tzinfo is None:
+            raise EvidenceStoreValidationError("lease timestamps must include a timezone")
+        current = current.astimezone(UTC)
+        expiry = expires_at.astimezone(UTC)
+        if expiry <= current:
+            raise EvidenceStoreValidationError("lease expiry must be in the future")
+        payload = {"status": "active", "owner": owner, "created_at": current.isoformat(),
+                   "expires_at": expiry.isoformat()}
+        encoded = self._encode(payload)
+        with self._transaction() as connection:
+            self._require_target_project(connection, target_id, project_id)
+            rows = connection.execute(
+                "SELECT reservation_id, payload_json FROM device_reservations WHERE target_id = ?",
+                (target_id,),
+            ).fetchall()
+            for row in rows:
+                record = json.loads(row["payload_json"])
+                if record.get("status") != "active":
+                    continue
+                try:
+                    active_until = datetime.fromisoformat(record["expires_at"])
+                except (KeyError, TypeError, ValueError) as error:
+                    raise EvidenceStoreCorruptError("stored device lease has an invalid expiry") from error
+                if active_until.tzinfo is None:
+                    raise EvidenceStoreCorruptError("stored device lease expiry has no timezone")
+                if active_until.astimezone(UTC) > current:
+                    raise EvidenceStoreConflictError("target already has an active reservation")
+                expired = {**record, "status": "expired", "expired_at": current.isoformat()}
+                connection.execute(
+                    "UPDATE device_reservations SET payload_json = ? WHERE reservation_id = ?",
+                    (self._encode(expired), row["reservation_id"]),
+                )
+            connection.execute(
+                "INSERT INTO device_reservations(reservation_id, project_id, target_id, payload_json) "
+                "VALUES (?, ?, ?, ?)",
+                (reservation_id, project_id, target_id, encoded),
+            )
+        return payload
+
+    def release_target(
+        self, *, reservation_id: str, owner: str, now: datetime | None = None
+    ) -> bool:
+        """Release a lease only for its owner; missing, expired, or foreign leases return false."""
+        _validate_id(reservation_id, "reservation_id")
+        _validate_id(owner, "owner")
+        current = now or datetime.now(UTC)
+        if current.tzinfo is None:
+            raise EvidenceStoreValidationError("lease timestamp must include a timezone")
+        current = current.astimezone(UTC)
+        with self._transaction() as connection:
+            row = connection.execute(
+                "SELECT payload_json FROM device_reservations WHERE reservation_id = ?",
+                (reservation_id,),
+            ).fetchone()
+            if row is None:
+                return False
+            record = json.loads(row["payload_json"])
+            if record.get("status") != "active" or record.get("owner") != owner:
+                return False
+            try:
+                expiry = datetime.fromisoformat(record["expires_at"])
+            except (KeyError, TypeError, ValueError) as error:
+                raise EvidenceStoreCorruptError("stored device lease has an invalid expiry") from error
+            if expiry.tzinfo is None:
+                raise EvidenceStoreCorruptError("stored device lease expiry has no timezone")
+            released = expiry.astimezone(UTC) > current
+            status = "released" if released else "expired"
+            stamp_key = "released_at" if released else "expired_at"
+            record = {**record, "status": status, stamp_key: current.isoformat()}
+            connection.execute(
+                "UPDATE device_reservations SET payload_json = ? WHERE reservation_id = ?",
+                (self._encode(record), reservation_id),
+            )
+            return released
 
     def get(self, record_type: str, record_id: str) -> dict[str, Any] | None:
         table_spec = {

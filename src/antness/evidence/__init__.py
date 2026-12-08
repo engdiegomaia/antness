@@ -11,6 +11,7 @@ from antness.evidence.artifacts import (
 )
 from antness.evidence.store import (
     EvidenceStore,
+    EvidenceStoreConflictError,
     EvidenceStoreCorruptError,
     EvidenceStoreError,
     EvidenceStoreValidationError,
@@ -25,6 +26,7 @@ __all__ = [
     "ArtifactRegistryError",
     "ArtifactSafetyError",
     "EvidenceStore",
+    "EvidenceStoreConflictError",
     "EvidenceStoreCorruptError",
     "EvidenceStoreError",
     "EvidenceStoreValidationError",

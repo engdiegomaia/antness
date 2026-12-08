@@ -18,6 +18,7 @@ from antness.application.projects import (
     inspect_project,
     validate_config,
 )
+from antness.application.reservations import ReservationError, release_target, reserve_target
 from antness.cli.exit_codes import ExitCode, for_status
 from antness.cli.parser import parse_args
 from antness.cli.rendering import (
@@ -83,7 +84,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     capability = f"{command_name} {subcommand}" if subcommand else command_name
     supported = command_name in {"init", "doctor", "project", "build", "test", "report"}
     supported = supported or (command_name == "workflow" and subcommand in {"list", "plan", "run"})
-    supported = supported or (command_name == "device" and subcommand == "list")
+    supported = supported or (command_name == "device" and subcommand in {"list", "reserve", "release"})
     if not supported:
         result = unavailable_result(capability, "This capability is not implemented in this SDK version.")
         if command_name != "mcp":
@@ -95,6 +96,30 @@ def main(argv: Sequence[str] | None = None) -> int:
     if command_name == "device" and subcommand == "list" and not root.is_dir():
         emit_error("Project path must be an existing directory", args.format)
         return int(ExitCode.INVALID_REQUEST)
+    if command_name == "device" and subcommand in {"reserve", "release"}:
+        if not root.is_dir():
+            emit_error("Project path must be an existing directory", args.format)
+            return int(ExitCode.INVALID_REQUEST)
+        try:
+            result = (
+                reserve_target(root, args.target_id, ttl_seconds=args.ttl_seconds)
+                if subcommand == "reserve"
+                else release_target(root, args.lease_id)
+            )
+        except (ReservationError, OSError, ValueError) as error:
+            emit_error(f"Device reservation failed: {error}", args.format)
+            return int(ExitCode.INVALID_REQUEST)
+        show_banner(args)
+        emit_output(
+            result,
+            args.format,
+            text=(
+                f"reserved: {result['target_id']} until {result['reservation']['expires_at']}"
+                if subcommand == "reserve"
+                else f"released: {result['reservation_id']}"
+            ),
+        )
+        return int(ExitCode.SUCCESS)
     config = root / ".antness" / "project.json"
     data = inspect_project(root)
     if "configuration_error" in data:

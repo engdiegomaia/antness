@@ -46,11 +46,17 @@ tamper-proof audit storage.
 
 ## Current limits
 
-The store is a persistence service, not an automatic observer. Runtime services and the
-approval engine are not yet wired to it, and existing process-local state remains in
-memory until explicit integration tasks use this API. The initial migration is schema
+The store is a persistence service, not an automatic observer. Target reservation commands
+use it, but the approval engine and target operation execution are not yet wired to it;
+other process-local state remains in memory until explicit integration tasks use this API.
+The initial migration is schema
 version 1; later schema changes require numbered, tested migrations. Unknown migration
 paths fail closed. Native Windows and network-filesystem behavior have not been validated.
+Device leases use the existing reservation table and acquire under an immediate SQLite
+write transaction. Each target has at most one unexpired active lease; lease expiry is
+UTC-based, releases are owner-bound, and the CLI defaults to a 15-minute lease with a
+maximum duration of 24 hours. Target operation backends must check the active lease before
+starting conflicting target interactions.
 `prune_oldest()` applies explicit count-based retention only to terminal event, validation,
 approval, workflow, and agent-session history in child-first transactions. It retains
 pending validation, unexpired approvals, active workflows/sessions, and events for active

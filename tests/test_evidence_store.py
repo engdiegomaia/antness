@@ -31,6 +31,7 @@ from antness.core.models import (
 from antness.evidence.store import (
     MAX_RECORD_BYTES,
     EvidenceStore,
+    EvidenceStoreConflictError,
     EvidenceStoreCorruptError,
     EvidenceStoreError,
     EvidenceStoreValidationError,
@@ -83,6 +84,47 @@ def test_migrates_persists_and_reopens_records(tmp_path: Path) -> None:
     with sqlite3.connect(database) as connection:
         assert connection.execute("PRAGMA user_version").fetchone()[0] == 1
         assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
+
+
+def test_target_reservations_are_exclusive_expiring_and_owner_released(tmp_path: Path) -> None:
+    store = store_with_operation(tmp_path / "evidence.sqlite3")
+    expiry = NOW + timedelta(minutes=5)
+
+    lease = store.reserve_target(
+        reservation_id="lease-1", project_id="project-42", target_id=TARGET.target_id,
+        owner="engineer-a", expires_at=expiry, now=NOW,
+    )
+    assert lease["status"] == "active"
+    with pytest.raises(EvidenceStoreConflictError, match="active reservation"):
+        store.reserve_target(
+            reservation_id="lease-2", project_id="project-42", target_id=TARGET.target_id,
+            owner="engineer-b", expires_at=expiry, now=NOW,
+        )
+    assert store.release_target(reservation_id="lease-1", owner="engineer-b", now=NOW) is False
+    assert store.release_target(reservation_id="lease-1", owner="engineer-a", now=NOW) is True
+    assert store.reserve_target(
+        reservation_id="lease-2", project_id="project-42", target_id=TARGET.target_id,
+        owner="engineer-b", expires_at=expiry, now=NOW,
+    )["status"] == "active"
+
+
+def test_concurrent_target_reservation_has_exactly_one_winner(tmp_path: Path) -> None:
+    store = store_with_operation(tmp_path / "evidence.sqlite3")
+    expiry = NOW + timedelta(minutes=5)
+
+    def reserve(reservation_id: str) -> str:
+        try:
+            store.reserve_target(
+                reservation_id=reservation_id, project_id="project-42", target_id=TARGET.target_id,
+                owner=reservation_id, expires_at=expiry, now=NOW,
+            )
+        except EvidenceStoreConflictError:
+            return "conflict"
+        return "acquired"
+
+    with ThreadPoolExecutor(max_workers=2) as workers:
+        outcomes = list(workers.map(reserve, ("lease-a", "lease-b")))
+    assert sorted(outcomes) == ["acquired", "conflict"]
 
 
 def test_operation_result_can_update_without_mutating_request_identity(tmp_path: Path) -> None:
