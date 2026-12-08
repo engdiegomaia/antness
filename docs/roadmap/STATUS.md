@@ -6,7 +6,7 @@ Target release: v0.6.0 (implementation in progress; release gates remain open)
 
 Branch: `feat/antness-branding`
 
-Latest implementation commit: `e018645` (CTX-06 bounded DWARF line inspection).
+Latest implementation commit: `b8557c9` (CTX-08 bounded target context resolution).
 
 ## Completed tasks
 
@@ -43,10 +43,12 @@ Latest implementation commit: `e018645` (CTX-06 bounded DWARF line inspection).
 - CTX-04 bounded CMSIS-SVD semantic parsing for peripheral/register/field metadata, nested cluster offsets, inherited size/access, array declarations, and indexed provenance. Unsupported inheritance and cluster arrays fail closed; no physical hardware fact is independently asserted.
 - CTX-05 bounded ELF32/ELF64 metadata inspection in both byte orders, with validated sections, segments, names, extended counts, and indexed provenance. The artifact is never executed, loaded, or decompressed.
 - CTX-06 bounded DWARF debug-section inventory and DWARF v2-v5 line-table parsing into source-file indexes and address/line mappings. Aggregate path-entry, unit, row, string, and input limits apply; duplicate relevant sections, compressed line/string sections, malformed input, unsupported forms, and invalid references fail closed. For v2-v4, callers provide `legacy_address_size` from the matching compilation unit. Source paths are not opened, relocations are not applied, and artifacts are not executed.
+- CTX-07 bounded FDT v16/v17 parsing from explicitly indexed DTB/DTBO files, preserving raw property declarations and parent-child/phandle relationships without claiming physical wiring.
+- CTX-08 bounded target context inventory with exact per-source revision locks, current indexed-byte hash verification, deterministic identities, explicit unknowns, and serial-number omission. Document contents are not semantically interpreted.
 
 ## Pending work
 
-- CTX-07 Device Tree parsing is next. It will extract declared nodes and relationships without claiming physical wiring. No live provider was configured or contacted during AGT-12; a configured live-provider check remains pending. Codex/Claude runtime execution remains unavailable before complete Antness operation/approval mediation. EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing. Zephyr/ESP-IDF and Yocto real build validation remain pending because `west`, `idf.py`, and a Yocto workspace/BitBake were unavailable.
+- CTX-09 Context provenance is next, after CTX-08 target context inventory. It will distinguish declared, parsed, observed, inferred, and unverified facts. No live provider was configured or contacted during AGT-12; a configured live-provider check remains pending. Codex/Claude runtime execution remains unavailable before complete Antness operation/approval mediation. EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing. Zephyr/ESP-IDF and Yocto real build validation remain pending because `west`, `idf.py`, and a Yocto workspace/BitBake were unavailable.
 - Remaining MCU and Linux backends, agent integrations, context, workflows, simulation, HIL, and production readiness.
 - FND-06 native Windows and WSL installer validation; Phase 01 release gate remains pending.
 - GitHub-hosted CI, native Python 3.9 runtime validation of standalone legacy tools, native Windows ACL validation, and physical hardware validation.
@@ -114,7 +116,8 @@ Latest implementation commit: `e018645` (CTX-06 bounded DWARF line inspection).
 - `SQLiteDocumentSearch` currently requires POSIX `O_NOFOLLOW` and a protected directory chain; native Windows context-search validation and ACL-safe database access remain pending.
 
 - CTX-07 host validation: full pytest 739 passed and 61 subtests; unittest 109; offline evaluations 17; Ruff and mypy clean across the context parser, exports, tests, and 65 SDK files; repository validation, development manifest validation, offline lock check, offline sdist/wheel build, and diff check passed. Independent Python review found no remaining findings. Host Linux / CPython 3.12 only; no target, simulator, or physical hardware was accessed. Implementation commit: `23de3af`.
+- CTX-08 host validation: pytest 745 passed and 61 subtests; unittest 109; offline evaluations 17; focused resolver tests 6; Ruff/mypy, repository validation, development manifest validation, offline lock/wheel build, and diff checks passed. Independent Python review found no remaining findings. Host Linux / CPython 3.12 only; no target, simulator, or physical hardware. Implementation commit: `b8557c9`.
 
 ## Next eligible implementation batch
 
-CTX-08 — Target context resolution, now READY after CTX-07. Build bounded target-specific context with explicit unknowns and revision controls. CTX-07 implementation is committed locally as `23de3af`; no remote push, target, simulator, or hardware operation occurred.
+CTX-09 — Context provenance, now READY after CTX-08. Distinguish declared, parsed, observed, inferred, and unverified facts. CTX-08 implementation is committed locally as `b8557c9`; no remote push, target, simulator, or hardware operation occurred.

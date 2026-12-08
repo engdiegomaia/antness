@@ -7614,7 +7614,7 @@
       "target_release": "v0.6.0",
       "title": "Target context resolution",
       "priority": "P1",
-      "status": "READY",
+      "status": "COMPLETED",
       "dependencies": [
         "CTX-07"
       ],
@@ -7642,23 +7642,91 @@
           "kind": "implementation",
           "summary": "Dependency CTX-07 is complete in local implementation commit 23de3af; bounded indexed Device Tree declarations are host-validated and independently reviewed. No target, simulator, or hardware accessed.",
           "recorded_at": "2026-12-08T21:22:57+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started host-only target context resolution. The first step binds explicit caller-selected source documents to an exact target ID and expected per-document revision, verifies current indexed bytes within an aggregate budget, and reports remaining hardware facts as unknown; no target or hardware access.",
+          "recorded_at": "2026-12-08T21:30:45+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Bounded target context inventory and revision controls implemented with source hash verification, explicit unknowns, deterministic identity, privacy-preserving target summary, tests, exports, and docs.",
+          "recorded_at": "2026-12-08T21:35:35+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python review found no actionable findings across target association, revision locks, content verification, bounds, deterministic identity, serial exclusion, and explicit unknowns.",
+          "recorded_at": "2026-12-08T21:35:40+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "CTX-08 bounded target context resolution is implemented, host-validated, independently reviewed, and committed locally as b8557c9. No target, simulator, or physical hardware accessed; no remote push.",
+          "recorded_at": "2026-12-08T21:36:12+00:00"
         }
       ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Added TargetContextResolver for explicitly selected indexed documents. Each selection must match the target ID and exact indexed revision. Selected bytes are re-read and verified against indexed size/hash within configurable limits (256 sources, 64 MiB aggregate by default). Output ordering and context IDs are deterministic; target serial numbers are omitted. Missing identity and hardware/boot/software/build facts are explicit unknowns. Source contents are not semantically interpreted, and provenance/target associations remain caller declarations.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "files_modified": [
+        "src/antness/context/target_context.py",
+        "src/antness/context/__init__.py",
+        "tests/test_target_context.py",
+        "docs/architecture/CONTEXT_ENGINE.md"
+      ],
+      "commit_reference": "b8557c9c8f1675970c0fe00a2aa3f5bd0f013479",
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache .venv/bin/pytest -q",
+        ".venv/bin/python -m unittest discover -s tests -q",
+        ".venv/bin/python -m unittest discover -s evals -q",
+        ".venv/bin/ruff check src/antness tests scripts/development_manager.py",
+        ".venv/bin/mypy src/antness scripts/development_manager.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache bash scripts/validate.sh",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv lock --offline --check",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline",
+        ".venv/bin/python scripts/development_manager.py validate",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "Host Linux CPython 3.12: pytest 745 passed plus 61 subtests; unittest 109; offline evaluations 17; Ruff src/antness tests scripts/development_manager.py; mypy 66 source files and manager; scripts/validate.sh; offline lock and wheel build; development manifest validation; git diff --check; focused target-context tests 6 passed",
+          "result": "All host checks passed. Repository validator reports only the existing stale Gemini/Copilot pointer warnings. No simulator or physical hardware was used.",
+          "recorded_at": "2026-12-08T21:35:35+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-08T21:22:57+00:00",
+      "updated_at": "2026-12-08T21:37:46+00:00",
       "status_history": [
         {
           "status": "READY",
           "at": "2026-12-08T21:22:57+00:00",
           "evidence": "Dependency CTX-07 is complete in local implementation commit 23de3af; bounded indexed Device Tree declarations are host-validated and independently reviewed. No target, simulator, or hardware accessed."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-08T21:30:45+00:00",
+          "evidence": "Started host-only target context resolution. The first step binds explicit caller-selected source documents to an exact target ID and expected per-document revision, verifies current indexed bytes within an aggregate budget, and reports remaining hardware facts as unknown; no target or hardware access."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-08T21:35:35+00:00",
+          "evidence": "Bounded target context inventory and revision controls implemented with source hash verification, explicit unknowns, deterministic identity, privacy-preserving target summary, tests, exports, and docs."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-08T21:35:35+00:00",
+          "evidence": "All host checks passed. Repository validator reports only the existing stale Gemini/Copilot pointer warnings. No simulator or physical hardware was used."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-08T21:35:40+00:00",
+          "evidence": "Independent Python review found no actionable findings across target association, revision locks, content verification, bounds, deterministic identity, serial exclusion, and explicit unknowns."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-08T21:36:12+00:00",
+          "evidence": "CTX-08 bounded target context resolution is implemented, host-validated, independently reviewed, and committed locally as b8557c9. No target, simulator, or physical hardware accessed; no remote push."
         }
       ]
     },
@@ -7670,7 +7738,7 @@
       "target_release": "v0.6.0",
       "title": "Context provenance",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "READY",
       "dependencies": [
         "CTX-08"
       ],
@@ -7693,7 +7761,13 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "Dependency CTX-08 is complete in local implementation commit b8557c9; target contexts now preserve explicit source revision and integrity evidence with unknown facts clearly represented.",
+          "recorded_at": "2026-12-08T21:36:12+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
       "implementation_notes": "Not started.",
@@ -7703,7 +7777,14 @@
       "validation_commands": [],
       "validation_results": [],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-08T21:36:12+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-08T21:36:12+00:00",
+          "evidence": "Dependency CTX-08 is complete in local implementation commit b8557c9; target contexts now preserve explicit source revision and integrity evidence with unknown facts clearly represented."
+        }
+      ]
     },
     {
       "schema_version": 1,
