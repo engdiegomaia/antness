@@ -1,0 +1,20 @@
+header:
+  version: 14
+  includes: []
+
+machine: qemux86-64
+distro: poky
+target: core-image-minimal
+
+repos:
+  poky:
+    url: https://git.yoctoproject.org/poky
+    commit: yocto-6.0.4
+    layers:
+      meta:
+      meta-poky:
+  meta-antness:
+    path: meta-antness
+    layers:
+      .:
+

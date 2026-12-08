@@ -1,0 +1,6 @@
+services:
+  hello:
+    image: torizon/debian:4.19.0@sha256:b7b000069ace34044ff48a21d00280c8bbab7865643bda7dc6f4c233eedbb27c
+    platform: linux/arm64
+    command: ["/bin/sh", "-c", "printf '%s\\n' 'Antness Torizon reference'"]
+    restart: "no"
