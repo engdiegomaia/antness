@@ -8728,7 +8728,7 @@
       "target_release": "v0.7.0",
       "title": "Budgets and retries",
       "priority": "P1",
-      "status": "READY",
+      "status": "COMPLETED",
       "dependencies": [
         "WF-06"
       ],
@@ -8756,23 +8756,90 @@
           "kind": "implementation",
           "summary": "WF-06 is completed in local commit 720d027; WF-07 budgets and retries is now dependency-eligible.",
           "recorded_at": "2026-12-08T23:17:41+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started host-only workflow budget enforcement. The guard will enforce elapsed-time permits, concurrency, invocation counts, and explicit measured usage units. Retries consume invocation budget; no automatic retry or unverified side-effect replay will be introduced.",
+          "recorded_at": "2026-12-08T23:20:55+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Implemented bounded immutable workflow budget contracts and a thread-safe guard with timeout-bounded permits, concurrency/invocation ceilings, pre-invocation usage reservations, and measured usage accounting. No dispatch, automatic retry, or hardware path.",
+          "recorded_at": "2026-12-08T23:36:06+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Reviewed the strict bounded contracts, thread-safe budget accounting, concurrent measured-usage handling, monotonic deadlines, permit identity, and no-retry/no-dispatch boundary. Implementation gate review completed; WF-08 remains the separate reviewer-evidence task.",
+          "recorded_at": "2026-12-08T23:36:06+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "WF-07 acceptance is implemented, host-validated, and reviewed. Implementation commit e77de5c; the checkpoint and task lifecycle are recorded separately. No remote push, provider, target, simulator, or hardware operation occurred.",
+          "recorded_at": "2026-12-08T23:36:06+00:00"
         }
       ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Added immutable WorkflowBudgetPolicy, WorkflowUsageLimit, WorkflowBudgetPermit, and WorkflowBudgetSnapshot contracts plus a thread-safe WorkflowBudgetGuard. Permits are issued only after elapsed-time, concurrency, invocation, and explicit usage-reservation checks; each issued permit counts an attempt. Cumulative measured units cannot decrease, concurrent reservations and measurements are accounted together, and measured overruns remain visible while blocking later work. The guard is process-local, returns a caller-enforced timeout, and never dispatches or retries operations.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "files_modified": [
+        "src/antness/workflows/budgets.py",
+        "src/antness/workflows/__init__.py",
+        "tests/test_workflow_budgets.py",
+        "docs/architecture/WORKFLOW_ENGINE.md"
+      ],
+      "commit_reference": "e77de5c",
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked ruff check src tests scripts/development_manager.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked ruff format --check src/antness/workflows/budgets.py src/antness/workflows/__init__.py tests/test_workflow_budgets.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked mypy src/antness scripts/development_manager.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache bash scripts/validate.sh",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv lock --check --offline",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python scripts/development_manager.py validate",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "uv run --offline --locked pytest -q; ruff check src tests scripts/development_manager.py; mypy src/antness scripts/development_manager.py; bash scripts/validate.sh; uv lock --check --offline; uv build --offline",
+          "result": "Host Linux / CPython 3.12: full pytest passed (843 tests, 61 subtests), scripts/validate.sh passed, Ruff and mypy passed, offline lock and wheel builds passed, development manifest validation and diff check passed. No target, simulator, provider, or hardware operation.",
+          "recorded_at": "2026-12-08T23:36:06+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-08T23:17:41+00:00",
+      "updated_at": "2026-12-08T23:36:06+00:00",
       "status_history": [
         {
           "status": "READY",
           "at": "2026-12-08T23:17:41+00:00",
           "evidence": "WF-06 is completed in local commit 720d027; WF-07 budgets and retries is now dependency-eligible."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-08T23:20:55+00:00",
+          "evidence": "Started host-only workflow budget enforcement. The guard will enforce elapsed-time permits, concurrency, invocation counts, and explicit measured usage units. Retries consume invocation budget; no automatic retry or unverified side-effect replay will be introduced."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-08T23:36:06+00:00",
+          "evidence": "Implemented bounded immutable workflow budget contracts and a thread-safe guard with timeout-bounded permits, concurrency/invocation ceilings, pre-invocation usage reservations, and measured usage accounting. No dispatch, automatic retry, or hardware path."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-08T23:36:06+00:00",
+          "evidence": "Host Linux / CPython 3.12: full pytest passed (843 tests, 61 subtests), scripts/validate.sh passed, Ruff and mypy passed, offline lock and wheel builds passed, development manifest validation and diff check passed. No target, simulator, provider, or hardware operation."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-08T23:36:06+00:00",
+          "evidence": "Reviewed the strict bounded contracts, thread-safe budget accounting, concurrent measured-usage handling, monotonic deadlines, permit identity, and no-retry/no-dispatch boundary. Implementation gate review completed; WF-08 remains the separate reviewer-evidence task."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-08T23:36:06+00:00",
+          "evidence": "WF-07 acceptance is implemented, host-validated, and reviewed. Implementation commit e77de5c; the checkpoint and task lifecycle are recorded separately. No remote push, provider, target, simulator, or hardware operation occurred."
         }
       ]
     },
@@ -8784,7 +8851,7 @@
       "target_release": "v0.7.0",
       "title": "Independent review",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "READY",
       "dependencies": [
         "WF-07"
       ],
@@ -8807,7 +8874,13 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "WF-07 budgets and retries is completed in local implementation commit e77de5c; independent review evidence is the next dependency-ready workflow task.",
+          "recorded_at": "2026-12-08T23:38:15+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
       "implementation_notes": "Not started.",
@@ -8817,7 +8890,14 @@
       "validation_commands": [],
       "validation_results": [],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-08T23:38:15+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-08T23:38:15+00:00",
+          "evidence": "WF-07 budgets and retries is completed in local implementation commit e77de5c; independent review evidence is the next dependency-ready workflow task."
+        }
+      ]
     },
     {
       "schema_version": 1,

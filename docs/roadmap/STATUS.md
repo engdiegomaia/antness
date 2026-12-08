@@ -6,7 +6,7 @@ Target release: v0.7.0 (implementation in progress; release gates remain open)
 
 Branch: `feat/antness-branding`
 
-Latest implementation commit: `720d027` (WF-06 safe Git worktree isolation).
+Latest implementation commit: `e77de5c` (WF-07 workflow budgets and retries).
 
 ## Completed tasks
 
@@ -133,7 +133,8 @@ Latest implementation commit: `720d027` (WF-06 safe Git worktree isolation).
 - WF-04 host validation: pytest 814 passed and 61 subtests; Ruff clean across `src`, `tests`, and `scripts/development_manager.py`; mypy clean across 72 SDK source files plus the development manager; `scripts/validate.sh`, development manifest validation, offline lock check, offline wheel build, and `git diff --check` passed. Host Linux / CPython 3.12 only; no target, simulator, or physical hardware. Implementation commit: `52f7ac2`.
 - WF-05 host validation: pytest 820 passed and 61 subtests; Ruff clean across `src`, `tests`, and `scripts/development_manager.py`; mypy clean across 73 SDK source files plus the development manager; `scripts/validate.sh`, development manifest validation, offline lock check, offline wheel build, and `git diff --check` passed. Independent Python review approved. Host Linux / CPython 3.12 only; no provider, target, simulator, or physical hardware was contacted. Implementation commit: `179baa2`.
 - WF-06 host validation: pytest 833 passed and 61 subtests; Ruff clean across `src`, `tests`, and `scripts/development_manager.py`; mypy clean across 74 SDK source files plus the development manager; `scripts/validate.sh`, development manifest validation, offline lock check, offline wheel build, and `git diff --check` passed. Independent Python and security reviews approved. Synthetic temporary Git repositories only; host Linux / CPython 3.12 / Git 2.43; no target, simulator, or physical hardware. Implementation commit: `720d027`.
+- WF-07 host validation: pytest 843 passed and 61 subtests; Ruff clean across `src`, `tests`, and `scripts/development_manager.py`; changed files pass Ruff formatting; mypy clean across 75 SDK source files plus the development manager; `scripts/validate.sh`, development manifest validation, offline lock check, offline sdist/wheel build, and `git diff --check` passed. Host Linux / CPython 3.12 only; no provider, target, simulator, or physical hardware. Implementation commit: `e77de5c`.
 
 ## Next eligible implementation batch
 
-WF-07 — Budgets and retries, eligible after WF-06. WF-06 implementation is committed locally as `720d027`; no remote push, provider, target, simulator, or hardware operation occurred.
+WF-08 — Independent review, eligible after WF-07. WF-07 budgets and retries is committed locally as `e77de5c`; no remote push, provider, target, simulator, or hardware operation occurred.

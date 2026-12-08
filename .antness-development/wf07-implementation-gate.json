@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "task": "WF-07",
+  "created_at": "2026-12-08T23:20:55+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Define and enforce workflow time, concurrency, invocation, and measurable usage budgets",
+      "acceptance": "Provide bounded immutable workflow budget contracts and a thread-safe guard that issues a timeout bounded by remaining elapsed budget, limits concurrent/invoked steps, reserves explicit usage units before invocation, records actual measured usage, and refuses further work when limits are exhausted. Every retry consumes an invocation; the guard does not execute operations or automatically retry uncertain side effects.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-08T23:20:55+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-08T23:35:08+00:00",
+          "evidence": "Added bounded immutable budget contracts, a thread-safe workflow guard, public exports, host tests, and architecture documentation; the guard issues timeout-bounded permits but does not dispatch or retry work."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-08T23:35:08+00:00",
+          "evidence": "Check passed: pytest -q (843 passed, 61 subtests); Ruff, mypy, scripts/validate.sh, locked dependency check, offline wheel build, manifest validation, and diff check"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-08T23:35:08+00:00",
+          "evidence": "Reviewed acceptance coverage, strict model bounds, unique permit ownership, monotonic deadlines, concurrency locking, reserve-versus-measured accounting, overrun persistence, public exports, and no automatic operation retry or hardware dispatch."
+        }
+      ],
+      "checks": [
+        {
+          "command": "pytest -q (843 passed, 61 subtests); Ruff, mypy, scripts/validate.sh, locked dependency check, offline wheel build, manifest validation, and diff check",
+          "result": "passed",
+          "at": "2026-12-08T23:35:08+00:00"
+        }
+      ]
+    }
+  ]
+}
