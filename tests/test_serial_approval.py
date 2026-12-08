@@ -43,6 +43,20 @@ def test_serial_approval_is_bound_to_parameters_and_consumed_once(
     assert not consume_serial_approval(token, operation(), now=102)
 
 
+def test_serial_approval_token_has_option_safe_leading_character(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("ANTNESS_SERIAL_APPROVAL_DB", str(tmp_path / "approval.sqlite3"))
+    monkeypatch.setattr(
+        "antness_runtime.serial_approval.secrets.token_urlsafe", lambda _size: "-fixture"
+    )
+
+    token = issue_serial_approval(operation(), now=100)
+
+    assert token == "a-fixture"
+    assert consume_serial_approval(token, operation(), now=101)
+
+
 def test_serial_approval_expires_and_is_not_persisted_as_plain_token(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
