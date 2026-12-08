@@ -7738,7 +7738,7 @@
       "target_release": "v0.6.0",
       "title": "Context provenance",
       "priority": "P1",
-      "status": "READY",
+      "status": "COMPLETED",
       "dependencies": [
         "CTX-08"
       ],
@@ -7766,23 +7766,92 @@
           "kind": "implementation",
           "summary": "Dependency CTX-08 is complete in local implementation commit b8557c9; target contexts now preserve explicit source revision and integrity evidence with unknown facts clearly represented.",
           "recorded_at": "2026-12-08T21:36:12+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started host-only fact provenance contracts for declared, parsed, observed, inferred, and unverified claims, with bounded values and explicit source/observation/derivation links; integrate only caller-declared TargetIdentity fields into TargetContext; no target observation or hardware access.",
+          "recorded_at": "2026-12-08T21:45:39+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "CTX-09 provenance contracts and TargetContext integration are committed in 3bc1490; the gate is reviewed and the implementation remains host-only.",
+          "recorded_at": "2026-12-08T21:58:46+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python review rechecked all three reported findings after fixes and found no new issues; host-only. No simulator or physical hardware validation.",
+          "recorded_at": "2026-12-08T21:58:46+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "CTX-09 implementation, host validation, and independent review are complete. The implementation is committed locally; bookkeeping is checkpointed separately. No remote push, simulator, or hardware operation occurred.",
+          "recorded_at": "2026-12-08T21:58:46+00:00"
         }
       ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Added immutable typed provenance for declared, parsed, observed, inferred, and unverified facts; bounded canonical fact values and full serialized ledgers; source/hash binding; closed acyclic inference references; and TargetContext identity consistency. Classifications remain caller-reported and do not attest physical observation or parser execution.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "files_modified": [
+        "src/antness/context/provenance.py",
+        "src/antness/context/target_context.py",
+        "src/antness/context/__init__.py",
+        "tests/test_context_provenance.py",
+        "tests/test_target_context.py",
+        "docs/architecture/CONTEXT_ENGINE.md"
+      ],
+      "commit_reference": "3bc1490",
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline pytest -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline python -m unittest discover -s tests -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline pytest -q evals",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline ruff check src/antness tests scripts/development_manager.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline mypy src/antness scripts/development_manager.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache bash scripts/validate.sh",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline uv lock --offline --check",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline uv build --offline --wheel",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline python scripts/development_manager.py validate",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host Linux / CPython 3.12",
+          "result": "passed: pytest 759 plus 61 subtests; unittest 109; offline evaluations 17 plus 13 subtests; Ruff; mypy across 67 SDK files and the development manager; repository validation; offline lock and wheel build; manifest validation; diff check; independent Python review with no remaining findings. No simulator or physical hardware.",
+          "recorded_at": "2026-12-08T22:00:01+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-08T21:36:12+00:00",
+      "updated_at": "2026-12-08T22:00:01+00:00",
       "status_history": [
         {
           "status": "READY",
           "at": "2026-12-08T21:36:12+00:00",
           "evidence": "Dependency CTX-08 is complete in local implementation commit b8557c9; target contexts now preserve explicit source revision and integrity evidence with unknown facts clearly represented."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-08T21:45:39+00:00",
+          "evidence": "Started host-only fact provenance contracts for declared, parsed, observed, inferred, and unverified claims, with bounded values and explicit source/observation/derivation links; integrate only caller-declared TargetIdentity fields into TargetContext; no target observation or hardware access."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-08T21:58:46+00:00",
+          "evidence": "CTX-09 provenance contracts and TargetContext integration are committed in 3bc1490; the gate is reviewed and the implementation remains host-only."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-08T21:58:46+00:00",
+          "evidence": "Host Linux / CPython 3.12 validation passed: pytest 759 plus 61 subtests; unittest 109; offline evaluations 17 plus 13 subtests; Ruff; mypy across 67 SDK source files and development manager; scripts/validate.sh; development manifest validation; uv lock --offline --check; offline wheel build; git diff --check."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-08T21:58:46+00:00",
+          "evidence": "Independent Python review rechecked all three reported findings after fixes and found no new issues; host-only. No simulator or physical hardware validation."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-08T21:58:46+00:00",
+          "evidence": "CTX-09 implementation, host validation, and independent review are complete. The implementation is committed locally; bookkeeping is checkpointed separately. No remote push, simulator, or hardware operation occurred."
         }
       ]
     },
