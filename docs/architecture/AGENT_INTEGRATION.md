@@ -47,3 +47,13 @@ The Claude Agent SDK is assessed in `docs/research/CLAUDE_ADAPTER_ASSESSMENT.md`
 Its permission callback does not see calls already resolved by earlier SDK permission
 rules; a future adapter must also use a policy hook that checks every tool invocation.
 The SDK is not currently installed or exposed through the Antness runtime.
+
+The bounded ACP v1 client subset is implemented in `antness.agents.acp`. It uses
+caller-provided stdio streams and supports initialization, one new session, text prompts,
+session updates, cancellation, and permission requests. The client advertises no optional
+filesystem, terminal, or elicitation capabilities; permission requests default to a
+one-shot rejection, and only an injected trusted callback may select a one-shot option.
+Remembered allow/reject options are never selected. The adapter does not launch or sandbox
+an agent process, and ACP permission requests remain advisory; callers must not treat this
+protocol client as Antness operation-policy or hardware approval mediation. The assessed
+protocol version and boundaries are recorded in `docs/research/ACP_ADAPTER_ASSESSMENT.md`.
