@@ -6418,7 +6418,7 @@
       "target_release": "v0.5.0",
       "title": "Provider abstraction",
       "priority": "P1",
-      "status": "READY",
+      "status": "COMPLETED",
       "dependencies": [
         "AGT-09"
       ],
@@ -6446,23 +6446,85 @@
           "kind": "implementation",
           "summary": "AGT-09 ACP v1 client is complete, host validated, locally committed, and its dependency gate is reviewed.",
           "recorded_at": "2026-12-08T17:39:28+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started provider abstraction after AGT-09 completion. Deriving a minimal typed contract from the verified Codex, Claude, and ACP surfaces while keeping runtime provider execution unavailable.",
+          "recorded_at": "2026-12-08T17:41:20+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Implemented and package-verified the provider-neutral contracts and host contract suite; wheel inspection confirmed both agent protocol modules are included.",
+          "recorded_at": "2026-12-08T17:45:21+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Local review confirmed strict frozen contracts, bounded opaque payloads, exact provider/session identity, capability checks, cancellation semantics, and no runtime provider or authorization claims.",
+          "recorded_at": "2026-12-08T17:45:21+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "AGT-10 acceptance met by strict normalized provider/session/event contracts with explicit capability checks and no claims of live providers, authorization, or operation evidence. Implementation and validation committed locally.",
+          "recorded_at": "2026-12-08T17:45:42+00:00"
         }
       ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Strict frozen provider descriptors and normalized events using the shared version-1 ContractModel; structural async provider/session protocols; explicit streaming, cancellation, and permission-event capabilities; exact provider/session event identity; bounded opaque JSON payloads. No concrete provider, resume API, execution policy, or process launcher.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "files_modified": [
+        "src/antness/agents/contracts.py",
+        "tests/test_agent_provider_contracts.py",
+        "docs/architecture/AGENT_INTEGRATION.md"
+      ],
+      "commit_reference": "1120947",
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run ruff check src tests",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run mypy src/antness tests/test_agent_provider_contracts.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --no-build-isolation --wheel --out-dir /tmp/antness-agt10-dist"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q; UV_CACHE_DIR=/tmp/antness-uv-cache uv run ruff check src tests; UV_CACHE_DIR=/tmp/antness-uv-cache uv run mypy src/antness tests/test_agent_provider_contracts.py; UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh; UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --no-build-isolation --wheel --out-dir /tmp/antness-agt10-dist",
+          "result": "Host Linux CPython 3.12.3: pytest 621 passed and 61 subtests; Ruff and mypy passed; scripts/validate.sh passed. Offline wheel build passed and contained agents/acp.py and agents/contracts.py. No provider runtime or hardware used.",
+          "recorded_at": "2026-12-08T17:45:21+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-08T17:39:28+00:00",
+      "updated_at": "2026-12-08T17:45:42+00:00",
       "status_history": [
         {
           "status": "READY",
           "at": "2026-12-08T17:39:28+00:00",
           "evidence": "AGT-09 ACP v1 client is complete, host validated, locally committed, and its dependency gate is reviewed."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-08T17:41:20+00:00",
+          "evidence": "Started provider abstraction after AGT-09 completion. Deriving a minimal typed contract from the verified Codex, Claude, and ACP surfaces while keeping runtime provider execution unavailable."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-08T17:45:21+00:00",
+          "evidence": "Implemented and package-verified the provider-neutral contracts and host contract suite; wheel inspection confirmed both agent protocol modules are included."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-08T17:45:21+00:00",
+          "evidence": "Host Linux CPython 3.12.3: pytest 621 passed and 61 subtests; Ruff and mypy passed; scripts/validate.sh passed. Offline wheel build passed and contained agents/acp.py and agents/contracts.py. No provider runtime or hardware used."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-08T17:45:21+00:00",
+          "evidence": "Local review confirmed strict frozen contracts, bounded opaque payloads, exact provider/session identity, capability checks, cancellation semantics, and no runtime provider or authorization claims."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-08T17:45:42+00:00",
+          "evidence": "AGT-10 acceptance met by strict normalized provider/session/event contracts with explicit capability checks and no claims of live providers, authorization, or operation evidence. Implementation and validation committed locally."
         }
       ]
     },
@@ -6474,7 +6536,7 @@
       "target_release": "v0.5.0",
       "title": "Mock providers",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "READY",
       "dependencies": [
         "AGT-10"
       ],
@@ -6497,7 +6559,13 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "AGT-10 provider contracts are complete, validated, committed locally, and reviewed; deterministic offline providers are now dependency-eligible.",
+          "recorded_at": "2026-12-08T17:45:42+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
       "implementation_notes": "Not started.",
@@ -6507,7 +6575,14 @@
       "validation_commands": [],
       "validation_results": [],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-08T17:45:42+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-08T17:45:42+00:00",
+          "evidence": "AGT-10 provider contracts are complete, validated, committed locally, and reviewed; deterministic offline providers are now dependency-eligible."
+        }
+      ]
     },
     {
       "schema_version": 1,
