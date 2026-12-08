@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "current_phase": "04",
-  "current_task": "AGT-12",
+  "current_phase": "05",
+  "current_task": "CTX-01",
   "status": "READY",
   "completed_tasks": [
     "FND-01",
@@ -49,11 +49,11 @@
     "FND-08-FOLLOWUP-01",
     "AGT-09",
     "AGT-10",
-    "AGT-11"
+    "AGT-11",
+    "AGT-12"
   ],
   "pending_tasks": [
     "FND-06",
-    "AGT-12",
     "CTX-01",
     "CTX-02",
     "CTX-03",
@@ -100,10 +100,10 @@
   "blocked_tasks": [],
   "awaiting_approval_tasks": [],
   "branch": "feat/antness-branding",
-  "commit": "bf08140",
-  "working_tree": "AGT-11 mock fixtures are committed locally as bf08140. Status, task evidence, and checkpoint bookkeeping are separate. No live provider, remote push, target, simulator, or hardware was used.",
-  "last_successful_validation": "Host Linux, CPython 3.12.3: 628 pytest tests and 61 subtests passed; Ruff clean; mypy clean across SDK source and provider mock tests; scripts/validate.sh and development_manager validate passed. Offline wheel contains ACP, contract, and mock modules. No live provider, target, simulator, or physical hardware was accessed.",
-  "last_failed_validation": "AGT-05 first expanded run had one incorrect test expectation for the established INVALID_REQUEST exit code; corrected the expected code to 4 and reran the full suite successfully. An earlier uv lock check used the default read-only cache path; rerun with UV_CACHE_DIR=/tmp/antness-uv-cache passed. No product validation remains failed.",
+  "commit": "361af8e",
+  "working_tree": "AGT-12 implementation is committed locally as 361af8e. Completion and checkpoint bookkeeping are separate. CTX-01 is dependency-eligible. No provider request, remote push, target, simulator, or hardware operation occurred.",
+  "last_successful_validation": "Host Linux, CPython 3.12.3: 634 pytest tests and 61 subtests passed; changed-file Ruff clean; mypy clean across 57 files; scripts/validate.sh and development_manager validate passed; offline wheel contains agents/validation.py and evidence/store.py. No live provider, target, simulator, or physical hardware was used.",
+  "last_failed_validation": "Repository-wide Ruff reports 318 pre-existing findings in unrelated files; changed-file Ruff passes. Initial wheel build attempted network access and failed DNS resolution; offline wheel build succeeded from the cached pinned backend.",
   "decisions": [
     "Core dependencies remain empty so local operation remains offline; optional extras follow once integrations and supported versions are verified.",
     "Package legacy MCU tools and shared runtime with the SDK wheel.",
@@ -148,15 +148,17 @@
     "AGT-04 and AGT-05 implementation commits remain separate from roadmap and task checkpoint bookkeeping; no remote push or hardware action occurred.",
     "AGT-09 implements ACP v1 over caller-injected streams only; no agent process launcher, OS sandbox, optional filesystem/terminal capabilities, or hardware approval bypass is exposed.",
     "AGT-10 provider contracts normalize only provider/session identity, streaming events, cancellation, and permission notifications; resume, authorization, live execution, and operation evidence remain outside the contract.",
-    "AGT-11 mock providers are exact-prompt in-memory fixtures with deterministic session IDs; their outputs are test events only and never Antness operation or validation evidence."
+    "AGT-11 mock providers are exact-prompt in-memory fixtures with deterministic session IDs; their outputs are test events only and never Antness operation or validation evidence.",
+    "AGT-12 records mock and configured live-provider checks under distinct validation categories. The record is operator-reported metadata, not proof of provider execution; no live provider was configured or contacted."
   ],
-  "next_eligible_task": "AGT-12 — Real integration validation",
-  "updated_at": "2026-12-08T17:51:25+00:00",
+  "next_eligible_task": "CTX-01 — Document ingestion",
+  "updated_at": "2026-12-08T18:02:28+00:00",
   "remaining_acceptance_criteria": [
     "EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing.",
     "Zephyr, ESP-IDF, Yocto, and Torizon real builds; physical hardware; native Windows/WSL; and GitHub-hosted CI remain unvalidated.",
-    "Codex and Claude provider runtime integrations remain unavailable until shared provider contracts and complete Antness operation/approval mediation are implemented."
+    "Codex and Claude provider runtime integrations remain unavailable until shared provider contracts and complete Antness operation/approval mediation are implemented.",
+    "A configured live-provider validation run remains unexecuted; record one only after an authorized real check."
   ],
-  "current_commit": "bf08140",
-  "recovery_instructions": "Start AGT-12, which depends on completed AGT-11. Implement evidence contracts that distinguish configured live-provider checks from offline mock tests. Do not inspect credentials or authenticate/call a live provider unless the provider is explicitly configured and authorized; no target, simulator, hardware, or push."
+  "current_commit": "361af8e",
+  "recovery_instructions": "Read docs/roadmap/STATUS.md and this checkpoint. AGT-12 is complete in local commit 361af8e. CTX-01 is dependency-eligible; FND-06 remains pending native Windows/WSL validation and does not block CTX-01. No live provider or hardware was accessed. Do not push."
 }

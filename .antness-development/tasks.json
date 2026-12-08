@@ -6654,7 +6654,7 @@
       "target_release": "v0.5.0",
       "title": "Real integration validation",
       "priority": "P1",
-      "status": "READY",
+      "status": "COMPLETED",
       "dependencies": [
         "AGT-11"
       ],
@@ -6682,6 +6682,26 @@
           "kind": "implementation",
           "summary": "AGT-11 offline fixtures are complete, validated, committed locally, and reviewed; provider-validation evidence separation is now dependency-eligible.",
           "recorded_at": "2026-12-08T17:51:21+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started host-only provider-validation evidence separation. No live provider credentials, provider requests, target, simulator, or hardware will be accessed.",
+          "recorded_at": "2026-12-08T17:54:43+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Host-only provider-validation provenance contract and existing-store persistence integration are implemented; no provider requests or credential access.",
+          "recorded_at": "2026-12-08T17:56:26+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Self-review passed against AGT-12 acceptance. Mock and live categories are distinct; no stored credentials or raw provider contents; existing evidence schema is reused without migration; no live integration is claimed as executed.",
+          "recorded_at": "2026-12-08T18:00:09+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "Implemented and reviewed explicit provider-validation provenance records and separate existing-store categories. Host validation passed: 634 pytest tests and 61 subtests; changed-file Ruff; mypy (57 files); scripts/validate.sh; development manifest validation; offline wheel contains validation.py. No live provider was configured or contacted; no target, simulator, hardware, or remote push.",
+          "recorded_at": "2026-12-08T18:00:38+00:00"
         }
       ],
       "blockers": [],
@@ -6689,16 +6709,48 @@
       "implementation_notes": "Not started.",
       "related_adrs": [],
       "files_modified": [],
-      "commit_reference": null,
+      "commit_reference": "361af8e",
       "validation_commands": [],
-      "validation_results": [],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "Host validation: pytest, changed-file Ruff, mypy, scripts/validate.sh, development_manager validate, offline wheel build",
+          "result": "634 pytest tests and 61 subtests passed; changed-file Ruff and mypy clean; scripts/validate.sh and development manifest validation passed; offline wheel includes provider validation module. No live provider, simulator, target, or hardware.",
+          "recorded_at": "2026-12-08T18:00:09+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-08T17:51:21+00:00",
+      "updated_at": "2026-12-08T18:00:38+00:00",
       "status_history": [
         {
           "status": "READY",
           "at": "2026-12-08T17:51:21+00:00",
           "evidence": "AGT-11 offline fixtures are complete, validated, committed locally, and reviewed; provider-validation evidence separation is now dependency-eligible."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-08T17:54:43+00:00",
+          "evidence": "Started host-only provider-validation evidence separation. No live provider credentials, provider requests, target, simulator, or hardware will be accessed."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-08T17:56:26+00:00",
+          "evidence": "Host-only provider-validation provenance contract and existing-store persistence integration are implemented; no provider requests or credential access."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-08T18:00:09+00:00",
+          "evidence": "634 pytest tests and 61 subtests passed; changed-file Ruff and mypy clean; scripts/validate.sh and development manifest validation passed; offline wheel includes provider validation module. No live provider, simulator, target, or hardware."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-08T18:00:09+00:00",
+          "evidence": "Self-review passed against AGT-12 acceptance. Mock and live categories are distinct; no stored credentials or raw provider contents; existing evidence schema is reused without migration; no live integration is claimed as executed."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-08T18:00:38+00:00",
+          "evidence": "Implemented and reviewed explicit provider-validation provenance records and separate existing-store categories. Host validation passed: 634 pytest tests and 61 subtests; changed-file Ruff; mypy (57 files); scripts/validate.sh; development manifest validation; offline wheel contains validation.py. No live provider was configured or contacted; no target, simulator, hardware, or remote push."
         }
       ]
     },

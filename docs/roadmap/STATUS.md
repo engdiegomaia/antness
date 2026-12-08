@@ -1,12 +1,12 @@
 # ANTNESS SDK — Implementation Status
 
-Current phase: 04 — Agent Integration
+Current phase: 05 — Hardware Knowledge and Context Engine
 
-Target release: v0.5.0 (implementation in progress; release gates remain open)
+Target release: v0.6.0 (implementation in progress; release gates remain open)
 
 Branch: `feat/antness-branding`
 
-Latest implementation commit: `bf08140` (AGT-11 deterministic mock providers).
+Latest implementation commit: `361af8e` (AGT-12 provider-validation evidence separation).
 
 ## Completed tasks
 
@@ -36,10 +36,11 @@ Latest implementation commit: `bf08140` (AGT-11 deterministic mock providers).
 - AGT-09 bounded ACP v1 stdio client over injected streams, with explicit empty client capabilities, one-session lifecycle, text prompts, updates, cancellation, strict bounded JSON-RPC framing, and one-shot permission handling that defaults to rejection. It does not launch or sandbox agents and is not Antness operation-policy or hardware approval mediation.
 - AGT-10 strict normalized provider descriptors, streaming session/event protocols, explicit optional capability declarations, provider/session event identity checks, and bounded untrusted provider payloads. Session resume and runtime provider integration are not normalized or advertised.
 - AGT-11 reusable in-memory mock provider fixtures with deterministic session IDs, exact-prompt scripted replies, strict event validation, success/partial-failure/missing-reply paths, and capability-gated cancellation. They never launch a process or create operation evidence.
+- AGT-12 strict provider-validation records persist mock and configured live-provider checks under distinct evidence categories. Live records require an opaque configuration UUID; records contain no credentials or provider output and remain operator-reported classifications, not proof of provider execution.
 
 ## Pending work
 
-- AGT-12 configured live-provider validation evidence is next. Live credentials and configured provider sessions remain unavailable on this host; the task must preserve a clear distinction between mock and live evidence. AGT-07/08 assessments and AGT-09/10 protocol/contracts intentionally do not expose provider runtime execution before complete Antness operation/approval mediation exists. EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing. Zephyr/ESP-IDF and Yocto real build validation remain pending because `west`, `idf.py`, and a Yocto workspace/BitBake were unavailable.
+- CTX-01 document ingestion is next. No live provider was configured or contacted during AGT-12; a configured live-provider check remains to be recorded only after an authorized real check. AGT-07/08 assessments and AGT-09/10 protocol/contracts intentionally do not expose provider runtime execution before complete Antness operation/approval mediation exists. EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing. Zephyr/ESP-IDF and Yocto real build validation remain pending because `west`, `idf.py`, and a Yocto workspace/BitBake were unavailable.
 - Remaining MCU and Linux backends, agent integrations, context, workflows, simulation, HIL, and production readiness.
 - FND-06 native Windows and WSL installer validation; Phase 01 release gate remains pending.
 - GitHub-hosted CI, native Python 3.9 runtime validation of standalone legacy tools, native Windows ACL validation, and physical hardware validation.
@@ -81,6 +82,7 @@ Latest implementation commit: `bf08140` (AGT-11 deterministic mock providers).
 - AGT-09 host validation: full pytest 615 passed and 61 subtests; Ruff passed across `src`/`tests`; mypy passed across 53 SDK source files; `scripts/validate.sh`, development manifest validation, and `git diff --check` passed. The current ACP v1 overview, initialization, session, prompt, permissions, transport, and security docs were reviewed. Tests use in-memory streams only; no agent process, provider, target, simulator, or physical hardware was accessed.
 - AGT-10 host validation: full pytest 621 passed and 61 subtests; Ruff and mypy passed; `scripts/validate.sh` and development manifest validation passed. An offline wheel included both ACP and provider-contract modules. No live provider, target, simulator, or physical hardware was accessed.
 - AGT-11 host validation: full pytest 628 passed and 61 subtests; Ruff and mypy passed; `scripts/validate.sh`, development manifest validation, and offline wheel checks passed. The wheel includes the mock provider module. No live provider, target, simulator, or physical hardware was accessed.
+- AGT-12 host validation: full pytest 634 passed and 61 subtests; Ruff passed for changed files; mypy passed across 57 source/test files; `scripts/validate.sh` and development manifest validation passed; offline wheel build includes the validation contract and evidence store. Repository-wide Ruff still reports 318 pre-existing findings in unrelated files. No live provider was configured or contacted; no target, simulator, or physical hardware was accessed.
 - No `west` or `idf.py` executable was installed. No Zephyr/ESP-IDF firmware build, simulator run, or physical hardware validation was performed.
 - Independent Python review approved EMB-02 after executable path, pre-cancellation, workspace confinement, and capability advertisement findings were fixed.
 - Host Linux, CPython 3.12.3 only. No simulator, physical hardware, vendor toolchain, remote CI, native Windows/WSL validation, or live agent provider was exercised.
@@ -100,4 +102,4 @@ Latest implementation commit: `bf08140` (AGT-11 deterministic mock providers).
 
 ## Next eligible implementation batch
 
-AGT-12 — Real integration validation, dependent on completed AGT-11. AGT-01 through AGT-11 are implemented and locally validated; mock results remain explicitly separate from any live-provider evidence. No live provider, target, simulator, or hardware was accessed. Nothing was pushed.
+CTX-01 — Document ingestion, dependent on completed AGT-01 through AGT-12. AGT-12 implementation is committed locally as `361af8e`; the evidence contract separates mock and live-provider categories. No live provider, target, simulator, or hardware was accessed. Nothing was pushed.
