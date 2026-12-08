@@ -24,6 +24,7 @@ from antness.core.models import (
     TargetIdentity,
     ValidationEvidence,
 )
+from antness.workflows.checkpoints import WorkflowCheckpoint
 
 SCHEMA_VERSION = 1
 DEFAULT_BUSY_TIMEOUT_MS = 5_000
@@ -401,6 +402,116 @@ class EvidenceStore:
                 f"INSERT INTO {table}({column_sql}) VALUES ({placeholders})",
                 values,
             )
+
+    def save_workflow_checkpoint(self, checkpoint: WorkflowCheckpoint) -> None:
+        """Atomically persist one monotonic, complete workflow checkpoint snapshot."""
+        if not isinstance(checkpoint, WorkflowCheckpoint):
+            raise TypeError("checkpoint must be a validated WorkflowCheckpoint")
+        header = checkpoint.model_dump(mode="json", exclude={"steps"})
+        header_json = self._encode(header)
+        step_rows = [
+            (
+                hashlib.sha256(f"{checkpoint.run_id}\0{step.step_id}".encode()).hexdigest(),
+                self._encode(step.model_dump(mode="json")),
+            )
+            for step in checkpoint.steps
+        ]
+
+        with self._transaction() as connection:
+            project = connection.execute(
+                "SELECT 1 FROM projects WHERE project_id = ?", (checkpoint.project_id,)
+            ).fetchone()
+            if project is None:
+                raise EvidenceStoreValidationError("workflow checkpoint project is not registered")
+
+            current_row = connection.execute(
+                "SELECT project_id FROM workflow_runs WHERE run_id = ?", (checkpoint.run_id,)
+            ).fetchone()
+            if current_row is None:
+                if checkpoint.sequence != 0:
+                    raise EvidenceStoreConflictError("initial workflow checkpoint sequence must be zero")
+                connection.execute(
+                    "INSERT INTO workflow_runs(run_id, project_id, status, payload_json) VALUES (?, ?, ?, ?)",
+                    (checkpoint.run_id, checkpoint.project_id, checkpoint.status, header_json),
+                )
+            else:
+                if current_row["project_id"] != checkpoint.project_id:
+                    raise EvidenceStoreConflictError("workflow run is bound to another project")
+                current = self._read_workflow_checkpoint(connection, checkpoint.run_id)
+                if current is None:
+                    raise EvidenceStoreCorruptError("workflow run disappeared during checkpoint save")
+                if (
+                    current.workflow_id != checkpoint.workflow_id
+                    or current.workflow_sha256 != checkpoint.workflow_sha256
+                ):
+                    raise EvidenceStoreConflictError("workflow run identity cannot change")
+                if checkpoint.sequence < current.sequence:
+                    raise EvidenceStoreConflictError("workflow checkpoint sequence is stale")
+                if checkpoint.sequence == current.sequence:
+                    if checkpoint == current:
+                        return
+                    raise EvidenceStoreConflictError("conflicting workflow checkpoint at the same sequence")
+                connection.execute(
+                    "UPDATE workflow_runs SET status = ?, payload_json = ? WHERE run_id = ? AND project_id = ?",
+                    (checkpoint.status, header_json, checkpoint.run_id, checkpoint.project_id),
+                )
+                connection.execute(
+                    "DELETE FROM workflow_steps WHERE run_id = ? AND project_id = ?",
+                    (checkpoint.run_id, checkpoint.project_id),
+                )
+
+            connection.executemany(
+                "INSERT INTO workflow_steps(step_id, project_id, run_id, payload_json) VALUES (?, ?, ?, ?)",
+                [
+                    (storage_id, checkpoint.project_id, checkpoint.run_id, payload)
+                    for storage_id, payload in step_rows
+                ],
+            )
+
+    def load_workflow_checkpoint(self, run_id: str) -> WorkflowCheckpoint | None:
+        """Load and validate one complete workflow checkpoint snapshot."""
+        _validate_id(run_id, "run_id")
+        try:
+            with closing(self._connect()) as connection:
+                connection.execute("BEGIN")
+                checkpoint = self._read_workflow_checkpoint(connection, run_id)
+                connection.commit()
+                return checkpoint
+        except EvidenceStoreError:
+            raise
+        except sqlite3.DatabaseError as error:
+            raise EvidenceStoreError(f"could not load workflow checkpoint: {error}") from error
+
+    @staticmethod
+    def _read_workflow_checkpoint(
+        connection: sqlite3.Connection, run_id: str
+    ) -> WorkflowCheckpoint | None:
+        row = connection.execute(
+            "SELECT project_id, status, payload_json FROM workflow_runs WHERE run_id = ?",
+            (run_id,),
+        ).fetchone()
+        if row is None:
+            return None
+        try:
+            header = json.loads(row["payload_json"])
+            if not isinstance(header, dict):
+                raise TypeError("workflow checkpoint header is not an object")
+            if header.get("run_id") != run_id or header.get("project_id") != row["project_id"]:
+                raise ValueError("workflow checkpoint identity does not match its row")
+            if header.get("status") != row["status"]:
+                raise ValueError("workflow checkpoint status does not match its row")
+            steps = connection.execute(
+                "SELECT payload_json FROM workflow_steps WHERE run_id = ? AND project_id = ? ORDER BY rowid",
+                (run_id, row["project_id"]),
+            ).fetchall()
+            payloads = [json.loads(step["payload_json"]) for step in steps]
+            payload = json.dumps({**header, "steps": payloads}, ensure_ascii=False)
+            checkpoint = WorkflowCheckpoint.model_validate_json(payload)
+            if len(checkpoint.steps) != len(steps):
+                raise ValueError("workflow checkpoint step records are incomplete")
+            return checkpoint
+        except (json.JSONDecodeError, TypeError, ValueError) as error:
+            raise EvidenceStoreCorruptError(f"stored workflow checkpoint is invalid: {error}") from error
 
     def reserve_target(
         self,

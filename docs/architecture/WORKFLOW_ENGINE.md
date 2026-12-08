@@ -25,3 +25,10 @@ batches with a strict concurrency bound and keeps conflicting exclusive claims o
 same batch. This is a plan only: it does not acquire devices, grant approvals, or execute
 operations. The existing `config.WorkflowStep` format remains the compatibility contract
 for current configured build/test workflows.
+
+`EvidenceStore.save_workflow_checkpoint()` and `load_workflow_checkpoint()` persist and
+load bounded versioned run snapshots atomically through the existing workflow tables.
+Snapshots bind project/run/workflow identity and digest, sequence, step state, evidence
+references, timestamps, and side-effect certainty. Exact sequence replays are idempotent;
+stale or conflicting snapshots are rejected. An uncertain side effect remains explicit in
+the stored state and is never retried or reconciled by persistence code.
