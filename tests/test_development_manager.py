@@ -90,6 +90,48 @@ def test_transition_requires_dependency_and_sequential_evidence(tmp_path: Path) 
     assert task["validation_results"][0]["command"] == "pytest -q"
 
 
+def test_task_lifecycle_can_reconcile_gate_that_is_already_reviewed(tmp_path: Path) -> None:
+    task = _task("TASK-1")
+    task["status"] = "IN_PROGRESS"
+    _fixture(tmp_path, [task])
+    _gate(tmp_path, "TASK-1", "reviewed", "passed")
+
+    manager.transition(tmp_path, "TASK-1", "IMPLEMENTED", "implementation recorded")
+    manager.transition(tmp_path, "TASK-1", "VALIDATED", "host checks passed", command="pytest -q")
+    manager.transition(tmp_path, "TASK-1", "REVIEWED", "independent review passed")
+    manager.transition(tmp_path, "TASK-1", "COMPLETED", "milestone committed", commit="abc123")
+
+    saved = json.loads((tmp_path / ".antness-development/tasks.json").read_text(encoding="utf-8"))
+    assert saved["tasks"][0]["status"] == "COMPLETED"
+    assert saved["tasks"][0]["commit_reference"] == "abc123"
+
+
+def test_reconciliation_does_not_ignore_a_later_failed_gate_check(tmp_path: Path) -> None:
+    task = _task("TASK-1")
+    task["status"] = "IMPLEMENTED"
+    _fixture(tmp_path, [task])
+    _write(
+        tmp_path,
+        "task-1-implementation-gate.json",
+        {
+            "version": 1,
+            "task": "TASK-1",
+            "steps": [
+                {
+                    "stage": "reviewed",
+                    "checks": [
+                        {"command": "pytest", "result": "passed"},
+                        {"command": "pytest after edit", "result": "failed"},
+                    ],
+                }
+            ],
+        },
+    )
+
+    with pytest.raises(manager.ManagerError, match="passed verification"):
+        manager.transition(tmp_path, "TASK-1", "VALIDATED", "checks claimed passed", command="pytest")
+
+
 def test_completion_requires_reviewed_development_gate_and_commit(tmp_path: Path) -> None:
     task = _task("TASK-1")
     task.update({"status": "REVIEWED", "validation_results": [{"result": "passed"}], "evidence": [{"kind": "review"}]})

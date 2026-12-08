@@ -26,6 +26,7 @@ LIFECYCLE = (
     "REVIEWED",
     "COMPLETED",
 )
+GATE_STAGE_ORDER = {"ready": 0, "implemented": 1, "verified": 2, "reviewed": 3}
 DEVELOPMENT_DIR = ".antness-development"
 TASK_ID_PATTERN = re.compile(r"[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+\Z")
 
@@ -335,11 +336,17 @@ def transition(
         if target in {"IMPLEMENTED", "VALIDATED", "REVIEWED", "COMPLETED"}:
             _, gate = _gate_for(root, task)
             steps = gate["steps"]
-            if target == "IMPLEMENTED" and steps[-1].get("stage") != "implemented":
+            if target == "IMPLEMENTED" and any(
+                GATE_STAGE_ORDER[step["stage"]] < GATE_STAGE_ORDER["implemented"] for step in steps
+            ):
                 raise ManagerError("Implementation gate must be at implemented before task advancement")
             if target == "VALIDATED":
                 checks = steps[-1].get("checks", [])
-                if steps[-1].get("stage") != "verified" or not checks or checks[-1].get("result") != "passed":
+                if (
+                    GATE_STAGE_ORDER[steps[-1]["stage"]] < GATE_STAGE_ORDER["verified"]
+                    or not checks
+                    or checks[-1].get("result") != "passed"
+                ):
                     raise ManagerError("Implementation gate must contain passed verification before task advancement")
             if target in {"REVIEWED", "COMPLETED"} and any(step.get("stage") != "reviewed" for step in steps):
                 raise ManagerError("All implementation gate steps must be reviewed before task advancement")
