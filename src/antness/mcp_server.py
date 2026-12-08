@@ -2,10 +2,52 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict
 
 from antness import __version__
 from antness.application.projects import diagnose_project, inspect_project, validate_config
+
+
+class ProjectInspectionResult(BaseModel):
+    """Stable top-level result for project inspection MCP tools."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    project: str
+    tracks: list[str]
+    frameworks: list[str]
+    configuration: dict[str, Any] | None = None
+    configuration_error: str | None = None
+    configuration_errors: list[str]
+
+
+class ProjectValidationResult(BaseModel):
+    """Structured project configuration validation outcome."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    valid: bool
+    errors: list[str]
+
+
+class ProjectDiagnosticsResult(ProjectInspectionResult):
+    """Inspection facts plus host tool availability and diagnostic status."""
+
+    tools: dict[str, str | None]
+    status: Literal["ok", "incomplete"]
+
+
+def _inspection_result(inspection: dict[str, Any]) -> ProjectInspectionResult:
+    return ProjectInspectionResult(
+        project=inspection["project"],
+        tracks=inspection["tracks"],
+        frameworks=inspection["frameworks"],
+        configuration=inspection.get("configuration"),
+        configuration_error=inspection.get("configuration_error"),
+        configuration_errors=inspection["configuration_errors"],
+    )
 
 
 def create_server(project_root: Path) -> Any:
@@ -28,12 +70,12 @@ def create_server(project_root: Path) -> Any:
     )
 
     @server.tool()
-    def project_inspect() -> dict[str, Any]:
+    def project_inspect() -> ProjectInspectionResult:
         """Inspect project markers and its validated Antness configuration."""
-        return inspect_project(root)
+        return _inspection_result(inspect_project(root))
 
     @server.tool()
-    def project_validate() -> dict[str, Any]:
+    def project_validate() -> ProjectValidationResult:
         """Validate the Antness project configuration without writing changes."""
         inspection = inspect_project(root)
         config = inspection.get("configuration")
@@ -42,12 +84,12 @@ def create_server(project_root: Path) -> Any:
             if "configuration_error" in inspection
             else validate_config(config) if config is not None else inspection["configuration_errors"]
         )
-        return {"valid": not errors, "errors": errors}
+        return ProjectValidationResult(valid=not errors, errors=errors)
 
     @server.tool()
-    def project_diagnose() -> dict[str, Any]:
+    def project_diagnose() -> ProjectDiagnosticsResult:
         """Report project markers, configuration status, and host tool availability."""
-        return diagnose_project(root)
+        return ProjectDiagnosticsResult(**diagnose_project(root))
 
     return server
 

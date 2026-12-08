@@ -31,18 +31,54 @@ def test_mcp_server_registers_only_read_only_project_tools(tmp_path: Path) -> No
     }
 
 
-def test_mcp_contract_negotiates_and_advertises_safe_tools(tmp_path: Path) -> None:
+def test_mcp_contract_negotiates_and_advertises_strict_tool_schemas(tmp_path: Path) -> None:
+    config_dir = tmp_path / ".antness"
+    config_dir.mkdir()
+    (config_dir / "project.json").write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "project": {"name": "demo"},
+                "tracks": {"linux": {}},
+            }
+        ),
+        encoding="utf-8",
+    )
+
     async def inspect_contract() -> None:
         async with Client(create_server(tmp_path)) as client:
-            assert client.protocol_version
+            assert client.protocol_version == "2026-07-28"
             listed = await client.list_tools()
+            schemas = {tool.name: tool for tool in listed.tools}
 
-        assert {tool.name for tool in listed.tools} == {
-            "project_inspect",
-            "project_validate",
-            "project_diagnose",
-        }
-        assert all(tool.input_schema["properties"] == {} for tool in listed.tools)
-        assert all(tool.output_schema for tool in listed.tools)
+            assert set(schemas) == {
+                "project_inspect",
+                "project_validate",
+                "project_diagnose",
+            }
+            assert all(tool.input_schema["properties"] == {} for tool in schemas.values())
+            assert all(tool.output_schema["additionalProperties"] is False for tool in schemas.values())
+            assert set(schemas["project_validate"].output_schema["properties"]) == {
+                "valid",
+                "errors",
+            }
+            assert set(schemas["project_inspect"].output_schema["properties"]) == {
+                "project",
+                "tracks",
+                "frameworks",
+                "configuration",
+                "configuration_error",
+                "configuration_errors",
+            }
+            assert set(schemas["project_diagnose"].output_schema["properties"]) == {
+                "project",
+                "tracks",
+                "frameworks",
+                "configuration",
+                "configuration_error",
+                "configuration_errors",
+                "tools",
+                "status",
+            }
 
     anyio.run(inspect_contract)
