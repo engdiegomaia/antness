@@ -148,3 +148,19 @@ declared node or relationship reflects physical wiring. The binary layout follow
 [Flattened Devicetree format](https://devicetree-specification.readthedocs.io/en/stable/flattened-format.html);
 the node hierarchy, property values, and phandle declarations follow the
 [Devicetree structure and conventions](https://devicetree-specification.readthedocs.io/en/stable/devicetree-basics.html).
+
+## CTX-08 target context inventory
+
+`TargetContextResolver` builds a bounded source inventory for one explicit
+`TargetIdentity`. Each selected document must be associated by the caller with the exact
+target ID and an expected revision that matches the index metadata. The resolver
+re-reads selected bytes through `DocumentIndex` to verify their indexed hashes, within
+a 256-source and 64 MiB aggregate limit. Output ordering and context IDs are
+deterministic. The target's serial number is not copied into the context.
+
+This step inventories source identity, provenance, license, revision, size, and file
+format hint; it does not parse source contents or derive hardware facts. Unprovided
+identity fields and hardware, boot, software, and build details are returned as
+explicit unknowns. Caller associations and provenance remain assertions, and indexed
+bytes are verified only at resolution time. No source is fetched, no live target is
+queried, and no hardware is accessed.

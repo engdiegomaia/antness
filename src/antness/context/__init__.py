@@ -62,6 +62,15 @@ from antness.context.svd import (
     SvdRegister,
     SvdSourceProvenance,
 )
+from antness.context.target_context import (
+    TargetContext,
+    TargetContextIdentity,
+    TargetContextResolutionError,
+    TargetContextResolver,
+    TargetContextSource,
+    TargetContextSourceSelection,
+    TargetContextUnknown,
+)
 
 __all__ = [
     "CmsisSvdError",
@@ -111,5 +120,12 @@ __all__ = [
     "SvdPeripheral",
     "SvdRegister",
     "SvdSourceProvenance",
+    "TargetContext",
+    "TargetContextIdentity",
+    "TargetContextResolutionError",
+    "TargetContextResolver",
+    "TargetContextSource",
+    "TargetContextSourceSelection",
+    "TargetContextUnknown",
     "UnsupportedDocumentTypeError",
 ]
