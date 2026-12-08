@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "task": "AGT-02",
+  "created_at": "2026-12-08T15:56:58+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Enforce negotiated MCP protocol and tool result contracts",
+      "acceptance": "The pinned MCP SDK negotiates a supported protocol version; only the three fixed read-only tools are advertised with no caller-supplied inputs and all calls return structured results matching their schemas.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-08T15:56:58+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-08T16:01:12+00:00",
+          "evidence": "Added strict Pydantic result contracts for inspection, validation, and diagnostics; MCP-generated schemas now close the top level, enumerate stable fields, and keep only project configuration extensible. Contract tests assert negotiated protocol version, exact tool allowlist, input schemas, and output fields."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-08T16:01:26+00:00",
+          "evidence": "Check passed: UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked --extra mcp pytest tests/test_mcp_server.py tests/test_cli_parser.py -q (10 passed, 41 subtests); full pytest (574 passed, 61 subtests); Ruff; mypy; uv lock --check; git diff --check; external MCP stdio client validated all three structured outputs with negotiated 2026-07-28"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-08T16:01:47+00:00",
+          "evidence": "Reviewed generated MCP schemas and handlers. The SDK closes top-level result objects and prevents unknown fields; only the configuration value remains open-ended because project configuration versions evolve. Result models validate existing application-service dictionaries; no new process, path, target, or hardware capability is introduced."
+        }
+      ],
+      "checks": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked --extra mcp pytest tests/test_mcp_server.py tests/test_cli_parser.py -q (10 passed, 41 subtests); full pytest (574 passed, 61 subtests); Ruff; mypy; uv lock --check; git diff --check; external MCP stdio client validated all three structured outputs with negotiated 2026-07-28",
+          "result": "passed",
+          "at": "2026-12-08T16:01:26+00:00"
+        }
+      ]
+    }
+  ]
+}

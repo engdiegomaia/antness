@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "current_phase": "03",
-  "current_task": "AGT-01",
+  "current_phase": "04",
+  "current_task": "AGT-06",
   "status": "READY",
   "completed_tasks": [
     "FND-01",
@@ -29,7 +29,6 @@
     "EMB-02",
     "EMB-03",
     "EMB-04",
-    "FND-08-FOLLOWUP-01",
     "EMB-05",
     "EMB-06",
     "EMB-07",
@@ -38,15 +37,16 @@
     "EMB-10",
     "EMB-11",
     "EMB-12",
-    "EMB-13"
-  ],
-  "pending_tasks": [
-    "FND-06",
+    "EMB-13",
     "AGT-01",
     "AGT-02",
     "AGT-03",
     "AGT-04",
     "AGT-05",
+    "FND-08-FOLLOWUP-01"
+  ],
+  "pending_tasks": [
+    "FND-06",
     "AGT-06",
     "AGT-07",
     "AGT-08",
@@ -100,10 +100,10 @@
   "blocked_tasks": [],
   "awaiting_approval_tasks": [],
   "branch": "feat/antness-branding",
-  "commit": "dc915ff",
-  "working_tree": "EMB-13 implementation commit dc915ff is local; completion bookkeeping is being recorded. AGT-01 is the next eligible task. No remote target, container runtime, or hardware was used.",
-  "last_successful_validation": "Host Linux CPython 3.12.3: EMB-13 fixture plus Linux sample tests 2 passed; Ruff clean; Yocto and Torizon YAML parsed; Torizon project JSON parsed; git diff --check passed. Zephyr and Yocto builds, Compose validation/runtime, and hardware were not run.",
-  "last_failed_validation": "A bare system-Python unittest command failed at import because system Python has no Pydantic; the same full suite passed under locked uv. A repository-wide Ruff format check reports 60 pre-existing unformatted files; changed Torizon files pass the format check. scripts/validate.sh retains pre-existing stale Gemini/Copilot pointer warnings.",
+  "commit": "323ed64",
+  "working_tree": "AGT-04 and AGT-05 implementation milestones are committed locally; roadmap, task evidence, and checkpoint bookkeeping are being synchronized. No remote push, target, or hardware operation occurred.",
+  "last_successful_validation": "Host Linux, CPython 3.12.3: AGT-05 full pytest 592 passed and 61 subtests; Ruff clean for src/tests; changed harness module/tests formatted; mypy clean across 51 SDK source files; harness detect JSON smoke reported five of six supported clients with no configuration reads or mutations; development_manager validate, uv lock --offline --check, and git diff --check passed. AGT-04 validation also passed with 586 pytest tests and 61 subtests; all 32 Agent Skills validated without script execution.",
+  "last_failed_validation": "AGT-05 first expanded run had one incorrect test expectation for the established INVALID_REQUEST exit code; corrected the expected code to 4 and reran the full suite successfully. An earlier uv lock check used the default read-only cache path; rerun with UV_CACHE_DIR=/tmp/antness-uv-cache passed. No product validation remains failed.",
   "decisions": [
     "Core dependencies remain empty so local operation remains offline; optional extras follow once integrations and supported versions are verified.",
     "Package legacy MCU tools and shared runtime with the SDK wheel.",
@@ -141,15 +141,19 @@
     "Implementation and milestone bookkeeping are committed separately; nothing is pushed.",
     "EMB-10 uses PyYAML only through the optional torizon extra; configuration files are bounded before parsing and opened descriptor-relatively with O_NOFOLLOW and O_NONBLOCK.",
     "Torizon validation is partial static YAML/path inspection, not full schema, runtime, security, or secret auditing. Deployment/build/device actions remain unavailable.",
-    "EMB-10 implementation and bookkeeping are separate local commits; neither is pushed. No Torizon tool, remote target, simulator, or hardware was used."
+    "EMB-10 implementation and bookkeeping are separate local commits; neither is pushed. No Torizon tool, remote target, simulator, or hardware was used.",
+    "AGT-01 exposes only zero-argument, fixed-root read-only project inspection/validation/diagnostics using pinned MCP 2.2.0. Stdio and structured results were validated with a temporary fixture outside the restricted subprocess sandbox; no target or hardware was used.",
+    "AGT-04 validates standard Agent Skills metadata and Antness extensions with bounded YAML/resource/script inspection; bundled scripts are never executed.",
+    "AGT-05 detection is read-only and reports known project/user markers plus CLI availability; configuration contents are never read and detected configuration is never modified.",
+    "AGT-04 and AGT-05 implementation commits remain separate from roadmap and task checkpoint bookkeeping; no remote push or hardware action occurred."
   ],
-  "next_eligible_task": "AGT-01 \u2014 MCP server",
-  "updated_at": "2026-12-08T15:30:45+00:00",
+  "next_eligible_task": "AGT-06 — Harness managed installation",
+  "updated_at": "2026-12-08T16:51:46+00:00",
   "remaining_acceptance_criteria": [
     "EMB-11 and remaining MCU/Linux engine work, agent integrations, technical context, workflows, simulation, HIL, and production readiness remain pending.",
     "EMB-06 OpenOCD SDK target actions remain unavailable pending safe trusted configuration or sandboxing.",
     "Zephyr, ESP-IDF, Yocto, and Torizon real builds; physical hardware; native Windows/WSL; and GitHub-hosted CI remain unvalidated."
   ],
-  "current_commit": "2398159",
-  "recovery_instructions": "Check git status and HEAD. EMB-13 implementation is committed as dc915ff. Complete separate bookkeeping, then inspect MCP server patterns and implement only currently supported local tools over stdio; do not expose hardware writes or unimplemented capabilities."
+  "current_commit": "323ed64",
+  "recovery_instructions": "Start AGT-06, which depends on AGT-05. Reuse the existing ownership-aware installer while adding preview/diff/manifest/update/uninstall support for generated adapters; preserve unmanaged and user-modified files, validate on host fixtures, and do not access hardware or push remotely. IMPLEMENTATION_DIRECTIVE.md was not present in the repository."
 }

@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "task": "AGT-03",
+  "created_at": "2026-12-08T16:05:05+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Enforce MCP policy and persist tool-call evidence",
+      "acceptance": "Every advertised MCP call builds a trusted agent OperationRequest, passes registered risk classification before dispatch, fails closed for target-bound/high-risk operations without trusted approval, and persists bounded evidence without storing tool result contents or secrets. Calls without a target do not reserve hardware.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-08T16:05:05+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-08T16:19:22+00:00",
+          "evidence": "Wrapped all three fixed MCP handlers with trusted OperationRequest construction, registered risk classification, fail-closed target/high-risk behavior, bounded digest-only EvidenceStore persistence, and explicit no-target/no-reservation semantics. Added result-size enforcement, state symlink checks, tests, and user-facing persistence disclosure."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-08T16:19:22+00:00",
+          "evidence": "Check passed: UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked --extra mcp pytest -q; uv run --locked ruff check src tests; uv run --locked mypy src/antness; uv lock --check; git diff --check"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-08T16:19:22+00:00",
+          "evidence": "Reviewed MCP allowlist and dispatch order: callers supply no operation parameters, risk, target, or approval; only registered R0 operations dispatch, and any target/high-risk classification is denied before evidence creation or handler execution. Evidence stores project name, validated request, generic errors, policy/capability facts, and result digest/size only. No result/configuration content, hardware access, reservation, or approval is fabricated. State symlinks are rejected; local evidence persistence is disclosed."
+        }
+      ],
+      "checks": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked --extra mcp pytest -q; uv run --locked ruff check src tests; uv run --locked mypy src/antness; uv lock --check; git diff --check",
+          "result": "passed",
+          "at": "2026-12-08T16:19:22+00:00"
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "title": "Synchronize task lifecycle evidence with completed MCP work",
+      "acceptance": "Record the completed AGT-03 implementation, host validation, and review in the development task lifecycle while preserving the already-reviewed implementation gate history.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-08T16:20:26+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-08T16:20:26+00:00",
+          "evidence": "The implementation and substantive review are recorded in the prior reviewed gate step; this step synchronizes the development manager lifecycle without changing source."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-08T16:20:26+00:00",
+          "evidence": "Check passed: UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked --extra mcp pytest -q; uv run --locked ruff check src tests; uv run --locked mypy src/antness; uv lock --check; git diff --check"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-08T16:20:26+00:00",
+          "evidence": "Synchronized task lifecycle after preserving the prior code-review record; validation evidence matches the executed host commands, with no target or hardware access."
+        }
+      ],
+      "checks": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked --extra mcp pytest -q; uv run --locked ruff check src tests; uv run --locked mypy src/antness; uv lock --check; git diff --check",
+          "result": "passed",
+          "at": "2026-12-08T16:20:26+00:00"
+        }
+      ]
+    }
+  ]
+}

@@ -1,12 +1,12 @@
 # ANTNESS SDK — Implementation Status
 
-Current phase: 03 — MCU and Embedded Linux Engines
+Current phase: 04 — Agent Integration
 
 Target release: v0.4.0 (implementation in progress; release gates remain open)
 
 Branch: `feat/antness-branding`
 
-Latest implementation commit: `dc915ff` (EMB-13 embedded reference projects).
+Latest implementation commit: `323ed64` (AGT-05 harness discovery).
 
 ## Completed tasks
 
@@ -25,10 +25,15 @@ Latest implementation commit: `dc915ff` (EMB-13 embedded reference projects).
 - EMB-11 fixed read-only Linux SSH diagnostics for kernel, OS, uptime, memory, filesystem, peripheral interrupts, network interfaces, and block media. Host SSH and risk-policy contract tests passed (45).
 - EMB-12 expiring exclusive reservations for configured devices, backed by transactional SQLite acquisition and owner-bound release. Host store and CLI tests passed (50 tests, 41 subtests).
 - EMB-13 four reference projects: Zephyr native_sim, Python Linux host app, Yocto layer, and digest-pinned Torizon Compose. Host fixture and Linux sample tests passed (2); YAML/JSON parsing and Ruff checks passed. Zephyr/Yocto builds and Torizon runtime were not run.
+- AGT-01 optional MCP 2.2.0 server over stdio, exposing only project inspection, configuration validation, and host diagnostics. MCP 2026-07-28 protocol negotiation and structured results were verified against a temporary project fixture.
+- AGT-02 strict MCP output contracts: all three fixed tools negotiate the pinned protocol, accept no caller-supplied inputs, and return closed structured result schemas.
+- AGT-03 MCP calls pass through the shared risk registry and persist operation/event metadata plus a bounded result digest in the local evidence store. No result contents or secrets are stored; current R0 calls require no target reservation, and target-bound/higher-risk calls remain unavailable without trusted approval.
+- AGT-04 bounded Agent Skills validation for standard metadata, Antness scope/dependency extensions, linked resources, compatibility, and bundled script inventory. The optional YAML extra isolates parsing; scripts are never executed.
+- AGT-05 read-only discovery of Claude Code, OpenAI Codex, Cursor, Gemini CLI, GitHub Copilot, and Continue from known executables and project/user markers. Configuration contents are not read or changed.
 
 ## Pending work
 
-- EMB-13 reference projects is next. EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing. Zephyr/ESP-IDF and Yocto real build validation remain pending because `west`, `idf.py`, and a Yocto workspace/BitBake were unavailable.
+- AGT-06 harness-managed installation is next. EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing. Zephyr/ESP-IDF and Yocto real build validation remain pending because `west`, `idf.py`, and a Yocto workspace/BitBake were unavailable.
 - Remaining MCU and Linux backends, agent integrations, context, workflows, simulation, HIL, and production readiness.
 - FND-06 native Windows and WSL installer validation; Phase 01 release gate remains pending.
 - GitHub-hosted CI, native Python 3.9 runtime validation of standalone legacy tools, native Windows ACL validation, and physical hardware validation.
@@ -44,6 +49,7 @@ Latest implementation commit: `dc915ff` (EMB-13 embedded reference projects).
 - MCU backend delegates only through `ProcessExecutor`; caller-provided executable paths and legacy confirmation tokens are rejected. Pre-cancelled work is not launched. Unavailable deployment operations are not advertised.
 - Yocto backend reports static configuration as hints, rejects ambiguous build selection and workspace escapes, bounds metadata scans, and does not run BitBake or kas.
 - Torizon backend reports bounded configuration declarations only, redacts credential-bearing URI data, and does not invoke Docker, TorizonCore Builder, SSH, deployment, or hardware actions.
+- Optional MCP 2.2.0 server exposes only project inspection, configuration validation, and host diagnostics over the SDK's stdio transport. Build/test execution, arbitrary commands, target access, deployment, and hardware writes are not registered.
 
 ## Validation evidence
 
@@ -54,6 +60,11 @@ Latest implementation commit: `dc915ff` (EMB-13 embedded reference projects).
 - EMB-08 host validation: pytest 533 passed and 61 subtests passed; unittest 108; offline evals 17; Ruff/mypy clean across 44 SDK files; `scripts/validate.sh` passed with pre-existing stale Gemini/Copilot pointer warnings; offline sdist/wheel build and external wheel import passed; OpenSSH 9.6 `ssh -G` parsed the strict options without network access. Independent Python and security reviewers approved. No remote host or physical hardware was accessed.
 - EMB-09 host validation: pytest 543 passed and 61 subtests; unittest 108; offline evals 17; Ruff clean for `src`/`tests`; mypy clean across 45 SDK files; `scripts/validate.sh`, development manifest validation, and `git diff --check` passed. Ten Yocto backend tests use synthetic workspaces. No BitBake/kas command, Yocto build, remote target, simulator, or hardware was accessed.
 - EMB-10 host validation: pytest 565 passed and 61 subtests; unittest 108; offline evals 17; Ruff clean for `src`/`tests`; changed-file Ruff format check passed; mypy clean across 46 SDK files; `scripts/validate.sh`, locked dependency check, offline source/wheel build, and `git diff --check` passed. Twenty-two Torizon backend tests use synthetic fixtures only. No Docker, TorizonCore Builder, remote target, simulator, or hardware was accessed.
+- AGT-01 host validation: full pytest 574 passed and 61 subtests; focused MCP/CLI tests 10 passed and 41 subtests; Ruff and mypy passed for changed files; locked dependency and diff checks passed. Outside the restricted subprocess sandbox, an MCP 2026-07-28 client negotiated stdio, listed only the three tools, and received structured validation and inspection results from a temporary valid fixture. No target or hardware was accessed.
+- AGT-02 host validation: full pytest 574 passed and 61 subtests; focused MCP/CLI tests 10 passed and 41 subtests; Ruff and mypy passed; locked dependency and diff checks passed. In-process contract checks asserted protocol 2026-07-28 and exact strict schemas; a stdio client validated all three structured outputs. No target or hardware was accessed.
+- AGT-03 host validation: full pytest 578 passed and 61 subtests; Ruff clean for `src`/`tests`; mypy clean across 49 SDK source files; `uv lock --check` and `git diff --check` passed. Focused tests verify all three handlers persist success evidence, returned configuration content is absent from SQLite, policy classification failure prevents dispatch, and state-directory symlinks are rejected. No target, simulator, or physical hardware was accessed.
+- AGT-04 host validation: full pytest 586 passed and 61 subtests; Ruff clean for `src`/`tests`; changed validator/tests formatted; mypy clean across 50 SDK source files; offline locked dependency check and `git diff --check` passed. The real catalog reports 32 valid skills with no warnings and does not execute bundled scripts. No target, simulator, or physical hardware was accessed.
+- AGT-05 host validation: full pytest 592 passed and 61 subtests; Ruff clean for `src`/`tests`; changed detector/tests formatted; mypy clean across 51 SDK source files; CLI JSON smoke, development manifest validation, offline locked dependency check, and `git diff --check` passed. The host reported five of six supported harnesses from its local executables/markers; no configuration contents were read or files written. No target, simulator, or physical hardware was accessed.
 - No `west` or `idf.py` executable was installed. No Zephyr/ESP-IDF firmware build, simulator run, or physical hardware validation was performed.
 - Independent Python review approved EMB-02 after executable path, pre-cancellation, workspace confinement, and capability advertisement findings were fixed.
 - Host Linux, CPython 3.12.3 only. No simulator, physical hardware, vendor toolchain, remote CI, native Windows/WSL validation, or live agent provider was exercised.
@@ -68,9 +79,9 @@ Latest implementation commit: `dc915ff` (EMB-13 embedded reference projects).
 - The MCU backend does not have a trusted human approval channel configured by default; target-interacting operations fail closed.
 - SDK OpenOCD target actions are unavailable because project-controlled Tcl may access the target before safe identity binding; see ADR-0023.
 - Flash, deploy, build-flash, and verify are unavailable until the backend consumes the exact sealed artifact bytes bound to approval.
-- EvidenceStore is not yet wired to runtime operations or approval lifecycle.
+- EvidenceStore is wired to the fixed MCP inspection calls only; other operation and approval lifecycles are not yet connected. MCP has no trusted human approval channel, so target-bound and higher-risk operations remain unavailable.
 - Windows ACL and network-filesystem behavior are unverified. Configured project builds execute project-controlled code; ProcessExecutor is not an OS sandbox.
 
 ## Next eligible implementation batch
 
-AGT-01 — local MCP server exposing only implemented engineering tools over stdio. EMB-13 was implemented in `dc915ff`; host fixture and Linux sample tests passed. Zephyr/Yocto builds and Torizon runtime remain unvalidated. No target or hardware was accessed; nothing was pushed.
+AGT-06 — Harness managed installation, dependent on completed AGT-05. AGT-01 through AGT-05 are implemented and locally validated. MCP and harness discovery remain host-only; no target or hardware was accessed. Nothing was pushed.

@@ -7,12 +7,34 @@
       "number": 1,
       "title": "Add reproducible MCU and Embedded Linux reference examples",
       "acceptance": "Provide buildable examples for MCU, generic Embedded Linux, Yocto, and Torizon with pinned inputs and documented host-only validation commands; no target actions",
-      "stage": "ready",
+      "stage": "reviewed",
       "history": [
         {
           "stage": "ready",
           "at": "2026-12-08T15:22:42+00:00",
           "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-08T15:29:35+00:00",
+          "evidence": "Added four reference examples: Zephyr native_sim, Python Linux host app, Yocto layer, and digest-pinned Torizon Compose. Each records its pinned input and host-only commands."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-08T15:29:56+00:00",
+          "evidence": "Check passed: UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked pytest tests/test_reference_projects.py examples/linux/host-app/tests -q; ruff check new example tests; YAML and JSON parse; git diff --check"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-08T15:29:56+00:00",
+          "evidence": "Reviewed all four reference project files for explicit pinned inputs, command documentation, absence of physical pin/board assumptions, and lack of flash/deploy/start actions. Cross-build/runtime limitations are recorded."
+        }
+      ],
+      "checks": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked pytest tests/test_reference_projects.py examples/linux/host-app/tests -q; ruff check new example tests; YAML and JSON parse; git diff --check",
+          "result": "passed",
+          "at": "2026-12-08T15:29:56+00:00"
         }
       ]
     }

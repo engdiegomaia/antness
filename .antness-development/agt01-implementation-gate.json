@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "task": "AGT-01",
+  "created_at": "2026-12-08T15:31:10+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Expose implemented SDK tools over MCP stdio",
+      "acceptance": "MCP stdio server advertises only implemented safe SDK operations, validates inputs, returns structured results, and does not start unsupported or hardware-write capabilities",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-08T15:31:10+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-08T15:51:13+00:00",
+          "evidence": "Added a pinned optional MCP SDK adapter over three fixed read-only project operations; registered no target, command-execution, mutation, deployment, or hardware-write tools. CLI dispatch uses stdio only and keeps stdout free of terminal output."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-08T15:51:28+00:00",
+          "evidence": "Check passed: UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked --extra mcp pytest tests/test_mcp_server.py tests/test_cli_parser.py -q (10 passed, 41 subtests passed); full pytest (574 passed, 61 subtests); Ruff changed files; mypy changed Python modules; uv lock --check; git diff --check"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-08T15:53:28+00:00",
+          "evidence": "Reviewed the public surface and call path. Server construction resolves one existing root; zero-argument tools call only inspect_project, validate_config, and diagnose_project. CLI allows stdio only, lazily loads the optional SDK, writes startup errors to stderr, and emits no terminal decoration to the protocol stream. Hardware, arbitrary-command, build, mutation, and deployment capabilities are absent. Subprocess round-trip remains an explicit validation limitation."
+        }
+      ],
+      "checks": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked --extra mcp pytest tests/test_mcp_server.py tests/test_cli_parser.py -q (10 passed, 41 subtests passed); full pytest (574 passed, 61 subtests); Ruff changed files; mypy changed Python modules; uv lock --check; git diff --check",
+          "result": "passed",
+          "at": "2026-12-08T15:51:28+00:00"
+        }
+      ]
+    }
+  ]
+}

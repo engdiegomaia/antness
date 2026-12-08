@@ -5387,7 +5387,7 @@
       "target_release": "v0.5.0",
       "title": "MCP server",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "EMB-01",
         "EMB-02",
@@ -5422,17 +5422,82 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "EMB-01 through EMB-13 dependencies are completed; acceptance limits the server to implemented engineering tools over supported local transports.",
+          "recorded_at": "2026-12-08T15:31:10+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Implementing a local stdio MCP adapter over currently supported SDK read-only/host capabilities, excluding unavailable hardware operations.",
+          "recorded_at": "2026-12-08T15:31:10+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Added optional pinned MCP 2.2.0 adapter, read-only project tools, stdio-only CLI dispatch, tests, and install documentation.",
+          "recorded_at": "2026-12-08T15:51:16+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Self-reviewed the diff for fixed project-root scope, protocol stdout cleanliness, optional dependency behavior, zero-argument schemas, and absence of execution or hardware-write tools. Subprocess stdio round-trip remains unverified in this environment.",
+          "recorded_at": "2026-12-08T15:53:32+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "Implemented the optional MCP 2.2.0 stdio server with three read-only project tools. Full host suite, focused MCP/CLI checks, Ruff, mypy, dependency lock, and diff checks passed. An MCP 2026-07-28 client completed stdio negotiation, listed only the three tools, and received structured project_validate/project_inspect results against a temporary valid fixture outside the restricted subprocess sandbox. No target or hardware was accessed.",
+          "recorded_at": "2026-12-08T15:55:09+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
       "implementation_notes": "Not started.",
       "related_adrs": [],
       "files_modified": [],
-      "commit_reference": null,
+      "commit_reference": "9f0a558",
       "validation_commands": [],
-      "validation_results": [],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "uv run --locked --extra mcp pytest tests/test_mcp_server.py tests/test_cli_parser.py -q; full pytest -q; Ruff; mypy; uv lock --check; git diff --check",
+          "result": "Host suite and contract checks passed: 574 tests plus 61 subtests; MCP-focused tests 10 passed plus 41 subtests; Ruff, mypy, locked dependency check, and diff check passed. The test exercises in-process SDK negotiation and tool schemas. A real subprocess stdio handshake/tool invocation remains unverified because SDK stdio in this sandbox stalled before initialization.",
+          "recorded_at": "2026-12-08T15:51:35+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-08T15:55:09+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-08T15:31:10+00:00",
+          "evidence": "EMB-01 through EMB-13 dependencies are completed; acceptance limits the server to implemented engineering tools over supported local transports."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-08T15:31:10+00:00",
+          "evidence": "Implementing a local stdio MCP adapter over currently supported SDK read-only/host capabilities, excluding unavailable hardware operations."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-08T15:51:16+00:00",
+          "evidence": "Added optional pinned MCP 2.2.0 adapter, read-only project tools, stdio-only CLI dispatch, tests, and install documentation."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-08T15:51:35+00:00",
+          "evidence": "Host suite and contract checks passed: 574 tests plus 61 subtests; MCP-focused tests 10 passed plus 41 subtests; Ruff, mypy, locked dependency check, and diff check passed. The test exercises in-process SDK negotiation and tool schemas. A real subprocess stdio handshake/tool invocation remains unverified because SDK stdio in this sandbox stalled before initialization."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-08T15:53:32+00:00",
+          "evidence": "Self-reviewed the diff for fixed project-root scope, protocol stdout cleanliness, optional dependency behavior, zero-argument schemas, and absence of execution or hardware-write tools. Subprocess stdio round-trip remains unverified in this environment."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-08T15:55:09+00:00",
+          "evidence": "Implemented the optional MCP 2.2.0 stdio server with three read-only project tools. Full host suite, focused MCP/CLI checks, Ruff, mypy, dependency lock, and diff checks passed. An MCP 2026-07-28 client completed stdio negotiation, listed only the three tools, and received structured project_validate/project_inspect results against a temporary valid fixture outside the restricted subprocess sandbox. No target or hardware was accessed."
+        }
+      ]
     },
     {
       "schema_version": 1,
@@ -5442,7 +5507,7 @@
       "target_release": "v0.5.0",
       "title": "MCP contracts",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "AGT-01"
       ],
@@ -5465,17 +5530,82 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "AGT-01 is completed and committed as 9f0a558; AGT-02 depends only on AGT-01.",
+          "recorded_at": "2026-12-08T15:56:12+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Inspecting the pinned MCP 2.2.0 capability negotiation and the SDK's generated input/output schemas to add executable compatibility contracts.",
+          "recorded_at": "2026-12-08T15:56:54+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Added Pydantic MCP result models and strict structured schemas; expanded contract tests for negotiation, safe tool exposure, and schema fields.",
+          "recorded_at": "2026-12-08T16:01:15+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Self-reviewed schema generation and result mapping. Closed MCP top-level schemas reject unknown fields; the intentionally extensible configuration payload is preserved. All handlers delegate to existing read-only application services.",
+          "recorded_at": "2026-12-08T16:01:51+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "AGT-02 adds explicit strict structured outputs for all three MCP tools and enforces negotiated protocol/tool schema contracts. Full and focused host tests, static analysis, locked dependencies, and real stdio calls passed.",
+          "recorded_at": "2026-12-08T16:02:08+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
       "implementation_notes": "Not started.",
       "related_adrs": [],
       "files_modified": [],
-      "commit_reference": null,
+      "commit_reference": "da4c598",
       "validation_commands": [],
-      "validation_results": [],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "uv run --locked --extra mcp pytest; ruff; mypy; uv lock --check; git diff --check; bounded MCP stdio client against temporary fixture",
+          "result": "Host validation passed: focused MCP/CLI contract tests 10 passed and 41 subtests; full pytest 574 passed and 61 subtests; Ruff, mypy, lock consistency, and diff checks passed. Outside the restricted subprocess sandbox, the real stdio client negotiated MCP 2026-07-28 and got valid structured results from all three tools.",
+          "recorded_at": "2026-12-08T16:01:33+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-08T16:02:08+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-08T15:56:12+00:00",
+          "evidence": "AGT-01 is completed and committed as 9f0a558; AGT-02 depends only on AGT-01."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-08T15:56:54+00:00",
+          "evidence": "Inspecting the pinned MCP 2.2.0 capability negotiation and the SDK's generated input/output schemas to add executable compatibility contracts."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-08T16:01:15+00:00",
+          "evidence": "Added Pydantic MCP result models and strict structured schemas; expanded contract tests for negotiation, safe tool exposure, and schema fields."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-08T16:01:33+00:00",
+          "evidence": "Host validation passed: focused MCP/CLI contract tests 10 passed and 41 subtests; full pytest 574 passed and 61 subtests; Ruff, mypy, lock consistency, and diff checks passed. Outside the restricted subprocess sandbox, the real stdio client negotiated MCP 2026-07-28 and got valid structured results from all three tools."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-08T16:01:51+00:00",
+          "evidence": "Self-reviewed schema generation and result mapping. Closed MCP top-level schemas reject unknown fields; the intentionally extensible configuration payload is preserved. All handlers delegate to existing read-only application services."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-08T16:02:08+00:00",
+          "evidence": "AGT-02 adds explicit strict structured outputs for all three MCP tools and enforces negotiated protocol/tool schema contracts. Full and focused host tests, static analysis, locked dependencies, and real stdio calls passed."
+        }
+      ]
     },
     {
       "schema_version": 1,
@@ -5485,7 +5615,7 @@
       "target_release": "v0.5.0",
       "title": "MCP permissions and approvals",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "AGT-02"
       ],
@@ -5508,17 +5638,82 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "AGT-02 MCP contracts are completed and committed as da4c598; AGT-03 dependency is satisfied.",
+          "recorded_at": "2026-12-08T16:02:22+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "The MCP tools currently call project services directly and bypass OperationRequest risk classification and EvidenceStore persistence. Target reservation and approval requirements are conditional: current tools have no target and classify R0; higher-risk or target-bound actions must remain unavailable without trusted approval and an exact lease.",
+          "recorded_at": "2026-12-08T16:05:01+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "All advertised MCP handlers now use the shared risk policy and EvidenceStore. Current zero-argument R0 operations write digest-only evidence; target-bound and higher-risk operations are denied before dispatch because no trusted approval/reservation channel is available.",
+          "recorded_at": "2026-12-08T16:20:26+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Reviewed fixed MCP operation allowlist, trusted request construction, risk-before-dispatch order, fail-closed target/high-risk behavior, evidence content minimization, bounded digesting, symlink handling, and updated persistence disclosure. No target or hardware access.",
+          "recorded_at": "2026-12-08T16:20:26+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "AGT-03 committed locally as 6990a0a after host validation and review. The three fixed MCP operations are policy-classified before dispatch and write bounded digest-only evidence. Target-bound and higher-risk operations remain fail-closed; no target or hardware was accessed.",
+          "recorded_at": "2026-12-08T16:21:18+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
       "implementation_notes": "Not started.",
       "related_adrs": [],
       "files_modified": [],
-      "commit_reference": null,
+      "commit_reference": "6990a0a",
       "validation_commands": [],
-      "validation_results": [],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked --extra mcp pytest -q (578 passed, 61 subtests); uv run --locked ruff check src tests; uv run --locked mypy src/antness; uv lock --check; git diff --check",
+          "result": "AGT-03 host unit and MCP contract validation passed; no target or hardware was accessed.",
+          "recorded_at": "2026-12-08T16:20:26+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-08T16:21:18+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-08T16:02:22+00:00",
+          "evidence": "AGT-02 MCP contracts are completed and committed as da4c598; AGT-03 dependency is satisfied."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-08T16:05:01+00:00",
+          "evidence": "The MCP tools currently call project services directly and bypass OperationRequest risk classification and EvidenceStore persistence. Target reservation and approval requirements are conditional: current tools have no target and classify R0; higher-risk or target-bound actions must remain unavailable without trusted approval and an exact lease."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-08T16:20:26+00:00",
+          "evidence": "All advertised MCP handlers now use the shared risk policy and EvidenceStore. Current zero-argument R0 operations write digest-only evidence; target-bound and higher-risk operations are denied before dispatch because no trusted approval/reservation channel is available."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-08T16:20:26+00:00",
+          "evidence": "AGT-03 host unit and MCP contract validation passed; no target or hardware was accessed."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-08T16:20:26+00:00",
+          "evidence": "Reviewed fixed MCP operation allowlist, trusted request construction, risk-before-dispatch order, fail-closed target/high-risk behavior, evidence content minimization, bounded digesting, symlink handling, and updated persistence disclosure. No target or hardware access."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-08T16:21:18+00:00",
+          "evidence": "AGT-03 committed locally as 6990a0a after host validation and review. The three fixed MCP operations are policy-classified before dispatch and write bounded digest-only evidence. Target-bound and higher-risk operations remain fail-closed; no target or hardware was accessed."
+        }
+      ]
     },
     {
       "schema_version": 1,
@@ -5528,7 +5723,7 @@
       "target_release": "v0.5.0",
       "title": "Agent Skills validation",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "AGT-03"
       ],
@@ -5551,17 +5746,101 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "AGT-03 is completed and committed as 6990a0a; AGT-04 dependency is satisfied.",
+          "recorded_at": "2026-12-08T16:24:43+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Implementing a bounded, non-executing validator for the canonical .ai/skills catalog, including metadata, Antness scope/compatibility/dependency checks, safe resource paths, and script inventory policy.",
+          "recorded_at": "2026-12-08T16:24:43+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Added antless skill validate and an optional PyYAML skills extra. The validator checks Agent Skills metadata, Antness scope/compatibility/dependency extensions, safe local resources, and bounded static script inventory; it never executes bundled code.",
+          "recorded_at": "2026-12-08T16:39:06+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Reviewed all validator and CLI paths, official-format constraints, local Antness extensions, resource confinement, script inventory bounds, optional-dependency isolation, and corrected skill metadata. Bundled scripts are never executed; no target/hardware was accessed.",
+          "recorded_at": "2026-12-08T16:39:06+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "AGT-04 implementation committed locally as a6895d7. Host validation passed: 586 pytest tests and 61 subtests; Ruff, mypy across 50 SDK files, locked offline dependency check, and diff check passed; all 32 skills validate with script execution not performed. No target, simulator, or hardware was accessed.",
+          "recorded_at": "2026-12-08T16:41:54+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Implemented bounded Agent Skills metadata, compatibility, scope, dependency, resource, and script inventory validation; scripts are never executed. Exposed the optional skills-extra CLI command.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "files_modified": [
+        ".ai/skills/mcu/bare-metal-cortex-m/SKILL.md",
+        "README.md",
+        "docs/architecture/AGENT_INTEGRATION.md",
+        "pyproject.toml",
+        "uv.lock",
+        "src/antness/application/skills.py",
+        "src/antness/cli/app.py",
+        "src/antness/cli/parser.py",
+        "tests/test_cli_parser.py",
+        "tests/test_skill_validation.py"
+      ],
+      "commit_reference": "a6895d7",
+      "validation_commands": [
+        "uv run --locked --no-sync pytest -q",
+        "ruff check src tests",
+        "ruff format --check new validator/tests",
+        "mypy src/antness",
+        "antness --project . --format json skill validate",
+        "uv lock --offline --check",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked --no-sync pytest -q (586 passed, 61 subtests); uv run --locked --no-sync ruff check src tests; ruff format --check validator/tests; uv run --locked --no-sync mypy src/antness; antness --project . --format json skill validate; uv lock --offline --check; git diff --check",
+          "result": "All required host unit and contract checks passed; catalog validation reports 32 valid skills and executes no bundled scripts.",
+          "recorded_at": "2026-12-08T16:39:06+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-08T16:41:54+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-08T16:24:43+00:00",
+          "evidence": "AGT-03 is completed and committed as 6990a0a; AGT-04 dependency is satisfied."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-08T16:24:43+00:00",
+          "evidence": "Implementing a bounded, non-executing validator for the canonical .ai/skills catalog, including metadata, Antness scope/compatibility/dependency checks, safe resource paths, and script inventory policy."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-08T16:39:06+00:00",
+          "evidence": "Added antless skill validate and an optional PyYAML skills extra. The validator checks Agent Skills metadata, Antness scope/compatibility/dependency extensions, safe local resources, and bounded static script inventory; it never executes bundled code."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-08T16:39:06+00:00",
+          "evidence": "All required host unit and contract checks passed; catalog validation reports 32 valid skills and executes no bundled scripts."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-08T16:39:06+00:00",
+          "evidence": "Reviewed all validator and CLI paths, official-format constraints, local Antness extensions, resource confinement, script inventory bounds, optional-dependency isolation, and corrected skill metadata. Bundled scripts are never executed; no target/hardware was accessed."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-08T16:41:54+00:00",
+          "evidence": "AGT-04 implementation committed locally as a6895d7. Host validation passed: 586 pytest tests and 61 subtests; Ruff, mypy across 50 SDK files, locked offline dependency check, and diff check passed; all 32 skills validate with script execution not performed. No target, simulator, or hardware was accessed."
+        }
+      ]
     },
     {
       "schema_version": 1,
@@ -5571,7 +5850,7 @@
       "target_release": "v0.5.0",
       "title": "Harness discovery",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "AGT-04"
       ],
@@ -5594,17 +5873,100 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "AGT-04 is completed and manifest validation reports AGT-05 as the next eligible task.",
+          "recorded_at": "2026-12-08T16:42:52+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Implementation started after tracing the harness command routes, canonical .ai source layout, and existing installer ownership protections.",
+          "recorded_at": "2026-12-08T16:42:53+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Read-only detection implementation and invalid-project failure-path contract are complete.",
+          "recorded_at": "2026-12-08T16:48:40+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Read-only discovery contract, safe path handling, deterministic result schema, and preservation of project/user fixtures reviewed against AGT-05 acceptance. Host only; no target or hardware interaction.",
+          "recorded_at": "2026-12-08T16:49:42+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "AGT-05 is committed locally as 323ed64. Host tests, static checks, CLI JSON smoke, manifest validation, and locked dependency check passed. No target, simulator, or hardware was accessed.",
+          "recorded_at": "2026-12-08T16:49:56+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Implemented deterministic, read-only harness discovery from documented project/user markers, bounded Copilot extension names, and executable presence. Exposed JSON/text CLI reporting and invalid-project error handling.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "files_modified": [
+        "README.md",
+        "docs/architecture/AGENT_INTEGRATION.md",
+        "docs/multi-harness.md",
+        "src/antness/application/harness.py",
+        "src/antness/cli/app.py",
+        "src/antness/cli/parser.py",
+        "tests/test_cli_parser.py",
+        "tests/test_harness_discovery.py"
+      ],
+      "commit_reference": "323ed64",
+      "validation_commands": [
+        "uv run --locked --no-sync pytest -q",
+        "ruff check src tests",
+        "ruff format --check new harness module/tests",
+        "mypy src/antness",
+        "antness --project . --format json harness detect",
+        "development_manager validate",
+        "uv lock --offline --check",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked --no-sync pytest -q; Ruff; mypy src/antness; CLI JSON smoke; development_manager validate; uv lock --offline --check; git diff --check",
+          "result": "Host Linux validation passed: 592 pytest tests and 61 subtests; Ruff clean; changed harness module and tests formatted; mypy clean across 51 source files; CLI JSON smoke detected 5 of 6 supported clients and reports no mutations/config reads; lock and development manifest validation passed.",
+          "recorded_at": "2026-12-08T16:49:42+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-08T16:49:56+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-08T16:42:52+00:00",
+          "evidence": "AGT-04 is completed and manifest validation reports AGT-05 as the next eligible task."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-08T16:42:53+00:00",
+          "evidence": "Implementation started after tracing the harness command routes, canonical .ai source layout, and existing installer ownership protections."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-08T16:48:40+00:00",
+          "evidence": "Read-only detection implementation and invalid-project failure-path contract are complete."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-08T16:49:42+00:00",
+          "evidence": "Host Linux validation passed: 592 pytest tests and 61 subtests; Ruff clean; changed harness module and tests formatted; mypy clean across 51 source files; CLI JSON smoke detected 5 of 6 supported clients and reports no mutations/config reads; lock and development manifest validation passed."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-08T16:49:42+00:00",
+          "evidence": "Read-only discovery contract, safe path handling, deterministic result schema, and preservation of project/user fixtures reviewed against AGT-05 acceptance. Host only; no target or hardware interaction."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-08T16:49:56+00:00",
+          "evidence": "AGT-05 is committed locally as 323ed64. Host tests, static checks, CLI JSON smoke, manifest validation, and locked dependency check passed. No target, simulator, or hardware was accessed."
+        }
+      ]
     },
     {
       "schema_version": 1,
