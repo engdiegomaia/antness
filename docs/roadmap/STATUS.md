@@ -6,7 +6,7 @@ Target release: v0.6.0 (implementation in progress; release gates remain open)
 
 Branch: `feat/antness-branding`
 
-Latest implementation commit: `f9b3afa` (CTX-03 bounded SQLite FTS5 local search).
+Latest implementation commit: `1b29945` (CTX-04 CMSIS-SVD semantic parser).
 
 ## Completed tasks
 
@@ -109,4 +109,4 @@ Latest implementation commit: `f9b3afa` (CTX-03 bounded SQLite FTS5 local search
 
 ## Next eligible implementation batch
 
-CTX-04 — CMSIS-SVD parser, dependent on completed CTX-03. CTX-03 is committed locally as `f9b3afa`; CTX-01 through CTX-03 provide bounded local indexing, parsing, and search. No external source, target, simulator, or hardware was accessed. Nothing was pushed.
+CTX-05 — ELF inspection, dependent on completed CTX-04. CTX-04 is committed locally as `1b29945`; CTX-01 through CTX-04 provide bounded local indexing, parsing, search, and CMSIS-SVD semantic inspection. The SVD parser preserves declared source provenance and rejects unsupported inheritance/cluster arrays rather than inventing data. Validation was host-only; no external source, target, simulator, or hardware was accessed. Nothing was pushed.

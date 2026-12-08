@@ -7129,7 +7129,7 @@
       "target_release": "v0.6.0",
       "title": "CMSIS-SVD parser",
       "priority": "P1",
-      "status": "READY",
+      "status": "COMPLETED",
       "dependencies": [
         "CTX-03"
       ],
@@ -7157,23 +7157,89 @@
           "kind": "implementation",
           "summary": "Dependency CTX-03 is complete in local commit f9b3afa; stable local search over bounded parsed documents is available for the CMSIS-SVD parser.",
           "recorded_at": "2026-12-08T19:51:37+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started the bounded CMSIS-SVD semantic inspection step; parser will consume only hash-verified indexed bytes and will not access hardware or external sources.",
+          "recorded_at": "2026-12-08T19:54:48+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "CMSIS-SVD semantic parser, public exports, documentation, and host contract tests are implemented; no external source, target, simulator, or hardware was used.",
+          "recorded_at": "2026-12-08T20:00:37+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python review confirmed no remaining actionable findings. Final host validation passed; no simulator or hardware was used.",
+          "recorded_at": "2026-12-08T20:03:43+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "Implementation commit 1b29945 contains the reviewed CMSIS-SVD semantic parser, public API, tests, and architecture documentation. Final host validation and independent review passed; not validated on simulator or hardware.",
+          "recorded_at": "2026-12-08T20:05:02+00:00"
         }
       ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Added bounded CMSIS-SVD semantic inspection over hash-verified indexed .svd bytes. Exposes immutable device/peripheral/register/field models and indexed provenance; supports nested cluster offsets, cluster/device/peripheral/register size/access inheritance, three field bit-range encodings, and retained peripheral/register/field array shapes. Rejects DTD/entities, malformed or oversized XML, unresolved derivedFrom, cluster arrays, invalid ranges, and unsupported input extensions. Host-only; no target or hardware accessed.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "files_modified": [
+        "src/antness/context/svd.py",
+        "src/antness/context/__init__.py",
+        "tests/test_cmsis_svd.py",
+        "docs/architecture/CONTEXT_ENGINE.md"
+      ],
+      "commit_reference": "1b29945",
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run ruff check src/antness/context tests/test_cmsis_svd.py tests/test_document_index.py tests/test_document_parsers.py tests/test_document_search.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run mypy src tests/test_cmsis_svd.py tests/test_document_index.py tests/test_document_parsers.py tests/test_document_search.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache bash scripts/validate.sh",
+        "python3 scripts/development_manager.py validate",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv lock --offline --check",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --wheel --out-dir /tmp/antness-ctx04-final-dist",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q; UV_CACHE_DIR=/tmp/antness-uv-cache uv run ruff check src/antness/context tests/test_cmsis_svd.py tests/test_document_index.py tests/test_document_parsers.py tests/test_document_search.py; UV_CACHE_DIR=/tmp/antness-uv-cache uv run mypy src tests/test_cmsis_svd.py tests/test_document_index.py tests/test_document_parsers.py tests/test_document_search.py; UV_CACHE_DIR=/tmp/antness-uv-cache bash scripts/validate.sh; python3 scripts/development_manager.py validate; UV_CACHE_DIR=/tmp/antness-uv-cache uv lock --offline --check; UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --wheel --out-dir /tmp/antness-ctx04-final-dist; git diff --check",
+          "result": "Host validation passed: pytest 700 passed plus 61 subtests; context Ruff and mypy passed; scripts/validate.sh passed; manifest validation passed; offline lock and wheel build passed; diff check passed. No simulator or hardware validation.",
+          "recorded_at": "2026-12-08T20:03:38+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-08T19:51:37+00:00",
+      "updated_at": "2026-12-08T20:05:02+00:00",
       "status_history": [
         {
           "status": "READY",
           "at": "2026-12-08T19:51:37+00:00",
           "evidence": "Dependency CTX-03 is complete in local commit f9b3afa; stable local search over bounded parsed documents is available for the CMSIS-SVD parser."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-08T19:54:48+00:00",
+          "evidence": "Started the bounded CMSIS-SVD semantic inspection step; parser will consume only hash-verified indexed bytes and will not access hardware or external sources."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-08T20:00:37+00:00",
+          "evidence": "CMSIS-SVD semantic parser, public exports, documentation, and host contract tests are implemented; no external source, target, simulator, or hardware was used."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-08T20:03:38+00:00",
+          "evidence": "Host validation passed: pytest 700 passed plus 61 subtests; context Ruff and mypy passed; scripts/validate.sh passed; manifest validation passed; offline lock and wheel build passed; diff check passed. No simulator or hardware validation."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-08T20:03:43+00:00",
+          "evidence": "Independent Python review confirmed no remaining actionable findings. Final host validation passed; no simulator or hardware was used."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-08T20:05:02+00:00",
+          "evidence": "Implementation commit 1b29945 contains the reviewed CMSIS-SVD semantic parser, public API, tests, and architecture documentation. Final host validation and independent review passed; not validated on simulator or hardware."
         }
       ]
     },
@@ -7185,7 +7251,7 @@
       "target_release": "v0.6.0",
       "title": "ELF inspection",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "READY",
       "dependencies": [
         "CTX-04"
       ],
@@ -7208,7 +7274,13 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "Dependency CTX-04 is complete in local commit 1b29945; bounded document indexing, parsing, search, and CMSIS-SVD semantics are available for host-only ELF metadata inspection.",
+          "recorded_at": "2026-12-08T20:05:02+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
       "implementation_notes": "Not started.",
@@ -7218,7 +7290,14 @@
       "validation_commands": [],
       "validation_results": [],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-08T20:05:02+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-08T20:05:02+00:00",
+          "evidence": "Dependency CTX-04 is complete in local commit 1b29945; bounded document indexing, parsing, search, and CMSIS-SVD semantics are available for host-only ELF metadata inspection."
+        }
+      ]
     },
     {
       "schema_version": 1,
