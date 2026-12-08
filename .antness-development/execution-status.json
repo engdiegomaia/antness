@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "current_phase": "03",
-  "current_task": "EMB-13",
-  "status": "IN_PROGRESS",
+  "current_task": "AGT-01",
+  "status": "READY",
   "completed_tasks": [
     "FND-01",
     "FND-02",
@@ -37,11 +37,11 @@
     "EMB-09",
     "EMB-10",
     "EMB-11",
-    "EMB-12"
+    "EMB-12",
+    "EMB-13"
   ],
   "pending_tasks": [
     "FND-06",
-    "EMB-13",
     "AGT-01",
     "AGT-02",
     "AGT-03",
@@ -100,9 +100,9 @@
   "blocked_tasks": [],
   "awaiting_approval_tasks": [],
   "branch": "feat/antness-branding",
-  "commit": "f7b2f92",
-  "working_tree": "EMB-11 and EMB-12 are implemented, validated, reviewed, and committed locally (6a037a9, 7a7af63), with bookkeeping through f7b2f92. EMB-13 is in progress; repository currently has only project template skeletons and no reference examples. No push or hardware access.",
-  "last_successful_validation": "Host Linux CPython 3.12.3: EMB-11 targeted suite 45 passed; EMB-12 EvidenceStore/CLI suite 50 passed + 41 subtests; changed-file Ruff checks passed. No remote target or hardware accessed.",
+  "commit": "dc915ff",
+  "working_tree": "EMB-13 implementation commit dc915ff is local; completion bookkeeping is being recorded. AGT-01 is the next eligible task. No remote target, container runtime, or hardware was used.",
+  "last_successful_validation": "Host Linux CPython 3.12.3: EMB-13 fixture plus Linux sample tests 2 passed; Ruff clean; Yocto and Torizon YAML parsed; Torizon project JSON parsed; git diff --check passed. Zephyr and Yocto builds, Compose validation/runtime, and hardware were not run.",
   "last_failed_validation": "A bare system-Python unittest command failed at import because system Python has no Pydantic; the same full suite passed under locked uv. A repository-wide Ruff format check reports 60 pre-existing unformatted files; changed Torizon files pass the format check. scripts/validate.sh retains pre-existing stale Gemini/Copilot pointer warnings.",
   "decisions": [
     "Core dependencies remain empty so local operation remains offline; optional extras follow once integrations and supported versions are verified.",
@@ -143,13 +143,13 @@
     "Torizon validation is partial static YAML/path inspection, not full schema, runtime, security, or secret auditing. Deployment/build/device actions remain unavailable.",
     "EMB-10 implementation and bookkeeping are separate local commits; neither is pushed. No Torizon tool, remote target, simulator, or hardware was used."
   ],
-  "next_eligible_task": "EMB-13 \u2014 Reference projects",
-  "updated_at": "2026-12-08T15:23:28+00:00",
+  "next_eligible_task": "AGT-01 \u2014 MCP server",
+  "updated_at": "2026-12-08T15:30:45+00:00",
   "remaining_acceptance_criteria": [
     "EMB-11 and remaining MCU/Linux engine work, agent integrations, technical context, workflows, simulation, HIL, and production readiness remain pending.",
     "EMB-06 OpenOCD SDK target actions remain unavailable pending safe trusted configuration or sandboxing.",
     "Zephyr, ESP-IDF, Yocto, and Torizon real builds; physical hardware; native Windows/WSL; and GitHub-hosted CI remain unvalidated."
   ],
   "current_commit": "2398159",
-  "recovery_instructions": "Read EMB-13 acceptance and applicable track rules. Add reproducible MCU, generic Embedded Linux, Yocto, and Torizon examples using pinned inputs; validate host-side only and do not access hardware."
+  "recovery_instructions": "Check git status and HEAD. EMB-13 implementation is committed as dc915ff. Complete separate bookkeeping, then inspect MCP server patterns and implement only currently supported local tools over stdio; do not expose hardware writes or unimplemented capabilities."
 }

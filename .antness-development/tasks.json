@@ -5279,7 +5279,7 @@
       "target_release": "v0.4.0",
       "title": "Reference projects",
       "priority": "P0",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETED",
       "dependencies": [
         "EMB-12"
       ],
@@ -5312,6 +5312,21 @@
           "kind": "implementation",
           "summary": "Inspecting pinned toolchain conventions and adding reproducible, hardware-safe reference projects.",
           "recorded_at": "2026-12-08T15:22:41+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Created the MCU, generic Linux, Yocto, and Torizon reference projects with project-level AGENTS.md build commands and pinned upstream revisions.",
+          "recorded_at": "2026-12-08T15:29:35+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Reviewed pinned inputs and host-only safety boundaries for MCU, Linux, Yocto, and Torizon examples. External builds were not claimed.",
+          "recorded_at": "2026-12-08T15:29:56+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "Four reproducible, pinned reference examples are present; host contract, Linux sample, metadata parsing, lint, and diff checks passed. External toolchain/container/hardware builds remain explicitly unvalidated.",
+          "recorded_at": "2026-12-08T15:30:13+00:00"
         }
       ],
       "blockers": [],
@@ -5319,11 +5334,18 @@
       "implementation_notes": "Not started.",
       "related_adrs": [],
       "files_modified": [],
-      "commit_reference": null,
+      "commit_reference": "dc915ff",
       "validation_commands": [],
-      "validation_results": [],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked pytest tests/test_reference_projects.py examples/linux/host-app/tests -q; ruff check tests/test_reference_projects.py examples/linux/host-app/tests; YAML/JSON parsing; git diff --check",
+          "result": "Host checks passed: example contract and Linux app tests 2 passed; Ruff clean; Yocto and Compose YAML parsed; project JSON parsed. Zephyr/Yocto builds, Docker validation, and hardware were not run.",
+          "recorded_at": "2026-12-08T15:29:56+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-08T15:22:41+00:00",
+      "updated_at": "2026-12-08T15:30:13+00:00",
       "status_history": [
         {
           "status": "READY",
@@ -5334,6 +5356,26 @@
           "status": "IN_PROGRESS",
           "at": "2026-12-08T15:22:41+00:00",
           "evidence": "Inspecting pinned toolchain conventions and adding reproducible, hardware-safe reference projects."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-08T15:29:35+00:00",
+          "evidence": "Created the MCU, generic Linux, Yocto, and Torizon reference projects with project-level AGENTS.md build commands and pinned upstream revisions."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-08T15:29:56+00:00",
+          "evidence": "Host checks passed: example contract and Linux app tests 2 passed; Ruff clean; Yocto and Compose YAML parsed; project JSON parsed. Zephyr/Yocto builds, Docker validation, and hardware were not run."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-08T15:29:56+00:00",
+          "evidence": "Reviewed pinned inputs and host-only safety boundaries for MCU, Linux, Yocto, and Torizon examples. External builds were not claimed."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-08T15:30:13+00:00",
+          "evidence": "Four reproducible, pinned reference examples are present; host contract, Linux sample, metadata parsing, lint, and diff checks passed. External toolchain/container/hardware builds remain explicitly unvalidated."
         }
       ]
     },

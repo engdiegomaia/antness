@@ -6,7 +6,7 @@ Target release: v0.4.0 (implementation in progress; release gates remain open)
 
 Branch: `feat/antness-branding`
 
-Latest implementation commit: `7a7af63` (EMB-12 expiring device reservations).
+Latest implementation commit: `dc915ff` (EMB-13 embedded reference projects).
 
 ## Completed tasks
 
@@ -24,6 +24,7 @@ Latest implementation commit: `7a7af63` (EMB-12 expiring device reservations).
 - EMB-10 bounded, read-only Torizon Compose and TorizonCore Builder inspection: selected service/resource/device/volume/health declarations, bounded YAML parsing before object construction, descriptor-relative no-follow workspace reads, URI credential redaction, cancellation, path checks, PATH-only diagnostics, and explicit artifact inventory. Compose validation is partial and not a schema, security, runtime, or secret audit. Build and deployment remain unavailable.
 - EMB-11 fixed read-only Linux SSH diagnostics for kernel, OS, uptime, memory, filesystem, peripheral interrupts, network interfaces, and block media. Host SSH and risk-policy contract tests passed (45).
 - EMB-12 expiring exclusive reservations for configured devices, backed by transactional SQLite acquisition and owner-bound release. Host store and CLI tests passed (50 tests, 41 subtests).
+- EMB-13 four reference projects: Zephyr native_sim, Python Linux host app, Yocto layer, and digest-pinned Torizon Compose. Host fixture and Linux sample tests passed (2); YAML/JSON parsing and Ruff checks passed. Zephyr/Yocto builds and Torizon runtime were not run.
 
 ## Pending work
 
@@ -72,4 +73,4 @@ Latest implementation commit: `7a7af63` (EMB-12 expiring device reservations).
 
 ## Next eligible implementation batch
 
-EMB-13 — reproducible MCU, Embedded Linux, Yocto, and Torizon reference projects. EMB-12 was implemented in `7a7af63` and host-validated with 50 tests and 41 subtests; EMB-11 is committed in `6a037a9`. No remote target, simulator, or physical hardware was accessed. Bookkeeping commits are local; nothing is pushed.
+AGT-01 — local MCP server exposing only implemented engineering tools over stdio. EMB-13 was implemented in `dc915ff`; host fixture and Linux sample tests passed. Zephyr/Yocto builds and Torizon runtime remain unvalidated. No target or hardware was accessed; nothing was pushed.
