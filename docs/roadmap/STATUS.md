@@ -6,7 +6,7 @@ Target release: v0.6.0 (implementation in progress; release gates remain open)
 
 Branch: `feat/antness-branding`
 
-Latest implementation commit: `1b29945` (CTX-04 CMSIS-SVD semantic parser).
+Latest implementation commit: `ea3052a` (CTX-05 bounded ELF metadata parser).
 
 ## Completed tasks
 
@@ -109,4 +109,4 @@ Latest implementation commit: `1b29945` (CTX-04 CMSIS-SVD semantic parser).
 
 ## Next eligible implementation batch
 
-CTX-05 — ELF inspection, dependent on completed CTX-04. CTX-04 is committed locally as `1b29945`; CTX-01 through CTX-04 provide bounded local indexing, parsing, search, and CMSIS-SVD semantic inspection. The SVD parser preserves declared source provenance and rejects unsupported inheritance/cluster arrays rather than inventing data. Validation was host-only; no external source, target, simulator, or hardware was accessed. Nothing was pushed.
+CTX-06 — DWARF inspection, dependent on completed CTX-05. CTX-05 is committed locally as `ea3052a`; CTX-01 through CTX-05 provide bounded local indexing, parsers, search, CMSIS-SVD semantics, and ELF metadata inspection. ELF output is static artifact metadata tied to indexed provenance; no DWARF, symbols, relocations, or instruction semantics are claimed yet. Validation was host-only; no target, simulator, or hardware was accessed. Nothing was pushed.

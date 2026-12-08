@@ -7251,7 +7251,7 @@
       "target_release": "v0.6.0",
       "title": "ELF inspection",
       "priority": "P1",
-      "status": "READY",
+      "status": "COMPLETED",
       "dependencies": [
         "CTX-04"
       ],
@@ -7279,23 +7279,89 @@
           "kind": "implementation",
           "summary": "Dependency CTX-04 is complete in local commit 1b29945; bounded document indexing, parsing, search, and CMSIS-SVD semantics are available for host-only ELF metadata inspection.",
           "recorded_at": "2026-12-08T20:05:02+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started host-only ELF metadata inspection using bounded indexed bytes; parser will validate untrusted metadata and will not execute, load, or write an artifact.",
+          "recorded_at": "2026-12-08T20:07:48+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "ELF metadata parser, public exports, architecture documentation, tests, and independent review are complete; no ELF was executed, and no simulator or hardware was used.",
+          "recorded_at": "2026-12-08T20:13:03+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python review found no remaining actionable findings. Final host validation passed; no simulator or hardware was used.",
+          "recorded_at": "2026-12-08T20:13:48+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "Implementation commit ea3052a contains the reviewed bounded ELF metadata parser, public API, tests, and architecture documentation. Final host validation and independent review passed; not validated on simulator or hardware.",
+          "recorded_at": "2026-12-08T20:14:21+00:00"
         }
       ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Added bounded ELF metadata parsing from hash-verified indexed bytes. Supports ELF32/64, both byte orders, object identity fields, section/program header metadata, section-name string tables, and extended table counts. Validates counts, offsets, lengths, and loadable segment size/alignment; preserves declared indexed provenance. Does not execute, load, decompress, decode symbols/relocations/DWARF, or inspect instructions. Host-only.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "files_modified": [
+        "src/antness/context/elf.py",
+        "src/antness/context/__init__.py",
+        "tests/test_elf_parser.py",
+        "docs/architecture/CONTEXT_ENGINE.md"
+      ],
+      "commit_reference": "ea3052a",
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run ruff check src/antness/context tests/test_elf_parser.py tests/test_cmsis_svd.py tests/test_document_index.py tests/test_document_parsers.py tests/test_document_search.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run mypy src tests/test_elf_parser.py tests/test_cmsis_svd.py tests/test_document_index.py tests/test_document_parsers.py tests/test_document_search.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache bash scripts/validate.sh",
+        "python3 scripts/development_manager.py validate",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv lock --offline --check",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --wheel --out-dir /tmp/antness-ctx05-dist",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q; UV_CACHE_DIR=/tmp/antness-uv-cache uv run ruff check src/antness/context tests/test_elf_parser.py tests/test_cmsis_svd.py tests/test_document_index.py tests/test_document_parsers.py tests/test_document_search.py; UV_CACHE_DIR=/tmp/antness-uv-cache uv run mypy src tests/test_elf_parser.py tests/test_cmsis_svd.py tests/test_document_index.py tests/test_document_parsers.py tests/test_document_search.py; UV_CACHE_DIR=/tmp/antness-uv-cache bash scripts/validate.sh; python3 scripts/development_manager.py validate; UV_CACHE_DIR=/tmp/antness-uv-cache uv lock --offline --check; UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --wheel --out-dir /tmp/antness-ctx05-dist; git diff --check",
+          "result": "Host validation passed: pytest 712 passed plus 61 subtests; context Ruff and mypy passed; scripts/validate.sh and manifest validation passed; offline lock check, wheel build, and diff check passed. No simulator or hardware validation.",
+          "recorded_at": "2026-12-08T20:13:43+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-08T20:05:02+00:00",
+      "updated_at": "2026-12-08T20:14:21+00:00",
       "status_history": [
         {
           "status": "READY",
           "at": "2026-12-08T20:05:02+00:00",
           "evidence": "Dependency CTX-04 is complete in local commit 1b29945; bounded document indexing, parsing, search, and CMSIS-SVD semantics are available for host-only ELF metadata inspection."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-08T20:07:48+00:00",
+          "evidence": "Started host-only ELF metadata inspection using bounded indexed bytes; parser will validate untrusted metadata and will not execute, load, or write an artifact."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-08T20:13:03+00:00",
+          "evidence": "ELF metadata parser, public exports, architecture documentation, tests, and independent review are complete; no ELF was executed, and no simulator or hardware was used."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-08T20:13:43+00:00",
+          "evidence": "Host validation passed: pytest 712 passed plus 61 subtests; context Ruff and mypy passed; scripts/validate.sh and manifest validation passed; offline lock check, wheel build, and diff check passed. No simulator or hardware validation."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-08T20:13:48+00:00",
+          "evidence": "Independent Python review found no remaining actionable findings. Final host validation passed; no simulator or hardware was used."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-08T20:14:21+00:00",
+          "evidence": "Implementation commit ea3052a contains the reviewed bounded ELF metadata parser, public API, tests, and architecture documentation. Final host validation and independent review passed; not validated on simulator or hardware."
         }
       ]
     },
@@ -7307,7 +7373,7 @@
       "target_release": "v0.6.0",
       "title": "DWARF inspection",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "READY",
       "dependencies": [
         "CTX-05"
       ],
@@ -7330,7 +7396,13 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "Dependency CTX-05 is complete in local commit ea3052a; indexed ELF metadata inspection is available for host-only DWARF sections/source-map discovery.",
+          "recorded_at": "2026-12-08T20:14:21+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
       "implementation_notes": "Not started.",
@@ -7340,7 +7412,14 @@
       "validation_commands": [],
       "validation_results": [],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-08T20:14:21+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-08T20:14:21+00:00",
+          "evidence": "Dependency CTX-05 is complete in local commit ea3052a; indexed ELF metadata inspection is available for host-only DWARF sections/source-map discovery."
+        }
+      ]
     },
     {
       "schema_version": 1,
