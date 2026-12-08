@@ -5976,7 +5976,7 @@
       "target_release": "v0.5.0",
       "title": "Harness managed installation",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "AGT-05"
       ],
@@ -5999,17 +5999,82 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "AGT-05 completed and development manifests report AGT-06 as next eligible.",
+          "recorded_at": "2026-12-08T16:52:59+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Inspected existing ownership-aware installer, generated Gemini/Copilot payloads, manifest schema, backup behavior, CLI install stub, and existing test coverage.",
+          "recorded_at": "2026-12-08T16:52:59+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Managed generated-adapter lifecycle and preservation behavior are implemented.",
+          "recorded_at": "2026-12-08T17:04:52+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Preview, diff, manifest, update, and uninstall behavior satisfy AGT-06; managed ownership checks and tests confirm unmanaged or modified user files are preserved. Host validation only.",
+          "recorded_at": "2026-12-08T17:04:52+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "AGT-06 implementation is committed locally as 731fafe. Host validation passed: 604 pytest tests and 61 subtests, Ruff, mypy, Bash syntax, offline dependency lock, development manifest, diff check, and repository validation. No target or hardware was accessed.",
+          "recorded_at": "2026-12-08T17:09:00+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
       "implementation_notes": "Not started.",
       "related_adrs": [],
       "files_modified": [],
-      "commit_reference": null,
+      "commit_reference": "731fafe",
       "validation_commands": [],
-      "validation_results": [],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked --no-sync pytest -q; Ruff; mypy src/antness; Bash syntax and sync contract; development_manager validate; uv lock --offline --check; git diff --check; scripts/validate.sh",
+          "result": "Host Linux CPython 3.12.3: 604 pytest tests and 61 subtests passed; Ruff clean; changed files formatted; mypy clean across 52 SDK files; bash syntax, development manifest, dependency lock, diff, and repository validation passed. Repository validation reported only existing pointer mtime warnings, then PASS. No target or hardware was accessed.",
+          "recorded_at": "2026-12-08T17:04:52+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-08T17:09:00+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-08T16:52:59+00:00",
+          "evidence": "AGT-05 completed and development manifests report AGT-06 as next eligible."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-08T16:52:59+00:00",
+          "evidence": "Inspected existing ownership-aware installer, generated Gemini/Copilot payloads, manifest schema, backup behavior, CLI install stub, and existing test coverage."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-08T17:04:52+00:00",
+          "evidence": "Managed generated-adapter lifecycle and preservation behavior are implemented."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-08T17:04:52+00:00",
+          "evidence": "Host Linux CPython 3.12.3: 603 pytest tests and 61 subtests passed; Ruff clean; changed files formatted; mypy clean across 52 SDK files; bash syntax, development manifest, dependency lock, diff, and repository validation passed. Repository validation reported only existing pointer mtime warnings, then PASS. No target or hardware was accessed."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-08T17:04:52+00:00",
+          "evidence": "Preview, diff, manifest, update, and uninstall behavior satisfy AGT-06; managed ownership checks and tests confirm unmanaged or modified user files are preserved. Host validation only."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-08T17:09:00+00:00",
+          "evidence": "AGT-06 implementation is committed locally as 731fafe. Host validation passed: 604 pytest tests and 61 subtests, Ruff, mypy, Bash syntax, offline dependency lock, development manifest, diff check, and repository validation. No target or hardware was accessed."
+        }
+      ]
     },
     {
       "schema_version": 1,
@@ -6019,7 +6084,7 @@
       "target_release": "v0.5.0",
       "title": "Codex adapter assessment",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "AGT-06"
       ],
@@ -6042,17 +6107,82 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "AGT-06 is completed at 731fafe; official Codex adapter assessment is the next dependency-eligible task.",
+          "recorded_at": "2026-12-08T17:12:45+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started the bounded AGT-07 official-interface assessment and adapter-scope decision.",
+          "recorded_at": "2026-12-08T17:12:51+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Assessment and architecture documentation are implemented; host regression and documentation/contract evidence are next.",
+          "recorded_at": "2026-12-08T17:14:09+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Review passed: assessment scopes current official capabilities, local observations are labeled, and Codex remains unavailable at runtime until Antness approval mediation can safely cover command and file operations.",
+          "recorded_at": "2026-12-08T17:15:26+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "AGT-07 Codex interface assessment is implemented and reviewed locally in 66de722; host regression passed with 604 pytest tests and 61 subtests. No target, simulator, or hardware validation was required or performed.",
+          "recorded_at": "2026-12-08T17:15:54+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
       "implementation_notes": "Not started.",
       "related_adrs": [],
       "files_modified": [],
-      "commit_reference": null,
+      "commit_reference": "66de722",
       "validation_commands": [],
-      "validation_results": [],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked --no-sync pytest -q; python3 scripts/development_manager.py validate; git diff --check; official Codex docs review; codex --version and codex exec --help",
+          "result": "Host Linux, CPython 3.12.3: repository validator passed; pytest 604 passed and 61 subtests passed; development manifests validate; diff check clean. Official Codex SDK, app-server, and non-interactive documentation reviewed; installed codex-cli 0.174.0 help inspected only. No provider task, target, simulator, or hardware was run.",
+          "recorded_at": "2026-12-08T17:15:03+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-08T17:15:54+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-08T17:12:45+00:00",
+          "evidence": "AGT-06 is completed at 731fafe; official Codex adapter assessment is the next dependency-eligible task."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-08T17:12:51+00:00",
+          "evidence": "Started the bounded AGT-07 official-interface assessment and adapter-scope decision."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-08T17:14:09+00:00",
+          "evidence": "Assessment and architecture documentation are implemented; host regression and documentation/contract evidence are next."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-08T17:15:03+00:00",
+          "evidence": "Host Linux, CPython 3.12.3: repository validator passed; pytest 604 passed and 61 subtests passed; development manifests validate; diff check clean. Official Codex SDK, app-server, and non-interactive documentation reviewed; installed codex-cli 0.174.0 help inspected only. No provider task, target, simulator, or hardware was run."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-08T17:15:26+00:00",
+          "evidence": "Review passed: assessment scopes current official capabilities, local observations are labeled, and Codex remains unavailable at runtime until Antness approval mediation can safely cover command and file operations."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-08T17:15:54+00:00",
+          "evidence": "AGT-07 Codex interface assessment is implemented and reviewed locally in 66de722; host regression passed with 604 pytest tests and 61 subtests. No target, simulator, or hardware validation was required or performed."
+        }
+      ]
     },
     {
       "schema_version": 1,
@@ -6062,7 +6192,7 @@
       "target_release": "v0.5.0",
       "title": "Claude adapter assessment",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "READY",
       "dependencies": [
         "AGT-07"
       ],
@@ -6085,7 +6215,13 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "AGT-07 is completed with an official Codex interface assessment; AGT-08 is the next dependency-eligible assessment.",
+          "recorded_at": "2026-12-08T17:17:38+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
       "implementation_notes": "Not started.",
@@ -6095,7 +6231,14 @@
       "validation_commands": [],
       "validation_results": [],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-08T17:17:38+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-08T17:17:38+00:00",
+          "evidence": "AGT-07 is completed with an official Codex interface assessment; AGT-08 is the next dependency-eligible assessment."
+        }
+      ]
     },
     {
       "schema_version": 1,
