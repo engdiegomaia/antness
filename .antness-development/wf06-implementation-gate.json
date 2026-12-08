@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "task": "WF-06",
+  "created_at": "2026-12-08T23:01:35+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Create an isolated worktree and safely integrate reviewed commits",
+      "acceptance": "Create detached worktrees from an explicit commit without altering the source worktree, including its user changes; integrate only via fast-forward when the original worktree remains clean and at the expected base, refusing dirty/advanced source state and never forcing, stashing, resetting, or pushing.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-08T23:01:35+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-08T23:16:34+00:00",
+          "evidence": "Added GitWorktreeManager with bounded ProcessExecutor argument vectors and sanitized Git environment; explicit commit and external destination validation; detached creation that leaves dirty source files in place; fast-forward-only integration guarded by source HEAD/status and worktree status; manager-bound handle identity; and refusal to remove uncommitted, ignored, or unintegrated work. Added synthetic-repository regression coverage and documented serialization and checkout trust boundaries."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-08T23:16:34+00:00",
+          "evidence": "Check passed: UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline pytest -q; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline ruff check src tests scripts/development_manager.py; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline mypy src/antness scripts/development_manager.py; UV_CACHE_DIR=/tmp/antness-uv-cache bash scripts/validate.sh; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline uv lock --offline --check; UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --wheel; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline python scripts/development_manager.py validate; git diff --check"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-08T23:16:55+00:00",
+          "evidence": "Independent Python review and security review approved with no remaining actionable findings. Reviewed Git environment allowlist, full commit/path validation, dirty/ignored user-data preservation, manager-bound handles, fast-forward-only integration, ancestry checks, preflight rechecks, refusal to remove unintegrated work, and documented serialized-caller and configured-filter trust boundaries."
+        }
+      ],
+      "checks": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline pytest -q; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline ruff check src tests scripts/development_manager.py; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline mypy src/antness scripts/development_manager.py; UV_CACHE_DIR=/tmp/antness-uv-cache bash scripts/validate.sh; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline uv lock --offline --check; UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --wheel; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline python scripts/development_manager.py validate; git diff --check",
+          "result": "passed",
+          "at": "2026-12-08T23:16:34+00:00"
+        }
+      ]
+    }
+  ]
+}

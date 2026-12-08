@@ -6,7 +6,7 @@ Target release: v0.7.0 (implementation in progress; release gates remain open)
 
 Branch: `feat/antness-branding`
 
-Latest implementation commit: `179baa2` (WF-05 deterministic agent role routing).
+Latest implementation commit: `720d027` (WF-06 safe Git worktree isolation).
 
 ## Completed tasks
 
@@ -52,10 +52,11 @@ Latest implementation commit: `179baa2` (WF-05 deterministic agent role routing)
 - WF-03 bounded immutable workflow checkpoints persisted atomically through the existing workflow tables. Snapshots bind run/project/workflow identity, sequence, step state, evidence references, timestamps, and uncertain side effects; stale or conflicting writes fail closed and persistence never retries operations.
 - WF-04 pure bounded recovery plans bound to the exact workflow ID, canonical digest, and step set. They preserve completed work, expose only dependency-ready never-started work, and block all unfinished steps when any side effect requires reconciliation.
 - WF-05 deterministic role/provider selection from explicit task role candidates and normalized provider capabilities, with stable role/provider tie-breaking. Protocol capabilities do not assert provider expertise; routing does not start providers or authorize operations.
+- WF-06 opt-in detached Git worktrees created from explicit commits, preserving dirty source state. Integration is fast-forward-only and refuses dirty, ignored, or advanced source worktrees; removal refuses local files and unintegrated commits. Git environment overrides are excluded, and the manager never stashes, resets, force-removes, or pushes.
 
 ## Pending work
 
-- WF-06 Git worktree isolation is next. No live provider was configured or contacted during AGT-12; a configured live-provider check remains pending. Codex/Claude runtime execution remains unavailable before complete Antness operation/approval mediation. EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing. Zephyr/ESP-IDF and Yocto real build validation remain pending because `west`, `idf.py`, and a Yocto workspace/BitBake were unavailable.
+- WF-07 budgets and retries is next. No live provider was configured or contacted during AGT-12; a configured live-provider check remains pending. Codex/Claude runtime execution remains unavailable before complete Antness operation/approval mediation. EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing. Zephyr/ESP-IDF and Yocto real build validation remain pending because `west`, `idf.py`, and a Yocto workspace/BitBake were unavailable.
 - Remaining MCU and Linux backends, agent integrations, context, workflows, simulation, HIL, and production readiness.
 - FND-06 native Windows and WSL installer validation; Phase 01 release gate remains pending.
 - GitHub-hosted CI, native Python 3.9 runtime validation of standalone legacy tools, native Windows ACL validation, and physical hardware validation.
@@ -131,7 +132,8 @@ Latest implementation commit: `179baa2` (WF-05 deterministic agent role routing)
 - WF-03 host validation: pytest 807 passed and 61 subtests; Ruff clean across `src`, `tests`, and `scripts/development_manager.py`; mypy clean across 71 SDK source files plus the development manager; `scripts/validate.sh`, development manifest validation, offline lock check, offline wheel build, and `git diff --check` passed. Host Linux / CPython 3.12 only; no target, simulator, or physical hardware. Implementation commit: `6bdd68c`.
 - WF-04 host validation: pytest 814 passed and 61 subtests; Ruff clean across `src`, `tests`, and `scripts/development_manager.py`; mypy clean across 72 SDK source files plus the development manager; `scripts/validate.sh`, development manifest validation, offline lock check, offline wheel build, and `git diff --check` passed. Host Linux / CPython 3.12 only; no target, simulator, or physical hardware. Implementation commit: `52f7ac2`.
 - WF-05 host validation: pytest 820 passed and 61 subtests; Ruff clean across `src`, `tests`, and `scripts/development_manager.py`; mypy clean across 73 SDK source files plus the development manager; `scripts/validate.sh`, development manifest validation, offline lock check, offline wheel build, and `git diff --check` passed. Independent Python review approved. Host Linux / CPython 3.12 only; no provider, target, simulator, or physical hardware was contacted. Implementation commit: `179baa2`.
+- WF-06 host validation: pytest 833 passed and 61 subtests; Ruff clean across `src`, `tests`, and `scripts/development_manager.py`; mypy clean across 74 SDK source files plus the development manager; `scripts/validate.sh`, development manifest validation, offline lock check, offline wheel build, and `git diff --check` passed. Independent Python and security reviews approved. Synthetic temporary Git repositories only; host Linux / CPython 3.12 / Git 2.43; no target, simulator, or physical hardware. Implementation commit: `720d027`.
 
 ## Next eligible implementation batch
 
-WF-06 — Git worktree isolation, eligible after WF-05. WF-05 implementation is committed locally as `179baa2`; no remote push, provider, target, simulator, or hardware operation occurred.
+WF-07 — Budgets and retries, eligible after WF-06. WF-06 implementation is committed locally as `720d027`; no remote push, provider, target, simulator, or hardware operation occurred.

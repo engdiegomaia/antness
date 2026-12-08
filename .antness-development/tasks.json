@@ -8606,7 +8606,7 @@
       "target_release": "v0.7.0",
       "title": "Git worktree isolation",
       "priority": "P1",
-      "status": "READY",
+      "status": "COMPLETED",
       "dependencies": [
         "WF-05"
       ],
@@ -8634,23 +8634,89 @@
           "kind": "implementation",
           "summary": "WF-05 is completed in local commit 179baa2; WF-06 Git worktree isolation is now dependency-eligible.",
           "recorded_at": "2026-12-08T22:59:36+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started host-only worktree isolation using synthetic temporary Git repositories. The manager will isolate work and refuse integration into a dirty or advanced source worktree; it will not push or force cleanup.",
+          "recorded_at": "2026-12-08T23:01:35+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Added GitWorktreeManager, public runtime exports, synthetic Git repository tests, and worktree safety documentation.",
+          "recorded_at": "2026-12-08T23:16:47+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python review and security review approved with no remaining actionable findings. Reviewed Git environment allowlist, full commit/path validation, dirty/ignored user-data preservation, manager-bound handles, fast-forward-only integration, ancestry checks, preflight rechecks, refusal to remove unintegrated work, and documented serialized-caller and configured-filter trust boundaries.",
+          "recorded_at": "2026-12-08T23:16:55+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "WF-06 safe Git worktree isolation is implemented, host-validated, and independently reviewed in local commit 720d027. All Git behavior tests used synthetic temporary repositories; no target, simulator, or hardware operation occurred.",
+          "recorded_at": "2026-12-08T23:17:41+00:00"
         }
       ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Added an opt-in GitWorktreeManager backed by ProcessExecutor. Detached worktrees use explicit full commit IDs and destinations outside the source repository. Creation preserves dirty source state. Integration requires the original clean base and uses fast-forward only. Dirty, ignored, unintegrated, or identity-mismatched worktrees cannot be removed; environment overrides are sanitized and Git operations are bounded. The API is not an OS sandbox and requires callers to serialize source/worktree edits during integration/removal.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "files_modified": [
+        "src/antness/runtime/worktrees.py",
+        "src/antness/runtime/__init__.py",
+        "tests/test_git_worktrees.py",
+        "docs/architecture/WORKFLOW_ENGINE.md"
+      ],
+      "commit_reference": "720d027",
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline pytest -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline ruff check src tests scripts/development_manager.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline mypy src/antness scripts/development_manager.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache bash scripts/validate.sh",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline uv lock --offline --check",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --wheel",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline python scripts/development_manager.py validate",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "full pytest; Ruff; mypy; scripts/validate.sh; offline lock and wheel; development manifest validation; git diff --check",
+          "result": "Host Linux / CPython 3.12 / Git 2.43: 833 tests and 61 subtests passed; Ruff clean; mypy clean across 74 SDK source files; scripts/validate.sh passed with pre-existing stale Gemini/Copilot pointer warnings; development manifest validation, offline lock/wheel, and diff checks passed. All Git behavior tests used synthetic temporary repositories. No target, simulator, or hardware.",
+          "recorded_at": "2026-12-08T23:16:47+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-08T22:59:36+00:00",
+      "updated_at": "2026-12-08T23:17:41+00:00",
       "status_history": [
         {
           "status": "READY",
           "at": "2026-12-08T22:59:36+00:00",
           "evidence": "WF-05 is completed in local commit 179baa2; WF-06 Git worktree isolation is now dependency-eligible."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-08T23:01:35+00:00",
+          "evidence": "Started host-only worktree isolation using synthetic temporary Git repositories. The manager will isolate work and refuse integration into a dirty or advanced source worktree; it will not push or force cleanup."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-08T23:16:47+00:00",
+          "evidence": "Added GitWorktreeManager, public runtime exports, synthetic Git repository tests, and worktree safety documentation."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-08T23:16:47+00:00",
+          "evidence": "Host Linux / CPython 3.12 / Git 2.43: 833 tests and 61 subtests passed; Ruff clean; mypy clean across 74 SDK source files; scripts/validate.sh passed with pre-existing stale Gemini/Copilot pointer warnings; development manifest validation, offline lock/wheel, and diff checks passed. All Git behavior tests used synthetic temporary repositories. No target, simulator, or hardware."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-08T23:16:55+00:00",
+          "evidence": "Independent Python review and security review approved with no remaining actionable findings. Reviewed Git environment allowlist, full commit/path validation, dirty/ignored user-data preservation, manager-bound handles, fast-forward-only integration, ancestry checks, preflight rechecks, refusal to remove unintegrated work, and documented serialized-caller and configured-filter trust boundaries."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-08T23:17:41+00:00",
+          "evidence": "WF-06 safe Git worktree isolation is implemented, host-validated, and independently reviewed in local commit 720d027. All Git behavior tests used synthetic temporary repositories; no target, simulator, or hardware operation occurred."
         }
       ]
     },
@@ -8662,7 +8728,7 @@
       "target_release": "v0.7.0",
       "title": "Budgets and retries",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "READY",
       "dependencies": [
         "WF-06"
       ],
@@ -8685,7 +8751,13 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "WF-06 is completed in local commit 720d027; WF-07 budgets and retries is now dependency-eligible.",
+          "recorded_at": "2026-12-08T23:17:41+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
       "implementation_notes": "Not started.",
@@ -8695,7 +8767,14 @@
       "validation_commands": [],
       "validation_results": [],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-08T23:17:41+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-08T23:17:41+00:00",
+          "evidence": "WF-06 is completed in local commit 720d027; WF-07 budgets and retries is now dependency-eligible."
+        }
+      ]
     },
     {
       "schema_version": 1,
