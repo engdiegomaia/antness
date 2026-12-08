@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "current_phase": "04",
-  "current_task": "AGT-08",
+  "current_task": "AGT-09",
   "status": "READY",
   "completed_tasks": [
     "FND-01",
@@ -45,11 +45,11 @@
     "AGT-05",
     "AGT-06",
     "AGT-07",
+    "AGT-08",
     "FND-08-FOLLOWUP-01"
   ],
   "pending_tasks": [
     "FND-06",
-    "AGT-08",
     "AGT-09",
     "AGT-10",
     "AGT-11",
@@ -100,9 +100,9 @@
   "blocked_tasks": [],
   "awaiting_approval_tasks": [],
   "branch": "feat/antness-branding",
-  "commit": "66de722",
-  "working_tree": "AGT-07 assessment implementation is committed locally as 66de722. Completion bookkeeping is being recorded separately; no remote push, target, simulator, or hardware operation occurred.",
-  "last_successful_validation": "Host Linux, CPython 3.12.3: UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh passed; pytest 604 passed and 61 subtests passed; development_manager validate and git diff --check passed. Current official Codex SDK, app-server, and non-interactive documentation reviewed; local codex-cli 0.174.0 version/help inspected without starting a provider task. No target, simulator, or hardware was accessed.",
+  "commit": "c0e3344",
+  "working_tree": "AGT-08 assessment implementation is committed locally as c0e3344. Completion bookkeeping is recorded separately; no remote push, target, simulator, or hardware operation occurred.",
+  "last_successful_validation": "Host Linux, CPython 3.12.3: UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh passed; pytest 604 passed and 61 subtests passed; development_manager validate and git diff --check passed. Current official Anthropic Agent SDK documentation and first-party source reviewed; no SDK installation, provider authentication, or live call. No target, simulator, or hardware was accessed.",
   "last_failed_validation": "AGT-05 first expanded run had one incorrect test expectation for the established INVALID_REQUEST exit code; corrected the expected code to 4 and reran the full suite successfully. An earlier uv lock check used the default read-only cache path; rerun with UV_CACHE_DIR=/tmp/antness-uv-cache passed. No product validation remains failed.",
   "decisions": [
     "Core dependencies remain empty so local operation remains offline; optional extras follow once integrations and supported versions are verified.",
@@ -147,13 +147,13 @@
     "AGT-05 detection is read-only and reports known project/user markers plus CLI availability; configuration contents are never read and detected configuration is never modified.",
     "AGT-04 and AGT-05 implementation commits remain separate from roadmap and task checkpoint bookkeeping; no remote push or hardware action occurred."
   ],
-  "next_eligible_task": "AGT-08 — Claude adapter assessment",
-  "updated_at": "2026-12-08T17:18:12+00:00",
+  "next_eligible_task": "AGT-09 — ACP adapter",
+  "updated_at": "2026-12-08T17:23:06+00:00",
   "remaining_acceptance_criteria": [
     "EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing.",
     "Zephyr, ESP-IDF, Yocto, and Torizon real builds; physical hardware; native Windows/WSL; and GitHub-hosted CI remain unvalidated.",
-    "No Codex provider is available at runtime until provider command and file-change approvals can be mediated through Antness trusted operation policy."
+    "Codex and Claude provider runtime integrations remain unavailable until shared provider contracts and complete Antness operation/approval mediation are implemented."
   ],
-  "current_commit": "66de722",
-  "recovery_instructions": "Start AGT-08, which depends on AGT-07. Verify current official Anthropic SDK interfaces, permissions, events, cancellation, and resume before selecting any supported subset. Keep provider execution unavailable where Antness approval mediation is missing. Inspect current sources and task status before continuing; do not access hardware or push remotely. IMPLEMENTATION_DIRECTIVE.md was not present in the repository."
+  "current_commit": "c0e3344",
+  "recovery_instructions": "Start AGT-09, which depends on AGT-08. Verify the current ACP protocol specification, client/agent roles, version negotiation, message lifecycle, permissions, cancellation, and session recovery; implement only a bounded supported subset with host contract tests. Preserve the provider execution boundary until Antness policy and approval mediation are connected. Do not access hardware or push remotely. IMPLEMENTATION_DIRECTIVE.md was not present in the repository."
 }

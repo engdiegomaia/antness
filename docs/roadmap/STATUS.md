@@ -6,7 +6,7 @@ Target release: v0.5.0 (implementation in progress; release gates remain open)
 
 Branch: `feat/antness-branding`
 
-Latest implementation commit: `66de722` (AGT-07 Codex adapter assessment).
+Latest implementation commit: `c0e3344` (AGT-08 Claude Agent SDK assessment).
 
 ## Completed tasks
 
@@ -32,10 +32,11 @@ Latest implementation commit: `66de722` (AGT-07 Codex adapter assessment).
 - AGT-05 read-only discovery of Claude Code, OpenAI Codex, Cursor, Gemini CLI, GitHub Copilot, and Continue from known executables and project/user markers. Configuration contents are not read or changed.
 - AGT-06 managed generated Gemini/Copilot pointer preview, diff, manifest, update, and ownership-safe uninstall. User-modified and unmanaged files are preserved.
 - AGT-07 sourced assessment of the official Codex Python SDK, app-server, and `codex exec` surfaces. The assessment selects the SDK as the future optional provider path but keeps Codex runtime execution unavailable until Antness approval mediation can cover provider operations.
+- AGT-08 sourced assessment of the official Claude Agent SDK's Python interface, settings, permission hooks/callbacks, streaming events, interruption, and session resume. Runtime execution remains unavailable until the shared provider contract and approval policy bridge are implemented.
 
 ## Pending work
 
-- AGT-08 Claude adapter assessment is next. AGT-07 intentionally did not add a Codex runtime provider because Antness approval mediation is not yet connected to provider command and file-change requests. EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing. Zephyr/ESP-IDF and Yocto real build validation remain pending because `west`, `idf.py`, and a Yocto workspace/BitBake were unavailable.
+- AGT-09 ACP adapter is next. AGT-07/08 assessments intentionally did not expose Codex or Claude runtime providers before a shared provider contract and complete Antness operation/approval mediation exist. EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing. Zephyr/ESP-IDF and Yocto real build validation remain pending because `west`, `idf.py`, and a Yocto workspace/BitBake were unavailable.
 - Remaining MCU and Linux backends, agent integrations, context, workflows, simulation, HIL, and production readiness.
 - FND-06 native Windows and WSL installer validation; Phase 01 release gate remains pending.
 - GitHub-hosted CI, native Python 3.9 runtime validation of standalone legacy tools, native Windows ACL validation, and physical hardware validation.
@@ -70,6 +71,7 @@ Latest implementation commit: `66de722` (AGT-07 Codex adapter assessment).
 - AGT-05 host validation: full pytest 592 passed and 61 subtests; Ruff clean for `src`/`tests`; changed detector/tests formatted; mypy clean across 51 SDK source files; CLI JSON smoke, development manifest validation, offline locked dependency check, and `git diff --check` passed. The host reported five of six supported harnesses from its local executables/markers; no configuration contents were read or files written. No target, simulator, or physical hardware was accessed.
 - AGT-06 host validation: full pytest 604 passed and 61 subtests; Ruff and mypy clean; Bash syntax, development manifest, offline lock, diff check, and `scripts/validate.sh` passed. Generated-pointer ownership and conflict behavior used host fixtures only. No target or hardware was accessed.
 - AGT-07 host validation: full pytest 604 passed and 61 subtests; `scripts/validate.sh`, development manifest validation, and `git diff --check` passed. Current official Codex SDK, app-server, and non-interactive documentation were reviewed; local `codex-cli 0.174.0` version/help was inspected without starting a provider task. No target, simulator, or hardware was accessed.
+- AGT-08 host validation: full pytest 604 passed and 61 subtests; `scripts/validate.sh`, development manifest validation, and `git diff --check` passed. Current official Anthropic Agent SDK docs and first-party source metadata were reviewed. The SDK was not installed; no live provider or credential was used. No target, simulator, or hardware was accessed.
 - No `west` or `idf.py` executable was installed. No Zephyr/ESP-IDF firmware build, simulator run, or physical hardware validation was performed.
 - Independent Python review approved EMB-02 after executable path, pre-cancellation, workspace confinement, and capability advertisement findings were fixed.
 - Host Linux, CPython 3.12.3 only. No simulator, physical hardware, vendor toolchain, remote CI, native Windows/WSL validation, or live agent provider was exercised.
@@ -89,4 +91,4 @@ Latest implementation commit: `66de722` (AGT-07 Codex adapter assessment).
 
 ## Next eligible implementation batch
 
-AGT-08 — Claude adapter assessment, dependent on completed AGT-07. AGT-01 through AGT-07 are implemented and locally validated; Codex remains assessment-only pending Antness approval mediation for provider operations. MCP, harness discovery, generated adapter installation, and Codex assessment were validated on the host; no target, simulator, or hardware was accessed. Nothing was pushed.
+AGT-09 — ACP adapter, dependent on completed AGT-08. AGT-01 through AGT-08 are implemented and locally validated; Codex and Claude assessments selected official future interfaces while keeping provider runtime execution unavailable pending Antness policy integration. All completed agent-integration work was validated on the host; no target, simulator, or hardware was accessed. Nothing was pushed.

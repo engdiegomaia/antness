@@ -6192,7 +6192,7 @@
       "target_release": "v0.5.0",
       "title": "Claude adapter assessment",
       "priority": "P1",
-      "status": "READY",
+      "status": "COMPLETED",
       "dependencies": [
         "AGT-07"
       ],
@@ -6220,6 +6220,26 @@
           "kind": "implementation",
           "summary": "AGT-07 is completed with an official Codex interface assessment; AGT-08 is the next dependency-eligible assessment.",
           "recorded_at": "2026-12-08T17:17:38+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started the bounded Claude Agent SDK interface and safety assessment after AGT-07 completion.",
+          "recorded_at": "2026-12-08T17:18:38+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Official interface assessment and safety boundary are documented; host regression and task manifest checks are next.",
+          "recorded_at": "2026-12-08T17:21:03+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Review passed: future provider path is accurately bounded to official Python SDK features; every tool invocation must pass an Antness hook/policy path and runtime remains unavailable pending AGT-10/11.",
+          "recorded_at": "2026-12-08T17:21:57+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "AGT-08 official Claude Agent SDK assessment is implemented and reviewed locally in c0e3344; host repository validation and full regression suite passed with 604 tests and 61 subtests. No live provider, target, simulator, or hardware was used.",
+          "recorded_at": "2026-12-08T17:22:13+00:00"
         }
       ],
       "blockers": [],
@@ -6227,16 +6247,48 @@
       "implementation_notes": "Not started.",
       "related_adrs": [],
       "files_modified": [],
-      "commit_reference": null,
+      "commit_reference": "c0e3344",
       "validation_commands": [],
-      "validation_results": [],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked --no-sync pytest -q; python3 scripts/development_manager.py validate; git diff --check; official Anthropic Agent SDK docs and first-party source review",
+          "result": "Host Linux, CPython 3.12.3: repository validator passed; pytest 604 passed and 61 subtests passed; development manifests validate; diff check clean. Official docs/source cover Python SDK, settings isolation, hooks/callback permissions, streaming events, cancellation, and session resume. SDK is not installed; no provider request, credentials, target, simulator, or hardware was used.",
+          "recorded_at": "2026-12-08T17:21:44+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-08T17:17:38+00:00",
+      "updated_at": "2026-12-08T17:22:13+00:00",
       "status_history": [
         {
           "status": "READY",
           "at": "2026-12-08T17:17:38+00:00",
           "evidence": "AGT-07 is completed with an official Codex interface assessment; AGT-08 is the next dependency-eligible assessment."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-08T17:18:38+00:00",
+          "evidence": "Started the bounded Claude Agent SDK interface and safety assessment after AGT-07 completion."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-08T17:21:03+00:00",
+          "evidence": "Official interface assessment and safety boundary are documented; host regression and task manifest checks are next."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-08T17:21:44+00:00",
+          "evidence": "Host Linux, CPython 3.12.3: repository validator passed; pytest 604 passed and 61 subtests passed; development manifests validate; diff check clean. Official docs/source cover Python SDK, settings isolation, hooks/callback permissions, streaming events, cancellation, and session resume. SDK is not installed; no provider request, credentials, target, simulator, or hardware was used."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-08T17:21:57+00:00",
+          "evidence": "Review passed: future provider path is accurately bounded to official Python SDK features; every tool invocation must pass an Antness hook/policy path and runtime remains unavailable pending AGT-10/11."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-08T17:22:13+00:00",
+          "evidence": "AGT-08 official Claude Agent SDK assessment is implemented and reviewed locally in c0e3344; host repository validation and full regression suite passed with 604 tests and 61 subtests. No live provider, target, simulator, or hardware was used."
         }
       ]
     },
@@ -6248,7 +6300,7 @@
       "target_release": "v0.5.0",
       "title": "ACP adapter",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "READY",
       "dependencies": [
         "AGT-08"
       ],
@@ -6271,7 +6323,13 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "AGT-08 completed its official Claude Agent SDK assessment; AGT-09 is the next dependency-eligible integration task.",
+          "recorded_at": "2026-12-08T17:22:22+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
       "implementation_notes": "Not started.",
@@ -6281,7 +6339,14 @@
       "validation_commands": [],
       "validation_results": [],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-08T17:22:22+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-08T17:22:22+00:00",
+          "evidence": "AGT-08 completed its official Claude Agent SDK assessment; AGT-09 is the next dependency-eligible integration task."
+        }
+      ]
     },
     {
       "schema_version": 1,
