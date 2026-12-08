@@ -130,6 +130,36 @@ def main(argv: Sequence[str] | None = None) -> int:
             text=f"{result['summary']} No configuration contents were read or files changed.",
         )
         return int(ExitCode.SUCCESS)
+    if command_name == "harness" and subcommand == "install":
+        from antness.application.harness_management import (
+            HarnessManagementError,
+            manage_harnesses,
+        )
+
+        action = "preview" if args.dry_run else args.action
+        if args.dry_run and args.action != "preview":
+            emit_error("--dry-run can only be combined with the preview action", args.format)
+            return int(ExitCode.INVALID_REQUEST)
+        try:
+            result = manage_harnesses(Path(args.project).expanduser(), action)
+        except (OSError, RuntimeError, HarnessManagementError) as management_error:
+            emit_error(f"Harness management could not run: {management_error}", args.format)
+            return int(ExitCode.INVALID_REQUEST)
+        details = [f"{action}: {result['status']}"]
+        for operation in result.get("operations", []):
+            details.append(f"{operation['action']}: {operation['path']}")
+            if operation.get("diff"):
+                details.append(operation["diff"].rstrip())
+        if action == "manifest":
+            details.append(json.dumps(result["manifest"], indent=2))
+        if result.get("mutations"):
+            details.append("Changed: " + ", ".join(result["mutations"]))
+        if result.get("backups"):
+            details.append("Backups: " + ", ".join(result["backups"]))
+        if result.get("conflicts"):
+            details.append("Preserved conflicts: " + ", ".join(result["conflicts"]))
+        emit_output(result, args.format, text="\n".join(details))
+        return int(ExitCode.SUCCESS if result["status"] == "ok" else ExitCode.INVALID_REQUEST)
     capability = f"{command_name} {subcommand}" if subcommand else command_name
     supported = command_name in {"init", "doctor", "project", "build", "test", "report"}
     supported = supported or (command_name == "workflow" and subcommand in {"list", "plan", "run"})

@@ -109,6 +109,10 @@ Inspect configured Antness harness clients with `antness --project . harness det
 reports known project/user entry points and executable availability without reading
 configuration contents or changing user-owned files.
 
+Manage generated Gemini and Copilot pointers with `antness --project . harness install`
+(`--action preview` by default), or choose `diff`, `manifest`, `update`, or `uninstall`.
+Updates and removals require ownership evidence and preserve modified or unmanaged files.
+
 ## Configure build and test
 
 Add explicit commands under a track in `.antness/project.json`:

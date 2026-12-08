@@ -124,7 +124,12 @@ def build_parser() -> argparse.ArgumentParser:
                 leaf.add_argument("evidence_id")
             if group_name == "harness" and action == "install":
                 leaf.add_argument("--dry-run", action="store_true")
-                leaf.add_argument("--mode", choices=("copy", "link"), default="copy")
+                leaf.add_argument(
+                    "--action",
+                    choices=("preview", "diff", "manifest", "update", "uninstall"),
+                    default="preview",
+                    help="managed generated-adapter operation (default: preview)",
+                )
 
     mcp = _leaf(commands, "mcp", "run the local engineering tools protocol server")
     mcp_actions = mcp.add_subparsers(dest="subcommand", required=True)

@@ -108,6 +108,22 @@ for each selected track. Complete every placeholder from project files and vendo
 documentation; the installer does not guess board details. The source templates are in
 `templates/mcu-project/` and `templates/linux-project/`.
 
+Manage only the generated Gemini and Copilot instruction pointers through the SDK:
+
+```bash
+antness --project ~/work/my-bsp harness install --action preview
+antness --project ~/work/my-bsp harness install --action diff
+antness --project ~/work/my-bsp harness install --action manifest
+antness --project ~/work/my-bsp harness install --action update
+antness --project ~/work/my-bsp harness install --action uninstall
+```
+
+Preview is the default. Update adopts a pointer only when its content exactly matches
+Antness output, backs up changes to previously managed pointers, and refuses any modified
+or unmanaged conflict. Uninstall removes only unchanged managed pointers. The manifest
+keeps unrelated installer entries. `scripts/sync-agent-configs.sh` creates missing
+pointers but refuses to overwrite differing files.
+
 ---
 
 ## Wiring the hooks

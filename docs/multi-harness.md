@@ -56,6 +56,12 @@ reports marker paths and states without reading configuration contents or changi
 user-owned files. A present marker is evidence that an integration may be configured;
 it does not prove that the client loads every Antness source file.
 
+Use `antness --project <directory> harness install --action preview|diff|manifest|update|uninstall`
+to manage only the generated Gemini and Copilot pointers. Preview is the default. Updates
+require an exact managed fingerprint or byte-for-byte generated content; uninstall leaves
+modified files intact and reports a conflict. Other `.ai/` resources use the standalone
+ownership-aware project installer.
+
 ## Keeping pointers in sync
 
 Run:
