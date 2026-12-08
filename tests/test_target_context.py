@@ -7,6 +7,9 @@ from pathlib import Path
 import pytest
 
 from antness.context import (
+    ContextFact,
+    ContextFactLedger,
+    ContextFactProvenance,
     DocumentIndex,
     DocumentSourceMetadata,
     TargetContextResolutionError,
@@ -75,6 +78,14 @@ def test_resolver_builds_deterministic_revision_locked_context_without_serial(
     assert [source.relative_path for source in first.sources] == ["board.dtb", "controller.svd"]
     assert [source.revision for source in first.sources] == ["board-r3", "chip-r8"]
     assert first.revision_policy == "exact_declared_revision"
+    assert {fact.field_path for fact in first.facts.facts} == {
+        "target.kind",
+        "target.model",
+        "target.target_id",
+        "target.vendor",
+    }
+    assert all(fact.provenance.classification == "declared" for fact in first.facts.facts)
+    assert all(fact.provenance.asserted_by == "caller" for fact in first.facts.facts)
     assert any(
         item.field == "hardware.soc" and item.reason == "source_content_not_interpreted"
         for item in first.unknowns
@@ -141,3 +152,77 @@ def test_resolver_requires_explicit_selection_contracts(tmp_path: Path) -> None:
         resolver.resolve(target(), "not-a-selection-list")  # type: ignore[arg-type]
     with pytest.raises(TypeError, match="TargetContextSourceSelection"):
         resolver.resolve(target(), (object(),))  # type: ignore[arg-type]
+
+
+def test_context_rejects_fact_provenance_outside_selected_source_identity(tmp_path: Path) -> None:
+    index, selections = make_index(tmp_path, (("board.dtb", b"tree", "board-r3"),))
+    context = TargetContextResolver(index).resolve(target(), selections)
+    parsed_fact = ContextFact.create(
+        "hardware.soc",
+        "example-soc",
+        ContextFactProvenance(
+            classification="parsed",
+            source_document_id=context.sources[0].document_id,
+            source_content_sha256="f" * 64,
+            parser_id="device-tree-v1",
+        ),
+    )
+
+    with pytest.raises(ValueError, match="content hash differs"):
+        type(context).model_validate(
+            {
+                **context.model_dump(mode="python"),
+                "facts": ContextFactLedger.from_facts((parsed_fact,)),
+            }
+        )
+
+    unselected_fact = ContextFact.create(
+        "hardware.soc",
+        "other-soc",
+        ContextFactProvenance(
+            classification="parsed",
+            source_document_id="e" * 64,
+            source_content_sha256="f" * 64,
+            parser_id="device-tree-v1",
+        ),
+    )
+    with pytest.raises(ValueError, match="outside this target context"):
+        type(context).model_validate(
+            {
+                **context.model_dump(mode="python"),
+                "facts": ContextFactLedger.from_facts((unselected_fact,)),
+            }
+        )
+
+
+def test_context_identity_binds_target_facts_and_full_fact_ledger(tmp_path: Path) -> None:
+    index, selections = make_index(tmp_path, ())
+    context = TargetContextResolver(index).resolve(target(), selections)
+    declared = ContextFactProvenance(classification="declared", asserted_by="caller")
+    conflicting_target_fact = ContextFact.create("target.vendor", "Other Vendor", declared)
+
+    with pytest.raises(ValueError, match="differs from the selected target"):
+        type(context).model_validate(
+            {
+                **context.model_dump(mode="python"),
+                "facts": ContextFactLedger.from_facts(
+                    tuple(
+                        fact
+                        for fact in context.facts.facts
+                        if fact.field_path != "target.vendor"
+                    )
+                    + (conflicting_target_fact,)
+                ),
+            }
+        )
+
+    additional_fact = ContextFact.create("hardware.soc", "example-soc", declared)
+    with pytest.raises(ValueError, match="context ID does not match"):
+        type(context).model_validate(
+            {
+                **context.model_dump(mode="python"),
+                "facts": ContextFactLedger.from_facts(
+                    (*context.facts.facts, additional_fact)
+                ),
+            }
+        )

@@ -45,6 +45,7 @@ from antness.context.parsers import (
     PopplerPdfTextParser,
     UnsupportedDocumentTypeError,
 )
+from antness.context.provenance import ContextFact, ContextFactLedger, ContextFactProvenance
 from antness.context.search import (
     DocumentSearchError,
     DocumentSearchUnavailableError,
@@ -75,6 +76,9 @@ from antness.context.target_context import (
 __all__ = [
     "CmsisSvdError",
     "CmsisSvdParser",
+    "ContextFact",
+    "ContextFactLedger",
+    "ContextFactProvenance",
     "DeviceTreeInfo",
     "DeviceTreeNode",
     "DeviceTreeParseError",

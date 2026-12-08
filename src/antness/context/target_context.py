@@ -6,11 +6,12 @@ import hashlib
 import json
 from collections.abc import Sequence
 from pathlib import PurePosixPath
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import Field, ValidationError
+from pydantic import Field, ValidationError, model_validator
 
 from antness.context.documents import DocumentIndex, DocumentIndexError, IndexedDocument
+from antness.context.provenance import ContextFact, ContextFactLedger, ContextFactProvenance
 from antness.core.models import ContractModel, TargetIdentity
 
 DEFAULT_MAX_TARGET_CONTEXT_SOURCES = 256
@@ -90,7 +91,40 @@ class TargetContext(ContractModel):
     revision_policy: Literal["exact_declared_revision"] = "exact_declared_revision"
     sources: tuple[TargetContextSource, ...] = Field(max_length=DEFAULT_MAX_TARGET_CONTEXT_SOURCES)
     verified_source_bytes: int = Field(ge=0, le=DEFAULT_MAX_TARGET_CONTEXT_BYTES)
+    facts: ContextFactLedger = Field(default_factory=ContextFactLedger)
     unknowns: tuple[TargetContextUnknown, ...] = Field(max_length=64)
+
+    @model_validator(mode="after")
+    def validate_fact_sources(self) -> Self:
+        sources_by_id = {source.document_id: source for source in self.sources}
+        identity_fact_paths: set[str] = set()
+        for fact in self.facts.facts:
+            document_id = fact.provenance.source_document_id
+            if document_id is not None:
+                source = sources_by_id.get(document_id)
+                if source is None:
+                    raise ValueError("fact provenance refers to a document outside this target context")
+                if source.content_sha256 != fact.provenance.source_content_sha256:
+                    raise ValueError("fact provenance content hash differs from its target context source")
+
+            target_field = fact.field_path.removeprefix("target.")
+            if fact.field_path.startswith("target.") and target_field in {
+                "target_id",
+                "kind",
+                "vendor",
+                "model",
+            }:
+                if target_field in identity_fact_paths:
+                    raise ValueError("target identity facts must not contain duplicate fields")
+                identity_fact_paths.add(target_field)
+                if fact.provenance.classification != "declared":
+                    raise ValueError("target identity facts must be caller-declared")
+                if json.loads(fact.value_json) != getattr(self.target, target_field):
+                    raise ValueError("target identity fact differs from the selected target")
+
+        if _context_id(self.target, self.sources, self.facts) != self.context_id:
+            raise ValueError("context ID does not match its target, sources, and fact ledger")
+        return self
 
 
 class TargetContextResolver:
@@ -184,24 +218,50 @@ class TargetContextResolver:
             vendor=target.vendor,
             model=target.model,
         )
+        fact_provenance = ContextFactProvenance(
+            classification="declared",
+            asserted_by="caller",
+        )
+        target_facts = ContextFactLedger.from_facts(
+            tuple(
+                ContextFact.create(f"target.{name}", value, fact_provenance)
+                for name, value in (
+                    ("target_id", target_context_identity.target_id),
+                    ("kind", target_context_identity.kind),
+                    ("vendor", target_context_identity.vendor),
+                    ("model", target_context_identity.model),
+                )
+                if value not in (None, "")
+            )
+        )
         unknowns = _unknowns(target_context_identity)
-        identity_payload = {
-            "sources": [item.model_dump(mode="json") for item in sources],
-            "target": target_context_identity.model_dump(mode="json"),
-        }
-        context_id = hashlib.sha256(
-            json.dumps(identity_payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
-        ).hexdigest()
+        context_id = _context_id(target_context_identity, tuple(sources), target_facts)
         try:
             return TargetContext(
                 context_id=context_id,
                 target=target_context_identity,
                 sources=tuple(sources),
                 verified_source_bytes=verified_bytes,
+                facts=target_facts,
                 unknowns=unknowns,
             )
         except ValidationError as error:
             raise TargetContextResolutionError("resolved context exceeds the output contract bounds") from error
+
+
+def _context_id(
+    target: TargetContextIdentity,
+    sources: Sequence[TargetContextSource],
+    facts: ContextFactLedger,
+) -> str:
+    identity_payload = {
+        "facts": facts.model_dump(mode="json"),
+        "sources": [item.model_dump(mode="json") for item in sources],
+        "target": target.model_dump(mode="json"),
+    }
+    return hashlib.sha256(
+        json.dumps(identity_payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
 
 
 def _source_record(document: IndexedDocument) -> TargetContextSource:

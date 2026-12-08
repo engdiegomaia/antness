@@ -164,3 +164,19 @@ identity fields and hardware, boot, software, and build details are returned as
 explicit unknowns. Caller associations and provenance remain assertions, and indexed
 bytes are verified only at resolution time. No source is fetched, no live target is
 queried, and no hardware is accessed.
+
+## CTX-09 fact provenance
+
+`ContextFact` binds a field path and canonical bounded JSON value to a deterministic
+fact ID and `ContextFactProvenance`. The ledger distinguishes caller-declared claims,
+parser-derived claims tied to a document ID/hash and parser ID, observations tied to an
+observation ID and aware timestamp, inferences tied to an acyclic set of other fact
+IDs and a derivation, and unverified claims with an explicit limitation. Fact values
+are capped at 16 KiB with depth and node limits; ledgers are capped at 512 facts and
+1 MiB of canonical serialized fact records.
+
+These classifications describe reported origins; the contracts do not prove that a
+caller is authenticated, a parser executed, an observation happened on physical
+hardware, or a derivation is correct. `TargetContextResolver` marks only the supplied
+target identity fields as declared by the caller. It does not relabel parsed document
+declarations as observations or infer physical wiring.
