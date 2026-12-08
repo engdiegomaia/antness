@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "task": "CTX-07",
+  "created_at": "2026-12-08T21:08:54+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Implement bounded indexed FDT/DTB tree inspection",
+      "acceptance": "Parse explicitly indexed, hash-verified FDT/DTB v16-v17 bytes with bounded header/blocks/reservation map/nodes/properties/depth; preserve property bytes and source provenance; expose node paths and declared parent-child relationships; resolve unique phandle declarations and scalar interrupt-parent references without claiming physical wiring; reject malformed bounds/tokens/names/duplicate declarations; never access hardware.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-08T21:08:54+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-08T21:20:04+00:00",
+          "evidence": "Implemented bounded indexed FDT v16/v17 parsing with version-correct header sizes, preserved property bytes/provenance, parent-child declarations, scalar interrupt-parent reference resolution, fail-closed bounds, exports, fixture tests, and architecture documentation; no hardware access."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-08T21:20:33+00:00",
+          "evidence": "Check passed: UV_CACHE_DIR=/tmp/antness-uv-cache .venv/bin/pytest -q (739 passed, 61 subtests); .venv/bin/python -m unittest discover -s tests -q (109 passed); .venv/bin/python -m unittest discover -s evals -q (17 passed); .venv/bin/ruff check src/antness tests scripts/development_manager.py; .venv/bin/mypy src/antness scripts/development_manager.py (65 files); UV_CACHE_DIR=/tmp/antness-uv-cache bash scripts/validate.sh; uv lock --offline --check; uv build --offline; development_manager validate; git diff --check; no target/simulator/hardware"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-08T21:20:49+00:00",
+          "evidence": "Independent Python review confirmed bounded FDT parsing, provenance and hardware boundaries with no remaining findings. Reviewer rechecked the recursive test type; focused pytest (10), Ruff, and mypy pass."
+        }
+      ],
+      "checks": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache .venv/bin/pytest -q (739 passed, 61 subtests); .venv/bin/python -m unittest discover -s tests -q (109 passed); .venv/bin/python -m unittest discover -s evals -q (17 passed); .venv/bin/ruff check src/antness tests scripts/development_manager.py; .venv/bin/mypy src/antness scripts/development_manager.py (65 files); UV_CACHE_DIR=/tmp/antness-uv-cache bash scripts/validate.sh; uv lock --offline --check; uv build --offline; development_manager validate; git diff --check; no target/simulator/hardware",
+          "result": "passed",
+          "at": "2026-12-08T21:20:33+00:00"
+        }
+      ]
+    }
+  ]
+}

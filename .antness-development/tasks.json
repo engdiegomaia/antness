@@ -7490,7 +7490,7 @@
       "target_release": "v0.6.0",
       "title": "Device Tree parsing",
       "priority": "P1",
-      "status": "READY",
+      "status": "COMPLETED",
       "dependencies": [
         "CTX-06"
       ],
@@ -7518,23 +7518,91 @@
           "kind": "implementation",
           "summary": "Dependency CTX-06 is complete in local commit e018645; bounded indexed DWARF section and source-line inspection is implemented, host-validated, and independently reviewed.",
           "recorded_at": "2026-12-08T20:36:40+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started host-only bounded FDT/DTB parsing from indexed local bytes. Scope is declared node/property/tree and explicit phandle metadata; no target or physical wiring claims.",
+          "recorded_at": "2026-12-08T21:08:54+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Bounded indexed FDT v16/v17 parser, result contracts, exports, host fixtures, and docs implemented. Corrected v16 header layout during validation.",
+          "recorded_at": "2026-12-08T21:20:05+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python review found no remaining parser, provenance, or safety findings; test annotations were corrected to satisfy strict mypy and Ruff; focused 10 tests pass.",
+          "recorded_at": "2026-12-08T21:20:50+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "CTX-07 Device Tree parsing is implemented, host-validated, independently reviewed, and committed locally as 23de3af. No target, simulator, or physical hardware was accessed; no remote push.",
+          "recorded_at": "2026-12-08T21:21:27+00:00"
         }
       ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Added bounded parsing for indexed FDT v16/v17 .dtb/.dtbo files. The result preserves indexed provenance and raw property bytes, indexes declared node hierarchy, enforces resource and malformed-input bounds, and resolves only unique phandle declarations and scalar interrupt-parent references. FDT v16 uses its 36-byte header; v17 uses 40 bytes. The parser does not merge overlays, infer bindings or physical wiring, access a live tree, or interact with hardware.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "files_modified": [
+        "src/antness/context/devicetree.py",
+        "src/antness/context/__init__.py",
+        "tests/test_device_tree_parser.py",
+        "docs/architecture/CONTEXT_ENGINE.md"
+      ],
+      "commit_reference": "23de3af78fb5ba7b9e2e7d023a46610f57859a81",
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache .venv/bin/pytest -q",
+        ".venv/bin/python -m unittest discover -s tests -q",
+        ".venv/bin/python -m unittest discover -s evals -q",
+        ".venv/bin/ruff check src/antness tests scripts/development_manager.py",
+        ".venv/bin/mypy src/antness scripts/development_manager.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache bash scripts/validate.sh",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv lock --offline --check",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline",
+        ".venv/bin/python scripts/development_manager.py validate",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "Host Linux CPython 3.12: pytest 739 passed plus 61 subtests; unittest 109; offline evaluations 17; Ruff src/antness tests scripts/development_manager.py; mypy 65 SDK source files and manager; scripts/validate.sh with UV_CACHE_DIR=/tmp/antness-uv-cache; uv lock --offline --check; uv build --offline; development_manager validate; git diff --check",
+          "result": "All checks passed on host. Focused CTX-07 tests: 10 passed; focused Ruff and mypy including test module passed. Repository validator reports only the existing stale Gemini/Copilot pointer warnings. No simulator or physical hardware used.",
+          "recorded_at": "2026-12-08T21:20:33+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-08T20:36:40+00:00",
+      "updated_at": "2026-12-08T21:23:42+00:00",
       "status_history": [
         {
           "status": "READY",
           "at": "2026-12-08T20:36:40+00:00",
           "evidence": "Dependency CTX-06 is complete in local commit e018645; bounded indexed DWARF section and source-line inspection is implemented, host-validated, and independently reviewed."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-08T21:08:54+00:00",
+          "evidence": "Started host-only bounded FDT/DTB parsing from indexed local bytes. Scope is declared node/property/tree and explicit phandle metadata; no target or physical wiring claims."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-08T21:20:05+00:00",
+          "evidence": "Bounded indexed FDT v16/v17 parser, result contracts, exports, host fixtures, and docs implemented. Corrected v16 header layout during validation."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-08T21:20:33+00:00",
+          "evidence": "All checks passed on host. Focused CTX-07 tests: 10 passed; focused Ruff and mypy including test module passed. Repository validator reports only the existing stale Gemini/Copilot pointer warnings. No simulator or physical hardware used."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-08T21:20:50+00:00",
+          "evidence": "Independent Python review found no remaining parser, provenance, or safety findings; test annotations were corrected to satisfy strict mypy and Ruff; focused 10 tests pass."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-08T21:21:27+00:00",
+          "evidence": "CTX-07 Device Tree parsing is implemented, host-validated, independently reviewed, and committed locally as 23de3af. No target, simulator, or physical hardware was accessed; no remote push."
         }
       ]
     },
@@ -7546,7 +7614,7 @@
       "target_release": "v0.6.0",
       "title": "Target context resolution",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "READY",
       "dependencies": [
         "CTX-07"
       ],
@@ -7569,7 +7637,13 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "Dependency CTX-07 is complete in local implementation commit 23de3af; bounded indexed Device Tree declarations are host-validated and independently reviewed. No target, simulator, or hardware accessed.",
+          "recorded_at": "2026-12-08T21:22:57+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
       "implementation_notes": "Not started.",
@@ -7579,7 +7653,14 @@
       "validation_commands": [],
       "validation_results": [],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-08T21:22:57+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-08T21:22:57+00:00",
+          "evidence": "Dependency CTX-07 is complete in local implementation commit 23de3af; bounded indexed Device Tree declarations are host-validated and independently reviewed. No target, simulator, or hardware accessed."
+        }
+      ]
     },
     {
       "schema_version": 1,
