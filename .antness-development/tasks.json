@@ -5062,7 +5062,7 @@
       "target_release": "v0.4.0",
       "title": "Linux diagnostics",
       "priority": "P0",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "EMB-10"
       ],
@@ -5085,17 +5085,83 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "Dependencies satisfied; bounded read-only SSH diagnostic scope is defined by ADR-0025.",
+          "recorded_at": "2026-12-08T15:06:13+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Implementing EMB-11 fixed peripheral, network, and media diagnostics in the controlled SSH registry.",
+          "recorded_at": "2026-12-08T15:06:13+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Added fixed peripheral, network, and media diagnostic commands and policy names. Host verification and independent review remain pending.",
+          "recorded_at": "2026-12-08T15:06:23+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Diff review confirmed fixed read-only Linux diagnostic commands, target-bound R2 policy registration, and reuse of existing bounded SSH controls.",
+          "recorded_at": "2026-12-08T15:10:59+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "Implementation, host contract validation, and diff review are complete. No remote target or hardware accessed.",
+          "recorded_at": "2026-12-08T15:12:30+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Implementation added in the controlled SSH diagnostic registry. Host verification and review remain pending.",
+      "implementation_gate_file": "emb11-implementation-gate.json",
       "related_adrs": [],
       "files_modified": [],
-      "commit_reference": null,
+      "commit_reference": "6a037a9",
       "validation_commands": [],
-      "validation_results": [],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked pytest tests/test_ssh_transport.py tests/test_risk_policy.py -q",
+          "result": "Host contract validation passed for SSH transport and risk policy: 45 tests passed.",
+          "recorded_at": "2026-12-08T15:10:59+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-08T15:12:30+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-08T15:06:13+00:00",
+          "evidence": "Dependencies satisfied; bounded read-only SSH diagnostic scope is defined by ADR-0025."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-08T15:06:13+00:00",
+          "evidence": "Implementing EMB-11 fixed peripheral, network, and media diagnostics in the controlled SSH registry."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-08T15:06:23+00:00",
+          "evidence": "Added fixed peripheral, network, and media diagnostic commands and policy names. Host verification and independent review remain pending."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-08T15:10:59+00:00",
+          "evidence": "Host contract validation passed for SSH transport and risk policy: 45 tests passed."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-08T15:10:59+00:00",
+          "evidence": "Diff review confirmed fixed read-only Linux diagnostic commands, target-bound R2 policy registration, and reuse of existing bounded SSH controls."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-08T15:12:30+00:00",
+          "evidence": "Implementation, host contract validation, and diff review are complete. No remote target or hardware accessed."
+        }
+      ]
     },
     {
       "schema_version": 1,
@@ -5105,7 +5171,7 @@
       "target_release": "v0.4.0",
       "title": "Device reservations",
       "priority": "P0",
-      "status": "BACKLOG",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "EMB-11"
       ],
@@ -5128,7 +5194,18 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "EMB-11 is completed; task acceptance defines expiring leases preventing conflicting concurrent operations.",
+          "recorded_at": "2026-12-08T15:13:20+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Implementing transactional target leases on the existing SQLite EvidenceStore reservation table.",
+          "recorded_at": "2026-12-08T15:13:21+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
       "implementation_notes": "Not started.",
@@ -5138,7 +5215,19 @@
       "validation_commands": [],
       "validation_results": [],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-08T15:13:21+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-08T15:13:20+00:00",
+          "evidence": "EMB-11 is completed; task acceptance defines expiring leases preventing conflicting concurrent operations."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-08T15:13:21+00:00",
+          "evidence": "Implementing transactional target leases on the existing SQLite EvidenceStore reservation table."
+        }
+      ]
     },
     {
       "schema_version": 1,

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "task": "EMB-11",
+  "created_at": "2026-12-08T15:05:21+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Register bounded peripheral, network, and media diagnostics",
+      "acceptance": "Each category maps to a fixed read-only command, is accepted by the R2 diagnostic policy, and remains covered by bounded shared SSH execution",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-08T15:05:21+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-08T15:05:21+00:00",
+          "evidence": "Added fixed /proc/interrupts, /proc/net/dev, and /proc/partitions diagnostics; extended the policy allowlist and updated ADR, module map, and roadmap. Existing SSH transport provides bounded output, timeout, cancellation, authorization, and strict host-key checks."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-08T15:10:35+00:00",
+          "evidence": "Check passed: UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked pytest tests/test_ssh_transport.py tests/test_risk_policy.py -q"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-08T15:10:59+00:00",
+          "evidence": "Reviewed fixed command mapping, immutable registry, target-bound authorization, R2 policy allowlist, and bounded shared SSH execution. No arbitrary remote command path was introduced; host contract tests passed."
+        }
+      ],
+      "checks": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked pytest tests/test_ssh_transport.py tests/test_risk_policy.py -q",
+          "result": "passed",
+          "at": "2026-12-08T15:10:35+00:00"
+        }
+      ]
+    }
+  ]
+}

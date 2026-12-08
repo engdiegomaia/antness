@@ -10,3 +10,4 @@
 | Simulation | Not run; no configured scenario | — | `.antness-development/validation-matrix.json` |
 | Hardware | Not run; no authorized target | — | `.antness-development/validation-matrix.json` |
 | Installer link/copy | Passed on Linux; Windows and WSL not run | Host | `.antness-development/validation-matrix.json` |
+| EMB-11 SSH diagnostics and risk policy | 45 passed | Host, locked uv environment; synthetic SSH executor | `.antness-development/emb11-implementation-gate.json` |

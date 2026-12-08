@@ -25,7 +25,7 @@ Latest implementation commit: `2398159` (EMB-10 bounded read-only Torizon inspec
 
 ## Pending work
 
-- EMB-11 Linux diagnostics is next. EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing. Zephyr/ESP-IDF and Yocto real build validation remain pending because `west`, `idf.py`, and a Yocto workspace/BitBake were unavailable.
+- EMB-11 is implemented and host-validated: the fixed SSH registry covers kernel identity, OS release, uptime, memory, filesystem summary, peripheral interrupt counters, network interface counters, and block-media partition inventory. The targeted SSH and risk-policy suite passed 45 tests. These are bounded read-only snapshots; they do not probe devices or configure interfaces. EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing. Zephyr/ESP-IDF and Yocto real build validation remain pending because `west`, `idf.py`, and a Yocto workspace/BitBake were unavailable.
 - Remaining MCU and Linux backends, agent integrations, context, workflows, simulation, HIL, and production readiness.
 - FND-06 native Windows and WSL installer validation; Phase 01 release gate remains pending.
 - GitHub-hosted CI, native Python 3.9 runtime validation of standalone legacy tools, native Windows ACL validation, and physical hardware validation.
@@ -70,4 +70,4 @@ Latest implementation commit: `2398159` (EMB-10 bounded read-only Torizon inspec
 
 ## Next eligible implementation batch
 
-EMB-11 — Linux diagnostics. EMB-10 implementation is committed locally as `2398159`; host validation and independent Python, security, and Torizon container reviews passed. No Torizon build, remote target, simulator, or physical hardware was accessed. OpenOCD SDK target actions remain unavailable; actual Zephyr/ESP-IDF/Yocto toolchain builds and hardware validation remain pending.
+EMB-12 — expiring device leases that prevent conflicting concurrent operations. EMB-11 host validation passed: `uv run --locked pytest tests/test_ssh_transport.py tests/test_risk_policy.py -q` (45 passed; temporary uv cache used because the default cache path is read-only). No remote target, simulator, or physical hardware was accessed. The EMB-11 implementation commit and separate milestone bookkeeping commit are being recorded locally; nothing is pushed.
