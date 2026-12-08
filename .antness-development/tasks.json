@@ -6300,7 +6300,7 @@
       "target_release": "v0.5.0",
       "title": "ACP adapter",
       "priority": "P1",
-      "status": "READY",
+      "status": "COMPLETED",
       "dependencies": [
         "AGT-08"
       ],
@@ -6328,23 +6328,85 @@
           "kind": "implementation",
           "summary": "AGT-08 completed its official Claude Agent SDK assessment; AGT-09 is the next dependency-eligible integration task.",
           "recorded_at": "2026-12-08T17:22:22+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started the ACP adapter after AGT-08 completion; verifying the current official protocol and existing Antness provider/security boundaries before implementation.",
+          "recorded_at": "2026-12-08T17:23:26+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Implemented and locally committed the bounded ACP v1 client, protocol contract tests, architecture integration notes, and sourced protocol assessment in adb138b.",
+          "recorded_at": "2026-12-08T17:37:56+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Local code review passed protocol lifecycle, request correlation, strict JSON-RPC framing, permission fail-closed behavior, cancellation, session identity, and no-provider-launch boundary.",
+          "recorded_at": "2026-12-08T17:37:56+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "AGT-09 acceptance met by the bounded versioned ACP stdio session subset and host contract suite; implementation and validation are committed locally. No hardware or remote release action.",
+          "recorded_at": "2026-12-08T17:37:56+00:00"
         }
       ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Bounded ACP v1 client over injected stdio byte streams; no agent process launch. Supports initialization, one session, text prompts, selected session updates, cancellation, and fail-closed one-shot permission handling. Optional filesystem, terminal, elicitation, MCP server, and remembered approval capabilities are not enabled.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "files_modified": [
+        "src/antness/agents/acp.py",
+        "tests/test_acp.py",
+        "docs/architecture/AGENT_INTEGRATION.md",
+        "docs/research/ACP_ADAPTER_ASSESSMENT.md"
+      ],
+      "commit_reference": "adb138b",
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run ruff check src tests",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run mypy src/antness",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q; UV_CACHE_DIR=/tmp/antness-uv-cache uv run ruff check src tests; UV_CACHE_DIR=/tmp/antness-uv-cache uv run mypy src/antness; UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh",
+          "result": "Host Linux CPython 3.12.3 validation: 615 pytest tests and 61 subtests passed; Ruff and mypy passed; scripts/validate.sh passed; development manifest validation and diff checks passed. No provider, simulator, target, or physical hardware accessed.",
+          "recorded_at": "2026-12-08T17:37:56+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-08T17:22:22+00:00",
+      "updated_at": "2026-12-08T17:37:56+00:00",
       "status_history": [
         {
           "status": "READY",
           "at": "2026-12-08T17:22:22+00:00",
           "evidence": "AGT-08 completed its official Claude Agent SDK assessment; AGT-09 is the next dependency-eligible integration task."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-08T17:23:26+00:00",
+          "evidence": "Started the ACP adapter after AGT-08 completion; verifying the current official protocol and existing Antness provider/security boundaries before implementation."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-08T17:37:56+00:00",
+          "evidence": "Implemented and locally committed the bounded ACP v1 client, protocol contract tests, architecture integration notes, and sourced protocol assessment in adb138b."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-08T17:37:56+00:00",
+          "evidence": "Host Linux CPython 3.12.3 validation: 615 pytest tests and 61 subtests passed; Ruff and mypy passed; scripts/validate.sh passed; development manifest validation and diff checks passed. No provider, simulator, target, or physical hardware accessed."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-08T17:37:56+00:00",
+          "evidence": "Local code review passed protocol lifecycle, request correlation, strict JSON-RPC framing, permission fail-closed behavior, cancellation, session identity, and no-provider-launch boundary."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-08T17:37:56+00:00",
+          "evidence": "AGT-09 acceptance met by the bounded versioned ACP stdio session subset and host contract suite; implementation and validation are committed locally. No hardware or remote release action."
         }
       ]
     },
@@ -6356,7 +6418,7 @@
       "target_release": "v0.5.0",
       "title": "Provider abstraction",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "READY",
       "dependencies": [
         "AGT-09"
       ],
@@ -6379,7 +6441,13 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "AGT-09 ACP v1 client is complete, host validated, locally committed, and its dependency gate is reviewed.",
+          "recorded_at": "2026-12-08T17:39:28+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
       "implementation_notes": "Not started.",
@@ -6389,7 +6457,14 @@
       "validation_commands": [],
       "validation_results": [],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-08T17:39:28+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-08T17:39:28+00:00",
+          "evidence": "AGT-09 ACP v1 client is complete, host validated, locally committed, and its dependency gate is reviewed."
+        }
+      ]
     },
     {
       "schema_version": 1,

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "task": "AGT-09",
+  "created_at": "2026-12-08T17:23:26+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Implement the verified ACP stdio session and permission subset",
+      "acceptance": "Implement a bounded versioned ACP stdio client/session subset with strict message contracts, explicit capability negotiation, cancellation and permission fail-closed handling; host contract tests cover protocol lifecycle and malformed or unsupported messages.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-08T17:23:26+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-08T17:36:09+00:00",
+          "evidence": "Implemented a bounded ACP v1 stdio client over injected streams with explicit empty capabilities, single-session lifecycle, text prompt/update handling, cancellation, bounded JSON-RPC framing, strict peer contracts, and fail-closed one-shot permission mediation. No provider process or hardware path is exposed."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-08T17:37:56+00:00",
+          "evidence": "Check passed: UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q; UV_CACHE_DIR=/tmp/antness-uv-cache uv run ruff check src tests; UV_CACHE_DIR=/tmp/antness-uv-cache uv run mypy src/antness; python3 scripts/development_manager.py validate; git diff --check"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-08T17:37:56+00:00",
+          "evidence": "Reviewed protocol lifecycle, request correlation, framing limits, permission option validation, cancellation races, callback failures, session identity, and capability boundary. No unsupported client capabilities are advertised; no remembered approvals or process launch are implemented."
+        }
+      ],
+      "checks": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q; UV_CACHE_DIR=/tmp/antness-uv-cache uv run ruff check src tests; UV_CACHE_DIR=/tmp/antness-uv-cache uv run mypy src/antness; python3 scripts/development_manager.py validate; git diff --check",
+          "result": "passed",
+          "at": "2026-12-08T17:37:56+00:00"
+        }
+      ]
+    }
+  ]
+}

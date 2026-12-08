@@ -6,7 +6,7 @@ Target release: v0.5.0 (implementation in progress; release gates remain open)
 
 Branch: `feat/antness-branding`
 
-Latest implementation commit: `c0e3344` (AGT-08 Claude Agent SDK assessment).
+Latest implementation commit: `adb138b` (AGT-09 bounded ACP v1 stdio client).
 
 ## Completed tasks
 
@@ -33,10 +33,11 @@ Latest implementation commit: `c0e3344` (AGT-08 Claude Agent SDK assessment).
 - AGT-06 managed generated Gemini/Copilot pointer preview, diff, manifest, update, and ownership-safe uninstall. User-modified and unmanaged files are preserved.
 - AGT-07 sourced assessment of the official Codex Python SDK, app-server, and `codex exec` surfaces. The assessment selects the SDK as the future optional provider path but keeps Codex runtime execution unavailable until Antness approval mediation can cover provider operations.
 - AGT-08 sourced assessment of the official Claude Agent SDK's Python interface, settings, permission hooks/callbacks, streaming events, interruption, and session resume. Runtime execution remains unavailable until the shared provider contract and approval policy bridge are implemented.
+- AGT-09 bounded ACP v1 stdio client over injected streams, with explicit empty client capabilities, one-session lifecycle, text prompts, updates, cancellation, strict bounded JSON-RPC framing, and one-shot permission handling that defaults to rejection. It does not launch or sandbox agents and is not Antness operation-policy or hardware approval mediation.
 
 ## Pending work
 
-- AGT-09 ACP adapter is next. AGT-07/08 assessments intentionally did not expose Codex or Claude runtime providers before a shared provider contract and complete Antness operation/approval mediation exist. EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing. Zephyr/ESP-IDF and Yocto real build validation remain pending because `west`, `idf.py`, and a Yocto workspace/BitBake were unavailable.
+- AGT-10 provider abstraction is next. AGT-07/08 assessments and AGT-09 ACP client intentionally do not expose provider runtime execution before a shared provider contract and complete Antness operation/approval mediation exist. EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing. Zephyr/ESP-IDF and Yocto real build validation remain pending because `west`, `idf.py`, and a Yocto workspace/BitBake were unavailable.
 - Remaining MCU and Linux backends, agent integrations, context, workflows, simulation, HIL, and production readiness.
 - FND-06 native Windows and WSL installer validation; Phase 01 release gate remains pending.
 - GitHub-hosted CI, native Python 3.9 runtime validation of standalone legacy tools, native Windows ACL validation, and physical hardware validation.
@@ -54,6 +55,7 @@ Latest implementation commit: `c0e3344` (AGT-08 Claude Agent SDK assessment).
 - Torizon backend reports bounded configuration declarations only, redacts credential-bearing URI data, and does not invoke Docker, TorizonCore Builder, SSH, deployment, or hardware actions.
 - Optional MCP 2.2.0 server exposes only project inspection, configuration validation, and host diagnostics over the SDK's stdio transport. Build/test execution, arbitrary commands, target access, deployment, and hardware writes are not registered.
 - Codex integration interfaces are assessed, but no Codex provider is available at runtime until provider operations can be mediated by Antness trusted approvals.
+- ACP v1 protocol session support is available as an injected-stream client; no provider process launcher, OS sandbox, file/terminal API, or hardware execution path is provided.
 
 ## Validation evidence
 
@@ -72,6 +74,7 @@ Latest implementation commit: `c0e3344` (AGT-08 Claude Agent SDK assessment).
 - AGT-06 host validation: full pytest 604 passed and 61 subtests; Ruff and mypy clean; Bash syntax, development manifest, offline lock, diff check, and `scripts/validate.sh` passed. Generated-pointer ownership and conflict behavior used host fixtures only. No target or hardware was accessed.
 - AGT-07 host validation: full pytest 604 passed and 61 subtests; `scripts/validate.sh`, development manifest validation, and `git diff --check` passed. Current official Codex SDK, app-server, and non-interactive documentation were reviewed; local `codex-cli 0.174.0` version/help was inspected without starting a provider task. No target, simulator, or hardware was accessed.
 - AGT-08 host validation: full pytest 604 passed and 61 subtests; `scripts/validate.sh`, development manifest validation, and `git diff --check` passed. Current official Anthropic Agent SDK docs and first-party source metadata were reviewed. The SDK was not installed; no live provider or credential was used. No target, simulator, or hardware was accessed.
+- AGT-09 host validation: full pytest 615 passed and 61 subtests; Ruff passed across `src`/`tests`; mypy passed across 53 SDK source files; `scripts/validate.sh`, development manifest validation, and `git diff --check` passed. The current ACP v1 overview, initialization, session, prompt, permissions, transport, and security docs were reviewed. Tests use in-memory streams only; no agent process, provider, target, simulator, or physical hardware was accessed.
 - No `west` or `idf.py` executable was installed. No Zephyr/ESP-IDF firmware build, simulator run, or physical hardware validation was performed.
 - Independent Python review approved EMB-02 after executable path, pre-cancellation, workspace confinement, and capability advertisement findings were fixed.
 - Host Linux, CPython 3.12.3 only. No simulator, physical hardware, vendor toolchain, remote CI, native Windows/WSL validation, or live agent provider was exercised.
@@ -91,4 +94,4 @@ Latest implementation commit: `c0e3344` (AGT-08 Claude Agent SDK assessment).
 
 ## Next eligible implementation batch
 
-AGT-09 — ACP adapter, dependent on completed AGT-08. AGT-01 through AGT-08 are implemented and locally validated; Codex and Claude assessments selected official future interfaces while keeping provider runtime execution unavailable pending Antness policy integration. All completed agent-integration work was validated on the host; no target, simulator, or hardware was accessed. Nothing was pushed.
+AGT-10 — Provider abstraction, dependent on completed AGT-09. AGT-01 through AGT-09 are implemented and locally validated; Codex and Claude assessments and the ACP protocol client preserve the no-provider-execution boundary until Antness operation policy and trusted approval mediation are integrated. All completed agent-integration work was validated on the host; no target, simulator, or hardware was accessed. Nothing was pushed.
