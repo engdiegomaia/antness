@@ -32,3 +32,10 @@ Snapshots bind project/run/workflow identity and digest, sequence, step state, e
 references, timestamps, and side-effect certainty. Exact sequence replays are idempotent;
 stale or conflicting snapshots are rejected. An uncertain side effect remains explicit in
 the stored state and is never retried or reconciled by persistence code.
+
+`WorkflowRecoveryPlanner` binds a checkpoint to the exact workflow ID, canonical digest,
+and step set. It preserves completed steps, identifies pending or never-started failed
+steps that are eligible for later scheduling, and reports interrupted or uncertain writes
+for reconciliation. If reconciliation is required, it marks all other unfinished steps
+blocked. The planner never dispatches operations or inspects a target; recovery code must
+reconcile target state before any uncertain physical write can be retried.
