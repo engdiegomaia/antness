@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "current_phase": "06",
-  "current_task": "WF-01",
+  "current_task": "WF-05",
   "status": "READY",
   "completed_tasks": [
     "AGT-01",
@@ -60,14 +60,14 @@
     "FND-08",
     "FND-08-FOLLOWUP-01",
     "FND-09",
-    "FND-10"
-  ],
-  "pending_tasks": [
-    "FND-06",
+    "FND-10",
     "WF-01",
     "WF-02",
     "WF-03",
-    "WF-04",
+    "WF-04"
+  ],
+  "pending_tasks": [
+    "FND-06",
     "WF-05",
     "WF-06",
     "WF-07",
@@ -100,9 +100,9 @@
   "blocked_tasks": [],
   "awaiting_approval_tasks": [],
   "branch": "feat/antness-branding",
-  "commit": "d436a48",
-  "working_tree": "CTX-10 implementation is committed locally as d436a48; task lifecycle and recovery records are synchronized, with WF-01 next by dependency order. No remote push, target, simulator, or hardware operation occurred.",
-  "last_successful_validation": "Host Linux / CPython 3.12: pytest 765 passed plus 61 subtests; unittest 109; offline evaluations 17 plus 13 subtests; focused MCP/search/contract tests 40; Ruff clean across src/antness, tests, and scripts/development_manager.py; mypy clean across 67 SDK source files and the development manager; scripts/validate.sh passed with existing stale Gemini/Copilot pointer warnings; development manifest validation, uv lock --offline --check, uv build --offline --wheel, and git diff --check passed. Independent Python review found no remaining findings. No simulator or hardware.",
+  "commit": "52f7ac2",
+  "working_tree": "WF-04 conservative recovery planning is committed locally as 52f7ac2; task lifecycle and recovery records are synchronized. WF-05 is next by dependency order. No remote push, target, simulator, or hardware operation occurred.",
+  "last_successful_validation": "Host Linux / CPython 3.12: pytest 814 passed plus 61 subtests; Ruff clean across src, tests, and scripts/development_manager.py; mypy clean across 72 SDK source files plus the development manager; scripts/validate.sh passed with existing stale Gemini/Copilot pointer warnings; development manifest validation, uv lock --offline --check, offline wheel build, and git diff --check passed. No simulator or hardware.",
   "last_failed_validation": "Resolved during CTX-10: the first protocol round-trip test had no client request timeout and could wait indefinitely; the test now uses a 2-second read timeout and passes. The first reviewer pass also found outdated camelCase test attribute names; these were changed to the SDK’s typed snake_case attributes. Final validation and re-review passed; no product failure remains.",
   "decisions": [
     "Core dependencies remain empty so local operation remains offline; optional extras follow once integrations and supported versions are verified.",
@@ -156,16 +156,20 @@
     "CTX-05 inspects bounded ELF32/64 files in either byte order from hash-verified indexed bytes, validates ELF header/table/section/segment ranges and extended counts, returns raw static metadata and provenance, and never executes, loads, decompresses, or interprets instruction contents. Symbols, relocations, dynamic state, and DWARF remain separate work.",
     "CTX-06 parses indexed ELF debug-section inventory and bounded DWARF v2-v5 line tables; legacy v2-v4 address size must be supplied from the corresponding CU, while v5 reads it from the line header. Aggregate path entries are capped across all units; duplicate relevant sections fail closed. No source paths are opened, relocations applied, or artifacts executed. Implementation commit e018645; workflow reconciliation fix ae61cae; no push.",
     "CTX-09 provenance classes describe caller-reported origins, not proof of authentication, parser execution, physical observation, or derivation correctness. TargetContext binds fact sources to selected source hashes, rejects target-identity fact conflicts, and hashes target/source/fact content into context_id. Implementation and bookkeeping are separate local commits; no push or hardware operation occurred.",
-    "CTX-10 exposes context search only when the MCP host explicitly supplies the selected project’s dedicated local search index. Each request uses one exact target ID, limits query/results/excerpts, redacts other target associations, and stores only digest evidence. The tool is R0 and does not access hardware. Implementation and bookkeeping are separate local commits; no remote push."
+    "CTX-10 exposes context search only when the MCP host explicitly supplies the selected project’s dedicated local search index. Each request uses one exact target ID, limits query/results/excerpts, redacts other target associations, and stores only digest evidence. The tool is R0 and does not access hardware. Implementation and bookkeeping are separate local commits; no remote push.",
+    "WF-01 adds bounded immutable declarative workflow contracts and exact trusted capability validation; it does not execute operations or grant approvals and preserves the legacy config.WorkflowStep format. Host Linux only; no simulator or hardware.",
+    "WF-02 produces only immutable deterministic schedule batches, bounded by configured concurrency and logical exclusive-resource claims; it does not execute operations, grant approvals, or acquire devices. Host Linux only; no simulator or hardware.",
+    "WF-03 stores bounded immutable workflow snapshots atomically in existing workflow tables, preserving evidence references and side-effect uncertainty. It does not retry or reconcile operations. Host Linux only; no hardware.",
+    "WF-04 recovery is a pure plan bound to exact workflow/checkpoint identity. It never retries an unverified physical write; any reconciliation-required step blocks all unfinished workflow steps. Host Linux only; no hardware."
   ],
-  "next_eligible_task": "WF-01 — Workflow schema",
-  "updated_at": "2026-12-08T22:15:41+00:00",
+  "next_eligible_task": "WF-05 — Agent routing",
+  "updated_at": "2026-12-08T22:51:30+00:00",
   "remaining_acceptance_criteria": [
     "EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing.",
     "Zephyr, ESP-IDF, Yocto, and Torizon real builds; physical hardware; native Windows/WSL; and GitHub-hosted CI remain unvalidated.",
     "Codex and Claude provider runtime integrations remain unavailable until shared provider contracts and complete Antness operation/approval mediation are implemented.",
     "A configured live-provider validation run remains unexecuted; record one only after an authorized real check."
   ],
-  "current_commit": "d436a48",
-  "recovery_instructions": "Read docs/roadmap/STATUS.md and .antness-development/checkpoints/2026-12-08-ctx10-complete.json. CTX-10 is complete in local implementation commit d436a48; optional MCP context retrieval, host validation, and independent review are recorded. WF-01 Workflow schema is the next dependency-ready task. No remote push, target, simulator, or hardware operation occurred."
+  "current_commit": "52f7ac2",
+  "recovery_instructions": "Read docs/roadmap/STATUS.md and .antness-development/checkpoints/2026-12-08-wf04-complete.json. WF-04 conservative recovery planning is complete in local implementation commit 52f7ac2. WF-05 agent routing is the next dependency-ready task. No remote push, target, simulator, or hardware operation occurred."
 }

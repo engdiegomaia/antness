@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "task": "WF-03",
+  "created_at": "2026-12-08T22:38:00+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Persist bounded workflow checkpoint snapshots",
+      "acceptance": "Add strict versioned immutable workflow checkpoint and step-state contracts for bounded run identity, sequence, workflow digest, step status, evidence references, timestamps, and explicit side-effect states including uncertain. Persist and load complete snapshots atomically through the existing EvidenceStore workflow tables without a schema migration. Enforce project/run identity, monotonic sequences, idempotent exact replay, bounded size/counts, and reject stale or conflicting snapshots. Do not execute, retry, or reconcile operations. Add contract and storage tests including rollback/conflict paths.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-08T22:38:00+00:00",
+          "evidence": "Acceptance recorded from WF-03 and existing EvidenceStore workflow tables; WF-03 is dependency-eligible."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-08T22:44:57+00:00",
+          "evidence": "Added immutable bounded WorkflowCheckpoint/WorkflowStepCheckpoint/evidence-reference contracts and atomic EvidenceStore save/load over the existing workflow tables. Snapshots validate identity and monotonic sequence, exact replay is idempotent, stale/conflicting updates fail, uncertainty remains explicit, and no operations are executed or retried."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-08T22:44:57+00:00",
+          "evidence": "Check passed: UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q; UV_CACHE_DIR=/tmp/antness-uv-cache uv run ruff check src tests scripts/development_manager.py; UV_CACHE_DIR=/tmp/antness-uv-cache uv run mypy src/antness scripts/development_manager.py; UV_CACHE_DIR=/tmp/antness-uv-cache bash scripts/validate.sh; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline uv lock --offline --check; UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --wheel; git diff --check"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-08T22:44:57+00:00",
+          "evidence": "Reviewed strict checkpoint bounds and state invariants, workflow/project identity binding, sequence/replay conflicts, atomic header/step replacement and rollback, project-scoped persistence, and preservation of uncertain side effects. No schema migration, retry, reconciliation, operation execution, simulator, or hardware."
+        }
+      ],
+      "checks": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q; UV_CACHE_DIR=/tmp/antness-uv-cache uv run ruff check src tests scripts/development_manager.py; UV_CACHE_DIR=/tmp/antness-uv-cache uv run mypy src/antness scripts/development_manager.py; UV_CACHE_DIR=/tmp/antness-uv-cache bash scripts/validate.sh; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline uv lock --offline --check; UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --wheel; git diff --check",
+          "result": "passed",
+          "at": "2026-12-08T22:44:57+00:00"
+        }
+      ]
+    }
+  ]
+}

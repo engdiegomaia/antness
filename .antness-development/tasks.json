@@ -7987,7 +7987,7 @@
       "target_release": "v0.7.0",
       "title": "Workflow schema",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "CTX-01",
         "CTX-02",
@@ -8019,17 +8019,96 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "All declared CTX-01 through CTX-10 dependencies are complete; WF-01 workflow schema is dependency-eligible.",
+          "recorded_at": "2026-12-08T22:17:13+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started host-only versioned workflow contracts for bounded inputs, steps, dependency references, registered capabilities, logical resources, policy-bound approvals, and typed outputs; no step execution or hardware access.",
+          "recorded_at": "2026-12-08T22:17:13+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Implemented WF-01 contracts, public exports, host regressions, and architecture documentation. Legacy config.WorkflowStep remains unchanged; the new API is declarative only.",
+          "recorded_at": "2026-12-08T22:28:18+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Reviewed implementation against WF-01 acceptance. Inputs/steps/dependencies/capabilities/resources/approvals/outputs are validated and bounded; exact registry identity is required; no approval granting or operation execution exists; legacy configuration tests remain covered.",
+          "recorded_at": "2026-12-08T22:28:19+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "WF-01 implementation, host validation, and review are complete in local commit c4b2f2d. No push, simulator, or hardware operation occurred.",
+          "recorded_at": "2026-12-08T22:29:07+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Added strict versioned immutable declarative workflow contracts, trusted-registry capability validation, graph/reference/output validation, bounded JSON inputs and outputs, public exports, host regressions, and architecture documentation. The existing config.WorkflowStep API remains unchanged.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "files_modified": [
+        "src/antness/workflows/contracts.py",
+        "src/antness/workflows/__init__.py",
+        "tests/test_workflow_contracts.py",
+        "docs/architecture/WORKFLOW_ENGINE.md"
+      ],
+      "commit_reference": "c4b2f2d",
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run ruff check src tests scripts/development_manager.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run mypy src/antness scripts/development_manager.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache bash scripts/validate.sh",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline uv lock --offline --check",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --wheel",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline python scripts/development_manager.py validate",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q; Ruff src tests scripts/development_manager.py; mypy src/antness scripts/development_manager.py; scripts/validate.sh; git diff --check",
+          "result": "Host Linux: 787 tests and 61 subtests passed; Ruff clean; mypy clean across 69 SDK files; scripts/validate.sh passed with existing stale GEMINI.md and Copilot pointer warnings; no target, simulator, or hardware.",
+          "recorded_at": "2026-12-08T22:28:19+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-08T22:30:21+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-08T22:17:13+00:00",
+          "evidence": "All declared CTX-01 through CTX-10 dependencies are complete; WF-01 workflow schema is dependency-eligible."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-08T22:17:13+00:00",
+          "evidence": "Started host-only versioned workflow contracts for bounded inputs, steps, dependency references, registered capabilities, logical resources, policy-bound approvals, and typed outputs; no step execution or hardware access."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-08T22:28:18+00:00",
+          "evidence": "Implemented WF-01 contracts, public exports, host regressions, and architecture documentation. Legacy config.WorkflowStep remains unchanged; the new API is declarative only."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-08T22:28:19+00:00",
+          "evidence": "Host Linux: 787 tests and 61 subtests passed; Ruff clean; mypy clean across 69 SDK files; scripts/validate.sh passed with existing stale GEMINI.md and Copilot pointer warnings; no target, simulator, or hardware."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-08T22:28:19+00:00",
+          "evidence": "Reviewed implementation against WF-01 acceptance. Inputs/steps/dependencies/capabilities/resources/approvals/outputs are validated and bounded; exact registry identity is required; no approval granting or operation execution exists; legacy configuration tests remain covered."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-08T22:29:07+00:00",
+          "evidence": "WF-01 implementation, host validation, and review are complete in local commit c4b2f2d. No push, simulator, or hardware operation occurred."
+        }
+      ]
     },
     {
       "schema_version": 1,
@@ -8039,7 +8118,7 @@
       "target_release": "v0.7.0",
       "title": "DAG scheduler",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "WF-01"
       ],
@@ -8062,17 +8141,96 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "WF-01 workflow schema is completed and committed as c4b2f2d; WF-02 is dependency-eligible.",
+          "recorded_at": "2026-12-08T22:31:26+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started host-only deterministic DAG scheduling for bounded independent work. Planner output will not invoke operations or bypass policy, approval, device reservation, or checkpoint controls.",
+          "recorded_at": "2026-12-08T22:31:26+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Implemented deterministic bounded workflow DAG planning with immutable schedule output, cycle/reference defense, and conflict-aware resource batching. No operation execution or device acquisition.",
+          "recorded_at": "2026-12-08T22:35:28+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Reviewed cycle/missing-reference handling, deterministic dependency batches, concurrency bounds, resource conflicts, immutable planner output, and non-execution boundary. All WF-02 acceptance criteria are met with host-only evidence.",
+          "recorded_at": "2026-12-08T22:35:28+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "WF-02 deterministic bounded DAG scheduling, host validation, and review are complete in local commit ad5f21a. No push, simulator, or hardware operation occurred.",
+          "recorded_at": "2026-12-08T22:35:43+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Added a pure deterministic topological scheduler with immutable bounded batches, strict concurrency limits, defensive cycle and missing-reference handling, and logical resource-conflict awareness. Planning does not execute operations or acquire devices.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "files_modified": [
+        "src/antness/workflows/scheduler.py",
+        "src/antness/workflows/__init__.py",
+        "tests/test_workflow_scheduler.py",
+        "docs/architecture/WORKFLOW_ENGINE.md"
+      ],
+      "commit_reference": "ad5f21a",
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run ruff check src tests scripts/development_manager.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run mypy src/antness scripts/development_manager.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache bash scripts/validate.sh",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline uv lock --offline --check",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --wheel",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline python scripts/development_manager.py validate",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q; Ruff src tests scripts/development_manager.py; mypy src/antness scripts/development_manager.py; scripts/validate.sh; uv lock --offline --check; uv build --offline --wheel; git diff --check",
+          "result": "Host Linux: 800 tests and 61 subtests passed; Ruff clean; mypy clean across 70 SDK files; repository validation, offline lock/wheel, and diff checks passed. No simulator or hardware.",
+          "recorded_at": "2026-12-08T22:35:28+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-08T22:36:11+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-08T22:31:26+00:00",
+          "evidence": "WF-01 workflow schema is completed and committed as c4b2f2d; WF-02 is dependency-eligible."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-08T22:31:26+00:00",
+          "evidence": "Started host-only deterministic DAG scheduling for bounded independent work. Planner output will not invoke operations or bypass policy, approval, device reservation, or checkpoint controls."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-08T22:35:28+00:00",
+          "evidence": "Implemented deterministic bounded workflow DAG planning with immutable schedule output, cycle/reference defense, and conflict-aware resource batching. No operation execution or device acquisition."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-08T22:35:28+00:00",
+          "evidence": "Host Linux: 800 tests and 61 subtests passed; Ruff clean; mypy clean across 70 SDK files; repository validation, offline lock/wheel, and diff checks passed. No simulator or hardware."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-08T22:35:28+00:00",
+          "evidence": "Reviewed cycle/missing-reference handling, deterministic dependency batches, concurrency bounds, resource conflicts, immutable planner output, and non-execution boundary. All WF-02 acceptance criteria are met with host-only evidence."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-08T22:35:43+00:00",
+          "evidence": "WF-02 deterministic bounded DAG scheduling, host validation, and review are complete in local commit ad5f21a. No push, simulator, or hardware operation occurred."
+        }
+      ]
     },
     {
       "schema_version": 1,
@@ -8082,7 +8240,7 @@
       "target_release": "v0.7.0",
       "title": "Workflow checkpointing",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "WF-02"
       ],
@@ -8105,17 +8263,97 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "WF-02 bounded DAG scheduler is completed and committed as ad5f21a; WF-03 is dependency-eligible.",
+          "recorded_at": "2026-12-08T22:37:39+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started host-only typed workflow checkpoint persistence using the existing EvidenceStore workflow tables. Scope is snapshot persistence and evidence/side-effect state, with no operation retries or hardware access.",
+          "recorded_at": "2026-12-08T22:37:39+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Implemented bounded typed checkpoint snapshots and atomic EvidenceStore save/load over existing tables. Evidence references and uncertain side-effect states persist; no migration, operation execution, retry, or reconciliation.",
+          "recorded_at": "2026-12-08T22:45:05+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Reviewed checkpoint schema bounds, uncertain-state consistency, identity/sequence semantics, exact replay, atomic replacement and rollback, EvidenceStore project isolation, and absence of operation/recovery actions. All WF-03 acceptance criteria are met with host-only evidence.",
+          "recorded_at": "2026-12-08T22:45:05+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "WF-03 typed checkpoint persistence, atomic storage, host validation, and review are complete in local commit 6bdd68c. No push, simulator, or hardware operation occurred.",
+          "recorded_at": "2026-12-08T22:45:26+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Added bounded immutable workflow checkpoint and step-state contracts plus atomic EvidenceStore save/load using existing workflow tables. Snapshots bind run/project/workflow identity, monotonic sequence, evidence references, timestamps, and explicit uncertain side effects. Exact replay is idempotent; stale/conflicting snapshots fail closed. Persistence does not execute, retry, or reconcile operations.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "files_modified": [
+        "src/antness/workflows/checkpoints.py",
+        "src/antness/workflows/__init__.py",
+        "src/antness/evidence/store.py",
+        "tests/test_workflow_checkpoints.py",
+        "docs/architecture/WORKFLOW_ENGINE.md"
+      ],
+      "commit_reference": "6bdd68c",
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run ruff check src tests scripts/development_manager.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run mypy src/antness scripts/development_manager.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache bash scripts/validate.sh",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline uv lock --offline --check",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --wheel",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline python scripts/development_manager.py validate",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q; Ruff src tests scripts/development_manager.py; mypy src/antness scripts/development_manager.py; scripts/validate.sh; uv lock --offline --check; uv build --offline --wheel; git diff --check",
+          "result": "Host Linux: 807 tests and 61 subtests passed; Ruff clean; mypy clean across 71 SDK files; repository validation, offline lock/wheel, development manifest, and diff checks passed. No simulator or hardware.",
+          "recorded_at": "2026-12-08T22:45:05+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-08T22:45:52+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-08T22:37:39+00:00",
+          "evidence": "WF-02 bounded DAG scheduler is completed and committed as ad5f21a; WF-03 is dependency-eligible."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-08T22:37:39+00:00",
+          "evidence": "Started host-only typed workflow checkpoint persistence using the existing EvidenceStore workflow tables. Scope is snapshot persistence and evidence/side-effect state, with no operation retries or hardware access."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-08T22:45:05+00:00",
+          "evidence": "Implemented bounded typed checkpoint snapshots and atomic EvidenceStore save/load over existing tables. Evidence references and uncertain side-effect states persist; no migration, operation execution, retry, or reconciliation."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-08T22:45:05+00:00",
+          "evidence": "Host Linux: 807 tests and 61 subtests passed; Ruff clean; mypy clean across 71 SDK files; repository validation, offline lock/wheel, development manifest, and diff checks passed. No simulator or hardware."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-08T22:45:05+00:00",
+          "evidence": "Reviewed checkpoint schema bounds, uncertain-state consistency, identity/sequence semantics, exact replay, atomic replacement and rollback, EvidenceStore project isolation, and absence of operation/recovery actions. All WF-03 acceptance criteria are met with host-only evidence."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-08T22:45:26+00:00",
+          "evidence": "WF-03 typed checkpoint persistence, atomic storage, host validation, and review are complete in local commit 6bdd68c. No push, simulator, or hardware operation occurred."
+        }
+      ]
     },
     {
       "schema_version": 1,
@@ -8125,7 +8363,7 @@
       "target_release": "v0.7.0",
       "title": "Workflow recovery",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "WF-03"
       ],
@@ -8148,17 +8386,96 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "WF-03 checkpoint contracts and atomic EvidenceStore persistence are completed and committed as 6bdd68c; WF-04 is dependency-eligible.",
+          "recorded_at": "2026-12-08T22:47:18+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started host-only recovery planning over exact workflow/checkpoint identity. Recovery will classify safe scheduling candidates and reconciliation requirements only; no physical action will be replayed or performed.",
+          "recorded_at": "2026-12-08T22:47:18+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Implemented conservative checkpoint recovery classification with exact definition binding and no replay of uncertain or unverified physical writes. The planner is pure and exposes decisions only.",
+          "recorded_at": "2026-12-08T22:50:51+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Reviewed exact workflow binding, dependency-aware classification, not_started-only retry safety, global reconciliation blocking, immutable plans, and absence of hardware/operation interfaces. All WF-04 acceptance criteria pass host-only checks.",
+          "recorded_at": "2026-12-08T22:50:51+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "WF-04 conservative recovery planning, host validation, and review are complete in local commit 52f7ac2. Unverified physical writes remain blocked for reconciliation. No push, simulator, or hardware operation occurred.",
+          "recorded_at": "2026-12-08T22:51:05+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Added a pure bounded recovery planner bound to the canonical workflow ID/digest and exact step set. It preserves completed states, classifies only pending or failed/cancelled not_started work as eligible, and blocks all unfinished work when running/uncertain/completed-but-unverified side effects require reconciliation. It never executes operations or inspects hardware.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "files_modified": [
+        "src/antness/workflows/recovery.py",
+        "src/antness/workflows/__init__.py",
+        "tests/test_workflow_recovery.py",
+        "docs/architecture/WORKFLOW_ENGINE.md"
+      ],
+      "commit_reference": "52f7ac2",
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run ruff check src tests scripts/development_manager.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run mypy src/antness scripts/development_manager.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache bash scripts/validate.sh",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline uv lock --offline --check",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --wheel",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline python scripts/development_manager.py validate",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q; Ruff src tests scripts/development_manager.py; mypy src/antness scripts/development_manager.py; scripts/validate.sh; uv lock --offline --check; uv build --offline --wheel; git diff --check",
+          "result": "Host Linux: 814 tests and 61 subtests passed; Ruff clean; mypy clean across 72 SDK files; repository validation, offline lock/wheel, development manifest, and diff checks passed. No simulator or hardware.",
+          "recorded_at": "2026-12-08T22:50:51+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-08T22:51:30+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-08T22:47:18+00:00",
+          "evidence": "WF-03 checkpoint contracts and atomic EvidenceStore persistence are completed and committed as 6bdd68c; WF-04 is dependency-eligible."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-08T22:47:18+00:00",
+          "evidence": "Started host-only recovery planning over exact workflow/checkpoint identity. Recovery will classify safe scheduling candidates and reconciliation requirements only; no physical action will be replayed or performed."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-08T22:50:51+00:00",
+          "evidence": "Implemented conservative checkpoint recovery classification with exact definition binding and no replay of uncertain or unverified physical writes. The planner is pure and exposes decisions only."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-08T22:50:51+00:00",
+          "evidence": "Host Linux: 814 tests and 61 subtests passed; Ruff clean; mypy clean across 72 SDK files; repository validation, offline lock/wheel, development manifest, and diff checks passed. No simulator or hardware."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-08T22:50:51+00:00",
+          "evidence": "Reviewed exact workflow binding, dependency-aware classification, not_started-only retry safety, global reconciliation blocking, immutable plans, and absence of hardware/operation interfaces. All WF-04 acceptance criteria pass host-only checks."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-08T22:51:05+00:00",
+          "evidence": "WF-04 conservative recovery planning, host validation, and review are complete in local commit 52f7ac2. Unverified physical writes remain blocked for reconciliation. No push, simulator, or hardware operation occurred."
+        }
+      ]
     },
     {
       "schema_version": 1,
@@ -8168,7 +8485,7 @@
       "target_release": "v0.7.0",
       "title": "Agent routing",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "IN_PROGRESS",
       "dependencies": [
         "WF-04"
       ],
@@ -8191,7 +8508,18 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "WF-04 is completed and committed as 52f7ac2; WF-05 is dependency-eligible.",
+          "recorded_at": "2026-12-08T22:54:21+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started host-only deterministic routing. Tasks will declare ordered eligible roles and required normalized provider capabilities; the router only selects a compatible route and never invokes providers or authorizes operations.",
+          "recorded_at": "2026-12-08T22:54:21+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
       "implementation_notes": "Not started.",
@@ -8201,7 +8529,19 @@
       "validation_commands": [],
       "validation_results": [],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-08T22:54:21+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-08T22:54:21+00:00",
+          "evidence": "WF-04 is completed and committed as 52f7ac2; WF-05 is dependency-eligible."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-08T22:54:21+00:00",
+          "evidence": "Started host-only deterministic routing. Tasks will declare ordered eligible roles and required normalized provider capabilities; the router only selects a compatible route and never invokes providers or authorizes operations."
+        }
+      ]
     },
     {
       "schema_version": 1,

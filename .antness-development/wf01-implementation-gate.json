@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "task": "WF-01",
+  "created_at": "2026-12-08T22:18:00+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Add strict versioned workflow definition contracts",
+      "acceptance": "Define bounded immutable contracts for workflow inputs, steps, declared dependencies, registered capability references, logical resource claims, approval requirements, step outputs, and workflow output bindings. Validate dependency/output references, uniqueness, values and encoded sizes, and exact operation capability name/version against a trusted registry. Preserve the legacy project configuration workflow format. Contracts are declarative only and cannot grant approvals or execute operations.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-08T22:18:00+00:00",
+          "evidence": "Acceptance criteria recorded from WF-01 and existing workflow configuration/runtime contracts."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-08T22:27:58+00:00",
+          "evidence": "Added strict immutable workflow contracts and public exports, exact registry-backed operation/capability validation, dependency/output/cycle checks, bounded JSON input/output validation, tests, and architecture notes. Legacy config.WorkflowStep remains unchanged; contracts do not execute operations or grant approvals."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-08T22:27:58+00:00",
+          "evidence": "Check passed: UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q; UV_CACHE_DIR=/tmp/antness-uv-cache uv run ruff check src tests scripts/development_manager.py; UV_CACHE_DIR=/tmp/antness-uv-cache uv run mypy src/antness scripts/development_manager.py; UV_CACHE_DIR=/tmp/antness-uv-cache bash scripts/validate.sh; git diff --check"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-08T22:27:58+00:00",
+          "evidence": "Reviewed the schema, runtime normalization, registry binding, legacy compatibility boundary, tests, and docs against WF-01. No execution or approval bypass is present; changes remain host-only. No simulator or hardware validation claimed."
+        }
+      ],
+      "checks": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q; UV_CACHE_DIR=/tmp/antness-uv-cache uv run ruff check src tests scripts/development_manager.py; UV_CACHE_DIR=/tmp/antness-uv-cache uv run mypy src/antness scripts/development_manager.py; UV_CACHE_DIR=/tmp/antness-uv-cache bash scripts/validate.sh; git diff --check",
+          "result": "passed",
+          "at": "2026-12-08T22:27:58+00:00"
+        }
+      ]
+    }
+  ]
+}
