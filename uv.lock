@@ -28,6 +28,9 @@ dependencies = [
 mcp = [
     { name = "mcp" },
 ]
+skills = [
+    { name = "pyyaml" },
+]
 torizon = [
     { name = "pyyaml" },
 ]
@@ -45,9 +48,10 @@ dev = [
 requires-dist = [
     { name = "mcp", marker = "extra == 'mcp'", specifier = "==2.2.0" },
     { name = "pydantic", specifier = ">=2.14.4,<3" },
+    { name = "pyyaml", marker = "extra == 'skills'", specifier = ">=6.0.2,<7" },
     { name = "pyyaml", marker = "extra == 'torizon'", specifier = ">=6.0.2,<7" },
 ]
-provides-extras = ["mcp", "torizon"]
+provides-extras = ["mcp", "skills", "torizon"]
 
 [package.metadata.requires-dev]
 dev = [

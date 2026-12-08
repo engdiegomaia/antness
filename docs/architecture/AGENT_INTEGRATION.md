@@ -17,3 +17,11 @@ value in `.antness/state/evidence.sqlite3`; the returned value itself is not sto
 tools do not modify project source/configuration or interact with targets. Target-bound and
 higher-risk operations remain unavailable until a trusted approval and reservation path is
 provided.
+
+`antness skill validate` statically checks `.ai/skills` using the
+[Agent Skills specification](https://agentskills.io/specification) frontmatter
+contract (`name`, `description`, `license`, `compatibility`, `metadata`, and
+`allowed-tools`) plus documented Antness extensions for track/scope, kind, risk, and
+dependencies. Markdown resources and declared skill dependencies must remain within the
+catalog and resolve. Bundled scripts are size-bounded, reported as untrusted resources, and
+never executed by validation. YAML parsing is isolated in the optional `skills` extra.

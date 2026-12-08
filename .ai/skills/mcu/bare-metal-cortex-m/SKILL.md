@@ -1,18 +1,14 @@
 ---
 name: bare-metal-cortex-m
 description: >-
-  Bare-metal firmware engineering on ARM Cortex-M microcontrollers (M0/M0+/M3/M4/M7/M23/M33/M55)
-  without an RTOS or Linux. Use for register-level peripheral drivers (GPIO, SysTick, timers/PWM,
-  input capture, UART/USART, SPI, I2C, ADC, RTC, IWDG/WWDG, EXTI, NVIC, DMA), CMSIS-Core and
-  vendor device headers, linker scripts and startup code (vector table, .data copy, .bss zero,
-  reset handler, VTOR, bootloaders), the GNU Arm toolchain (arm-none-eabi-gcc, objdump, nm, size,
-  readelf, .map files, newlib-nano, Makefiles/CMake, OpenOCD, GDB), clock-tree and PLL bring-up,
-  flash wait states, low-power modes (WFI/WFE, Sleep/Stop/Standby), MPU and TrustZone-M, caches
-  and TCM, and firmware CI. Trigger on STM32, NUCLEO, LPC, nRF, RP2040, SAM, "HAL vs LL vs
-  registers", HardFault, MemManage, BusFault, UsageFault, "undefined reference to _sbrk",
-  "region FLASH overflowed", "section .data will not fit", "my register write does nothing",
-  "ISR never fires", "firmware hangs after enabling the cache", volatile/RMW races, or any
-  .ld / startup_*.s / system_*.c / *_hal_conf.h / CMSIS file.
+  Bare-metal firmware engineering on ARM Cortex-M microcontrollers without an RTOS or Linux.
+  Use for register-level GPIO, timers, UART, SPI, I2C, ADC, DMA, CMSIS/device headers,
+  linker and startup code, GNU Arm tools, OpenOCD/GDB, clock/PLL bring-up, flash timing,
+  low-power modes, MPU/TrustZone-M, caches, and firmware CI. Trigger on STM32, NUCLEO, LPC,
+  nRF, RP2040 or SAM; "HAL vs LL vs registers"; HardFault, MemManage, BusFault or UsageFault;
+  _sbrk or FLASH/RAM linker overflows; register writes that fail; ISRs that do not fire; cache
+  hangs; volatile read-modify-write races; or .ld, startup_*.s, system_*.c, *_hal_conf.h or
+  CMSIS files.
 track: mcu
 ---
 

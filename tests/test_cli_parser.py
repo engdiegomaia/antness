@@ -55,10 +55,15 @@ class CliParserTests(unittest.TestCase):
         command_parser = build_parser()
         command_action = next(action for action in command_parser._actions if action.dest == "command")
         device_parser = command_action.choices["device"]
+        skill_parser = command_action.choices["skill"]
         device_actions = next(
             action for action in device_parser._actions if isinstance(action, argparse._SubParsersAction)
         )
+        skill_actions = next(
+            action for action in skill_parser._actions if isinstance(action, argparse._SubParsersAction)
+        )
         self.assertNotIn("(unavailable)", device_actions.choices["list"].format_help())
+        self.assertNotIn("(unavailable)", skill_actions.choices["validate"].format_help())
 
     def test_global_options_work_before_and_after_leaf_commands(self) -> None:
         before = parse_args(("--project", "/tmp/a", "project", "inspect", "--format", "json"))

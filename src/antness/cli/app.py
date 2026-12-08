@@ -94,6 +94,28 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"MCP server could not start: {server_error}", file=sys.stderr)
             return int(ExitCode.UNAVAILABLE)
         return int(ExitCode.SUCCESS)
+    if command_name == "skill" and subcommand == "validate":
+        from antness.application.skills import SkillCatalogError, validate_skill_catalog
+
+        try:
+            skills_result = validate_skill_catalog(Path(args.project).expanduser())
+        except (OSError, SkillCatalogError, ValueError) as skill_error:
+            emit_error(
+                f"Skill validation could not run: {skill_error}",
+                args.format,
+                code="UNAVAILABLE",
+            )
+            return int(ExitCode.UNAVAILABLE)
+        errors = skills_result["errors"]
+        summary = (
+            f"{'valid' if skills_result['valid'] else 'invalid'}: "
+            f"{skills_result['skill_count']} skills, {len(errors)} errors, "
+            f"{len(skills_result['warnings'])} warnings; bundled scripts were not executed"
+        )
+        if errors:
+            summary += "\n" + "\n".join(f"- {error}" for error in errors)
+        emit_output(skills_result, args.format, text=summary)
+        return int(ExitCode.SUCCESS if skills_result["valid"] else ExitCode.INVALID_REQUEST)
     capability = f"{command_name} {subcommand}" if subcommand else command_name
     supported = command_name in {"init", "doctor", "project", "build", "test", "report"}
     supported = supported or (command_name == "workflow" and subcommand in {"list", "plan", "run"})

@@ -23,6 +23,7 @@ dependencies = ["pydantic>=2.14.4,<3"]
 
 [project.optional-dependencies]
 torizon = ["PyYAML>=6.0.2,<7"]
+skills = ["PyYAML>=6.0.2,<7"]
 mcp = [
     "mcp==2.2.0",
 ]

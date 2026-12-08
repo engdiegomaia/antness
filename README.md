@@ -100,6 +100,11 @@ Python 3.12 or newer. Build/test execution, arbitrary commands, deployment, and 
 operations are not exposed; target-bound or higher-risk calls remain unavailable without a
 trusted approval and reservation flow.
 
+Validate the canonical Agent Skills tree with `uv sync --extra skills` followed by
+`antness --project . skill validate`. The validator checks portable frontmatter, Antness
+scope extensions, declared skill dependencies, and local resource paths. It inventories
+bundled scripts as untrusted files and never executes them.
+
 ## Configure build and test
 
 Add explicit commands under a track in `.antness/project.json`:
