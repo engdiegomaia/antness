@@ -42,3 +42,8 @@ Codex's official Python SDK, `codex exec`, and app-server are assessed in
 `docs/research/CODEX_ADAPTER_ASSESSMENT.md`. Antness does not yet expose a Codex provider:
 Codex command and file-change approvals must pass through Antness's trusted operation
 policy before the provider can be allowed to act on the workspace or a target.
+
+The Claude Agent SDK is assessed in `docs/research/CLAUDE_ADAPTER_ASSESSMENT.md`.
+Its permission callback does not see calls already resolved by earlier SDK permission
+rules; a future adapter must also use a policy hook that checks every tool invocation.
+The SDK is not currently installed or exposed through the Antness runtime.
