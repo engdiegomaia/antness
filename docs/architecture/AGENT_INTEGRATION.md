@@ -67,3 +67,9 @@ not an `OperationResult`, validation record, or evidence that a tool or hardware
 succeeded. Session resume is not normalized because the assessed providers expose
 different persistence and identity semantics. This contract does not install, launch, or
 authenticate Codex, Claude, or another provider.
+
+`antness.agents.testing` provides deterministic in-memory provider fixtures for downstream
+contract tests. Tests configure exact prompt replies, event sequences, and optional failure
+messages; session identifiers are stable within each fixture instance. The mock advertises
+no optional capability by default, validates emitted events against the same provider
+contract, and never launches a process or writes operation evidence.
