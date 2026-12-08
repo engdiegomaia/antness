@@ -7373,7 +7373,7 @@
       "target_release": "v0.6.0",
       "title": "DWARF inspection",
       "priority": "P1",
-      "status": "READY",
+      "status": "COMPLETED",
       "dependencies": [
         "CTX-05"
       ],
@@ -7401,23 +7401,84 @@
           "kind": "implementation",
           "summary": "Dependency CTX-05 is complete in local commit ea3052a; indexed ELF metadata inspection is available for host-only DWARF sections/source-map discovery.",
           "recorded_at": "2026-12-08T20:14:21+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started host-only DWARF section/line-table inspection from indexed ELF bytes. The parser will not execute artifacts, decompress debug sections, or read referenced source paths.",
+          "recorded_at": "2026-12-08T20:16:34+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Implemented bounded DWARF v2-v5 section inventory and line-table mappings with immutable indexed provenance, aggregate resource limits, explicit legacy address width, fail-closed compressed/malformed input handling, exports, tests, and documentation; implementation commit e018645.",
+          "recorded_at": "2026-12-08T20:36:21+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python review confirmed aggregate directory/file budgets, duplicate relevant-section rejection, address-width handling, bounded parsing, provenance, no-source-read/no-execution boundaries, docs, and tests; no remaining actionable findings.",
+          "recorded_at": "2026-12-08T20:36:21+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "CTX-06 DWARF inspection implemented, host-validated, and independently reviewed. The parser inspects indexed ELF metadata only, never executes the ELF or opens source paths. No target, simulator, or physical hardware was accessed.",
+          "recorded_at": "2026-12-08T20:36:21+00:00"
         }
       ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "DwarfParser inspects only hash-verified indexed ELF bytes. It inventories debug sections and parses bounded DWARF v2-v5 line tables into immutable directory/file indexes and address/line rows. Limits cover the ELF input, line units, aggregate directory/file entries, strings/forms, and rows. Compressed sections, ambiguous relevant section names, malformed lengths/opcodes, unsupported forms, and invalid offsets/indexes fail closed. DWARF v2-v4 requires caller-provided legacy_address_size from the corresponding CU; v5 reads the width from its line header. Relocations are not applied, source paths are not opened, and artifacts are never executed.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "files_modified": [
+        "src/antness/context/dwarf.py",
+        "src/antness/context/__init__.py",
+        "tests/test_dwarf_parser.py",
+        "docs/architecture/CONTEXT_ENGINE.md",
+        "scripts/development_manager.py",
+        "tests/test_development_manager.py"
+      ],
+      "commit_reference": "e018645",
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked ruff check src/antness tests scripts/development_manager.py; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked mypy src/antness; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked mypy --explicit-package-bases scripts/development_manager.py; UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python scripts/development_manager.py validate; UV_CACHE_DIR=/tmp/antness-uv-cache uv lock --offline --check; UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --wheel; git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked ruff check src/antness tests scripts/development_manager.py; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked mypy src/antness; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked mypy --explicit-package-bases scripts/development_manager.py; UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python scripts/development_manager.py validate; UV_CACHE_DIR=/tmp/antness-uv-cache uv lock --offline --check; UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --wheel; git diff --check",
+          "result": "Host Linux / CPython 3.12.3: full pytest 729 passed and 61 subtests; Ruff passed across src/antness, tests, and scripts/development_manager.py; mypy passed across 63 SDK source files and the workflow manager; scripts/validate.sh passed with existing stale Gemini/Copilot pointer warnings; development manifest validation, offline lock check, offline wheel build, and git diff --check passed. Focused development-manager tests passed (21); independent Python review found no actionable findings. No simulator or physical hardware was used.",
+          "recorded_at": "2026-12-08T20:38:56+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-08T20:14:21+00:00",
+      "updated_at": "2026-12-08T20:38:56+00:00",
       "status_history": [
         {
           "status": "READY",
           "at": "2026-12-08T20:14:21+00:00",
           "evidence": "Dependency CTX-05 is complete in local commit ea3052a; indexed ELF metadata inspection is available for host-only DWARF sections/source-map discovery."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-08T20:16:34+00:00",
+          "evidence": "Started host-only DWARF section/line-table inspection from indexed ELF bytes. The parser will not execute artifacts, decompress debug sections, or read referenced source paths."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-08T20:36:21+00:00",
+          "evidence": "Implemented bounded DWARF v2-v5 section inventory and line-table mappings with immutable indexed provenance, aggregate resource limits, explicit legacy address width, fail-closed compressed/malformed input handling, exports, tests, and documentation; implementation commit e018645."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-08T20:36:21+00:00",
+          "evidence": "Host Linux / CPython 3.12.3 validation passed: pytest 727 plus 61 subtests, Ruff for src/tests, mypy for 63 SDK files, scripts/validate.sh, development manifest validation, offline uv lock check, offline wheel build, and git diff check. No simulator or hardware validation."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-08T20:36:21+00:00",
+          "evidence": "Independent Python review confirmed aggregate directory/file budgets, duplicate relevant-section rejection, address-width handling, bounded parsing, provenance, no-source-read/no-execution boundaries, docs, and tests; no remaining actionable findings."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-08T20:36:21+00:00",
+          "evidence": "CTX-06 DWARF inspection implemented, host-validated, and independently reviewed. The parser inspects indexed ELF metadata only, never executes the ELF or opens source paths. No target, simulator, or physical hardware was accessed."
         }
       ]
     },
@@ -7429,7 +7490,7 @@
       "target_release": "v0.6.0",
       "title": "Device Tree parsing",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "READY",
       "dependencies": [
         "CTX-06"
       ],
@@ -7452,7 +7513,13 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "Dependency CTX-06 is complete in local commit e018645; bounded indexed DWARF section and source-line inspection is implemented, host-validated, and independently reviewed.",
+          "recorded_at": "2026-12-08T20:36:40+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
       "implementation_notes": "Not started.",
@@ -7462,7 +7529,14 @@
       "validation_commands": [],
       "validation_results": [],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-08T20:36:40+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-08T20:36:40+00:00",
+          "evidence": "Dependency CTX-06 is complete in local commit e018645; bounded indexed DWARF section and source-line inspection is implemented, host-validated, and independently reviewed."
+        }
+      ]
     },
     {
       "schema_version": 1,
