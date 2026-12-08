@@ -6,7 +6,7 @@ Target release: v0.5.0 (implementation in progress; release gates remain open)
 
 Branch: `feat/antness-branding`
 
-Latest implementation commit: `1120947` (AGT-10 normalized provider contracts).
+Latest implementation commit: `bf08140` (AGT-11 deterministic mock providers).
 
 ## Completed tasks
 
@@ -35,10 +35,11 @@ Latest implementation commit: `1120947` (AGT-10 normalized provider contracts).
 - AGT-08 sourced assessment of the official Claude Agent SDK's Python interface, settings, permission hooks/callbacks, streaming events, interruption, and session resume. Runtime execution remains unavailable until the shared provider contract and approval policy bridge are implemented.
 - AGT-09 bounded ACP v1 stdio client over injected streams, with explicit empty client capabilities, one-session lifecycle, text prompts, updates, cancellation, strict bounded JSON-RPC framing, and one-shot permission handling that defaults to rejection. It does not launch or sandbox agents and is not Antness operation-policy or hardware approval mediation.
 - AGT-10 strict normalized provider descriptors, streaming session/event protocols, explicit optional capability declarations, provider/session event identity checks, and bounded untrusted provider payloads. Session resume and runtime provider integration are not normalized or advertised.
+- AGT-11 reusable in-memory mock provider fixtures with deterministic session IDs, exact-prompt scripted replies, strict event validation, success/partial-failure/missing-reply paths, and capability-gated cancellation. They never launch a process or create operation evidence.
 
 ## Pending work
 
-- AGT-11 deterministic mock providers are next. AGT-07/08 assessments and AGT-09/10 protocol/contracts intentionally do not expose provider runtime execution before complete Antness operation/approval mediation exists. EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing. Zephyr/ESP-IDF and Yocto real build validation remain pending because `west`, `idf.py`, and a Yocto workspace/BitBake were unavailable.
+- AGT-12 configured live-provider validation evidence is next. Live credentials and configured provider sessions remain unavailable on this host; the task must preserve a clear distinction between mock and live evidence. AGT-07/08 assessments and AGT-09/10 protocol/contracts intentionally do not expose provider runtime execution before complete Antness operation/approval mediation exists. EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing. Zephyr/ESP-IDF and Yocto real build validation remain pending because `west`, `idf.py`, and a Yocto workspace/BitBake were unavailable.
 - Remaining MCU and Linux backends, agent integrations, context, workflows, simulation, HIL, and production readiness.
 - FND-06 native Windows and WSL installer validation; Phase 01 release gate remains pending.
 - GitHub-hosted CI, native Python 3.9 runtime validation of standalone legacy tools, native Windows ACL validation, and physical hardware validation.
@@ -58,6 +59,7 @@ Latest implementation commit: `1120947` (AGT-10 normalized provider contracts).
 - Codex integration interfaces are assessed, but no Codex provider is available at runtime until provider operations can be mediated by Antness trusted approvals.
 - ACP v1 protocol session support is available as an injected-stream client; no provider process launcher, OS sandbox, file/terminal API, or hardware execution path is provided.
 - Provider adapters implement structural contracts in `antness.agents.contracts`; normalized capabilities are declarations checked against events and do not grant policy authority. The interface does not claim session resume or live provider availability.
+- `antness.agents.testing` supplies deterministic offline fixtures and makes no claim of live-provider validation.
 
 ## Validation evidence
 
@@ -78,6 +80,7 @@ Latest implementation commit: `1120947` (AGT-10 normalized provider contracts).
 - AGT-08 host validation: full pytest 604 passed and 61 subtests; `scripts/validate.sh`, development manifest validation, and `git diff --check` passed. Current official Anthropic Agent SDK docs and first-party source metadata were reviewed. The SDK was not installed; no live provider or credential was used. No target, simulator, or hardware was accessed.
 - AGT-09 host validation: full pytest 615 passed and 61 subtests; Ruff passed across `src`/`tests`; mypy passed across 53 SDK source files; `scripts/validate.sh`, development manifest validation, and `git diff --check` passed. The current ACP v1 overview, initialization, session, prompt, permissions, transport, and security docs were reviewed. Tests use in-memory streams only; no agent process, provider, target, simulator, or physical hardware was accessed.
 - AGT-10 host validation: full pytest 621 passed and 61 subtests; Ruff and mypy passed; `scripts/validate.sh` and development manifest validation passed. An offline wheel included both ACP and provider-contract modules. No live provider, target, simulator, or physical hardware was accessed.
+- AGT-11 host validation: full pytest 628 passed and 61 subtests; Ruff and mypy passed; `scripts/validate.sh`, development manifest validation, and offline wheel checks passed. The wheel includes the mock provider module. No live provider, target, simulator, or physical hardware was accessed.
 - No `west` or `idf.py` executable was installed. No Zephyr/ESP-IDF firmware build, simulator run, or physical hardware validation was performed.
 - Independent Python review approved EMB-02 after executable path, pre-cancellation, workspace confinement, and capability advertisement findings were fixed.
 - Host Linux, CPython 3.12.3 only. No simulator, physical hardware, vendor toolchain, remote CI, native Windows/WSL validation, or live agent provider was exercised.
@@ -97,4 +100,4 @@ Latest implementation commit: `1120947` (AGT-10 normalized provider contracts).
 
 ## Next eligible implementation batch
 
-AGT-11 — Mock providers, dependent on completed AGT-10. AGT-01 through AGT-10 are implemented and locally validated; Codex and Claude assessments plus ACP/provider contracts preserve the no-provider-execution boundary until Antness operation policy and trusted approval mediation are integrated. All completed agent-integration work was validated on the host; no target, simulator, or hardware was accessed. Nothing was pushed.
+AGT-12 — Real integration validation, dependent on completed AGT-11. AGT-01 through AGT-11 are implemented and locally validated; mock results remain explicitly separate from any live-provider evidence. No live provider, target, simulator, or hardware was accessed. Nothing was pushed.

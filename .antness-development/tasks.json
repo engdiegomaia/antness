@@ -6536,7 +6536,7 @@
       "target_release": "v0.5.0",
       "title": "Mock providers",
       "priority": "P1",
-      "status": "READY",
+      "status": "COMPLETED",
       "dependencies": [
         "AGT-10"
       ],
@@ -6564,23 +6564,85 @@
           "kind": "implementation",
           "summary": "AGT-10 provider contracts are complete, validated, committed locally, and reviewed; deterministic offline providers are now dependency-eligible.",
           "recorded_at": "2026-12-08T17:45:42+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started deterministic offline provider fixtures after AGT-10 contract completion; implementing in-memory success, partial-failure, and cancellation paths without external processes or credentials.",
+          "recorded_at": "2026-12-08T17:48:03+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Implemented deterministic offline provider fixtures and host success/failure/cancellation contract tests; offline wheel includes the testing module.",
+          "recorded_at": "2026-12-08T17:51:05+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Local review confirmed all mock behavior is explicit, in-memory, deterministic, contract-validated, and separated from operation evidence and live providers.",
+          "recorded_at": "2026-12-08T17:51:05+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "AGT-11 acceptance met by deterministic in-memory provider sessions with scripted success, partial failure, missing replies, cancellation, and strict capability/event validation. No provider process or operation evidence is produced.",
+          "recorded_at": "2026-12-08T17:51:21+00:00"
         }
       ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Reusable in-memory AgentProvider/ProviderSession fixtures; exact-prompt scripts, stable sequential session IDs, strict normalized event validation, deterministic successful completion, partial-stream failure, missing-reply failure, and capability-gated cancellation. No process, network, credential, persistent-state, or operation-evidence side effect.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "files_modified": [
+        "src/antness/agents/testing.py",
+        "tests/test_agent_provider_mocks.py",
+        "docs/architecture/AGENT_INTEGRATION.md"
+      ],
+      "commit_reference": "bf08140",
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run ruff check src tests",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run mypy src/antness tests/test_agent_provider_mocks.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --no-build-isolation --wheel --out-dir /tmp/antness-agt11-dist"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q; UV_CACHE_DIR=/tmp/antness-uv-cache uv run ruff check src tests; UV_CACHE_DIR=/tmp/antness-uv-cache uv run mypy src/antness tests/test_agent_provider_mocks.py; UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh; UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --no-build-isolation --wheel --out-dir /tmp/antness-agt11-dist",
+          "result": "Host Linux CPython 3.12.3: pytest 628 passed and 61 subtests; Ruff and mypy passed; scripts/validate.sh passed; offline wheel included all three agent modules. No live provider, target, simulator, or hardware used.",
+          "recorded_at": "2026-12-08T17:51:05+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-08T17:45:42+00:00",
+      "updated_at": "2026-12-08T17:51:21+00:00",
       "status_history": [
         {
           "status": "READY",
           "at": "2026-12-08T17:45:42+00:00",
           "evidence": "AGT-10 provider contracts are complete, validated, committed locally, and reviewed; deterministic offline providers are now dependency-eligible."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-08T17:48:03+00:00",
+          "evidence": "Started deterministic offline provider fixtures after AGT-10 contract completion; implementing in-memory success, partial-failure, and cancellation paths without external processes or credentials."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-08T17:51:05+00:00",
+          "evidence": "Implemented deterministic offline provider fixtures and host success/failure/cancellation contract tests; offline wheel includes the testing module."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-08T17:51:05+00:00",
+          "evidence": "Host Linux CPython 3.12.3: pytest 628 passed and 61 subtests; Ruff and mypy passed; scripts/validate.sh passed; offline wheel included all three agent modules. No live provider, target, simulator, or hardware used."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-08T17:51:05+00:00",
+          "evidence": "Local review confirmed all mock behavior is explicit, in-memory, deterministic, contract-validated, and separated from operation evidence and live providers."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-08T17:51:21+00:00",
+          "evidence": "AGT-11 acceptance met by deterministic in-memory provider sessions with scripted success, partial failure, missing replies, cancellation, and strict capability/event validation. No provider process or operation evidence is produced."
         }
       ]
     },
@@ -6592,7 +6654,7 @@
       "target_release": "v0.5.0",
       "title": "Real integration validation",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "READY",
       "dependencies": [
         "AGT-11"
       ],
@@ -6615,7 +6677,13 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "AGT-11 offline fixtures are complete, validated, committed locally, and reviewed; provider-validation evidence separation is now dependency-eligible.",
+          "recorded_at": "2026-12-08T17:51:21+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
       "implementation_notes": "Not started.",
@@ -6625,7 +6693,14 @@
       "validation_commands": [],
       "validation_results": [],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-08T17:51:21+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-08T17:51:21+00:00",
+          "evidence": "AGT-11 offline fixtures are complete, validated, committed locally, and reviewed; provider-validation evidence separation is now dependency-eligible."
+        }
+      ]
     },
     {
       "schema_version": 1,
