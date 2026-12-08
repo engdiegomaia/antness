@@ -10,6 +10,14 @@ from antness.context.documents import (
     DocumentSourceMetadata,
     IndexedDocument,
 )
+from antness.context.elf import (
+    ElfFile,
+    ElfParseError,
+    ElfParser,
+    ElfProgramHeader,
+    ElfSection,
+    ElfSourceProvenance,
+)
 from antness.context.parsers import (
     DocumentParseError,
     DocumentParser,
@@ -53,6 +61,12 @@ __all__ = [
     "DocumentSearchVersionError",
     "DocumentSizeLimitError",
     "DocumentSourceMetadata",
+    "ElfFile",
+    "ElfParseError",
+    "ElfParser",
+    "ElfProgramHeader",
+    "ElfSection",
+    "ElfSourceProvenance",
     "IndexedDocument",
     "ParsedDocument",
     "PdfParserConfigurationError",

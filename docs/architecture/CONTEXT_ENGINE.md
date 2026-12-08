@@ -82,3 +82,25 @@ constructs are not interpreted as inherited or expanded facts. CMSIS-SVD defines
 register offsets relative to their enclosing peripheral/cluster and the field range
 encodings described above; see the [peripheral reference](https://arm-software.github.io/CMSIS_5/SVD/html/elem_peripherals.html)
 and [register/field reference](https://arm-software.github.io/CMSIS_5/SVD/html/elem_registers.html).
+
+## CTX-05 ELF metadata inspection
+
+`ElfParser` inspects an explicitly indexed file whose bytes begin with the ELF magic.
+It supports ELF32 and ELF64 headers in little- or big-endian order and returns the raw
+object type, machine number, entry point, flags, OS ABI identifiers, program-header
+metadata, section-header metadata, and section names when a valid string table exists.
+Extended section/program-header counts are read from section header zero. File-backed
+section and segment ranges, table sizes, string offsets, and declared entry counts are
+validated before use. The result carries the exact indexed document ID, SHA-256, path,
+revision, provenance, license identifier, and file size.
+
+The default input limit is 16 MiB, with at most 65,536 sections and 32,768 program
+headers. The parser does not execute, load, decompress, or interpret section contents;
+it does not decode symbols, relocations, dynamic-linking state, DWARF, or machine
+instructions. ELF metadata is static artifact evidence, not proof of runtime load
+addresses or behavior. Malformed headers, unsupported class/byte order, inconsistent
+counts, out-of-file ranges, invalid section-name references, and changed indexed bytes
+are rejected. The layout and distinction between section and program-header tables
+follow the [ELF ABI header](https://gabi.xinuos.com/elf/02-eheader.html),
+[section](https://gabi.xinuos.com/elf/03-sheader.html), and
+[program-loading](https://gabi.xinuos.com/elf/08-pheader.html) definitions.
