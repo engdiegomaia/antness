@@ -107,6 +107,26 @@ def test_output_is_bounded_and_secret_assignments_are_redacted_before_callbacks(
     assert events and all(stream == "stdout" for stream, _text in events)
 
 
+def test_verbatim_stdout_capture_keeps_callbacks_and_stderr_redacted() -> None:
+    events: list[tuple[str, str]] = []
+    result = ProcessExecutor().execute(
+        request(
+            "import sys; print('password=parser-content'); "
+            "print('password=diagnostic', file=sys.stderr)",
+            capture_stdout_verbatim=True,
+            on_output=lambda stream, text: events.append((stream, text)),
+        )
+    )
+
+    assert result.ok
+    assert result.stdout == "password=parser-content\n"
+    assert result.stderr == "password=[REDACTED]\n"
+    assert set(events) == {
+        ("stdout", "password=[REDACTED]\n"),
+        ("stderr", "password=[REDACTED]\n"),
+    }
+
+
 def test_long_single_line_is_omitted_before_it_can_bypass_redaction_bounds() -> None:
     result = ProcessExecutor().execute(request("print('secret=' + 'x'*70000, end='')"))
 

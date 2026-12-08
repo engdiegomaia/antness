@@ -31,8 +31,16 @@ class DocumentSafetyError(DocumentIndexError):
     """A selected path or file violates document-index safety limits."""
 
 
+class DocumentSizeLimitError(DocumentSafetyError):
+    """A selected document exceeds a configured byte limit."""
+
+
 class DocumentNotFoundError(DocumentIndexError):
     """A selected relative document path does not exist under the index root."""
+
+
+class DocumentIntegrityError(DocumentIndexError):
+    """A local file no longer matches its indexed content identity."""
 
 
 class DocumentSourceMetadata(ContractModel):
@@ -145,6 +153,19 @@ class DocumentIndex:
             raise DocumentNotFoundError("document identity is not present in this index")
         return document
 
+    def read_content(self, document_id: str, *, max_bytes: int | None = None) -> bytes:
+        """Read an indexed file only if current bytes still match its recorded hash."""
+        if max_bytes is not None and (type(max_bytes) is not int or max_bytes < 1):
+            raise ValueError("max_bytes must be a positive integer or None")
+        document = self.get(document_id)
+        content = self._read_file(Path(document.relative_path), max_bytes=max_bytes)
+        if (
+            len(content) != document.size_bytes
+            or hashlib.sha256(content).hexdigest() != document.content_sha256
+        ):
+            raise DocumentIntegrityError("document bytes differ from the indexed content identity")
+        return content
+
     def list_documents(self) -> tuple[IndexedDocument, ...]:
         """Return a deterministic snapshot ordered by path, revision, and identity."""
         with self._lock:
@@ -173,14 +194,14 @@ class DocumentIndex:
             if not stat.S_ISREG(before.st_mode):
                 raise DocumentSafetyError("indexed document must be a regular file")
             if before.st_size > self._max_document_bytes:
-                raise DocumentSafetyError("document exceeds the configured size limit")
+                raise DocumentSizeLimitError("document exceeds the configured size limit")
             os.lseek(descriptor, 0, os.SEEK_SET)
             digest = hashlib.sha256()
             size = 0
             while chunk := os.read(descriptor, _CHUNK_SIZE):
                 size += len(chunk)
                 if size > self._max_document_bytes:
-                    raise DocumentSafetyError("document exceeds the configured size limit")
+                    raise DocumentSizeLimitError("document exceeds the configured size limit")
                 digest.update(chunk)
             after = os.fstat(descriptor)
             identity_before = (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns, before.st_ctime_ns)
@@ -188,6 +209,46 @@ class DocumentIndex:
             if identity_before != identity_after or size != after.st_size:
                 raise DocumentSafetyError("document changed while it was being hashed")
             return digest.hexdigest(), size
+        finally:
+            os.close(descriptor)
+
+    def _read_file(self, relative: Path, *, max_bytes: int | None = None) -> bytes:
+        descriptor = self._open_file(relative)
+        try:
+            read_limit = self._max_document_bytes if max_bytes is None else min(
+                self._max_document_bytes, max_bytes
+            )
+            before = os.fstat(descriptor)
+            if not stat.S_ISREG(before.st_mode):
+                raise DocumentSafetyError("indexed document must be a regular file")
+            if before.st_size > read_limit:
+                raise DocumentSizeLimitError("document exceeds the configured read size limit")
+            os.lseek(descriptor, 0, os.SEEK_SET)
+            chunks: list[bytes] = []
+            size = 0
+            while chunk := os.read(descriptor, _CHUNK_SIZE):
+                size += len(chunk)
+                if size > read_limit:
+                    raise DocumentSizeLimitError("document exceeds the configured read size limit")
+                chunks.append(chunk)
+            after = os.fstat(descriptor)
+            identity_before = (
+                before.st_dev,
+                before.st_ino,
+                before.st_size,
+                before.st_mtime_ns,
+                before.st_ctime_ns,
+            )
+            identity_after = (
+                after.st_dev,
+                after.st_ino,
+                after.st_size,
+                after.st_mtime_ns,
+                after.st_ctime_ns,
+            )
+            if identity_before != identity_after or size != after.st_size:
+                raise DocumentIntegrityError("document changed while it was being read")
+            return b"".join(chunks)
         finally:
             os.close(descriptor)
 

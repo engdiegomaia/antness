@@ -97,6 +97,7 @@ class ProcessRequest:
     environment: Mapping[str, str] = field(default_factory=dict, repr=False)
     inherit_environment: bool = True
     max_output_bytes: int = DEFAULT_MAX_OUTPUT_BYTES
+    capture_stdout_verbatim: bool = False
     cancellation: threading.Event | None = field(default=None, repr=False, compare=False)
     on_output: OutputCallback | None = field(default=None, repr=False, compare=False)
     terminate_grace_seconds: float = 1.0
@@ -135,6 +136,8 @@ class ProcessRequest:
             raise ValueError("terminate_grace_seconds must be between 0 and 30")
         if not isinstance(self.inherit_environment, bool):
             raise TypeError("inherit_environment must be a bool")
+        if not isinstance(self.capture_stdout_verbatim, bool):
+            raise TypeError("capture_stdout_verbatim must be a bool")
         if self.cancellation is not None and not isinstance(self.cancellation, threading.Event):
             raise TypeError("cancellation must be a threading.Event or None")
         if self.on_output is not None and not callable(self.on_output):
@@ -196,7 +199,9 @@ class _TailBuffer:
         self.truncated = False
 
     def append(self, value: str) -> None:
-        encoded = value.encode("utf-8", errors="replace")
+        self.append_bytes(value.encode("utf-8", errors="replace"))
+
+    def append_bytes(self, encoded: bytes) -> None:
         if self.limit == 0:
             self.truncated |= bool(encoded)
             return
@@ -264,10 +269,18 @@ class _TerminationOutcome:
 class _SafeStream:
     """Buffer complete bounded lines so credentials split across reads stay hidden."""
 
-    def __init__(self, name: str, sink: _TailBuffer, dispatcher: _OutputDispatcher) -> None:
+    def __init__(
+        self,
+        name: str,
+        sink: _TailBuffer,
+        dispatcher: _OutputDispatcher,
+        *,
+        capture_verbatim: bool = False,
+    ) -> None:
         self.name = name
         self.sink = sink
         self.dispatcher = dispatcher
+        self.capture_verbatim = capture_verbatim
         self.secret_values: tuple[str, ...] = ()
         self.pending = bytearray()
         self.discarding_long_line = False
@@ -278,6 +291,8 @@ class _SafeStream:
         with self.lock:
             if self.finished:
                 return
+            if self.capture_verbatim:
+                self.sink.append_bytes(chunk)
             for piece in chunk.splitlines(keepends=True):
                 has_newline = piece.endswith((b"\n", b"\r"))
                 self._append_piece(piece, has_newline)
@@ -314,7 +329,8 @@ class _SafeStream:
         return redact_text(value.decode("utf-8", errors="replace"), self.secret_values)
 
     def _emit(self, safe_text: str) -> None:
-        self.sink.append(safe_text)
+        if not self.capture_verbatim:
+            self.sink.append(safe_text)
         self.dispatcher.submit(self.name, safe_text)
 
 
@@ -399,7 +415,9 @@ class ProcessExecutor:
 
         assert process.stdout is not None
         assert process.stderr is not None
-        out_stream = _SafeStream("stdout", stdout, dispatcher)
+        out_stream = _SafeStream(
+            "stdout", stdout, dispatcher, capture_verbatim=request.capture_stdout_verbatim
+        )
         err_stream = _SafeStream("stderr", stderr, dispatcher)
         out_stream.secret_values = secret_values
         err_stream.secret_values = secret_values
