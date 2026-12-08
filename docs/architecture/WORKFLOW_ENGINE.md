@@ -20,7 +20,8 @@ trusted `CapabilityRegistry` and requires the exact registered capability name a
 version.
 
 The contract validates and copies JSON-compatible runtime inputs and outputs within
-per-value and aggregate size limits. Resource claims and approval requirements are
-declarations only: they do not schedule resources, grant approvals, or execute operations.
-The existing `config.WorkflowStep` format remains the compatibility contract for current
-configured build/test workflows.
+per-value and aggregate size limits. `WorkflowScheduler` creates deterministic topological
+batches with a strict concurrency bound and keeps conflicting exclusive claims out of the
+same batch. This is a plan only: it does not acquire devices, grant approvals, or execute
+operations. The existing `config.WorkflowStep` format remains the compatibility contract
+for current configured build/test workflows.

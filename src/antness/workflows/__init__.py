@@ -13,6 +13,11 @@ from antness.workflows.contracts import (
     WorkflowValueDeclaration,
     WorkflowValueType,
 )
+from antness.workflows.scheduler import (
+    WorkflowSchedule,
+    WorkflowScheduleError,
+    WorkflowScheduler,
+)
 
 __all__ = [
     "WorkflowApprovalRequirement",
@@ -22,6 +27,9 @@ __all__ = [
     "WorkflowInput",
     "WorkflowOutput",
     "WorkflowResourceClaim",
+    "WorkflowSchedule",
+    "WorkflowScheduleError",
+    "WorkflowScheduler",
     "WorkflowSchemaValidator",
     "WorkflowStep",
     "WorkflowValueDeclaration",
