@@ -1,5 +1,13 @@
 """Declarative workflow definition contracts."""
 
+from antness.workflows.budgets import (
+    WorkflowBudgetExceeded,
+    WorkflowBudgetGuard,
+    WorkflowBudgetPermit,
+    WorkflowBudgetPolicy,
+    WorkflowBudgetSnapshot,
+    WorkflowUsageLimit,
+)
 from antness.workflows.checkpoints import (
     WorkflowCheckpoint,
     WorkflowEvidenceRecordType,
@@ -38,6 +46,11 @@ from antness.workflows.scheduler import (
 
 __all__ = [
     "WorkflowApprovalRequirement",
+    "WorkflowBudgetExceeded",
+    "WorkflowBudgetGuard",
+    "WorkflowBudgetPermit",
+    "WorkflowBudgetPolicy",
+    "WorkflowBudgetSnapshot",
     "WorkflowCapabilityReference",
     "WorkflowCheckpoint",
     "WorkflowContractError",
@@ -61,6 +74,7 @@ __all__ = [
     "WorkflowStep",
     "WorkflowStepCheckpoint",
     "WorkflowStepStatus",
+    "WorkflowUsageLimit",
     "WorkflowValueDeclaration",
     "WorkflowValueType",
     "workflow_definition_sha256",

@@ -58,3 +58,22 @@ runs. Removal never uses force, reset, stash, or push. Git calls use bounded arg
 vectors through `ProcessExecutor` and exclude inherited `GIT_*` environment overrides.
 This controls repository changes; it is not an OS sandbox for configured Git filters or
 other project-controlled checkout behavior.
+
+## Workflow budgets
+
+`WorkflowBudgetPolicy` declares bounded elapsed time, parallel invocations, total
+invocations, and optional measurable usage limits. Each usage limit names an explicit
+metric, unit, and maximum; the SDK does not infer provider prices or translate units.
+`WorkflowBudgetGuard.begin_invocation()` reserves every configured usage metric before
+issuing a permit and returns the remaining elapsed-time budget as the permit timeout.
+Each issued permit consumes an invocation, including a retry. The guard does not dispatch,
+cancel, or retry work: callers must pass the permit timeout to the operation and honor it.
+
+Callers report cumulative measured units with `record_usage()` and release the active
+invocation with `finish_invocation()`. Measured usage cannot be reduced. If actual usage
+exceeds the declared budget, the measurement remains recorded and the guard refuses later
+invocations. Finishing an over-budget operation still releases its concurrency slot.
+Callers must finish permits on every completion path and serialize any external operation
+that needs stronger cancellation or side-effect guarantees. These contracts are process-
+local accounting; they are not persisted in workflow checkpoints and do not prove that a
+provider or hardware operation occurred.
