@@ -68,6 +68,13 @@ succeeded. Session resume is not normalized because the assessed providers expos
 different persistence and identity semantics. This contract does not install, launch, or
 authenticate Codex, Claude, or another provider.
 
+`antness.agents.routing` selects a role from the task's explicit ordered candidates and a
+provider whose declared normalized capabilities satisfy that candidate's requirements.
+Role priority, role name, and provider ID provide stable tie-breaking, independent of
+provider input order. These capability declarations cover protocol behavior only; they do
+not describe provider expertise, authorize operations, or start a provider session. A
+missing compatible provider is reported as a routing error.
+
 `antness.agents.testing` provides deterministic in-memory provider fixtures for downstream
 contract tests. Tests configure exact prompt replies, event sequences, and optional failure
 messages; session identifiers are stable within each fixture instance. The mock advertises
