@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "current_phase": "03",
-  "current_task": "EMB-12",
-  "status": "IN_PROGRESS",
+  "current_task": "EMB-13",
+  "status": "READY",
   "completed_tasks": [
     "FND-01",
     "FND-02",
@@ -36,11 +36,11 @@
     "EMB-08",
     "EMB-09",
     "EMB-10",
-    "EMB-11"
+    "EMB-11",
+    "EMB-12"
   ],
   "pending_tasks": [
     "FND-06",
-    "EMB-12",
     "EMB-13",
     "AGT-01",
     "AGT-02",
@@ -100,9 +100,9 @@
   "blocked_tasks": [],
   "awaiting_approval_tasks": [],
   "branch": "feat/antness-branding",
-  "commit": "6a037a9",
-  "working_tree": "EMB-11 implementation committed locally as 6a037a9. Bookkeeping is updated; EMB-12 transactional target reservations are in progress. No push or hardware access.",
-  "last_successful_validation": "Host Linux CPython 3.12.3: EMB-11 SSH and risk-policy tests 45 passed; EMB-12 EvidenceStore, CLI app, and parser tests 50 passed with 41 subtests. No remote target or hardware accessed.",
+  "commit": "7a7af63",
+  "working_tree": "EMB-11 and EMB-12 implementation commits are local (6a037a9, 7a7af63). EMB-12 bookkeeping is being recorded separately. No push or hardware access.",
+  "last_successful_validation": "Host Linux CPython 3.12.3: EMB-11 targeted suite 45 passed; EMB-12 EvidenceStore/CLI suite 50 passed + 41 subtests; changed-file Ruff checks passed. No remote target or hardware accessed.",
   "last_failed_validation": "A bare system-Python unittest command failed at import because system Python has no Pydantic; the same full suite passed under locked uv. A repository-wide Ruff format check reports 60 pre-existing unformatted files; changed Torizon files pass the format check. scripts/validate.sh retains pre-existing stale Gemini/Copilot pointer warnings.",
   "decisions": [
     "Core dependencies remain empty so local operation remains offline; optional extras follow once integrations and supported versions are verified.",
@@ -143,13 +143,13 @@
     "Torizon validation is partial static YAML/path inspection, not full schema, runtime, security, or secret auditing. Deployment/build/device actions remain unavailable.",
     "EMB-10 implementation and bookkeeping are separate local commits; neither is pushed. No Torizon tool, remote target, simulator, or hardware was used."
   ],
-  "next_eligible_task": "EMB-12 \u2014 Device reservations",
-  "updated_at": "2026-12-08T15:17:43+00:00",
+  "next_eligible_task": "EMB-13 \u2014 Reference projects",
+  "updated_at": "2026-12-08T15:22:10+00:00",
   "remaining_acceptance_criteria": [
     "EMB-11 and remaining MCU/Linux engine work, agent integrations, technical context, workflows, simulation, HIL, and production readiness remain pending.",
     "EMB-06 OpenOCD SDK target actions remain unavailable pending safe trusted configuration or sandboxing.",
     "Zephyr, ESP-IDF, Yocto, and Torizon real builds; physical hardware; native Windows/WSL; and GitHub-hosted CI remain unvalidated."
   ],
   "current_commit": "2398159",
-  "recovery_instructions": "Check git status and HEAD. EMB-11 implementation commit is 6a037a9. EMB-12 has transactional EvidenceStore lease acquisition/release and CLI support in progress; continue host contract tests and integrate lease checks with target operations before completion. Do not access hardware."
+  "recovery_instructions": "Check git status and HEAD. EMB-12 implementation is committed as 7a7af63; complete bookkeeping and continue with reproducible MCU, Linux, Yocto, and Torizon reference projects. Do not access hardware."
 }

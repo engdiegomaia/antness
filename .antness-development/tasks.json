@@ -5171,7 +5171,7 @@
       "target_release": "v0.4.0",
       "title": "Device reservations",
       "priority": "P0",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETED",
       "dependencies": [
         "EMB-11"
       ],
@@ -5204,6 +5204,21 @@
           "kind": "implementation",
           "summary": "Implementing transactional target leases on the existing SQLite EvidenceStore reservation table.",
           "recorded_at": "2026-12-08T15:13:21+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Implemented the transactional EvidenceStore lease API and wired device reserve/release CLI actions with configured-target validation and bounded expiry.",
+          "recorded_at": "2026-12-08T15:20:25+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Reviewed atomic reservation acquisition, expiration, owner-bound release, CLI error handling, and project-target binding. No hardware operation was performed.",
+          "recorded_at": "2026-12-08T15:20:33+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "Transactional expiring leases, exclusive acquisition, owner-bound release, and configured-target CLI actions are implemented, host-validated, and reviewed.",
+          "recorded_at": "2026-12-08T15:21:04+00:00"
         }
       ],
       "blockers": [],
@@ -5211,11 +5226,18 @@
       "implementation_notes": "Not started.",
       "related_adrs": [],
       "files_modified": [],
-      "commit_reference": null,
+      "commit_reference": "7a7af63",
       "validation_commands": [],
-      "validation_results": [],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked pytest tests/test_evidence_store.py tests/test_cli_app.py tests/test_cli_parser.py -q; ruff check changed files; ruff format --check reservations.py",
+          "result": "Host unit/contract validation passed: 50 tests and 41 subtests; Ruff changed-file checks passed.",
+          "recorded_at": "2026-12-08T15:20:33+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-08T15:13:21+00:00",
+      "updated_at": "2026-12-08T15:21:04+00:00",
       "status_history": [
         {
           "status": "READY",
@@ -5226,6 +5248,26 @@
           "status": "IN_PROGRESS",
           "at": "2026-12-08T15:13:21+00:00",
           "evidence": "Implementing transactional target leases on the existing SQLite EvidenceStore reservation table."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-08T15:20:25+00:00",
+          "evidence": "Implemented the transactional EvidenceStore lease API and wired device reserve/release CLI actions with configured-target validation and bounded expiry."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-08T15:20:33+00:00",
+          "evidence": "Host unit/contract validation passed: 50 tests and 41 subtests; Ruff changed-file checks passed."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-08T15:20:33+00:00",
+          "evidence": "Reviewed atomic reservation acquisition, expiration, owner-bound release, CLI error handling, and project-target binding. No hardware operation was performed."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-08T15:21:04+00:00",
+          "evidence": "Transactional expiring leases, exclusive acquisition, owner-bound release, and configured-target CLI actions are implemented, host-validated, and reviewed."
         }
       ]
     },

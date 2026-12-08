@@ -7,12 +7,34 @@
       "number": 1,
       "title": "Add transaction-safe expiring target leases",
       "acceptance": "Only one unexpired active lease may exist per target; leases expire by UTC timestamp, release is owner-bound, and concurrent contenders cannot both acquire the target",
-      "stage": "ready",
+      "stage": "reviewed",
       "history": [
         {
           "stage": "ready",
           "at": "2026-12-08T15:13:21+00:00",
           "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-08T15:20:08+00:00",
+          "evidence": "Added transactional expiring exclusive leases to EvidenceStore and exposed target reserve/release CLI actions with owner-bound release and bounded TTL."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-08T15:20:33+00:00",
+          "evidence": "Check passed: UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked pytest tests/test_evidence_store.py tests/test_cli_app.py tests/test_cli_parser.py -q; ruff check changed files; ruff format --check reservations.py"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-08T15:20:33+00:00",
+          "evidence": "Reviewed atomic reservation acquisition, expiration, owner-bound release, CLI error handling, and project-target binding. No hardware operation was performed."
+        }
+      ],
+      "checks": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked pytest tests/test_evidence_store.py tests/test_cli_app.py tests/test_cli_parser.py -q; ruff check changed files; ruff format --check reservations.py",
+          "result": "passed",
+          "at": "2026-12-08T15:20:33+00:00"
         }
       ]
     }

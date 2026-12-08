@@ -6,7 +6,7 @@ Target release: v0.4.0 (implementation in progress; release gates remain open)
 
 Branch: `feat/antness-branding`
 
-Latest implementation commit: `2398159` (EMB-10 bounded read-only Torizon inspection).
+Latest implementation commit: `7a7af63` (EMB-12 expiring device reservations).
 
 ## Completed tasks
 
@@ -22,10 +22,12 @@ Latest implementation commit: `2398159` (EMB-10 bounded read-only Torizon inspec
 - EMB-08 OpenSSH transport for a fixed set of authorized Embedded Linux diagnostics, strict `known_hosts` verification, private snapshots bound to authorization, bounded timeout/output/cancellation, and R2 risk registration. Arbitrary shell and write/deployment operations are unavailable.
 - EMB-09 bounded, read-only Yocto/OpenEmbedded discovery and inspection: paired build markers, explicit ambiguity resolution, static configuration hints, layer/recipe/machine/KAS metadata, explicit artifact inventory, PATH-only BitBake discovery, and host contract tests. Build, clean, deploy, BitBake execution, and environment sourcing remain unavailable.
 - EMB-10 bounded, read-only Torizon Compose and TorizonCore Builder inspection: selected service/resource/device/volume/health declarations, bounded YAML parsing before object construction, descriptor-relative no-follow workspace reads, URI credential redaction, cancellation, path checks, PATH-only diagnostics, and explicit artifact inventory. Compose validation is partial and not a schema, security, runtime, or secret audit. Build and deployment remain unavailable.
+- EMB-11 fixed read-only Linux SSH diagnostics for kernel, OS, uptime, memory, filesystem, peripheral interrupts, network interfaces, and block media. Host SSH and risk-policy contract tests passed (45).
+- EMB-12 expiring exclusive reservations for configured devices, backed by transactional SQLite acquisition and owner-bound release. Host store and CLI tests passed (50 tests, 41 subtests).
 
 ## Pending work
 
-- EMB-11 is implemented and host-validated: the fixed SSH registry covers kernel identity, OS release, uptime, memory, filesystem summary, peripheral interrupt counters, network interface counters, and block-media partition inventory. The targeted SSH and risk-policy suite passed 45 tests. These are bounded read-only snapshots; they do not probe devices or configure interfaces. EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing. Zephyr/ESP-IDF and Yocto real build validation remain pending because `west`, `idf.py`, and a Yocto workspace/BitBake were unavailable.
+- EMB-13 reference projects is next. EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing. Zephyr/ESP-IDF and Yocto real build validation remain pending because `west`, `idf.py`, and a Yocto workspace/BitBake were unavailable.
 - Remaining MCU and Linux backends, agent integrations, context, workflows, simulation, HIL, and production readiness.
 - FND-06 native Windows and WSL installer validation; Phase 01 release gate remains pending.
 - GitHub-hosted CI, native Python 3.9 runtime validation of standalone legacy tools, native Windows ACL validation, and physical hardware validation.
@@ -70,4 +72,4 @@ Latest implementation commit: `2398159` (EMB-10 bounded read-only Torizon inspec
 
 ## Next eligible implementation batch
 
-EMB-12 — expiring device leases that prevent conflicting concurrent operations. EMB-11 host validation passed: `uv run --locked pytest tests/test_ssh_transport.py tests/test_risk_policy.py -q` (45 passed; temporary uv cache used because the default cache path is read-only). No remote target, simulator, or physical hardware was accessed. The EMB-11 implementation commit and separate milestone bookkeeping commit are being recorded locally; nothing is pushed.
+EMB-13 — reproducible MCU, Embedded Linux, Yocto, and Torizon reference projects. EMB-12 was implemented in `7a7af63` and host-validated with 50 tests and 41 subtests; EMB-11 is committed in `6a037a9`. No remote target, simulator, or physical hardware was accessed. Bookkeeping commits are local; nothing is pushed.
