@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "current_phase": "06",
-  "current_task": "WF-05",
+  "current_task": "WF-06",
   "status": "READY",
   "completed_tasks": [
     "AGT-01",
@@ -64,18 +64,11 @@
     "WF-01",
     "WF-02",
     "WF-03",
-    "WF-04"
+    "WF-04",
+    "WF-05"
   ],
   "pending_tasks": [
     "FND-06",
-    "WF-05",
-    "WF-06",
-    "WF-07",
-    "WF-08",
-    "WF-09",
-    "WF-10",
-    "WF-11",
-    "WF-12",
     "HIL-01",
     "HIL-02",
     "HIL-03",
@@ -95,14 +88,21 @@
     "REL-07",
     "REL-08",
     "REL-09",
-    "REL-10"
+    "REL-10",
+    "WF-06",
+    "WF-07",
+    "WF-08",
+    "WF-09",
+    "WF-10",
+    "WF-11",
+    "WF-12"
   ],
   "blocked_tasks": [],
   "awaiting_approval_tasks": [],
   "branch": "feat/antness-branding",
-  "commit": "52f7ac2",
-  "working_tree": "WF-04 conservative recovery planning is committed locally as 52f7ac2; task lifecycle and recovery records are synchronized. WF-05 is next by dependency order. No remote push, target, simulator, or hardware operation occurred.",
-  "last_successful_validation": "Host Linux / CPython 3.12: pytest 814 passed plus 61 subtests; Ruff clean across src, tests, and scripts/development_manager.py; mypy clean across 72 SDK source files plus the development manager; scripts/validate.sh passed with existing stale Gemini/Copilot pointer warnings; development manifest validation, uv lock --offline --check, offline wheel build, and git diff --check passed. No simulator or hardware.",
+  "commit": "179baa2",
+  "working_tree": "WF-05 deterministic role/provider routing is implemented, host-validated, and reviewed in local commit 179baa2; completion records are being synchronized. WF-06 is next by dependency order. No remote push, provider, target, simulator, or hardware operation occurred.",
+  "last_successful_validation": "Host Linux / CPython 3.12: pytest 820 passed plus 61 subtests; Ruff clean across src, tests, and scripts/development_manager.py; mypy clean across 73 SDK source files plus the development manager; scripts/validate.sh passed with only existing stale Gemini/Copilot pointer warnings; development manifest validation, offline lock and wheel builds, and git diff --check passed. Independent Python review approved. No provider, simulator, or hardware.",
   "last_failed_validation": "Resolved during CTX-10: the first protocol round-trip test had no client request timeout and could wait indefinitely; the test now uses a 2-second read timeout and passes. The first reviewer pass also found outdated camelCase test attribute names; these were changed to the SDK’s typed snake_case attributes. Final validation and re-review passed; no product failure remains.",
   "decisions": [
     "Core dependencies remain empty so local operation remains offline; optional extras follow once integrations and supported versions are verified.",
@@ -162,14 +162,14 @@
     "WF-03 stores bounded immutable workflow snapshots atomically in existing workflow tables, preserving evidence references and side-effect uncertainty. It does not retry or reconcile operations. Host Linux only; no hardware.",
     "WF-04 recovery is a pure plan bound to exact workflow/checkpoint identity. It never retries an unverified physical write; any reconciliation-required step blocks all unfinished workflow steps. Host Linux only; no hardware."
   ],
-  "next_eligible_task": "WF-05 — Agent routing",
-  "updated_at": "2026-12-08T22:51:30+00:00",
+  "next_eligible_task": "WF-06 — Git worktree isolation",
+  "updated_at": "2026-12-08T22:59:04+00:00",
   "remaining_acceptance_criteria": [
     "EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing.",
     "Zephyr, ESP-IDF, Yocto, and Torizon real builds; physical hardware; native Windows/WSL; and GitHub-hosted CI remain unvalidated.",
     "Codex and Claude provider runtime integrations remain unavailable until shared provider contracts and complete Antness operation/approval mediation are implemented.",
     "A configured live-provider validation run remains unexecuted; record one only after an authorized real check."
   ],
-  "current_commit": "52f7ac2",
-  "recovery_instructions": "Read docs/roadmap/STATUS.md and .antness-development/checkpoints/2026-12-08-wf04-complete.json. WF-04 conservative recovery planning is complete in local implementation commit 52f7ac2. WF-05 agent routing is the next dependency-ready task. No remote push, target, simulator, or hardware operation occurred."
+  "current_commit": "179baa2",
+  "recovery_instructions": "Read docs/roadmap/STATUS.md and .antness-development/checkpoints/2026-12-08-wf05-complete.json. WF-05 deterministic agent routing is complete in local implementation commit 179baa2. WF-06 Git worktree isolation is the next dependency-ready task. No remote push, provider, target, simulator, or hardware operation occurred."
 }

@@ -8485,7 +8485,7 @@
       "target_release": "v0.7.0",
       "title": "Agent routing",
       "priority": "P1",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETED",
       "dependencies": [
         "WF-04"
       ],
@@ -8518,18 +8518,53 @@
           "kind": "implementation",
           "summary": "Started host-only deterministic routing. Tasks will declare ordered eligible roles and required normalized provider capabilities; the router only selects a compatible route and never invokes providers or authorizes operations.",
           "recorded_at": "2026-12-08T22:54:21+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "WF-05 deterministic role/provider routing is implemented in src/antness/agents/routing.py with focused unit/contract tests and architecture documentation.",
+          "recorded_at": "2026-12-08T22:58:28+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python review approved; deterministic selection, contract bounds, stable input-order independence, capability filtering, and no provider/operation execution reviewed.",
+          "recorded_at": "2026-12-08T22:58:28+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "WF-05 deterministic role/provider routing is implemented, host-validated, and independently reviewed in local commit 179baa2. No provider was contacted; no simulator or hardware operation occurred.",
+          "recorded_at": "2026-12-08T22:59:36+00:00"
         }
       ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Added bounded immutable routing contracts for task role candidates, normalized provider capability requirements, and route results. Selection is deterministic by role priority, role ID, and provider ID, and filters by exact advertised capability inclusion. The router does not start providers or authorize operations.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "files_modified": [
+        "src/antness/agents/routing.py",
+        "tests/test_agent_routing.py",
+        "docs/architecture/AGENT_INTEGRATION.md"
+      ],
+      "commit_reference": "179baa2",
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline pytest -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline ruff check src tests scripts/development_manager.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline mypy src/antness scripts/development_manager.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache bash scripts/validate.sh",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline uv lock --offline --check",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --wheel",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline python scripts/development_manager.py validate",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "full pytest; Ruff; mypy; scripts/validate.sh; offline lock and wheel; development manifest validation; git diff --check",
+          "result": "Host Linux: 820 tests and 61 subtests passed; Ruff clean; mypy clean across 73 SDK source files; scripts/validate.sh passed with only pre-existing stale Gemini/Copilot pointer warnings; offline lock/wheel and development manifest validation passed. No simulator or hardware.",
+          "recorded_at": "2026-12-08T22:58:28+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-08T22:54:21+00:00",
+      "updated_at": "2026-12-08T22:59:36+00:00",
       "status_history": [
         {
           "status": "READY",
@@ -8540,6 +8575,26 @@
           "status": "IN_PROGRESS",
           "at": "2026-12-08T22:54:21+00:00",
           "evidence": "Started host-only deterministic routing. Tasks will declare ordered eligible roles and required normalized provider capabilities; the router only selects a compatible route and never invokes providers or authorizes operations."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-08T22:58:28+00:00",
+          "evidence": "WF-05 deterministic role/provider routing is implemented in src/antness/agents/routing.py with focused unit/contract tests and architecture documentation."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-08T22:58:28+00:00",
+          "evidence": "Host Linux: 820 tests and 61 subtests passed; Ruff clean; mypy clean across 73 SDK source files; scripts/validate.sh passed with only pre-existing stale Gemini/Copilot pointer warnings; offline lock/wheel and development manifest validation passed. No simulator or hardware."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-08T22:58:28+00:00",
+          "evidence": "Independent Python review approved; deterministic selection, contract bounds, stable input-order independence, capability filtering, and no provider/operation execution reviewed."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-08T22:59:36+00:00",
+          "evidence": "WF-05 deterministic role/provider routing is implemented, host-validated, and independently reviewed in local commit 179baa2. No provider was contacted; no simulator or hardware operation occurred."
         }
       ]
     },
@@ -8551,7 +8606,7 @@
       "target_release": "v0.7.0",
       "title": "Git worktree isolation",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "READY",
       "dependencies": [
         "WF-05"
       ],
@@ -8574,7 +8629,13 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "WF-05 is completed in local commit 179baa2; WF-06 Git worktree isolation is now dependency-eligible.",
+          "recorded_at": "2026-12-08T22:59:36+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
       "implementation_notes": "Not started.",
@@ -8584,7 +8645,14 @@
       "validation_commands": [],
       "validation_results": [],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-08T22:59:36+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-08T22:59:36+00:00",
+          "evidence": "WF-05 is completed in local commit 179baa2; WF-06 Git worktree isolation is now dependency-eligible."
+        }
+      ]
     },
     {
       "schema_version": 1,
