@@ -39,3 +39,22 @@ steps that are eligible for later scheduling, and reports interrupted or uncerta
 for reconciliation. If reconciliation is required, it marks all other unfinished steps
 blocked. The planner never dispatches operations or inspects a target; recovery code must
 reconcile target state before any uncertain physical write can be retried.
+
+## Git worktree isolation
+
+`antness.runtime.worktrees.GitWorktreeManager` creates a detached worktree from an
+explicit full commit ID at a caller-selected destination outside the source repository.
+Creation does not require a clean source checkout and leaves its tracked, staged, and
+untracked changes in place. The destination parent must already exist.
+
+Integration is limited to a committed descendant of the original base and a fast-forward
+merge. The source worktree must still be clean and at the recorded base; modified, staged,
+untracked, ignored, or advanced source state is refused. Source edits must be serialized
+while integration runs. Git's fast-forward checkout also refuses conflicting tracked or
+untracked paths. Worktree handles are bound to the manager instance that created them.
+Removal refuses modified, staged, untracked, or ignored files and clean worktrees whose
+commits are not integrated. Source and worktree edits must be serialized while removal
+runs. Removal never uses force, reset, stash, or push. Git calls use bounded argument
+vectors through `ProcessExecutor` and exclude inherited `GIT_*` environment overrides.
+This controls repository changes; it is not an OS sandbox for configured Git filters or
+other project-controlled checkout behavior.
