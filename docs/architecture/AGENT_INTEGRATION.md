@@ -57,3 +57,13 @@ Remembered allow/reject options are never selected. The adapter does not launch 
 an agent process, and ACP permission requests remain advisory; callers must not treat this
 protocol client as Antness operation-policy or hardware approval mediation. The assessed
 protocol version and boundaries are recorded in `docs/research/ACP_ADAPTER_ASSESSMENT.md`.
+
+Provider-neutral Python interfaces are defined in `antness.agents.contracts`. A provider
+must advertise streaming, cancellation, and permission-event capabilities explicitly;
+Antness checks event provider/session identity and rejects events that claim an
+unadvertised capability. Permission events remain untrusted notifications, and cancellation
+is a request whose completion must still be observed. A provider turn-complete event is
+not an `OperationResult`, validation record, or evidence that a tool or hardware operation
+succeeded. Session resume is not normalized because the assessed providers expose
+different persistence and identity semantics. This contract does not install, launch, or
+authenticate Codex, Claude, or another provider.
