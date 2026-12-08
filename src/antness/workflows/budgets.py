@@ -90,6 +90,7 @@ class _ActiveInvocation:
         self.permit = permit
         self.reserved = reserved
         self.measured = {metric: 0 for metric in reserved}
+        self.reported_metrics: set[str] = set()
 
 
 class WorkflowBudgetGuard:
@@ -191,6 +192,7 @@ class WorkflowBudgetGuard:
                 if measured < active.measured[metric]:
                     raise ValueError("measured usage cannot decrease")
             active.measured.update(measurements)
+            active.reported_metrics.update(measurements)
             commitments = self._active_usage_commitments()
             overrun = False
             for metric, commitment in commitments.items():
@@ -204,6 +206,10 @@ class WorkflowBudgetGuard:
         """Release concurrency and commit the invocation's final measured usage."""
         with self._lock:
             active = self._get_active(permit)
+            if active.reported_metrics != set(self._usage):
+                raise WorkflowBudgetExceeded(
+                    "a final measurement must be reported for every configured usage metric"
+                )
             for metric, measured in active.measured.items():
                 self._usage[metric] += measured
             del self._active[permit.permit_id]
@@ -243,6 +249,8 @@ class WorkflowBudgetGuard:
     def _validate_usage(self, usage: Mapping[str, int]) -> dict[str, int]:
         if not isinstance(usage, Mapping):
             raise TypeError("usage must be a mapping of metric names to integer units")
+        if len(usage) > 32:
+            raise ValueError("usage metric count exceeds the configured bound")
         result: dict[str, int] = {}
         for metric, units in usage.items():
             if not isinstance(metric, str) or re.fullmatch(_METRIC_PATTERN[1:-1], metric) is None:

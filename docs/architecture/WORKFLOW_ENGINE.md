@@ -70,7 +70,9 @@ Each issued permit consumes an invocation, including a retry. The guard does not
 cancel, or retry work: callers must pass the permit timeout to the operation and honor it.
 
 Callers report cumulative measured units with `record_usage()` and release the active
-invocation with `finish_invocation()`. Measured usage cannot be reduced. If actual usage
+invocation with `finish_invocation()`. Every configured metric must have an explicit final
+measurement before finish, including zero; otherwise its reservation remains active.
+Measured usage cannot be reduced. If actual usage
 exceeds the declared budget, the measurement remains recorded and the guard refuses later
 invocations. Finishing an over-budget operation still releases its concurrency slot.
 Callers must finish permits on every completion path and serialize any external operation

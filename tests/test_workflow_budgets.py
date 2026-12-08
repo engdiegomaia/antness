@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Iterator, Mapping
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
@@ -8,6 +9,7 @@ from pydantic import ValidationError
 from antness.workflows import (
     WorkflowBudgetExceeded,
     WorkflowBudgetGuard,
+    WorkflowBudgetPermit,
     WorkflowBudgetPolicy,
     WorkflowBudgetSnapshot,
     WorkflowUsageLimit,
@@ -120,6 +122,36 @@ def test_guard_records_measured_overrun_and_blocks_later_invocations() -> None:
     assert guard.snapshot().usage == {"output_tokens": 6}
 
 
+def test_guard_does_not_release_unmeasured_usage_reservations() -> None:
+    limit = WorkflowUsageLimit(metric="input_tokens", unit="tokens", max_units=5)
+    guard = WorkflowBudgetGuard("unmeasured", policy(usage_limits=(limit,)))
+    permit = guard.begin_invocation("request", reserved_usage={"input_tokens": 5})
+
+    with pytest.raises(WorkflowBudgetExceeded, match="final measurement must be reported"):
+        guard.finish_invocation(permit)
+
+    assert guard.snapshot().active_invocations == 1
+    guard.record_usage(permit, {"input_tokens": 0})
+    guard.finish_invocation(permit)
+    assert guard.snapshot().usage == {"input_tokens": 0}
+
+
+def test_guard_rejects_oversized_usage_mapping_before_iteration() -> None:
+    class OversizedUsageMap(Mapping[str, int]):
+        def __getitem__(self, key: str) -> int:
+            raise AssertionError(f"mapping was iterated: {key}")
+
+        def __iter__(self) -> Iterator[str]:
+            raise AssertionError("mapping was iterated")
+
+        def __len__(self) -> int:
+            return 33
+
+    guard = WorkflowBudgetGuard("oversized", policy())
+    with pytest.raises(ValueError, match="metric count exceeds"):
+        guard.begin_invocation("request", reserved_usage=OversizedUsageMap())
+
+
 def test_guard_accounts_for_measurements_from_all_active_invocations() -> None:
     limit = WorkflowUsageLimit(metric="input_tokens", unit="tokens", max_units=10)
     guard = WorkflowBudgetGuard("concurrent_usage", policy(concurrency=3, usage_limits=(limit,)))
@@ -140,10 +172,12 @@ def test_guard_accounts_for_measurements_from_all_active_invocations() -> None:
 
 def test_guard_identity_and_policy_are_read_only() -> None:
     guard = WorkflowBudgetGuard("read_only", policy())
+    identity_attribute = "workflow_id"
     with pytest.raises(AttributeError):
-        guard.workflow_id = "changed"  # type: ignore[misc]
+        setattr(guard, identity_attribute, "changed")
+    policy_attribute = "policy"
     with pytest.raises(AttributeError):
-        guard.policy = policy(duration=120)  # type: ignore[misc]
+        setattr(guard, policy_attribute, policy(duration=120))
 
 
 def test_guard_rejects_unknown_metrics_and_invalid_permits() -> None:
@@ -163,7 +197,7 @@ def test_guard_rejects_unknown_metrics_and_invalid_permits() -> None:
 def test_guard_serializes_concurrent_budget_decisions() -> None:
     guard = WorkflowBudgetGuard("concurrent", policy(concurrency=3, invocations=10))
 
-    def begin(index: int):
+    def begin(index: int) -> WorkflowBudgetPermit | None:
         try:
             return guard.begin_invocation(f"step-{index}")
         except WorkflowBudgetExceeded:
@@ -183,7 +217,7 @@ def test_guard_snapshot_is_immutable_and_clock_cannot_move_backwards() -> None:
     guard = WorkflowBudgetGuard("immutable", policy(), clock=lambda: now[0])
     snapshot = guard.snapshot()
     with pytest.raises(TypeError, match="immutable"):
-        snapshot.usage["new_metric"] = 1  # type: ignore[index]
+        snapshot.usage.update({"new_metric": 1})
 
     now[0] = 11.0
     guard.snapshot()
