@@ -7863,7 +7863,7 @@
       "target_release": "v0.6.0",
       "title": "MCP context exposure",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "CTX-09"
       ],
@@ -7886,17 +7886,98 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "Dependency CTX-09 is complete in implementation commit 3bc1490 with provenance and target-context identity validation; CTX-10 bounded MCP retrieval is now eligible.",
+          "recorded_at": "2026-12-08T22:03:08+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started host-only MCP context retrieval work: expose exact-target-filtered, bounded document search only when an existing project-local context-search index is injected. No target or hardware access.",
+          "recorded_at": "2026-12-08T22:03:08+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Bounded target-scoped context_search MCP capability, strict contracts, R0 policy registration, digest-only evidence, and protocol tests are committed in d436a48; gate reviewed, host-only.",
+          "recorded_at": "2026-12-08T22:14:19+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python re-review confirmed the MCP protocol round-trip completes and found no remaining actionable issues. Review was host-only; no simulator or hardware.",
+          "recorded_at": "2026-12-08T22:14:19+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "CTX-10 implementation, host validation, and independent review are complete in local implementation commit d436a48. Completion bookkeeping follows separately. No remote push, target, simulator, or hardware operation occurred.",
+          "recorded_at": "2026-12-08T22:14:19+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Added optional context_search to the MCP server for an explicitly supplied SQLiteDocumentSearch at the selected project’s dedicated .antness/state/context-search.sqlite3 path. Retrieval requires one exact target ID, caps queries at 512 UTF-8 bytes and 32 terms, returns at most 20 bounded/redacted excerpts, masks other target associations, and records only digest/byte-count evidence through the fixed R0 context.search operation. Without a supplied index, the original fixed tool set is unchanged.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "files_modified": [
+        "src/antness/mcp_server.py",
+        "src/antness/application/mcp.py",
+        "src/antness/policy/defaults.py",
+        "tests/test_mcp_server.py",
+        "docs/architecture/CONTEXT_ENGINE.md"
+      ],
+      "commit_reference": "d436a48",
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline pytest -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline python -m unittest discover -s tests -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline pytest -q evals",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline ruff check src/antness tests scripts/development_manager.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline mypy src/antness scripts/development_manager.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache bash scripts/validate.sh",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline uv lock --offline --check",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline uv build --offline --wheel",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline python scripts/development_manager.py validate",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host Linux / CPython 3.12",
+          "result": "passed: pytest 765 plus 61 subtests; unittest 109; offline evaluations 17 plus 13 subtests; focused MCP/search/contract tests 40; Ruff; mypy across 67 SDK source files and development manager; repository validation; offline lock and wheel build; manifest validation; diff check; independent Python review found no remaining findings. No simulator or physical hardware.",
+          "recorded_at": "2026-12-08T22:15:41+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-08T22:15:41+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-08T22:03:08+00:00",
+          "evidence": "Dependency CTX-09 is complete in implementation commit 3bc1490 with provenance and target-context identity validation; CTX-10 bounded MCP retrieval is now eligible."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-08T22:03:08+00:00",
+          "evidence": "Started host-only MCP context retrieval work: expose exact-target-filtered, bounded document search only when an existing project-local context-search index is injected. No target or hardware access."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-08T22:14:19+00:00",
+          "evidence": "Bounded target-scoped context_search MCP capability, strict contracts, R0 policy registration, digest-only evidence, and protocol tests are committed in d436a48; gate reviewed, host-only."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-08T22:14:19+00:00",
+          "evidence": "Host Linux / CPython 3.12 validation passed: pytest 765 plus 61 subtests; unittest 109; offline evaluations 17 plus 13 subtests; focused MCP/search/contract tests 40; Ruff; mypy across 67 SDK files and development manager; scripts/validate.sh; development manifest validation; offline lock/wheel build; git diff --check."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-08T22:14:19+00:00",
+          "evidence": "Independent Python re-review confirmed the MCP protocol round-trip completes and found no remaining actionable issues. Review was host-only; no simulator or hardware."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-08T22:14:19+00:00",
+          "evidence": "CTX-10 implementation, host validation, and independent review are complete in local implementation commit d436a48. Completion bookkeeping follows separately. No remote push, target, simulator, or hardware operation occurred."
+        }
+      ]
     },
     {
       "schema_version": 1,

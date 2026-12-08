@@ -6,7 +6,7 @@ Target release: v0.6.0 (implementation in progress; release gates remain open)
 
 Branch: `feat/antness-branding`
 
-Latest implementation commit: `3bc1490` (CTX-09 bounded fact provenance).
+Latest implementation commit: `d436a48` (CTX-10 target-scoped MCP context search).
 
 ## Completed tasks
 
@@ -46,10 +46,11 @@ Latest implementation commit: `3bc1490` (CTX-09 bounded fact provenance).
 - CTX-07 bounded FDT v16/v17 parsing from explicitly indexed DTB/DTBO files, preserving raw property declarations and parent-child/phandle relationships without claiming physical wiring.
 - CTX-08 bounded target context inventory with exact per-source revision locks, current indexed-byte hash verification, deterministic identities, explicit unknowns, and serial-number omission. Document contents are not semantically interpreted.
 - CTX-09 bounded context facts with declared, parsed, observed, inferred, and unverified provenance; canonical JSON values; source-bound parser evidence; aware observation timestamps; bounded acyclic inference references; target identity consistency; and context IDs bound to the selected target, sources, and fact ledger. Provenance describes caller-reported origins and does not attest execution or physical observation.
+- CTX-10 optional MCP context search over an explicitly supplied project-local index; exact target filtering; bounded literal queries, results, and excerpts; masked cross-target associations; strict output contracts; R0 policy registration; and digest-only evidence. The existing inspection tools remain the default when no context index is supplied.
 
 ## Pending work
 
-- CTX-10 bounded MCP context retrieval is next, after CTX-09 provenance. No live provider was configured or contacted during AGT-12; a configured live-provider check remains pending. Codex/Claude runtime execution remains unavailable before complete Antness operation/approval mediation. EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing. Zephyr/ESP-IDF and Yocto real build validation remain pending because `west`, `idf.py`, and a Yocto workspace/BitBake were unavailable.
+- WF-01 workflow schema is next, after the completed context engine tasks. No live provider was configured or contacted during AGT-12; a configured live-provider check remains pending. Codex/Claude runtime execution remains unavailable before complete Antness operation/approval mediation. EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing. Zephyr/ESP-IDF and Yocto real build validation remain pending because `west`, `idf.py`, and a Yocto workspace/BitBake were unavailable.
 - Remaining MCU and Linux backends, agent integrations, context, workflows, simulation, HIL, and production readiness.
 - FND-06 native Windows and WSL installer validation; Phase 01 release gate remains pending.
 - GitHub-hosted CI, native Python 3.9 runtime validation of standalone legacy tools, native Windows ACL validation, and physical hardware validation.
@@ -65,7 +66,7 @@ Latest implementation commit: `3bc1490` (CTX-09 bounded fact provenance).
 - MCU backend delegates only through `ProcessExecutor`; caller-provided executable paths and legacy confirmation tokens are rejected. Pre-cancelled work is not launched. Unavailable deployment operations are not advertised.
 - Yocto backend reports static configuration as hints, rejects ambiguous build selection and workspace escapes, bounds metadata scans, and does not run BitBake or kas.
 - Torizon backend reports bounded configuration declarations only, redacts credential-bearing URI data, and does not invoke Docker, TorizonCore Builder, SSH, deployment, or hardware actions.
-- Optional MCP 2.2.0 server exposes only project inspection, configuration validation, and host diagnostics over the SDK's stdio transport. Build/test execution, arbitrary commands, target access, deployment, and hardware writes are not registered.
+- Optional MCP 2.2.0 server exposes project inspection, configuration validation, and host diagnostics over stdio, with exact-target-filtered context search when a project-local index is explicitly supplied. Build/test execution, arbitrary commands, target access, deployment, and hardware writes are not registered.
 - Codex integration interfaces are assessed, but no Codex provider is available at runtime until provider operations can be mediated by Antness trusted approvals.
 - ACP v1 protocol session support is available as an injected-stream client; no provider process launcher, OS sandbox, file/terminal API, or hardware execution path is provided.
 - Provider adapters implement structural contracts in `antness.agents.contracts`; normalized capabilities are declarations checked against events and do not grant policy authority. The interface does not claim session resume or live provider availability.
@@ -119,7 +120,8 @@ Latest implementation commit: `3bc1490` (CTX-09 bounded fact provenance).
 - CTX-07 host validation: full pytest 739 passed and 61 subtests; unittest 109; offline evaluations 17; Ruff and mypy clean across the context parser, exports, tests, and 65 SDK files; repository validation, development manifest validation, offline lock check, offline sdist/wheel build, and diff check passed. Independent Python review found no remaining findings. Host Linux / CPython 3.12 only; no target, simulator, or physical hardware was accessed. Implementation commit: `23de3af`.
 - CTX-08 host validation: pytest 745 passed and 61 subtests; unittest 109; offline evaluations 17; focused resolver tests 6; Ruff/mypy, repository validation, development manifest validation, offline lock/wheel build, and diff checks passed. Independent Python review found no remaining findings. Host Linux / CPython 3.12 only; no target, simulator, or physical hardware. Implementation commit: `b8557c9`.
 - CTX-09 host validation: pytest 759 passed and 61 subtests; unittest 109; offline evaluations 17 and 13 subtests; focused provenance/target-context tests 20; Ruff; mypy across 67 SDK source files and the development manager; `scripts/validate.sh`; development manifest validation; offline lock and wheel build; and `git diff --check` passed. Independent Python review resolved three findings and found no remaining issues. Host Linux / CPython 3.12 only; no target, simulator, or physical hardware. Implementation commit: `3bc1490`.
+- CTX-10 host validation: pytest 765 passed and 61 subtests; unittest 109; offline evaluations 17 plus 13 subtests; focused MCP/search/contract tests 40; Ruff; mypy across 67 SDK source files and development manager; `scripts/validate.sh`; development manifest validation; offline lock and wheel build; and `git diff --check` passed. Independent Python review found no remaining issues. Host Linux / CPython 3.12 only; no target, simulator, or physical hardware. Implementation commit: `d436a48`.
 
 ## Next eligible implementation batch
 
-CTX-10 — MCP context exposure, READY after CTX-09. Provide bounded and isolated context retrieval. CTX-09 implementation is committed locally as `3bc1490`; no remote push, target, simulator, or hardware operation occurred.
+WF-01 — Workflow schema, next eligible after CTX-10. CTX-10 implementation is committed locally as `d436a48`; no remote push, target, simulator, or hardware operation occurred.
