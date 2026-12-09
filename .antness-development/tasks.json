@@ -10007,7 +10007,7 @@
       "target_release": "v0.8.0",
       "title": "labgrid assessment",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "REVIEWED",
       "dependencies": [
         "HIL-04"
       ],
@@ -10030,17 +10030,81 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "HIL-04 dependency is completed with host validation and independent review evidence.",
+          "recorded_at": "2026-12-09T02:01:25+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started a read-only labgrid assessment against Antness device reservations, risk policy, trusted authorization, and target-write boundaries.",
+          "recorded_at": "2026-12-09T02:01:26+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Completed the sourced labgrid 26.0.1 assessment, Antness comparison, bounded reservation-only integration recommendation, and explicit validation boundary. No labgrid runtime or hardware was used.",
+          "recorded_at": "2026-12-09T02:08:27+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Reviewed official-source citations, Antness source comparisons, integration boundaries, and validation claims against acceptance criteria. The report makes no live coordinator, target, or hardware claim.",
+          "recorded_at": "2026-12-09T02:08:27+00:00",
+          "reviewer_identity": "Codex primary agent"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Added a source-based labgrid 26.0.1 assessment covering coordinator/exporter/client topology, place reservations, identity overrides, TLS/CA transport, device-control scope, and package metadata. Compared the model with Antness local leases, target identity, risk, approvals, and hardware safety; recommends an optional reservation-only bridge with explicit compensation and separate operation authorization. No labgrid package, service, target, or hardware was used.",
       "related_adrs": [],
-      "files_modified": [],
+      "files_modified": [
+        "docs/research/LABGRID_ASSESSMENT.md",
+        "docs/research/TECHNOLOGY_ASSESSMENT.md"
+      ],
       "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline pytest -q tests/test_evidence_store.py tests/test_cli_app.py",
+        "python3 scripts/development_manager.py validate",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline pytest -q tests/test_evidence_store.py tests/test_cli_app.py (42 passed); python3 scripts/development_manager.py validate; git diff --check",
+          "result": "Focused Antness lease and reservation CLI contract tests passed on host.",
+          "recorded_at": "2026-12-09T02:08:27+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-09T02:08:27+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-09T02:01:25+00:00",
+          "evidence": "HIL-04 dependency is completed with host validation and independent review evidence."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-09T02:01:26+00:00",
+          "evidence": "Started a read-only labgrid assessment against Antness device reservations, risk policy, trusted authorization, and target-write boundaries."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-09T02:08:27+00:00",
+          "evidence": "Completed the sourced labgrid 26.0.1 assessment, Antness comparison, bounded reservation-only integration recommendation, and explicit validation boundary. No labgrid runtime or hardware was used."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-09T02:08:27+00:00",
+          "evidence": "Focused Antness lease and reservation CLI contract tests passed on host."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-09T02:08:27+00:00",
+          "evidence": "Reviewed official-source citations, Antness source comparisons, integration boundaries, and validation claims against acceptance criteria. The report makes no live coordinator, target, or hardware claim."
+        }
+      ],
+      "reviewer_identity_required": true
     },
     {
       "schema_version": 1,
