@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "task": "HIL-01",
+  "created_at": "2026-12-09T00:34:28+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Define bounded simulator capability, execution, observation, and evidence contracts",
+      "acceptance": "Add immutable strict simulation interface contracts for backend identity/capabilities, bounded scenario execution requests, explicit execution/observation results, and provenance-linked evidence. Define a backend protocol with no built-in adapter or process launch. Tests cover bounds, identity binding, deterministic serialization, and fail-closed result/request mismatches; host-only validation.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-09T00:34:28+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-09T00:39:30+00:00",
+          "evidence": "Added bounded immutable simulator capability, request, result, observation, execution, and provenance-linked evidence contracts; a caller-injected backend protocol; pure fail-closed request/result validators; host contract tests; and architecture documentation. No adapter or launcher."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-09T00:39:30+00:00",
+          "evidence": "Check passed: pytest 877 plus 61 subtests; Ruff; format; mypy 80 SDK source files and simulation test; scripts/validate.sh; development manifest validation; offline lock and sdist/wheel build; git diff --check"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-09T00:39:30+00:00",
+          "evidence": "Independent Python review by /root/wf06_python_review approved bounded capabilities, request identity, result/evidence provenance, observation/output limits, and protocol-only adapter boundary."
+        }
+      ],
+      "checks": [
+        {
+          "command": "pytest 877 plus 61 subtests; Ruff; format; mypy 80 SDK source files and simulation test; scripts/validate.sh; development manifest validation; offline lock and sdist/wheel build; git diff --check",
+          "result": "passed",
+          "at": "2026-12-09T00:39:30+00:00"
+        }
+      ]
+    }
+  ]
+}

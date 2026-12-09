@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "task": "WF-08",
+  "created_at": "2026-12-08T23:40:09+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Require reviewer identity for separate review evidence",
+      "acceptance": "Task review evidence records a non-empty reviewer identity separately from implementation evidence; implementation evidence remains unchanged, malformed review records fail manifest validation, and lifecycle transitions cannot claim review without identity.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-08T23:40:09+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-08T23:46:58+00:00",
+          "evidence": "Added reviewer identity validation to the development manager, stored identity only on distinct review evidence, kept legacy review history readable, added lifecycle/CLI/manifest tests, and documented the transition contract. Also fixed both independent WF-07 usage-accounting findings."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-08T23:46:58+00:00",
+          "evidence": "Check passed: pytest -q (850 passed, 61 subtests); Ruff; changed-file format; source and test mypy; scripts/validate.sh; development manifest validation; offline lock and sdist/wheel build; git diff --check"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-08T23:48:52+00:00",
+          "evidence": "Independent Python review by /root/wf06_python_review approved WF-08 reviewer identity enforcement and the WF-07 accounting fixes; no actionable findings."
+        }
+      ],
+      "checks": [
+        {
+          "command": "pytest -q (850 passed, 61 subtests); Ruff; changed-file format; source and test mypy; scripts/validate.sh; development manifest validation; offline lock and sdist/wheel build; git diff --check",
+          "result": "passed",
+          "at": "2026-12-08T23:46:58+00:00"
+        }
+      ]
+    }
+  ]
+}

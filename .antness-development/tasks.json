@@ -7915,7 +7915,7 @@
       ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Added optional context_search to the MCP server for an explicitly supplied SQLiteDocumentSearch at the selected project’s dedicated .antness/state/context-search.sqlite3 path. Retrieval requires one exact target ID, caps queries at 512 UTF-8 bytes and 32 terms, returns at most 20 bounded/redacted excerpts, masks other target associations, and records only digest/byte-count evidence through the fixed R0 context.search operation. Without a supplied index, the original fixed tool set is unchanged.",
+      "implementation_notes": "Added optional context_search to the MCP server for an explicitly supplied SQLiteDocumentSearch at the selected project\u2019s dedicated .antness/state/context-search.sqlite3 path. Retrieval requires one exact target ID, caps queries at 512 UTF-8 bytes and 32 terms, returns at most 20 bounded/redacted excerpts, masks other target associations, and records only digest/byte-count evidence through the fixed R0 context.search operation. Without a supplied index, the original fixed tool set is unchanged.",
       "related_adrs": [],
       "files_modified": [
         "src/antness/mcp_server.py",
@@ -8776,11 +8776,22 @@
           "kind": "completion",
           "summary": "WF-07 acceptance is implemented, host-validated, and reviewed. Implementation commit e77de5c; the checkpoint and task lifecycle are recorded separately. No remote push, provider, target, simulator, or hardware operation occurred.",
           "recorded_at": "2026-12-08T23:36:06+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "WF-08 follow-up commit f2d5603 preserves unmeasured usage reservations until every configured metric has an explicit measurement, including zero, and rejects oversized mappings before iteration.",
+          "recorded_at": "2026-12-08T23:51:10+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python review approved the WF-07 budget implementation and f2d5603 corrections with no actionable findings.",
+          "reviewer_identity": "/root/wf06_python_review",
+          "recorded_at": "2026-12-08T23:51:10+00:00"
         }
       ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Added immutable WorkflowBudgetPolicy, WorkflowUsageLimit, WorkflowBudgetPermit, and WorkflowBudgetSnapshot contracts plus a thread-safe WorkflowBudgetGuard. Permits are issued only after elapsed-time, concurrency, invocation, and explicit usage-reservation checks; each issued permit counts an attempt. Cumulative measured units cannot decrease, concurrent reservations and measurements are accounted together, and measured overruns remain visible while blocking later work. The guard is process-local, returns a caller-enforced timeout, and never dispatches or retries operations.",
+      "implementation_notes": "Added immutable WorkflowBudgetPolicy, WorkflowUsageLimit, WorkflowBudgetPermit, and WorkflowBudgetSnapshot contracts plus a thread-safe WorkflowBudgetGuard. Permits are issued only after elapsed-time, concurrency, invocation, and explicit usage-reservation checks; each issued permit counts an attempt. Cumulative measured units cannot decrease, concurrent reservations and measurements are accounted together, and measured overruns remain visible while blocking later work. The guard is process-local, returns a caller-enforced timeout, and never dispatches or retries operations. Follow-up independent review correction in f2d5603 requires an explicit measured value for every configured usage metric before releasing a permit and rejects oversized usage mappings before iteration.",
       "related_adrs": [],
       "files_modified": [
         "src/antness/workflows/budgets.py",
@@ -8806,10 +8817,16 @@
           "command": "uv run --offline --locked pytest -q; ruff check src tests scripts/development_manager.py; mypy src/antness scripts/development_manager.py; bash scripts/validate.sh; uv lock --check --offline; uv build --offline",
           "result": "Host Linux / CPython 3.12: full pytest passed (843 tests, 61 subtests), scripts/validate.sh passed, Ruff and mypy passed, offline lock and wheel builds passed, development manifest validation and diff check passed. No target, simulator, provider, or hardware operation.",
           "recorded_at": "2026-12-08T23:36:06+00:00"
+        },
+        {
+          "environment": "host",
+          "command": "uv run --offline --locked pytest -q; Ruff; mypy; scripts/validate.sh; offline lock and sdist/wheel builds; development manifest validation; git diff --check",
+          "result": "Final host Linux / CPython 3.12 validation after f2d5603: full pytest passed (850 tests, 61 subtests); Ruff, source and test mypy, scripts/validate.sh, manifest validation, offline lock and sdist/wheel builds, and git diff --check passed. Independent Python review approved. No target, simulator, provider, or hardware.",
+          "recorded_at": "2026-12-08T23:51:10+00:00"
         }
       ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-08T23:36:06+00:00",
+      "updated_at": "2026-12-08T23:51:10+00:00",
       "status_history": [
         {
           "status": "READY",
@@ -8841,7 +8858,8 @@
           "at": "2026-12-08T23:36:06+00:00",
           "evidence": "WF-07 acceptance is implemented, host-validated, and reviewed. Implementation commit e77de5c; the checkpoint and task lifecycle are recorded separately. No remote push, provider, target, simulator, or hardware operation occurred."
         }
-      ]
+      ],
+      "reviewer_identity_required": true
     },
     {
       "schema_version": 1,
@@ -8851,7 +8869,7 @@
       "target_release": "v0.7.0",
       "title": "Independent review",
       "priority": "P1",
-      "status": "READY",
+      "status": "COMPLETED",
       "dependencies": [
         "WF-07"
       ],
@@ -8879,25 +8897,97 @@
           "kind": "implementation",
           "summary": "WF-07 budgets and retries is completed in local implementation commit e77de5c; independent review evidence is the next dependency-ready workflow task.",
           "recorded_at": "2026-12-08T23:38:15+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started WF-08 to record reviewer identity alongside separate review evidence; the existing Python reviewer is auditing WF-07 read-only.",
+          "recorded_at": "2026-12-08T23:40:09+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Added reviewer identity enforcement and review-only evidence metadata to task lifecycle records, preserved legacy history compatibility, and added CLI/contract tests and documentation.",
+          "recorded_at": "2026-12-08T23:48:52+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python reviewer approved reviewer identity enforcement, legacy manifest compatibility, review-only evidence separation, and both WF-07 accounting fixes with no actionable findings.",
+          "recorded_at": "2026-12-08T23:49:27+00:00",
+          "reviewer_identity": "/root/wf06_python_review"
+        },
+        {
+          "kind": "completion",
+          "summary": "WF-08 reviewer identity tracking is implemented, host-validated, independently reviewed, and committed locally as 8748a84. WF-07 budget review fixes are in f2d5603. No push, provider, target, simulator, or hardware operation.",
+          "recorded_at": "2026-12-08T23:50:27+00:00"
         }
       ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Added a required caller-reported reviewer identity to new REVIEWED lifecycle transitions. The identity is stored only on distinct kind=review evidence; implementation evidence remains unchanged. New records set reviewer_identity_required so manifest validation requires an identity-bearing review record, while legacy unmarked history remains valid. Identity is not authenticated by the manager. WF-07 review fixes are in f2d5603; manager feature is in 8748a84.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "files_modified": [
+        "scripts/development_manager.py",
+        "tests/test_development_manager.py",
+        "docs/architecture/DEVELOPMENT_MANAGEMENT.md",
+        "src/antness/workflows/budgets.py",
+        "tests/test_workflow_budgets.py",
+        "docs/architecture/WORKFLOW_ENGINE.md"
+      ],
+      "commit_reference": "8748a84",
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked ruff check src tests scripts/development_manager.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked ruff format --check src/antness/workflows/budgets.py tests/test_workflow_budgets.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked mypy src/antness scripts/development_manager.py",
+        "MYPYPATH=src UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked mypy tests/test_workflow_budgets.py tests/test_development_manager.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache bash scripts/validate.sh",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv lock --check --offline",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python scripts/development_manager.py validate",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "uv run --offline --locked pytest -q; ruff check src tests scripts/development_manager.py; mypy src/antness scripts/development_manager.py; bash scripts/validate.sh; uv lock --check --offline; uv build --offline",
+          "result": "Host Linux / CPython 3.12: full pytest passed (850 tests, 61 subtests), scripts/validate.sh passed, Ruff and mypy passed, offline lock and sdist/wheel builds passed, manifest validation and diff checks passed. No target, simulator, provider, or hardware operation.",
+          "recorded_at": "2026-12-08T23:48:52+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-08T23:38:15+00:00",
+      "updated_at": "2026-12-08T23:51:10+00:00",
       "status_history": [
         {
           "status": "READY",
           "at": "2026-12-08T23:38:15+00:00",
           "evidence": "WF-07 budgets and retries is completed in local implementation commit e77de5c; independent review evidence is the next dependency-ready workflow task."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-08T23:40:09+00:00",
+          "evidence": "Started WF-08 to record reviewer identity alongside separate review evidence; the existing Python reviewer is auditing WF-07 read-only."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-08T23:48:52+00:00",
+          "evidence": "Added reviewer identity enforcement and review-only evidence metadata to task lifecycle records, preserved legacy history compatibility, and added CLI/contract tests and documentation."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-08T23:48:52+00:00",
+          "evidence": "Host Linux / CPython 3.12: full pytest passed (850 tests, 61 subtests), scripts/validate.sh passed, Ruff and mypy passed, offline lock and sdist/wheel builds passed, manifest validation and diff checks passed. No target, simulator, provider, or hardware operation."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-08T23:49:27+00:00",
+          "evidence": "Independent Python reviewer approved reviewer identity enforcement, legacy manifest compatibility, review-only evidence separation, and both WF-07 accounting fixes with no actionable findings."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-08T23:50:27+00:00",
+          "evidence": "WF-08 reviewer identity tracking is implemented, host-validated, independently reviewed, and committed locally as 8748a84. WF-07 budget review fixes are in f2d5603. No push, provider, target, simulator, or hardware operation."
         }
-      ]
+      ],
+      "reviewer_identity_required": true
     },
     {
       "schema_version": 1,
@@ -8907,7 +8997,7 @@
       "target_release": "v0.7.0",
       "title": "LangGraph assessment",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "WF-08"
       ],
@@ -8930,17 +9020,92 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "WF-08 is completed with independent review identity in task review evidence and local implementation commit 8748a84; WF-09 optional LangGraph assessment is now dependency-eligible.",
+          "recorded_at": "2026-12-08T23:54:01+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started host-only assessment of optional adapter value against the existing Antness workflow engine, recovery rules, human approval mediation, and bounded budget contracts. No runtime dependency or distributed orchestration is being introduced.",
+          "recorded_at": "2026-12-08T23:54:01+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Published docs/research/LANGGRAPH_ASSESSMENT.md and linked it from the technology assessment. The report evaluates the optional adapter against existing Antness contracts and defers dependency/runtime/distributed orchestration until a concrete requirement appears.",
+          "recorded_at": "2026-12-08T23:56:13+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Reviewed the WF-09 assessment against its acceptance and implementation. The sourced comparison supports deferring the optional adapter/distributed orchestration; Antness policy, approvals, recovery, and budgets remain authoritative. No actionable findings.",
+          "recorded_at": "2026-12-08T23:57:29+00:00",
+          "reviewer_identity": "/root"
+        },
+        {
+          "kind": "completion",
+          "summary": "WF-09 LangGraph assessment is complete in local documentation commit 90170e8. It recommends no dependency or distributed orchestration absent a concrete use case and defines Antness approval, recovery, and budget constraints for any future adapter. Completion bookkeeping remains separate; no provider, target, simulator, or hardware operation occurred.",
+          "recorded_at": "2026-12-08T23:58:10+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Published a sourced LangGraph assessment and deferred dependency/runtime orchestration absent a concrete use case. Antness policy, approval, recovery, and budget contracts remain authoritative.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "files_modified": [
+        "docs/research/LANGGRAPH_ASSESSMENT.md",
+        "docs/research/TECHNOLOGY_ASSESSMENT.md"
+      ],
+      "commit_reference": "90170e8",
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked bash scripts/validate.sh",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python scripts/development_manager.py validate",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q; UV_CACHE_DIR=/tmp/antness-uv-cache bash scripts/validate.sh",
+          "result": "Host regression passed: 850 pytest cases plus 61 subtests; repository validation passed including runtime suite and offline workflow-gate evaluations. No LangGraph compatibility execution was claimed; existing stale Gemini/Copilot pointer warnings only.",
+          "recorded_at": "2026-12-08T23:57:08+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-09T01:05:08+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-08T23:54:01+00:00",
+          "evidence": "WF-08 is completed with independent review identity in task review evidence and local implementation commit 8748a84; WF-09 optional LangGraph assessment is now dependency-eligible."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-08T23:54:01+00:00",
+          "evidence": "Started host-only assessment of optional adapter value against the existing Antness workflow engine, recovery rules, human approval mediation, and bounded budget contracts. No runtime dependency or distributed orchestration is being introduced."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-08T23:56:13+00:00",
+          "evidence": "Published docs/research/LANGGRAPH_ASSESSMENT.md and linked it from the technology assessment. The report evaluates the optional adapter against existing Antness contracts and defers dependency/runtime/distributed orchestration until a concrete requirement appears."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-08T23:57:08+00:00",
+          "evidence": "Host regression passed: 850 pytest cases plus 61 subtests; repository validation passed including runtime suite and offline workflow-gate evaluations. No LangGraph compatibility execution was claimed; existing stale Gemini/Copilot pointer warnings only."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-08T23:57:29+00:00",
+          "evidence": "Reviewed the WF-09 assessment against its acceptance and implementation. The sourced comparison supports deferring the optional adapter/distributed orchestration; Antness policy, approvals, recovery, and budgets remain authoritative. No actionable findings."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-08T23:58:10+00:00",
+          "evidence": "WF-09 LangGraph assessment is complete in local documentation commit 90170e8. It recommends no dependency or distributed orchestration absent a concrete use case and defines Antness approval, recovery, and budget constraints for any future adapter. Completion bookkeeping remains separate; no provider, target, simulator, or hardware operation occurred."
+        }
+      ],
+      "reviewer_identity_required": true
     },
     {
       "schema_version": 1,
@@ -8950,7 +9115,7 @@
       "target_release": "v0.7.0",
       "title": "Firmware workflows",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "WF-09"
       ],
@@ -8973,17 +9138,96 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "WF-09 is completed at local implementation commit 90170e8; evidence-driven MCU engineering workflows are now dependency-eligible.",
+          "recorded_at": "2026-12-09T00:01:05+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started the first host-only MCU workflow slice: a registry-checked Zephyr firmware validation template with read-only preflight/config checks, policy-mediated build/test operations, explicit evidence outputs, and no target-write action.",
+          "recorded_at": "2026-12-09T00:01:05+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Added exported immutable MCU firmware build and test workflow plans, exact registered capability references, bounded command/evidence contracts, ordered read-only preflight and project checks, exclusive workspace claims, policy approval declarations, tests, and safety documentation. No command is executed by the planner.",
+          "recorded_at": "2026-12-09T00:06:28+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python review approved after resolving the two input-contract findings. The reviewer confirmed MCU-only track enforcement, rejection of blank commands, timeout bounds 1..86400, subtype serialization, registered capability usage, plan-only execution boundary, and no remaining actionable findings.",
+          "recorded_at": "2026-12-09T00:14:08+00:00",
+          "reviewer_identity": "/root/wf06_python_review"
+        },
+        {
+          "kind": "completion",
+          "summary": "WF-10 firmware workflow plans are implemented, host-validated, and independently reviewed in local commit 577a56b. The templates use registered operations, explicit evidence outputs, input bounds, and policy approvals; they remain plan-only with no target-write step. No remote push, simulator, provider, target, or hardware operation occurred.",
+          "recorded_at": "2026-12-09T00:14:35+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Added immutable plan-only MCU build/test workflow templates with registered operation checks, bounded inputs, evidence outputs, and no target-write step.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "files_modified": [
+        "docs/architecture/MCU_WORKFLOWS.md",
+        "docs/architecture/WORKFLOW_ENGINE.md",
+        "src/antness/workflows/__init__.py",
+        "src/antness/workflows/mcu.py",
+        "tests/test_mcu_workflows.py"
+      ],
+      "commit_reference": "577a56b",
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q",
+        "Ruff and mypy checks",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked bash scripts/validate.sh",
+        "offline lock/package checks",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q; Ruff; changed-file format; mypy src/antness scripts/development_manager.py and tests/test_mcu_workflows.py; scripts/validate.sh; uv lock --check --offline; uv build --offline --out-dir /tmp/antness-wf10-final-dist; development_manager validate; git diff --check",
+          "result": "Final host validation after reviewer fixes passed: 856 pytest tests and 61 subtests, all static/type/package/manifest checks clean. No MCU toolchain build, simulator, provider, target, or hardware operation.",
+          "recorded_at": "2026-12-09T00:13:38+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-09T01:05:08+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-09T00:01:05+00:00",
+          "evidence": "WF-09 is completed at local implementation commit 90170e8; evidence-driven MCU engineering workflows are now dependency-eligible."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-09T00:01:05+00:00",
+          "evidence": "Started the first host-only MCU workflow slice: a registry-checked Zephyr firmware validation template with read-only preflight/config checks, policy-mediated build/test operations, explicit evidence outputs, and no target-write action."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-09T00:06:28+00:00",
+          "evidence": "Added exported immutable MCU firmware build and test workflow plans, exact registered capability references, bounded command/evidence contracts, ordered read-only preflight and project checks, exclusive workspace claims, policy approval declarations, tests, and safety documentation. No command is executed by the planner."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-09T00:13:38+00:00",
+          "evidence": "Final host validation after reviewer fixes passed: 856 pytest tests and 61 subtests, all static/type/package/manifest checks clean. No MCU toolchain build, simulator, provider, target, or hardware operation."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-09T00:14:08+00:00",
+          "evidence": "Independent Python review approved after resolving the two input-contract findings. The reviewer confirmed MCU-only track enforcement, rejection of blank commands, timeout bounds 1..86400, subtype serialization, registered capability usage, plan-only execution boundary, and no remaining actionable findings."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-09T00:14:35+00:00",
+          "evidence": "WF-10 firmware workflow plans are implemented, host-validated, and independently reviewed in local commit 577a56b. The templates use registered operations, explicit evidence outputs, input bounds, and policy approvals; they remain plan-only with no target-write step. No remote push, simulator, provider, target, or hardware operation occurred."
+        }
+      ],
+      "reviewer_identity_required": true
     },
     {
       "schema_version": 1,
@@ -8993,7 +9237,7 @@
       "target_release": "v0.7.0",
       "title": "BSP workflows",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "WF-10"
       ],
@@ -9016,17 +9260,99 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "WF-10 is completed in local implementation commit 577a56b; evidence-driven Embedded Linux workflow plans are now dependency-eligible.",
+          "recorded_at": "2026-12-09T00:15:02+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started host-only assessment of Embedded Linux/BSP workflow plans. Next step loads Linux track instructions and will keep builds, deployment, and remote/device operations out of plan creation.",
+          "recorded_at": "2026-12-09T00:15:02+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Added plan-only Embedded Linux BSP build/test factories, shared bounded host-command validation with schema invariants, public exports, tests, and safety documentation.",
+          "recorded_at": "2026-12-09T00:26:09+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent review approved the BSP plans and specialized serialized declaration checks; no remaining actionable findings.",
+          "recorded_at": "2026-12-09T00:26:09+00:00",
+          "reviewer_identity": "/root/wf06_python_review"
+        },
+        {
+          "kind": "completion",
+          "summary": "WF-11 completed in local implementation commit f080408; no remote push or hardware operation.",
+          "recorded_at": "2026-12-09T00:26:09+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Added immutable plan-only Embedded Linux BSP build/test factories with bounded host command/evidence declarations and safety documentation.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "files_modified": [
+        "docs/architecture/LINUX_WORKFLOWS.md",
+        "docs/architecture/WORKFLOW_ENGINE.md",
+        "src/antness/workflows/__init__.py",
+        "src/antness/workflows/bsp.py",
+        "src/antness/workflows/host.py",
+        "src/antness/workflows/mcu.py",
+        "tests/test_bsp_workflows.py",
+        "tests/test_mcu_workflows.py"
+      ],
+      "commit_reference": "f080408",
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q",
+        "Ruff and mypy checks",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked bash scripts/validate.sh",
+        "offline lock/package checks",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "pytest 865 plus 61 subtests; Ruff; format; mypy 78 SDK source files and both affected tests; scripts/validate.sh; development manifest validation; offline lock and sdist/wheel build; git diff --check",
+          "result": "All host validation passed on Linux / CPython 3.12. No BitBake, simulator, remote target, or hardware validation.",
+          "recorded_at": "2026-12-09T00:26:09+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-09T01:05:08+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-09T00:15:02+00:00",
+          "evidence": "WF-10 is completed in local implementation commit 577a56b; evidence-driven Embedded Linux workflow plans are now dependency-eligible."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-09T00:15:02+00:00",
+          "evidence": "Started host-only assessment of Embedded Linux/BSP workflow plans. Next step loads Linux track instructions and will keep builds, deployment, and remote/device operations out of plan creation."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-09T00:26:09+00:00",
+          "evidence": "Added plan-only Embedded Linux BSP build/test factories, shared bounded host-command validation with schema invariants, public exports, tests, and safety documentation."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-09T00:26:09+00:00",
+          "evidence": "All host validation passed on Linux / CPython 3.12. No BitBake, simulator, remote target, or hardware validation."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-09T00:26:09+00:00",
+          "evidence": "Independent review approved the BSP plans and specialized serialized declaration checks; no remaining actionable findings."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-09T00:26:09+00:00",
+          "evidence": "WF-11 completed in local implementation commit f080408; no remote push or hardware operation."
+        }
+      ],
+      "reviewer_identity_required": true
     },
     {
       "schema_version": 1,
@@ -9036,7 +9362,7 @@
       "target_release": "v0.7.0",
       "title": "Troubleshooting workflows",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "WF-11"
       ],
@@ -9059,17 +9385,96 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "WF-11 completed in local implementation commit f080408; bounded evidence-gathering troubleshooting workflows are dependency-eligible.",
+          "recorded_at": "2026-12-09T00:26:09+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started host-only design of bounded troubleshooting plans that track hypotheses and select only registered evidence-gathering operations; no target actions will be run.",
+          "recorded_at": "2026-12-09T00:26:09+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Added bounded immutable troubleshooting cases/hypotheses/evidence, derived assessment status, deterministic selection and deferral across registered R0 local operations, serialized-plan validation, public exports, tests, and documentation.",
+          "recorded_at": "2026-12-09T00:33:55+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python review approved bounded immutable tracking, deterministic selection/defer behavior, exact registered R0 operations, serialized-plan enforcement, and no target access.",
+          "recorded_at": "2026-12-09T00:33:55+00:00",
+          "reviewer_identity": "/root/wf06_python_review"
+        },
+        {
+          "kind": "completion",
+          "summary": "WF-12 completed in local implementation commit bc959b0; no remote push or target operation.",
+          "recorded_at": "2026-12-09T00:33:55+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Added bounded immutable troubleshooting cases, derived hypothesis status, deterministic registered R0 evidence selection/defer, serialized plan validation, and documentation.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "files_modified": [
+        "docs/architecture/TROUBLESHOOTING_WORKFLOWS.md",
+        "docs/architecture/WORKFLOW_ENGINE.md",
+        "src/antness/workflows/__init__.py",
+        "src/antness/workflows/troubleshooting.py",
+        "tests/test_workflow_troubleshooting.py"
+      ],
+      "commit_reference": "bc959b0",
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q",
+        "Ruff and mypy checks",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked bash scripts/validate.sh",
+        "offline lock/package checks",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "pytest 872 plus 61 subtests; Ruff; format; mypy 79 SDK source files and three affected tests; scripts/validate.sh; development manifest validation; offline lock and sdist/wheel build; git diff --check",
+          "result": "Host Linux / CPython 3.12 validation passed. No simulator, remote target, or hardware validation.",
+          "recorded_at": "2026-12-09T00:33:55+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-09T01:05:08+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-09T00:26:09+00:00",
+          "evidence": "WF-11 completed in local implementation commit f080408; bounded evidence-gathering troubleshooting workflows are dependency-eligible."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-09T00:26:09+00:00",
+          "evidence": "Started host-only design of bounded troubleshooting plans that track hypotheses and select only registered evidence-gathering operations; no target actions will be run."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-09T00:33:55+00:00",
+          "evidence": "Added bounded immutable troubleshooting cases/hypotheses/evidence, derived assessment status, deterministic selection and deferral across registered R0 local operations, serialized-plan validation, public exports, tests, and documentation."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-09T00:33:55+00:00",
+          "evidence": "Host Linux / CPython 3.12 validation passed. No simulator, remote target, or hardware validation."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-09T00:33:55+00:00",
+          "evidence": "Independent Python review approved bounded immutable tracking, deterministic selection/defer behavior, exact registered R0 operations, serialized-plan enforcement, and no target access."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-09T00:33:55+00:00",
+          "evidence": "WF-12 completed in local implementation commit bc959b0; no remote push or target operation."
+        }
+      ],
+      "reviewer_identity_required": true
     },
     {
       "schema_version": 1,
@@ -9079,7 +9484,7 @@
       "target_release": "v0.8.0",
       "title": "Simulation interface",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "WF-01",
         "WF-02",
@@ -9113,17 +9518,95 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "WF-01 through WF-12 are complete in local, host-validated implementation commits; simulation interface contracts are now dependency-eligible.",
+          "recorded_at": "2026-12-09T00:34:28+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started defining simulator capability, request/execution, observation, and evidence contracts independently of any simulator or hardware adapter.",
+          "recorded_at": "2026-12-09T00:34:28+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Defined immutable bounded simulator capabilities, execution request/result, observation, and provenance-linked evidence models with a caller-injected protocol and pure validators; no simulator adapter or launcher.",
+          "recorded_at": "2026-12-09T00:40:15+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python review approved the bounded capability/request/results, exact identity/evidence binding, and protocol-only boundary.",
+          "recorded_at": "2026-12-09T00:40:15+00:00",
+          "reviewer_identity": "/root/wf06_python_review"
+        },
+        {
+          "kind": "completion",
+          "summary": "HIL-01 completed in local implementation commit a38e326; no remote push or simulator/target action.",
+          "recorded_at": "2026-12-09T00:40:15+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Defined bounded immutable simulator capability/request/result/observation/evidence contracts, a caller-injected protocol, and pure validators; no simulator launch is part of the generic contract.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "files_modified": [
+        "docs/architecture/ARCHITECTURE.md",
+        "docs/architecture/SIMULATION.md",
+        "src/antness/simulation.py",
+        "tests/test_simulation_contracts.py"
+      ],
+      "commit_reference": "a38e326",
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q",
+        "Ruff and mypy checks",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked bash scripts/validate.sh",
+        "offline lock/package checks",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "pytest 877 plus 61 subtests; Ruff; format; mypy 80 SDK source files and simulation test; scripts/validate.sh; development manifest validation; offline lock and sdist/wheel build; git diff --check",
+          "result": "Host Linux / CPython 3.12 contract validation passed. No simulator, target, or hardware was used.",
+          "recorded_at": "2026-12-09T00:40:15+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-09T01:05:08+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-09T00:34:28+00:00",
+          "evidence": "WF-01 through WF-12 are complete in local, host-validated implementation commits; simulation interface contracts are now dependency-eligible."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-09T00:34:28+00:00",
+          "evidence": "Started defining simulator capability, request/execution, observation, and evidence contracts independently of any simulator or hardware adapter."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-09T00:40:15+00:00",
+          "evidence": "Defined immutable bounded simulator capabilities, execution request/result, observation, and provenance-linked evidence models with a caller-injected protocol and pure validators; no simulator adapter or launcher."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-09T00:40:15+00:00",
+          "evidence": "Host Linux / CPython 3.12 contract validation passed. No simulator, target, or hardware was used."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-09T00:40:15+00:00",
+          "evidence": "Independent Python review approved the bounded capability/request/results, exact identity/evidence binding, and protocol-only boundary."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-09T00:40:15+00:00",
+          "evidence": "HIL-01 completed in local implementation commit a38e326; no remote push or simulator/target action."
+        }
+      ],
+      "reviewer_identity_required": true
     },
     {
       "schema_version": 1,
@@ -9133,7 +9616,7 @@
       "target_release": "v0.8.0",
       "title": "QEMU integration",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "HIL-01"
       ],
@@ -9156,17 +9639,98 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "HIL-01 simulation contracts are completed in local implementation commit a38e326; QEMU integration is now dependency-eligible.",
+          "recorded_at": "2026-12-09T00:40:15+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started checking locally supported QEMU machine models and available guest artifacts before defining a fixed, bounded adapter surface.",
+          "recorded_at": "2026-12-09T00:40:15+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Fixed-profile QEMU q35/microvm machine-init adapter, bounded QMP stdio through ProcessExecutor, executable identity checks, host regression tests, and limitations documentation are implemented in 4f20029.",
+          "recorded_at": "2026-12-09T01:02:37+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python reviewer /root/wf06_python_review approved after executable mutation checks, duplicate QMP response rejection, and incomplete stdin delivery reporting were fixed.",
+          "recorded_at": "2026-12-09T01:02:37+00:00",
+          "reviewer_identity": "/root/wf06_python_review"
+        },
+        {
+          "kind": "completion",
+          "summary": "HIL-02 fixed QEMU machine-init support is complete in local commit 4f20029. No remote push, guest image, target, or physical hardware was used.",
+          "recorded_at": "2026-12-09T01:02:38+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Added fixed-profile QEMU q35/microvm machine initialization with TCG, paused guest execution, bounded QMP stdio, executable identity checks, request-bound evidence, regression tests, and explicit model limitations.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "files_modified": [
+        "docs/architecture/SIMULATION.md",
+        "docs/roadmap/BLOCKERS.md",
+        "src/antness/runtime/process.py",
+        "src/antness/simulators/__init__.py",
+        "src/antness/simulators/qemu.py",
+        "tests/test_process_executor.py",
+        "tests/test_qemu_adapter.py"
+      ],
+      "commit_reference": "4f20029",
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked ruff check src tests scripts/development_manager.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked mypy src/antness scripts/development_manager.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked bash scripts/validate.sh",
+        "QEMU 8.2.2 q35/microvm machine-init through QEMUBackend.run"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q; Ruff; scoped Ruff format; mypy src/antness scripts/development_manager.py; MYPYPATH=src mypy tests/test_simulation_contracts.py tests/test_qemu_adapter.py; uv lock --check --offline; development_manager.py validate; uv build --offline; scripts/validate.sh; QEMU 8.2.2 q35/microvm run",
+          "result": "886 passed and 61 subtests; static/type/lock/manifest/build/repository validation passed; actual local QEMU 8.2.2 q35 and microvm machine initialization passed with QMP prelaunch. Host Linux and simulator validation only; guest firmware/device and hardware behavior unvalidated.",
+          "recorded_at": "2026-12-09T01:02:37+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-09T01:05:08+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-09T00:40:15+00:00",
+          "evidence": "HIL-01 simulation contracts are completed in local implementation commit a38e326; QEMU integration is now dependency-eligible."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-09T00:40:15+00:00",
+          "evidence": "Started checking locally supported QEMU machine models and available guest artifacts before defining a fixed, bounded adapter surface."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-09T01:02:37+00:00",
+          "evidence": "Fixed-profile QEMU q35/microvm machine-init adapter, bounded QMP stdio through ProcessExecutor, executable identity checks, host regression tests, and limitations documentation are implemented in 4f20029."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-09T01:02:37+00:00",
+          "evidence": "886 passed and 61 subtests; static/type/lock/manifest/build/repository validation passed; actual local QEMU 8.2.2 q35 and microvm machine initialization passed with QMP prelaunch. Host Linux and simulator validation only; guest firmware/device and hardware behavior unvalidated."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-09T01:02:37+00:00",
+          "evidence": "Independent Python reviewer /root/wf06_python_review approved after executable mutation checks, duplicate QMP response rejection, and incomplete stdin delivery reporting were fixed."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-09T01:02:38+00:00",
+          "evidence": "HIL-02 fixed QEMU machine-init support is complete in local commit 4f20029. No remote push, guest image, target, or physical hardware was used."
+        }
+      ],
+      "reviewer_identity_required": true
     },
     {
       "schema_version": 1,
@@ -9176,7 +9740,7 @@
       "target_release": "v0.8.0",
       "title": "Renode integration",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "READY",
       "dependencies": [
         "HIL-02"
       ],
@@ -9199,7 +9763,13 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "HIL-02 dependency is complete in 4f20029. Renode integration is dependency-eligible; initial environment check found no Renode executable or versioned model configuration, so the required simulation run remains unavailable.",
+          "recorded_at": "2026-12-09T01:04:19+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
       "implementation_notes": "Not started.",
@@ -9209,7 +9779,14 @@
       "validation_commands": [],
       "validation_results": [],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-09T01:04:19+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-09T01:04:19+00:00",
+          "evidence": "HIL-02 dependency is complete in 4f20029. Renode integration is dependency-eligible; initial environment check found no Renode executable or versioned model configuration, so the required simulation run remains unavailable."
+        }
+      ]
     },
     {
       "schema_version": 1,
@@ -9517,7 +10094,7 @@
       "id": "REL-01",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0–v1.0.0",
+      "target_release": "v0.9.0\u2013v1.0.0",
       "title": "Public API stabilization",
       "priority": "P1",
       "status": "BACKLOG",
@@ -9569,7 +10146,7 @@
       "id": "REL-02",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0–v1.0.0",
+      "target_release": "v0.9.0\u2013v1.0.0",
       "title": "Operating-system compatibility",
       "priority": "P1",
       "status": "BACKLOG",
@@ -9612,7 +10189,7 @@
       "id": "REL-03",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0–v1.0.0",
+      "target_release": "v0.9.0\u2013v1.0.0",
       "title": "Complete documentation",
       "priority": "P1",
       "status": "BACKLOG",
@@ -9655,7 +10232,7 @@
       "id": "REL-04",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0–v1.0.0",
+      "target_release": "v0.9.0\u2013v1.0.0",
       "title": "Example projects",
       "priority": "P1",
       "status": "BACKLOG",
@@ -9698,7 +10275,7 @@
       "id": "REL-05",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0–v1.0.0",
+      "target_release": "v0.9.0\u2013v1.0.0",
       "title": "Installation and updates",
       "priority": "P1",
       "status": "BACKLOG",
@@ -9741,7 +10318,7 @@
       "id": "REL-06",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0–v1.0.0",
+      "target_release": "v0.9.0\u2013v1.0.0",
       "title": "Supply-chain security",
       "priority": "P1",
       "status": "BACKLOG",
@@ -9784,7 +10361,7 @@
       "id": "REL-07",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0–v1.0.0",
+      "target_release": "v0.9.0\u2013v1.0.0",
       "title": "Source and wheel distributions",
       "priority": "P1",
       "status": "BACKLOG",
@@ -9827,7 +10404,7 @@
       "id": "REL-08",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0–v1.0.0",
+      "target_release": "v0.9.0\u2013v1.0.0",
       "title": "Publication workflows",
       "priority": "P1",
       "status": "BACKLOG",
@@ -9870,7 +10447,7 @@
       "id": "REL-09",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0–v1.0.0",
+      "target_release": "v0.9.0\u2013v1.0.0",
       "title": "Regression evaluation",
       "priority": "P1",
       "status": "BACKLOG",
@@ -9913,7 +10490,7 @@
       "id": "REL-10",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0–v1.0.0",
+      "target_release": "v0.9.0\u2013v1.0.0",
       "title": "SDK 1.0 release candidate",
       "priority": "P1",
       "status": "BACKLOG",

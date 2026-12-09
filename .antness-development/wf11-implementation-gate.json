@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "task": "WF-11",
+  "created_at": "2026-12-09T00:16:15+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Provide plan-only Yocto BSP preflight, build, and test workflows",
+      "acceptance": "Expose immutable Embedded Linux workflow plans using exact registered preflight, project inspection/validation, and host build/test capabilities. Plans require track=linux, nonblank caller-supplied commands, bounded timeouts, ordered read-only checks, policy approval for host actions, bounded evidence outputs, and no deploy/flash/target-write operation. Tests validate exact registry compatibility, deterministic scheduling, and input constraints; plans never execute commands.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-09T00:16:15+00:00",
+          "evidence": "Acceptance criteria and host-only Yocto BSP workflow scope recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-09T00:25:31+00:00",
+          "evidence": "Added plan-only Embedded Linux BSP build/test factories, shared host-command validation with specialized declaration invariants, exported APIs, bounded evidence contracts, tests, and host-only safety documentation."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-09T00:25:32+00:00",
+          "evidence": "Check passed: pytest 865 plus 61 subtests; Ruff; format; mypy 78 SDK source files and both affected tests; scripts/validate.sh; development manifest validation; offline lock and sdist/wheel build; git diff --check"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-09T00:25:32+00:00",
+          "evidence": "Independent Python review by /root/wf06_python_review approved after confirming specialized loading rejects missing, optional, mistyped, or oversized track/command/timeout declarations; no remaining actionable findings."
+        }
+      ],
+      "checks": [
+        {
+          "command": "pytest 865 plus 61 subtests; Ruff; format; mypy 78 SDK source files and both affected tests; scripts/validate.sh; development manifest validation; offline lock and sdist/wheel build; git diff --check",
+          "result": "passed",
+          "at": "2026-12-09T00:25:32+00:00"
+        }
+      ]
+    }
+  ]
+}

@@ -1,12 +1,12 @@
 # ANTNESS SDK — Implementation Status
 
-Current phase: 06 — Agentic Workflow Engine
+Current phase: 07 — Simulation and Hardware-in-the-Loop
 
-Target release: v0.7.0 (implementation in progress; release gates remain open)
+Target release: v0.8.0 (implementation in progress; release gates remain open)
 
 Branch: `feat/antness-branding`
 
-Latest implementation commit: `e77de5c` (WF-07 workflow budgets and retries).
+Latest implementation commit: `4f20029` (HIL-02 bounded QEMU machine scenarios).
 
 ## Completed tasks
 
@@ -56,7 +56,9 @@ Latest implementation commit: `e77de5c` (WF-07 workflow budgets and retries).
 
 ## Pending work
 
-- WF-07 budgets and retries is next. No live provider was configured or contacted during AGT-12; a configured live-provider check remains pending. Codex/Claude runtime execution remains unavailable before complete Antness operation/approval mediation. EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing. Zephyr/ESP-IDF and Yocto real build validation remain pending because `west`, `idf.py`, and a Yocto workspace/BitBake were unavailable.
+- HIL-03 Renode integration is next by dependency order. Renode is not installed on this host and no versioned Renode model configuration is present in the repository, so a supported MCU simulation run remains pending.
+- HIL-02 QEMU validation covers only fixed x86 `q35` and `microvm` machine initialization with the guest held in `prelaunch`; it does not validate project firmware, peripherals, or timing fidelity.
+- No live provider was configured or contacted during AGT-12; a configured live-provider check remains pending. Codex/Claude runtime execution remains unavailable before complete Antness operation/approval mediation. EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing. Zephyr/ESP-IDF and Yocto real build validation remain pending because `west`, `idf.py`, and a Yocto workspace/BitBake were unavailable.
 - Remaining MCU and Linux backends, agent integrations, context, workflows, simulation, HIL, and production readiness.
 - FND-06 native Windows and WSL installer validation; Phase 01 release gate remains pending.
 - GitHub-hosted CI, native Python 3.9 runtime validation of standalone legacy tools, native Windows ACL validation, and physical hardware validation.
@@ -133,8 +135,15 @@ Latest implementation commit: `e77de5c` (WF-07 workflow budgets and retries).
 - WF-04 host validation: pytest 814 passed and 61 subtests; Ruff clean across `src`, `tests`, and `scripts/development_manager.py`; mypy clean across 72 SDK source files plus the development manager; `scripts/validate.sh`, development manifest validation, offline lock check, offline wheel build, and `git diff --check` passed. Host Linux / CPython 3.12 only; no target, simulator, or physical hardware. Implementation commit: `52f7ac2`.
 - WF-05 host validation: pytest 820 passed and 61 subtests; Ruff clean across `src`, `tests`, and `scripts/development_manager.py`; mypy clean across 73 SDK source files plus the development manager; `scripts/validate.sh`, development manifest validation, offline lock check, offline wheel build, and `git diff --check` passed. Independent Python review approved. Host Linux / CPython 3.12 only; no provider, target, simulator, or physical hardware was contacted. Implementation commit: `179baa2`.
 - WF-06 host validation: pytest 833 passed and 61 subtests; Ruff clean across `src`, `tests`, and `scripts/development_manager.py`; mypy clean across 74 SDK source files plus the development manager; `scripts/validate.sh`, development manifest validation, offline lock check, offline wheel build, and `git diff --check` passed. Independent Python and security reviews approved. Synthetic temporary Git repositories only; host Linux / CPython 3.12 / Git 2.43; no target, simulator, or physical hardware. Implementation commit: `720d027`.
-- WF-07 host validation: pytest 843 passed and 61 subtests; Ruff clean across `src`, `tests`, and `scripts/development_manager.py`; changed files pass Ruff formatting; mypy clean across 75 SDK source files plus the development manager; `scripts/validate.sh`, development manifest validation, offline lock check, offline sdist/wheel build, and `git diff --check` passed. Host Linux / CPython 3.12 only; no provider, target, simulator, or physical hardware. Implementation commit: `e77de5c`.
+- WF-07 host validation: final pytest 850 passed and 61 subtests after independent-review fixes; Ruff clean across `src`, `tests`, and `scripts/development_manager.py`; changed files pass Ruff formatting; mypy clean across 75 SDK source files plus the development manager and changed tests; `scripts/validate.sh`, development manifest validation, offline lock check, offline sdist/wheel build, and `git diff --check` passed. Independent Python review approved the implementation and follow-up accounting fixes. Host Linux / CPython 3.12 only; no provider, target, simulator, or physical hardware. Implementation commit: `e77de5c`; review fixes: `f2d5603`.
+- WF-08 host validation: pytest 850 passed and 61 subtests; Ruff clean across `src`, `tests`, and `scripts/development_manager.py`; changed workflow files pass Ruff formatting; mypy clean across 75 SDK source files plus the development manager and changed tests; `scripts/validate.sh`, development manifest validation, offline lock check, offline sdist/wheel build, and `git diff --check` passed. Independent Python review approved reviewer-identity enforcement and legacy manifest compatibility. Host Linux / CPython 3.12 only; no provider, target, simulator, or physical hardware. Implementation commit: `8748a84`.
+- WF-09 host validation: pytest 850 passed and 61 subtests; `scripts/validate.sh` passed, including runtime and offline workflow-gate evaluations; development manifest validation and `git diff --check` passed. The LangGraph package was not installed or executed, and no compatibility claim is made. Host Linux / CPython 3.12 only; no provider, target, simulator, or physical hardware. Implementation commit: `90170e8`.
+- WF-10 host validation: the full pytest suite, Ruff, mypy, repository validation, development manifest validation, offline package checks, and `git diff --check` passed. Independent Python review approved the plan-only MCU build/test templates. Host-only; no target, simulator, or physical hardware. Implementation commit: `577a56b`.
+- WF-11 host validation: the full pytest suite, Ruff, mypy, repository validation, development manifest validation, offline package checks, and `git diff --check` passed. Independent Python review approved the plan-only Embedded Linux BSP templates. Host-only; no Yocto build, target, simulator, or hardware. Implementation commit: `f080408`.
+- WF-12 host validation: the full pytest suite, Ruff, mypy, repository validation, development manifest validation, offline package checks, and `git diff --check` passed. Independent Python review approved bounded troubleshooting plans and evidence selection. Host-only; no target, simulator, or hardware. Implementation commit: `bc959b0`.
+- HIL-01 host validation: simulator capability/request/result/evidence contracts passed the host test suite, static/type checks, repository validation, manifest validation, and offline package checks. Independent Python review approved. No simulator, target, or hardware was run. Implementation commit: `a38e326`.
+- HIL-02 validation: pytest 886 passed plus 61 subtests; Ruff, scoped formatting, mypy (82 source files and two simulation test files), offline lock, development manifest validation, offline sdist/wheel build, `scripts/validate.sh`, and `git diff --check` passed. QEMU 8.2.2 `q35` and `microvm` machine initialization both passed with QMP `prelaunch`; host and simulator only. Guest firmware/device behavior and physical hardware remain unvalidated. Independent Python review approved. Implementation commit: `4f20029`.
 
 ## Next eligible implementation batch
 
-WF-08 — Independent review, eligible after WF-07. WF-07 budgets and retries is committed locally as `e77de5c`; no remote push, provider, target, simulator, or hardware operation occurred.
+HIL-03 — Renode integration is next by dependency order after HIL-02 (`4f20029`). Renode is not installed in the current environment and the repository has no versioned MCU model configuration, so the required simulator run cannot yet be recorded. No target or physical hardware action occurred; no remote push occurred.
