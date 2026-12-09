@@ -47,3 +47,17 @@ This is a core-model smoke scenario, not a complete STM32F4 Discovery board mode
 does not exercise board peripherals, firmware, physical wiring, timing fidelity, or a
 target. The memory map, Cortex-M4 type, NVIC association, priority mask, and SysTick
 frequency follow the corresponding files in the [Renode v1.17.1 source tree](https://github.com/renode/renode/tree/v1.17.1/platforms/cpus).
+
+## Zephyr Twister report adapter
+
+`TwisterReportAdapter` parses a bounded Zephyr `twister.json` report without launching
+Twister, compiling a project, or contacting a device. It retains each scenario/platform/
+toolchain row, suite status, and testcase identifier and status. Native statuses remain
+available alongside normalized passed/failed/skipped/pending outcomes, so filtered,
+not-run, and pending rows are not rewritten as ordinary passes. Parsing rejects duplicate
+JSON keys, unknown statuses, duplicate matrix rows, and reports larger than 16 MiB.
+
+The adapter consumes the report structure documented by [Zephyr Twister](https://docs.zephyrproject.org/latest/develop/twister/index.html#test-output-and-reports):
+the top-level `twister.json` includes `environment.zephyr_version` and `testsuites`, while
+`testplan.json` is a separate resolved plan and is not parsed here. Twister execution,
+hardware-map handling, build scheduling, and device testing remain outside this adapter.

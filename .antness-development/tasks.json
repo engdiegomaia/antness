@@ -9881,7 +9881,7 @@
       "target_release": "v0.8.0",
       "title": "Zephyr Twister integration",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "REVIEWED",
       "dependencies": [
         "HIL-03"
       ],
@@ -9904,17 +9904,90 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "HIL-03 dependency is completed with passing host and Renode 1.17.1 simulator evidence.",
+          "recorded_at": "2026-12-09T01:51:48+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started report-only Zephyr Twister adapter after confirming Twister emits twister.json suites with scenario, platform, architecture, optional toolchain, suite status, and testcase statuses.",
+          "recorded_at": "2026-12-09T01:51:51+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Implemented a bounded report-only Twister adapter preserving suite/testcase native statuses and each scenario/platform/toolchain matrix row; added normalized outcomes, malformed and adversarial input rejection, package exports, documentation, and host tests.",
+          "recorded_at": "2026-12-09T01:58:25+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python review approved bounded parsing, native status/matrix retention, nonblocking regular-file reads, and FIFO regression coverage; no remaining findings.",
+          "recorded_at": "2026-12-09T01:58:26+00:00",
+          "reviewer_identity": "/root/hil04_python_review"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Added a bounded, report-only parser for Zephyr twister.json. It preserves each scenario/platform/toolchain row and native suite/testcase statuses while providing normalized passed/failed/skipped/pending outcomes. It rejects oversized, malformed, duplicate, unknown-status, duplicate-matrix, FIFO, and non-regular inputs. Twister execution and device operations are not launched.",
       "related_adrs": [],
-      "files_modified": [],
+      "files_modified": [
+        "src/antness/simulators/twister.py",
+        "src/antness/simulators/__init__.py",
+        "tests/test_twister_adapter.py",
+        "docs/architecture/SIMULATION.md",
+        ".antness-development/hil04-implementation-gate.json"
+      ],
       "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked ruff check src tests scripts/development_manager.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked ruff format --check src/antness/simulators/twister.py src/antness/simulators/__init__.py tests/test_twister_adapter.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked mypy src/antness scripts/development_manager.py tests/test_twister_adapter.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked bash scripts/validate.sh",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked uv lock --check --offline",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --out-dir /tmp/antness-hil04-dist",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked python scripts/development_manager.py validate",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "pytest 902 passed and 61 subtests; Ruff; scoped format; mypy 85 source files plus changed tests; scripts/validate.sh; offline lock; sdist/wheel and package inspection; manifest validation; diff check",
+          "result": "All host checks passed. Twister itself was not installed; no Zephyr build or device run was performed.",
+          "recorded_at": "2026-12-09T01:58:26+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-09T01:59:34+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-09T01:51:48+00:00",
+          "evidence": "HIL-03 dependency is completed with passing host and Renode 1.17.1 simulator evidence."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-09T01:51:51+00:00",
+          "evidence": "Started report-only Zephyr Twister adapter after confirming Twister emits twister.json suites with scenario, platform, architecture, optional toolchain, suite status, and testcase statuses."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-09T01:58:25+00:00",
+          "evidence": "Implemented a bounded report-only Twister adapter preserving suite/testcase native statuses and each scenario/platform/toolchain matrix row; added normalized outcomes, malformed and adversarial input rejection, package exports, documentation, and host tests."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-09T01:58:26+00:00",
+          "evidence": "All host checks passed. Twister itself was not installed; no Zephyr build or device run was performed."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-09T01:58:26+00:00",
+          "evidence": "Independent Python review approved bounded parsing, native status/matrix retention, nonblocking regular-file reads, and FIFO regression coverage; no remaining findings."
+        }
+      ],
+      "reviewer_identity_required": true
     },
     {
       "schema_version": 1,

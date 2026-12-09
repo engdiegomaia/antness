@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "task": "HIL-04",
+  "created_at": "2026-12-09T01:52:23+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Parse Twister reports without losing native matrix or status semantics",
+      "acceptance": "Parse a bounded Twister twister.json report and preserve every scenario/platform/toolchain row, suite and testcase native status, and normalized pass/fail/skip/pending semantics; reject malformed, duplicate, unknown, or oversized data. Host tests use representative fixture JSON and no Twister build or device operation.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-09T01:52:23+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-09T01:57:01+00:00",
+          "evidence": "Added bounded Twister report parsing, retained scenario/platform/toolchain matrix rows and native suite/testcase statuses, normalized outcomes, strict input bounds, package exports, simulation documentation, and host tests. No Twister process or device operation is launched."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-09T01:58:16+00:00",
+          "evidence": "All host checks passed: 902 pytest cases and 61 subtests; Ruff and scoped formatting; mypy across 85 source files and changed tests; repository validation; offline lock; sdist/wheel build with packaged adapter; development manifest validation; git diff --check."
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-09T01:58:16+00:00",
+          "evidence": "Independent Python reviewer approved bounded report parsing, exact matrix/status preservation, nonblocking regular-file input, and regression tests. Twister itself was unavailable; no real Twister build or device test is claimed."
+        }
+      ],
+      "checks": [
+        {
+          "command": "pytest -q: 902 passed and 61 subtests; Ruff and scoped formatting; mypy 85 SDK source files plus changed tests; scripts/validate.sh; offline lock; sdist/wheel build and adapter package inspection; development manifest validation; git diff --check",
+          "result": "passed",
+          "at": "2026-12-09T01:58:16+00:00"
+        },
+        {
+          "command": "focused Twister adapter tests after final source cleanup; scoped Ruff, formatting, and mypy",
+          "result": "passed",
+          "at": "2026-12-09T01:59:34+00:00"
+        }
+      ]
+    }
+  ]
+}
