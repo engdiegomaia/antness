@@ -8,6 +8,8 @@
 - A Python 3.9 interpreter is not installed. The compatibility entry point and SDK CLI
   parse under Python 3.9 grammar, but runtime compatibility remains unverified.
 - Zephyr `west`, ESP-IDF `idf.py`, and Yocto `bitbake` are not on this host's `PATH`.
+- HIL-04's Twister report parser passed host fixtures, but Zephyr Twister is not installed
+  here; no Zephyr build or device test was run.
 - QEMU 8.2.2 is available and q35/microvm machine initialization passed, but no
   project-specific guest kernel or firmware scenario is configured. These runs validate
   machine construction only; they do not validate guest boot, firmware, or peripherals.

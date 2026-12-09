@@ -9881,7 +9881,7 @@
       "target_release": "v0.8.0",
       "title": "Zephyr Twister integration",
       "priority": "P1",
-      "status": "REVIEWED",
+      "status": "COMPLETED",
       "dependencies": [
         "HIL-03"
       ],
@@ -9925,6 +9925,11 @@
           "summary": "Independent Python review approved bounded parsing, native status/matrix retention, nonblocking regular-file reads, and FIFO regression coverage; no remaining findings.",
           "recorded_at": "2026-12-09T01:58:26+00:00",
           "reviewer_identity": "/root/hil04_python_review"
+        },
+        {
+          "kind": "completion",
+          "summary": "HIL-04 acceptance complete: Twister suite and testcase matrix rows retain native pass/fail/skip/filter/not-run statuses, with host contract coverage and independent Python review.",
+          "recorded_at": "2026-12-09T01:59:55+00:00"
         }
       ],
       "blockers": [],
@@ -9938,7 +9943,7 @@
         "docs/architecture/SIMULATION.md",
         ".antness-development/hil04-implementation-gate.json"
       ],
-      "commit_reference": null,
+      "commit_reference": "36b6a72",
       "validation_commands": [
         "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q",
         "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked ruff check src tests scripts/development_manager.py",
@@ -9959,7 +9964,7 @@
         }
       ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-09T01:59:34+00:00",
+      "updated_at": "2026-12-09T01:59:55+00:00",
       "status_history": [
         {
           "status": "READY",
@@ -9985,6 +9990,11 @@
           "status": "REVIEWED",
           "at": "2026-12-09T01:58:26+00:00",
           "evidence": "Independent Python review approved bounded parsing, native status/matrix retention, nonblocking regular-file reads, and FIFO regression coverage; no remaining findings."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-09T01:59:55+00:00",
+          "evidence": "HIL-04 acceptance complete: Twister suite and testcase matrix rows retain native pass/fail/skip/filter/not-run statuses, with host contract coverage and independent Python review."
         }
       ],
       "reviewer_identity_required": true

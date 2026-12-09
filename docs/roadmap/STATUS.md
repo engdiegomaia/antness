@@ -6,7 +6,7 @@ Target release: v0.8.0 (implementation in progress; release gates remain open)
 
 Branch: `feat/antness-branding`
 
-Latest implementation commit: `e7e3fcd` (HIL-03 versioned Renode core profile).
+Latest implementation commit: `36b6a72` (HIL-04 Zephyr Twister report adapter).
 
 ## Completed tasks
 
@@ -57,6 +57,7 @@ Latest implementation commit: `e7e3fcd` (HIL-03 versioned Renode core profile).
 ## Pending work
 
 - HIL-03 Renode integration is complete. The core-only STM32F4 profile passed its bounded run in Renode 1.17.1 from the official Antmicro `nightly-dotnet` image pinned to digest `sha256:7ab2cfc93ea856344df04b29bb088180348090e5dc6d99170d3566892fce8d3e`.
+- HIL-04 Zephyr Twister report adapter is complete. It parses bounded `twister.json` reports and preserves scenario/platform/toolchain rows and native suite/testcase outcomes; Twister was unavailable locally, so no Zephyr build or device test was run.
 - HIL-02 QEMU validation covers only fixed x86 `q35` and `microvm` machine initialization with the guest held in `prelaunch`; it does not validate project firmware, peripherals, or timing fidelity.
 - No live provider was configured or contacted during AGT-12; a configured live-provider check remains pending. Codex/Claude runtime execution remains unavailable before complete Antness operation/approval mediation. EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing. Zephyr/ESP-IDF and Yocto real build validation remain pending because `west`, `idf.py`, and a Yocto workspace/BitBake were unavailable.
 - Remaining MCU and Linux backends, agent integrations, context, workflows, simulation, HIL, and production readiness.
@@ -144,7 +145,8 @@ Latest implementation commit: `e7e3fcd` (HIL-03 versioned Renode core profile).
 - HIL-01 host validation: simulator capability/request/result/evidence contracts passed the host test suite, static/type checks, repository validation, manifest validation, and offline package checks. Independent Python review approved. No simulator, target, or hardware was run. Implementation commit: `a38e326`.
 - HIL-02 validation: pytest 886 passed plus 61 subtests; Ruff, scoped formatting, mypy (82 source files and two simulation test files), offline lock, development manifest validation, offline sdist/wheel build, `scripts/validate.sh`, and `git diff --check` passed. QEMU 8.2.2 `q35` and `microvm` machine initialization both passed with QMP `prelaunch`; host and simulator only. Guest firmware/device behavior and physical hardware remain unvalidated. Independent Python review approved. Implementation commit: `4f20029`.
 - HIL-03 validation: pytest 892 passed plus 61 subtests; focused simulation contract/adapter tests 11 passed after final profile-resource bounds; Ruff, formatting, mypy, offline lock, manifest checks, offline package build with profile resources, `scripts/validate.sh`, and `git diff --check` passed. Renode 1.17.1 simulator execution passed using the official Antmicro image above; the profile advanced 1 ms of virtual time with the CPU halted and did not load firmware or exercise board peripherals. No physical hardware was used.
+- HIL-04 host validation: pytest 902 passed plus 61 subtests; focused Twister adapter tests 10 passed; Ruff, scoped formatting, mypy across 85 SDK source files plus the changed tests, `scripts/validate.sh`, offline lock, sdist/wheel build and package inspection, development manifest validation, and `git diff --check` passed. The Python reviewer approved. Twister itself was unavailable; no Zephyr build, device test, simulator, or physical hardware was used.
 
 ## Next eligible implementation batch
 
-HIL-04 — Zephyr Twister integration is the next dependency-ready task. HIL-03's fixed Renode 1.17.1 STM32F4 core scenario passed on the simulator; its scope remains a halted core-model smoke run, with no firmware, board peripherals, target, or physical hardware validation. No remote push occurred.
+HIL-05 — labgrid assessment is the next dependency-ready task. HIL-04 is implemented in local commit `36b6a72`; it preserves native `twister.json` matrix and result semantics but does not launch Twister. No Zephyr build, device test, or physical hardware validation occurred. No remote push occurred.
