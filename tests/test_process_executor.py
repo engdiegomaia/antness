@@ -42,6 +42,35 @@ def test_process_executes_argv_in_explicit_directory_with_selected_environment()
     assert result.side_effect_state == "completed"
 
 
+def test_process_delivers_bounded_stdin_and_reports_complete_input() -> None:
+    result = ProcessExecutor().execute(
+        request("import sys; print(sys.stdin.read())", stdin_data=b"simulator-qmp-input")
+    )
+
+    assert result.ok
+    assert result.stdout == "simulator-qmp-input\n"
+    assert not result.stdin_delivery_incomplete
+
+
+def test_process_request_rejects_invalid_or_oversized_stdin() -> None:
+    with pytest.raises(TypeError, match="stdin_data must be bytes"):
+        request("pass", stdin_data="text")
+    with pytest.raises(ValueError, match="1000000-byte limit"):
+        request("pass", stdin_data=b"x" * 1_000_001)
+
+
+def test_pre_cancelled_process_reports_requested_stdin_as_undelivered() -> None:
+    cancellation = threading.Event()
+    cancellation.set()
+
+    result = ProcessExecutor().execute(
+        request("pass", stdin_data=b"not-delivered", cancellation=cancellation)
+    )
+
+    assert result.status is ProcessStatus.CANCELLED
+    assert result.stdin_delivery_incomplete
+
+
 def test_nonzero_exit_and_missing_executable_have_distinct_results() -> None:
     failed = ProcessExecutor().execute(request("raise SystemExit(7)"))
     missing = ProcessExecutor().execute(
