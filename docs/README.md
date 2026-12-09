@@ -46,6 +46,8 @@ capability overview.
 
 ## Safety and operations
 
+- [Supply-chain inventory and scan](security/SUPPLY_CHAIN.md) — SPDX inventory,
+  reproducible scan commands, and unresolved freshness/license findings.
 - [Safety model](architecture/SAFETY_MODEL.md),
   [approval boundaries](architecture/APPROVALS.md),
   [risk policy](architecture/RISK_POLICY.md), and

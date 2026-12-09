@@ -1,0 +1,1394 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": ".",
+  "documentNamespace": "http://trivy.dev/repository/.-056d921e-8e05-4c51-90bc-865ef15112e3",
+  "creationInfo": {
+    "creators": [
+      "Organization: aquasecurity",
+      "Tool: trivy-0.76.1"
+    ],
+    "created": "2026-12-09T03:41:37Z"
+  },
+  "packages": [
+    {
+      "name": "uv.lock",
+      "SPDXID": "SPDXRef-Application-3bc52fafdd5c33c7",
+      "downloadLocation": "git+.",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "primaryPackagePurpose": "APPLICATION",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "Class: lang-pkgs"
+        },
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "Type: uv"
+        }
+      ]
+    },
+    {
+      "name": "annotated-types",
+      "SPDXID": "SPDXRef-Package-59132710e7aa029a",
+      "versionInfo": "0.8.0",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "git+.",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: uv.lock",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:pypi/annotated-types@0.8.0"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: annotated-types@0.8.0"
+        },
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: uv"
+        }
+      ]
+    },
+    {
+      "name": "antness-sdk",
+      "SPDXID": "SPDXRef-Package-df870ec9e493a4c5",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "git+.",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: uv.lock",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:pypi/antness-sdk"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: antness-sdk"
+        },
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: uv"
+        }
+      ],
+      "versionInfo": "0.1.0"
+    },
+    {
+      "name": "anyio",
+      "SPDXID": "SPDXRef-Package-896b9cc07614f00b",
+      "versionInfo": "4.16.0",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "git+.",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: uv.lock",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:pypi/anyio@4.16.0"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: anyio@4.16.0"
+        },
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: uv"
+        }
+      ]
+    },
+    {
+      "name": "attrs",
+      "SPDXID": "SPDXRef-Package-ad7c54d589eab93d",
+      "versionInfo": "26.1.0",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "git+.",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: uv.lock",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:pypi/attrs@26.1.0"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: attrs@26.1.0"
+        },
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: uv"
+        }
+      ]
+    },
+    {
+      "name": "cffi",
+      "SPDXID": "SPDXRef-Package-78396764f8985823",
+      "versionInfo": "2.1.1",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "git+.",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: uv.lock",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:pypi/cffi@2.1.1"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: cffi@2.1.1"
+        },
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: uv"
+        }
+      ]
+    },
+    {
+      "name": "click",
+      "SPDXID": "SPDXRef-Package-5159f1d60e6329b3",
+      "versionInfo": "8.5.1",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "git+.",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: uv.lock",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:pypi/click@8.5.1"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: click@8.5.1"
+        },
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: uv"
+        }
+      ]
+    },
+    {
+      "name": "cryptography",
+      "SPDXID": "SPDXRef-Package-de582deb72fd2ac6",
+      "versionInfo": "51.0.1",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "git+.",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: uv.lock",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:pypi/cryptography@51.0.1"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: cryptography@51.0.1"
+        },
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: uv"
+        }
+      ]
+    },
+    {
+      "name": "h11",
+      "SPDXID": "SPDXRef-Package-a8611fdfa1df9546",
+      "versionInfo": "0.16.0",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "git+.",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: uv.lock",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:pypi/h11@0.16.0"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: h11@0.16.0"
+        },
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: uv"
+        }
+      ]
+    },
+    {
+      "name": "httpcore2",
+      "SPDXID": "SPDXRef-Package-8a2fe7ac9f8bf4f3",
+      "versionInfo": "2.18.1",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "git+.",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: uv.lock",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:pypi/httpcore2@2.18.1"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: httpcore2@2.18.1"
+        },
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: uv"
+        }
+      ]
+    },
+    {
+      "name": "httpx2",
+      "SPDXID": "SPDXRef-Package-e21256590da4c40b",
+      "versionInfo": "2.18.1",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "git+.",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: uv.lock",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:pypi/httpx2@2.18.1"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: httpx2@2.18.1"
+        },
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: uv"
+        }
+      ]
+    },
+    {
+      "name": "httpx2-jsfetch",
+      "SPDXID": "SPDXRef-Package-eb62ac105e55e685",
+      "versionInfo": "1.0",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "git+.",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: uv.lock",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:pypi/httpx2-jsfetch@1.0"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: httpx2-jsfetch@1.0"
+        },
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: uv"
+        }
+      ]
+    },
+    {
+      "name": "idna",
+      "SPDXID": "SPDXRef-Package-865a3b333254ac62",
+      "versionInfo": "3.21",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "git+.",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: uv.lock",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:pypi/idna@3.21"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: idna@3.21"
+        },
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: uv"
+        }
+      ]
+    },
+    {
+      "name": "jsonschema",
+      "SPDXID": "SPDXRef-Package-201dc21e8c163e60",
+      "versionInfo": "4.26.0",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "git+.",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: uv.lock",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:pypi/jsonschema@4.26.0"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: jsonschema@4.26.0"
+        },
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: uv"
+        }
+      ]
+    },
+    {
+      "name": "jsonschema-specifications",
+      "SPDXID": "SPDXRef-Package-13822b61e3435f0b",
+      "versionInfo": "2025.9.1",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "git+.",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: uv.lock",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:pypi/jsonschema-specifications@2025.9.1"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: jsonschema-specifications@2025.9.1"
+        },
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: uv"
+        }
+      ]
+    },
+    {
+      "name": "mcp",
+      "SPDXID": "SPDXRef-Package-df35b21bb8a46fb0",
+      "versionInfo": "2.2.0",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "git+.",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: uv.lock",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:pypi/mcp@2.2.0"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: mcp@2.2.0"
+        },
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: uv"
+        }
+      ]
+    },
+    {
+      "name": "mcp-types",
+      "SPDXID": "SPDXRef-Package-836b12799ea4966d",
+      "versionInfo": "2.2.0",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "git+.",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: uv.lock",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:pypi/mcp-types@2.2.0"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: mcp-types@2.2.0"
+        },
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: uv"
+        }
+      ]
+    },
+    {
+      "name": "opentelemetry-api",
+      "SPDXID": "SPDXRef-Package-5593cc17fea8dfbd",
+      "versionInfo": "1.46.1",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "git+.",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: uv.lock",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:pypi/opentelemetry-api@1.46.1"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: opentelemetry-api@1.46.1"
+        },
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: uv"
+        }
+      ]
+    },
+    {
+      "name": "pycparser",
+      "SPDXID": "SPDXRef-Package-4a7985ec221ec9f0",
+      "versionInfo": "3.12",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "git+.",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: uv.lock",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:pypi/pycparser@3.12"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: pycparser@3.12"
+        },
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: uv"
+        }
+      ]
+    },
+    {
+      "name": "pydantic",
+      "SPDXID": "SPDXRef-Package-c0f7d8e6ee28aaa5",
+      "versionInfo": "2.14.4",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "git+.",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: uv.lock",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:pypi/pydantic@2.14.4"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: pydantic@2.14.4"
+        },
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: uv"
+        }
+      ]
+    },
+    {
+      "name": "pydantic-core",
+      "SPDXID": "SPDXRef-Package-c97191472b6f3538",
+      "versionInfo": "2.50.5",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "git+.",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: uv.lock",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:pypi/pydantic-core@2.50.5"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: pydantic-core@2.50.5"
+        },
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: uv"
+        }
+      ]
+    },
+    {
+      "name": "pyjwt",
+      "SPDXID": "SPDXRef-Package-839697692dd0b52e",
+      "versionInfo": "2.15.1",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "git+.",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: uv.lock",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:pypi/pyjwt@2.15.1"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: pyjwt@2.15.1"
+        },
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: uv"
+        }
+      ]
+    },
+    {
+      "name": "python-multipart",
+      "SPDXID": "SPDXRef-Package-aa83b9710dc85bc7",
+      "versionInfo": "0.0.34",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "git+.",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: uv.lock",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:pypi/python-multipart@0.0.34"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: python-multipart@0.0.34"
+        },
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: uv"
+        }
+      ]
+    },
+    {
+      "name": "pywin32",
+      "SPDXID": "SPDXRef-Package-4a730c691d7f24de",
+      "versionInfo": "312",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "git+.",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: uv.lock",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:pypi/pywin32@312"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: pywin32@312"
+        },
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: uv"
+        }
+      ]
+    },
+    {
+      "name": "pyyaml",
+      "SPDXID": "SPDXRef-Package-5a746ea4daf45aa3",
+      "versionInfo": "6.0.4",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "git+.",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: uv.lock",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:pypi/pyyaml@6.0.4"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: pyyaml@6.0.4"
+        },
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: uv"
+        }
+      ]
+    },
+    {
+      "name": "referencing",
+      "SPDXID": "SPDXRef-Package-3227b238f4b87c11",
+      "versionInfo": "0.37.0",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "git+.",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: uv.lock",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:pypi/referencing@0.37.0"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: referencing@0.37.0"
+        },
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: uv"
+        }
+      ]
+    },
+    {
+      "name": "rpds-py",
+      "SPDXID": "SPDXRef-Package-5230d2dd6d76158e",
+      "versionInfo": "2026.9.1",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "git+.",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: uv.lock",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:pypi/rpds-py@2026.9.1"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: rpds-py@2026.9.1"
+        },
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: uv"
+        }
+      ]
+    },
+    {
+      "name": "sse-starlette",
+      "SPDXID": "SPDXRef-Package-c9c250b142643886",
+      "versionInfo": "3.7.1",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "git+.",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: uv.lock",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:pypi/sse-starlette@3.7.1"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: sse-starlette@3.7.1"
+        },
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: uv"
+        }
+      ]
+    },
+    {
+      "name": "starlette",
+      "SPDXID": "SPDXRef-Package-c8e438a29272588c",
+      "versionInfo": "1.10.0",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "git+.",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: uv.lock",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:pypi/starlette@1.10.0"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: starlette@1.10.0"
+        },
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: uv"
+        }
+      ]
+    },
+    {
+      "name": "truststore",
+      "SPDXID": "SPDXRef-Package-cbd36c0b349c697",
+      "versionInfo": "0.10.5",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "git+.",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: uv.lock",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:pypi/truststore@0.10.5"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: truststore@0.10.5"
+        },
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: uv"
+        }
+      ]
+    },
+    {
+      "name": "typing-extensions",
+      "SPDXID": "SPDXRef-Package-86d0deb1876eb7c7",
+      "versionInfo": "4.16.0",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "git+.",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: uv.lock",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:pypi/typing-extensions@4.16.0"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: typing-extensions@4.16.0"
+        },
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: uv"
+        }
+      ]
+    },
+    {
+      "name": "typing-inspection",
+      "SPDXID": "SPDXRef-Package-84ae859528858bd1",
+      "versionInfo": "0.4.5",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "git+.",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: uv.lock",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:pypi/typing-inspection@0.4.5"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: typing-inspection@0.4.5"
+        },
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: uv"
+        }
+      ]
+    },
+    {
+      "name": "uvicorn",
+      "SPDXID": "SPDXRef-Package-46e985e37a5760e7",
+      "versionInfo": "0.56.0",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "git+.",
+      "filesAnalyzed": false,
+      "sourceInfo": "package found in: uv.lock",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:pypi/uvicorn@0.56.0"
+        }
+      ],
+      "primaryPackagePurpose": "LIBRARY",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgID: uvicorn@0.56.0"
+        },
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "PkgType: uv"
+        }
+      ]
+    },
+    {
+      "name": ".",
+      "SPDXID": "SPDXRef-Repository-741c5ff31ac42f2e",
+      "downloadLocation": "git+.",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "primaryPackagePurpose": "SOURCE",
+      "annotations": [
+        {
+          "annotator": "Tool: trivy-0.76.1",
+          "annotationDate": "2026-12-09T03:41:37Z",
+          "annotationType": "OTHER",
+          "comment": "SchemaVersion: 2"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-Application-3bc52fafdd5c33c7",
+      "relatedSpdxElement": "SPDXRef-Package-df870ec9e493a4c5",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relatedSpdxElement": "SPDXRef-Repository-741c5ff31ac42f2e",
+      "relationshipType": "DESCRIBES"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-13822b61e3435f0b",
+      "relatedSpdxElement": "SPDXRef-Package-3227b238f4b87c11",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-201dc21e8c163e60",
+      "relatedSpdxElement": "SPDXRef-Package-13822b61e3435f0b",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-201dc21e8c163e60",
+      "relatedSpdxElement": "SPDXRef-Package-3227b238f4b87c11",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-201dc21e8c163e60",
+      "relatedSpdxElement": "SPDXRef-Package-5230d2dd6d76158e",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-201dc21e8c163e60",
+      "relatedSpdxElement": "SPDXRef-Package-ad7c54d589eab93d",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-3227b238f4b87c11",
+      "relatedSpdxElement": "SPDXRef-Package-5230d2dd6d76158e",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-3227b238f4b87c11",
+      "relatedSpdxElement": "SPDXRef-Package-86d0deb1876eb7c7",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-3227b238f4b87c11",
+      "relatedSpdxElement": "SPDXRef-Package-ad7c54d589eab93d",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-46e985e37a5760e7",
+      "relatedSpdxElement": "SPDXRef-Package-5159f1d60e6329b3",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-46e985e37a5760e7",
+      "relatedSpdxElement": "SPDXRef-Package-a8611fdfa1df9546",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-5593cc17fea8dfbd",
+      "relatedSpdxElement": "SPDXRef-Package-86d0deb1876eb7c7",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-78396764f8985823",
+      "relatedSpdxElement": "SPDXRef-Package-4a7985ec221ec9f0",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-836b12799ea4966d",
+      "relatedSpdxElement": "SPDXRef-Package-86d0deb1876eb7c7",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-836b12799ea4966d",
+      "relatedSpdxElement": "SPDXRef-Package-c0f7d8e6ee28aaa5",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-839697692dd0b52e",
+      "relatedSpdxElement": "SPDXRef-Package-de582deb72fd2ac6",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-84ae859528858bd1",
+      "relatedSpdxElement": "SPDXRef-Package-86d0deb1876eb7c7",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-896b9cc07614f00b",
+      "relatedSpdxElement": "SPDXRef-Package-865a3b333254ac62",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-896b9cc07614f00b",
+      "relatedSpdxElement": "SPDXRef-Package-86d0deb1876eb7c7",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-8a2fe7ac9f8bf4f3",
+      "relatedSpdxElement": "SPDXRef-Package-a8611fdfa1df9546",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-8a2fe7ac9f8bf4f3",
+      "relatedSpdxElement": "SPDXRef-Package-cbd36c0b349c697",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-c0f7d8e6ee28aaa5",
+      "relatedSpdxElement": "SPDXRef-Package-59132710e7aa029a",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-c0f7d8e6ee28aaa5",
+      "relatedSpdxElement": "SPDXRef-Package-84ae859528858bd1",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-c0f7d8e6ee28aaa5",
+      "relatedSpdxElement": "SPDXRef-Package-86d0deb1876eb7c7",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-c0f7d8e6ee28aaa5",
+      "relatedSpdxElement": "SPDXRef-Package-c97191472b6f3538",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-c8e438a29272588c",
+      "relatedSpdxElement": "SPDXRef-Package-86d0deb1876eb7c7",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-c8e438a29272588c",
+      "relatedSpdxElement": "SPDXRef-Package-896b9cc07614f00b",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-c97191472b6f3538",
+      "relatedSpdxElement": "SPDXRef-Package-86d0deb1876eb7c7",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-c9c250b142643886",
+      "relatedSpdxElement": "SPDXRef-Package-896b9cc07614f00b",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-c9c250b142643886",
+      "relatedSpdxElement": "SPDXRef-Package-c8e438a29272588c",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-de582deb72fd2ac6",
+      "relatedSpdxElement": "SPDXRef-Package-78396764f8985823",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-df35b21bb8a46fb0",
+      "relatedSpdxElement": "SPDXRef-Package-201dc21e8c163e60",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-df35b21bb8a46fb0",
+      "relatedSpdxElement": "SPDXRef-Package-46e985e37a5760e7",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-df35b21bb8a46fb0",
+      "relatedSpdxElement": "SPDXRef-Package-4a730c691d7f24de",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-df35b21bb8a46fb0",
+      "relatedSpdxElement": "SPDXRef-Package-5593cc17fea8dfbd",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-df35b21bb8a46fb0",
+      "relatedSpdxElement": "SPDXRef-Package-836b12799ea4966d",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-df35b21bb8a46fb0",
+      "relatedSpdxElement": "SPDXRef-Package-839697692dd0b52e",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-df35b21bb8a46fb0",
+      "relatedSpdxElement": "SPDXRef-Package-84ae859528858bd1",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-df35b21bb8a46fb0",
+      "relatedSpdxElement": "SPDXRef-Package-86d0deb1876eb7c7",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-df35b21bb8a46fb0",
+      "relatedSpdxElement": "SPDXRef-Package-896b9cc07614f00b",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-df35b21bb8a46fb0",
+      "relatedSpdxElement": "SPDXRef-Package-aa83b9710dc85bc7",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-df35b21bb8a46fb0",
+      "relatedSpdxElement": "SPDXRef-Package-c0f7d8e6ee28aaa5",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-df35b21bb8a46fb0",
+      "relatedSpdxElement": "SPDXRef-Package-c8e438a29272588c",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-df35b21bb8a46fb0",
+      "relatedSpdxElement": "SPDXRef-Package-c9c250b142643886",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-df35b21bb8a46fb0",
+      "relatedSpdxElement": "SPDXRef-Package-e21256590da4c40b",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-df870ec9e493a4c5",
+      "relatedSpdxElement": "SPDXRef-Package-5a746ea4daf45aa3",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-df870ec9e493a4c5",
+      "relatedSpdxElement": "SPDXRef-Package-c0f7d8e6ee28aaa5",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-df870ec9e493a4c5",
+      "relatedSpdxElement": "SPDXRef-Package-df35b21bb8a46fb0",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-e21256590da4c40b",
+      "relatedSpdxElement": "SPDXRef-Package-865a3b333254ac62",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-e21256590da4c40b",
+      "relatedSpdxElement": "SPDXRef-Package-86d0deb1876eb7c7",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-e21256590da4c40b",
+      "relatedSpdxElement": "SPDXRef-Package-896b9cc07614f00b",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-e21256590da4c40b",
+      "relatedSpdxElement": "SPDXRef-Package-8a2fe7ac9f8bf4f3",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-e21256590da4c40b",
+      "relatedSpdxElement": "SPDXRef-Package-cbd36c0b349c697",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-e21256590da4c40b",
+      "relatedSpdxElement": "SPDXRef-Package-eb62ac105e55e685",
+      "relationshipType": "DEPENDS_ON"
+    },
+    {
+      "spdxElementId": "SPDXRef-Repository-741c5ff31ac42f2e",
+      "relatedSpdxElement": "SPDXRef-Application-3bc52fafdd5c33c7",
+      "relationshipType": "CONTAINS"
+    }
+  ]
+}

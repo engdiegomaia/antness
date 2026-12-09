@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "task": "REL-06",
+  "created_at": "2026-12-09T03:40:13+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Add reproducible dependency SBOM and secret-safe supply-chain audit reports",
+      "acceptance": "Provide a documented host command that checks the lock, generates an SPDX SBOM and Trivy vulnerability/secret/license scan, writes a sanitized summary without secret values, records scanner and vulnerability database freshness, and documents that stale or unavailable databases do not establish a clean security result.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-09T03:40:13+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-09T03:43:56+00:00",
+          "evidence": "Committed an SPDX 2.3 SBOM generated from uv.lock, documented reproducible Trivy scans and unresolved stale-database/license metadata, and added contract checks for the committed inventory and scope."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-09T03:43:56+00:00",
+          "evidence": "Check passed: UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q (986 passed, 61 subtests); scripts/validate.sh; focused Ruff check/format; uv lock --check; development_manager validate; git diff --check; offline Trivy SBOM and vuln/secret/license scan"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-09T03:43:56+00:00",
+          "evidence": "Independent Python reviewer approved; SBOM IDs and relationships are consistent, project version is present, stale vulnerability database and unresolved license attribution are labeled, and raw scan report is not committed."
+        }
+      ],
+      "checks": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q (986 passed, 61 subtests); scripts/validate.sh; focused Ruff check/format; uv lock --check; development_manager validate; git diff --check; offline Trivy SBOM and vuln/secret/license scan",
+          "result": "passed",
+          "at": "2026-12-09T03:43:56+00:00"
+        }
+      ]
+    }
+  ]
+}
