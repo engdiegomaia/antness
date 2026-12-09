@@ -10,6 +10,8 @@ capability overview.
   package with `uv`, or use the legacy-compatible `python3 antness.py` entry point.
 - [Environment setup](getting-started.md) — initialize an embedded project from the
   Antness template, select a track, and configure agent harnesses.
+- [Reference projects and SDK contract examples](../examples/README.md) — pinned MCU/Linux
+  project shapes plus offline agent, workflow, simulation, and HIL plans.
 - [Migration guide](MIGRATION.md) — move an existing project or configuration while
   preserving project-owned hardware context and local settings.
 
