@@ -10371,7 +10371,7 @@
       "target_release": "v0.8.0",
       "title": "Golden logs",
       "priority": "P1",
-      "status": "REVIEWED",
+      "status": "COMPLETED",
       "dependencies": [
         "HIL-07"
       ],
@@ -10415,6 +10415,11 @@
           "summary": "Independent Python reviewer approved exact comparison, bounds, digest/version binding, and log-content redaction; primary review verified no normalization or execution path.",
           "recorded_at": "2026-12-09T02:31:39+00:00",
           "reviewer_identity": "Codex primary agent"
+        },
+        {
+          "kind": "completion",
+          "summary": "HIL-08 versioned exact golden-log references, bounded comparison, host validation, and independent Python review are complete in local commit 289eeb7. No simulator or physical hardware was used.",
+          "recorded_at": "2026-12-09T02:32:08+00:00"
         }
       ],
       "blockers": [],
@@ -10426,7 +10431,7 @@
         "tests/test_golden_logs.py",
         "docs/architecture/SIMULATION.md"
       ],
-      "commit_reference": null,
+      "commit_reference": "289eeb7",
       "validation_commands": [
         "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline pytest -q",
         "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline pytest -q tests/test_golden_logs.py",
@@ -10446,7 +10451,7 @@
         }
       ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-09T02:31:39+00:00",
+      "updated_at": "2026-12-09T02:32:08+00:00",
       "status_history": [
         {
           "status": "READY",
@@ -10472,6 +10477,11 @@
           "status": "REVIEWED",
           "at": "2026-12-09T02:31:39+00:00",
           "evidence": "Independent Python reviewer approved exact comparison, bounds, digest/version binding, and log-content redaction; primary review verified no normalization or execution path."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-09T02:32:08+00:00",
+          "evidence": "HIL-08 versioned exact golden-log references, bounded comparison, host validation, and independent Python review are complete in local commit 289eeb7. No simulator or physical hardware was used."
         }
       ],
       "reviewer_identity_required": true
@@ -10484,7 +10494,7 @@
       "target_release": "v0.8.0",
       "title": "Simulation fault injection",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "HIL-08"
       ],
@@ -10507,17 +10517,89 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "HIL-08 dependency completed and committed locally as 289eeb7; HIL-09 is dependency-eligible.",
+          "recorded_at": "2026-12-09T02:33:32+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started trusted target-allowlist and plan-only bounded fault contracts. Scope excludes arbitrary fault commands, fault execution, power/flash/reset operations, and hardware access.",
+          "recorded_at": "2026-12-09T02:33:32+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Implemented immutable bounded software fault request, registry, and plan contracts. Registry entries and returned plans bind to configured TargetIdentity; simulator target kind must be host; probes are rejected; designated physical lab boards classify R3. No execution path.",
+          "recorded_at": "2026-12-09T02:40:41+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python reviewer approved the plan-only contracts after fixes binding entries/plans to TargetIdentity and clarifying that only explicitly designated physical lab boards are accepted at R3; probes and simulator board identities rejected.",
+          "recorded_at": "2026-12-09T02:40:42+00:00",
+          "reviewer_identity": "/root/hil06_python_review"
+        },
+        {
+          "kind": "completion",
+          "summary": "HIL-09 implementation and completion recorded in local commit d562d61; host suite and independent review passed. No simulator or physical hardware was used.",
+          "recorded_at": "2026-12-09T02:41:08+00:00"
+        }
+      ],
       "blockers": [],
-      "attempts": 0,
-      "implementation_notes": "Not started.",
+      "attempts": 1,
+      "implementation_notes": "Immutable bounded plan-only software fault requests are checked against trusted configured TargetIdentity records. Simulator targets require hosts; explicitly designated lab boards classify R3; probes and unsupported physical operations are excluded. No fault executor is provided.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
+      "files_modified": [
+        "src/antness/simulators/faults.py",
+        "src/antness/simulators/__init__.py",
+        "tests/test_simulation_faults.py",
+        "docs/architecture/SIMULATION.md"
+      ],
+      "commit_reference": "d562d61",
       "validation_commands": [],
-      "validation_results": [],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q; UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh; Ruff, format, mypy; git diff --check",
+          "result": "Host pytest 949 passed plus 61 subtests; focused fault tests 10 passed; scripts/validate.sh, Ruff, format check, mypy, and git diff --check passed. No simulator, target, or physical hardware was used.",
+          "recorded_at": "2026-12-09T02:40:42+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-09T02:41:08+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-09T02:33:32+00:00",
+          "evidence": "HIL-08 dependency completed and committed locally as 289eeb7; HIL-09 is dependency-eligible."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-09T02:33:32+00:00",
+          "evidence": "Started trusted target-allowlist and plan-only bounded fault contracts. Scope excludes arbitrary fault commands, fault execution, power/flash/reset operations, and hardware access."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-09T02:40:41+00:00",
+          "evidence": "Implemented immutable bounded software fault request, registry, and plan contracts. Registry entries and returned plans bind to configured TargetIdentity; simulator target kind must be host; probes are rejected; designated physical lab boards classify R3. No execution path."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-09T02:40:42+00:00",
+          "evidence": "Host pytest 949 passed plus 61 subtests; focused fault tests 10 passed; scripts/validate.sh, Ruff, format check, mypy, and git diff --check passed. No simulator, target, or physical hardware was used."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-09T02:40:42+00:00",
+          "evidence": "Independent Python reviewer approved the plan-only contracts after fixes binding entries/plans to TargetIdentity and clarifying that only explicitly designated physical lab boards are accepted at R3; probes and simulator board identities rejected."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-09T02:41:08+00:00",
+          "evidence": "HIL-09 implementation and completion recorded in local commit d562d61; host suite and independent review passed. No simulator or physical hardware was used."
+        }
+      ],
+      "reviewer_identity_required": true
     },
     {
       "schema_version": 1,
@@ -10527,7 +10609,7 @@
       "target_release": "v0.8.0",
       "title": "Validation reports",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "HIL-09"
       ],
@@ -10550,17 +10632,89 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "HIL-09 plan-only fault contracts completed in local commit d562d61; HIL-10 dependency is satisfied.",
+          "recorded_at": "2026-12-09T02:42:00+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Starting bounded simulation/HIL validation report contracts. Scope is report composition only; it will not run checks, access hardware, or convert unavailable hardware into success.",
+          "recorded_at": "2026-12-09T02:42:00+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Added bounded immutable ValidationReport contracts for explicit environment evidence and digest-bearing artifacts, cross-checked report-local artifact IDs, required target identity for completed hardware evidence, and kept pending hardware incomplete. No execution path.",
+          "recorded_at": "2026-12-09T02:48:14+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python review approved target identity binding, bounded artifact references, aggregate status precedence, pending hardware semantics, and data-only behavior.",
+          "recorded_at": "2026-12-09T02:48:14+00:00",
+          "reviewer_identity": "/root/hil06_python_review"
+        },
+        {
+          "kind": "completion",
+          "summary": "HIL-10 immutable validation reports, host validation, and independent review are complete in local commit 9d1de2e. No simulator or physical hardware was used.",
+          "recorded_at": "2026-12-09T02:48:29+00:00"
+        }
+      ],
       "blockers": [],
-      "attempts": 0,
-      "implementation_notes": "Not started.",
+      "attempts": 1,
+      "implementation_notes": "Immutable bounded validation reports preserve explicit environment, result, target, and digest-bearing artifact identity. Completed hardware evidence requires a target; nested references are bounded; pending unavailable hardware remains pending. Reports are data-only.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
+      "files_modified": [
+        "src/antness/simulators/reports.py",
+        "src/antness/simulators/__init__.py",
+        "tests/test_simulation_reports.py",
+        "docs/architecture/SIMULATION.md"
+      ],
+      "commit_reference": "9d1de2e",
       "validation_commands": [],
-      "validation_results": [],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q; UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh; Ruff; mypy src; uv lock --check; git diff --check",
+          "result": "Host pytest 962 passed plus 61 subtests; focused report tests 13 passed; scripts/validate.sh, Ruff, format check, mypy across 89 source files, uv lock --check, and git diff --check passed. No simulator or hardware was used.",
+          "recorded_at": "2026-12-09T02:48:14+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-09T02:48:29+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-09T02:42:00+00:00",
+          "evidence": "HIL-09 plan-only fault contracts completed in local commit d562d61; HIL-10 dependency is satisfied."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-09T02:42:00+00:00",
+          "evidence": "Starting bounded simulation/HIL validation report contracts. Scope is report composition only; it will not run checks, access hardware, or convert unavailable hardware into success."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-09T02:48:14+00:00",
+          "evidence": "Added bounded immutable ValidationReport contracts for explicit environment evidence and digest-bearing artifacts, cross-checked report-local artifact IDs, required target identity for completed hardware evidence, and kept pending hardware incomplete. No execution path."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-09T02:48:14+00:00",
+          "evidence": "Host pytest 962 passed plus 61 subtests; focused report tests 13 passed; scripts/validate.sh, Ruff, format check, mypy across 89 source files, uv lock --check, and git diff --check passed. No simulator or hardware was used."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-09T02:48:14+00:00",
+          "evidence": "Independent Python review approved target identity binding, bounded artifact references, aggregate status precedence, pending hardware semantics, and data-only behavior."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-09T02:48:29+00:00",
+          "evidence": "HIL-10 immutable validation reports, host validation, and independent review are complete in local commit 9d1de2e. No simulator or physical hardware was used."
+        }
+      ],
+      "reviewer_identity_required": true
     },
     {
       "schema_version": 1,
@@ -10570,7 +10724,7 @@
       "target_release": "v0.9.0\u2013v1.0.0",
       "title": "Public API stabilization",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "HIL-01",
         "HIL-02",
@@ -10602,17 +10756,87 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "All HIL-01 through HIL-10 dependencies are complete, including HIL-10 validation reports in local commit 9d1de2e.",
+          "recorded_at": "2026-12-09T02:49:42+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Beginning API inventory before making compatibility or documentation changes. Scope is Python, CLI, JSON, plugin, workflow, MCP, and config contracts; no runtime behavior or hardware operation will be changed without inventory evidence.",
+          "recorded_at": "2026-12-09T02:49:42+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Published canonical public API and compatibility inventory across Python imports, CLI, JSON schemas, plugins, workflows, MCP, and configuration; added drift tests pinning exports/schema inventory and validating observable CLI help.",
+          "recorded_at": "2026-12-09T02:57:25+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python review approved stable export/schema pins, public CLI help checking, and owner-specific configuration precedence.",
+          "recorded_at": "2026-12-09T02:57:26+00:00",
+          "reviewer_identity": "/root/hil06_python_review"
+        },
+        {
+          "kind": "completion",
+          "summary": "REL-01 public API inventory, drift tests, host validation, and independent review are complete in local commit 6bbc90a. No remote push or hardware operation.",
+          "recorded_at": "2026-12-09T02:57:40+00:00"
+        }
+      ],
       "blockers": [],
-      "attempts": 0,
-      "implementation_notes": "Not started.",
+      "attempts": 1,
+      "implementation_notes": "Published the supported Python import surfaces, CLI, JSON schema set, plugin API, workflows, MCP tools, configuration ownership/precedence, and compatibility policy. Contract tests pin export and schema inventories and check CLI help output.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
+      "files_modified": [
+        "docs/reference/PUBLIC_API.md",
+        "tests/test_public_api_contract.py"
+      ],
+      "commit_reference": "6bbc90a",
       "validation_commands": [],
-      "validation_results": [],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q; UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh; Ruff; mypy src; uv lock --check; git diff --check",
+          "result": "Host pytest 968 passed plus 61 subtests; focused public API tests 6 passed; scripts/validate.sh, Ruff, format check, mypy across 89 source files, uv lock --check, and git diff --check passed.",
+          "recorded_at": "2026-12-09T02:57:25+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-09T02:57:40+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-09T02:49:42+00:00",
+          "evidence": "All HIL-01 through HIL-10 dependencies are complete, including HIL-10 validation reports in local commit 9d1de2e."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-09T02:49:42+00:00",
+          "evidence": "Beginning API inventory before making compatibility or documentation changes. Scope is Python, CLI, JSON, plugin, workflow, MCP, and config contracts; no runtime behavior or hardware operation will be changed without inventory evidence."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-09T02:57:25+00:00",
+          "evidence": "Published canonical public API and compatibility inventory across Python imports, CLI, JSON schemas, plugins, workflows, MCP, and configuration; added drift tests pinning exports/schema inventory and validating observable CLI help."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-09T02:57:25+00:00",
+          "evidence": "Host pytest 968 passed plus 61 subtests; focused public API tests 6 passed; scripts/validate.sh, Ruff, format check, mypy across 89 source files, uv lock --check, and git diff --check passed."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-09T02:57:26+00:00",
+          "evidence": "Independent Python review approved stable export/schema pins, public CLI help checking, and owner-specific configuration precedence."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-09T02:57:40+00:00",
+          "evidence": "REL-01 public API inventory, drift tests, host validation, and independent review are complete in local commit 6bbc90a. No remote push or hardware operation."
+        }
+      ],
+      "reviewer_identity_required": true
     },
     {
       "schema_version": 1,

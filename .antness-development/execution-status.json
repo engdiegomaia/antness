@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "current_phase": "07",
-  "current_task": "HIL-05",
+  "current_phase": "08",
+  "current_task": "REL-02",
   "status": "IN_PROGRESS",
   "completed_tasks": [
     "AGT-01",
@@ -65,6 +65,13 @@
     "HIL-02",
     "HIL-03",
     "HIL-04",
+    "HIL-05",
+    "HIL-06",
+    "HIL-07",
+    "HIL-08",
+    "HIL-09",
+    "HIL-10",
+    "REL-01",
     "WF-01",
     "WF-02",
     "WF-03",
@@ -80,13 +87,6 @@
   ],
   "pending_tasks": [
     "FND-06",
-    "HIL-05",
-    "HIL-06",
-    "HIL-07",
-    "HIL-08",
-    "HIL-09",
-    "HIL-10",
-    "REL-01",
     "REL-02",
     "REL-03",
     "REL-04",
@@ -100,10 +100,10 @@
   "blocked_tasks": [],
   "awaiting_approval_tasks": [],
   "branch": "feat/antness-branding",
-  "commit": "36b6a72",
-  "working_tree": "HIL-04 Twister report adapter is committed locally as 36b6a72. Host validation and independent Python review passed. It parses reports only and never launches Twister, a build, or device operation. Zephyr Twister is unavailable locally; no build, device test, simulator, or physical hardware was run. HIL-05 labgrid assessment is next. No remote push occurred.",
-  "last_successful_validation": "Host Linux / CPython 3.12: full pytest 902 passed plus 61 subtests; focused Twister adapter tests 10 passed; Ruff, formatting, mypy across 85 SDK source files plus changed tests, scripts/validate.sh, offline lock, sdist/wheel build and package inspection, development manifest validation, and git diff --check passed. Independent Python review approved. Twister itself was not installed.",
-  "last_failed_validation": "No failed HIL-04 acceptance check. Zephyr Twister was unavailable, so no real Twister execution or Zephyr build was attempted.",
+  "commit": "6bbc90a",
+  "working_tree": "HIL-09, HIL-10, and the REL-01 public API inventory are implemented in local commits d562d61, 9d1de2e, and 6bbc90a. Their separate task/roadmap/checkpoint bookkeeping is being recorded. No remote push occurred.",
+  "last_successful_validation": "Host Linux / CPython 3.12: pytest 968 passed plus 61 subtests; focused public API contract tests 6 passed; scripts/validate.sh, Ruff, mypy across 89 source files, uv lock --check, development manifest validation, and git diff --check passed. Independent Python review approved. No target, simulator, or physical hardware was used.",
+  "last_failed_validation": "No failed acceptance checks for HIL-09, HIL-10, or REL-01. No physical hardware validation was attempted.",
   "decisions": [
     "Core dependencies remain empty so local operation remains offline; optional extras follow once integrations and supported versions are verified.",
     "Package legacy MCU tools and shared runtime with the SDK wheel.",
@@ -167,10 +167,13 @@
     "HIL-03 is complete: the pinned Renode 1.17.1 STM32F4 core profile passed its simulator run; no firmware, peripherals, target, or physical hardware was exercised.",
     "HIL-03 uses an offline, package-bundled core-only Renode profile pinned to v1.17.1. Its 1 ms virtual-time run holds the CPU and loads no firmware, remote model assets, or peripherals; a real Renode simulator run passed.",
     "HIL-03 simulator evidence was produced with the official Antmicro nightly-dotnet container pinned to digest sha256:7ab2cfc93ea856344df04b29bb088180348090e5dc6d99170d3566892fce8d3e; no firmware, target, or physical hardware was used.",
-    "HIL-04 is a report-only Twister integration: it reads native twister.json data and does not execute Twister or project-controlled builds."
+    "HIL-04 is a report-only Twister integration: it reads native twister.json data and does not execute Twister or project-controlled builds.",
+    "HIL-09 exposes only bounded plan metadata for allowlisted software faults. Physical boards require explicit trusted lab designation and remain R3; no fault executor exists.",
+    "HIL-10 validation reports preserve explicit environments, digest-bearing artifact records, target identity, and pending hardware status; reports do not run checks or access devices.",
+    "REL-01 pins public Python exports and JSON schema names, checks CLI commands through public help output, and documents owner-specific configuration precedence."
   ],
-  "next_eligible_task": "HIL-05 \u2014 assess labgrid reservation and control integration under Antness policy.",
-  "updated_at": "2026-12-09T02:00:59+00:00",
+  "next_eligible_task": "REL-02 \u2014 operating-system compatibility.",
+  "updated_at": "2026-12-09T02:58:00Z",
   "remaining_acceptance_criteria": [
     "A configured live-provider validation run remains unexecuted; record one only after an authorized real check.",
     "Codex and Claude provider runtime integrations remain unavailable until shared provider contracts and complete Antness operation/approval mediation are implemented.",
@@ -179,10 +182,13 @@
     "HIL-03 requires an available Renode executable and versioned MCU model configuration before supported MCU simulation can be run.",
     "Zephyr, ESP-IDF, Yocto, and Torizon real builds; physical hardware; native Windows/WSL; and GitHub-hosted CI remain unvalidated."
   ],
-  "current_commit": "36b6a72",
-  "recovery_instructions": "Read docs/roadmap/STATUS.md and the latest checkpoint. HIL-04 is complete in 36b6a72; the bounded parser preserves native suite and testcase statuses plus scenario/platform/toolchain rows. HIL-05 is next: assess labgrid reservation and controls against Antness policy and existing device reservations, without contacting a real coordinator or target.",
+  "current_commit": "6bbc90a",
+  "recovery_instructions": "Read docs/roadmap/STATUS.md and the latest checkpoint. HIL-05 through HIL-10 and REL-01 are completed locally. REL-02 is next: continue the operating-system compatibility work from the recorded platform limitations; do not treat Linux host checks as native Windows, WSL, or Python 3.9 runtime evidence.",
   "limitations": [
     "HIL-03 validates only a halted Cortex-M4 core-model smoke scenario; no firmware, board peripherals, target behavior, timing fidelity, or physical hardware was exercised.",
-    "HIL-04 validates Twister report parsing with host fixtures only; no Zephyr Twister command, Zephyr build, device test, simulator, or physical hardware was run."
-  ]
+    "HIL-04 validates Twister report parsing with host fixtures only; no Zephyr Twister command, Zephyr build, device test, simulator, or physical hardware was run.",
+    "HIL-05 through HIL-10 received host validation only except the earlier bounded QEMU and Renode evidence already recorded; no live lab coordinator, instrument, or physical hardware was accessed.",
+    "HIL-09 has no fault execution backend; HIL-10 reports record evidence metadata and do not verify artifact production."
+  ],
+  "checkpointed_at": "2026-12-09T02:58:00Z"
 }

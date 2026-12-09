@@ -1,12 +1,12 @@
 # ANTNESS SDK — Implementation Status
 
-Current phase: 07 — Simulation and Hardware-in-the-Loop
+Current phase: 08 — Production Readiness
 
-Target release: v0.8.0 (implementation in progress; release gates remain open)
+Target release: v0.9.0–v1.0.0 (implementation in progress; release gates remain open)
 
 Branch: `feat/antness-branding`
 
-Latest implementation commit: `36b6a72` (HIL-04 Zephyr Twister report adapter).
+Latest implementation commit: `6bbc90a` (REL-01 public API compatibility inventory).
 
 ## Completed tasks
 
@@ -53,6 +53,10 @@ Latest implementation commit: `36b6a72` (HIL-04 Zephyr Twister report adapter).
 - WF-04 pure bounded recovery plans bound to the exact workflow ID, canonical digest, and step set. They preserve completed work, expose only dependency-ready never-started work, and block all unfinished steps when any side effect requires reconciliation.
 - WF-05 deterministic role/provider selection from explicit task role candidates and normalized provider capabilities, with stable role/provider tie-breaking. Protocol capabilities do not assert provider expertise; routing does not start providers or authorize operations.
 - WF-06 opt-in detached Git worktrees created from explicit commits, preserving dirty source state. Integration is fast-forward-only and refuses dirty, ignored, or advanced source worktrees; removal refuses local files and unintegrated commits. Git environment overrides are excluded, and the manager never stashes, resets, force-removes, or pushes.
+- HIL-05 through HIL-08 completed locally: sourced labgrid assessment, bounded instrument contracts, declarative plan-only scenarios, and exact versioned golden-log comparison.
+- HIL-09 bounded plan-only software fault injection is restricted to trusted TargetIdentity designations; explicitly designated physical lab boards classify R3, with no execution backend.
+- HIL-10 immutable validation reports bind environment/status evidence to digest-bearing artifacts and keep unavailable hardware pending.
+- REL-01 documents and tests the public Python, CLI, JSON, plugin, workflow, MCP, and configuration compatibility surfaces.
 
 ## Pending work
 
@@ -147,6 +151,10 @@ Latest implementation commit: `36b6a72` (HIL-04 Zephyr Twister report adapter).
 - HIL-03 validation: pytest 892 passed plus 61 subtests; focused simulation contract/adapter tests 11 passed after final profile-resource bounds; Ruff, formatting, mypy, offline lock, manifest checks, offline package build with profile resources, `scripts/validate.sh`, and `git diff --check` passed. Renode 1.17.1 simulator execution passed using the official Antmicro image above; the profile advanced 1 ms of virtual time with the CPU halted and did not load firmware or exercise board peripherals. No physical hardware was used.
 - HIL-04 host validation: pytest 902 passed plus 61 subtests; focused Twister adapter tests 10 passed; Ruff, scoped formatting, mypy across 85 SDK source files plus the changed tests, `scripts/validate.sh`, offline lock, sdist/wheel build and package inspection, development manifest validation, and `git diff --check` passed. The Python reviewer approved. Twister itself was unavailable; no Zephyr build, device test, simulator, or physical hardware was used.
 
+- HIL-05 through HIL-09 host checks passed; implementations are recorded in `8ce2a04`, `8b1d0cd`, `19d7778`, `289eeb7`, and `d562d61`. No live lab coordinator, instrument, or physical hardware was contacted.
+- HIL-10 host validation: pytest 962 passed and 61 subtests; focused report tests 13 passed; `scripts/validate.sh`, Ruff, format check, mypy across 89 source files, offline lock check, and diff checks passed. Independent Python review approved. No simulator or physical hardware was used. Implementation commit: `9d1de2e`.
+- REL-01 host validation: pytest 968 passed and 61 subtests; focused public API tests 6 passed; `scripts/validate.sh`, Ruff, mypy across 89 source files, offline lock check, development manifest validation, and diff checks passed. Independent Python review approved. Host Linux / CPython 3.12 only; no target, simulator, or physical hardware. Implementation commit: `6bbc90a`.
+
 ## Next eligible implementation batch
 
-HIL-05 — labgrid assessment is the next dependency-ready task. HIL-04 is implemented in local commit `36b6a72`; it preserves native `twister.json` matrix and result semantics but does not launch Twister. No Zephyr build, device test, or physical hardware validation occurred. No remote push occurred.
+REL-02 — operating-system compatibility is the next dependency-ready task. REL-01 is complete in local commit `6bbc90a`; its compatibility inventory is in [PUBLIC_API.md](../reference/PUBLIC_API.md). Native Windows/WSL, Python 3.9 runtime, and GitHub-hosted CI validation remain pending. No remote push occurred.
