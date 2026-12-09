@@ -9740,7 +9740,7 @@
       "target_release": "v0.8.0",
       "title": "Renode integration",
       "priority": "P1",
-      "status": "IMPLEMENTED",
+      "status": "COMPLETED",
       "dependencies": [
         "HIL-02"
       ],
@@ -9778,13 +9778,22 @@
           "kind": "implementation",
           "summary": "Added fixed Renode 1.17.1 profile adapter for an STM32F4 Cortex-M4 core-only model, with bounded 1 ms virtual time, CPU held, and profile/executable identity binding. Host unit/contract checks passed. The required real Renode run remains outstanding because the simulator archive could not be retrieved.",
           "recorded_at": "2026-12-09T01:36:37+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Reviewed existing implementation, prior host validation, and live Renode evidence against HIL-03 acceptance; fixed-profile evidence and documented limits agree. No source changes in this completion step.",
+          "recorded_at": "2026-12-09T01:49:19+00:00",
+          "reviewer_identity": "Codex primary agent"
+        },
+        {
+          "kind": "completion",
+          "summary": "HIL-03 acceptance complete: host contracts and tests passed, and the supported Renode 1.17.1 core-profile scenario passed on the simulator.",
+          "recorded_at": "2026-12-09T01:49:19+00:00"
         }
       ],
-      "blockers": [
-        "Real Renode 1.17.1 run remains outstanding. No Renode executable or cached Docker image is available, and the official portable archive transfer stalled under the restricted network path."
-      ],
+      "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Added a fixed Renode 1.17.1 adapter and packaged versioned STM32F4 Cortex-M4 core profile. The profile advances 1 ms of virtual time with its CPU halted and loads no firmware, external model assets, or board peripherals. Host tests pass; real Renode execution is pending.",
+      "implementation_notes": "Fixed Renode 1.17.1 adapter and versioned STM32F4 Cortex-M4 core profile are implemented. Host tests passed, and the bounded 1 ms core-profile run passed on Renode 1.17.1 from the official Antmicro image pinned by digest. No firmware, peripherals, target, or physical hardware were used.",
       "related_adrs": [],
       "files_modified": [
         "docs/architecture/SIMULATION.md",
@@ -9820,10 +9829,16 @@
           "command": "pytest -q tests/test_renode_adapter.py tests/test_simulation_contracts.py",
           "result": "11 passed after the final bounded profile-resource read change.",
           "recorded_at": "2026-12-09T01:38:24+00:00"
+        },
+        {
+          "environment": "simulator: Renode 1.17.1 in pinned official Antmicro Docker image",
+          "command": "Renode 1.17.1 simulator adapter run through official Antmicro image sha256:7ab2cfc93ea856344df04b29bb088180348090e5dc6d99170d3566892fce8d3e",
+          "result": "Passed: Cortex-M4 core profile initialized and advanced 1 ms with CPU halted; evidence renode.b7baf3acab654f73ff87c4acc9082570. No firmware, peripherals, target, or physical hardware.",
+          "recorded_at": "2026-12-09T01:49:19+00:00"
         }
       ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-09T01:38:24+00:00",
+      "updated_at": "2026-12-09T01:49:19+00:00",
       "status_history": [
         {
           "status": "READY",
@@ -9839,8 +9854,24 @@
           "status": "IMPLEMENTED",
           "at": "2026-12-09T01:36:37+00:00",
           "evidence": "Added fixed Renode 1.17.1 profile adapter for an STM32F4 Cortex-M4 core-only model, with bounded 1 ms virtual time, CPU held, and profile/executable identity binding. Host unit/contract checks passed. The required real Renode run remains outstanding because the simulator archive could not be retrieved."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-09T01:49:19+00:00",
+          "evidence": "Passed: Cortex-M4 core profile initialized and advanced 1 ms with CPU halted; evidence renode.b7baf3acab654f73ff87c4acc9082570. No firmware, peripherals, target, or physical hardware."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-09T01:49:19+00:00",
+          "evidence": "Reviewed existing implementation, prior host validation, and live Renode evidence against HIL-03 acceptance; fixed-profile evidence and documented limits agree. No source changes in this completion step."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-09T01:49:19+00:00",
+          "evidence": "HIL-03 acceptance complete: host contracts and tests passed, and the supported Renode 1.17.1 core-profile scenario passed on the simulator."
         }
-      ]
+      ],
+      "reviewer_identity_required": true
     },
     {
       "schema_version": 1,
