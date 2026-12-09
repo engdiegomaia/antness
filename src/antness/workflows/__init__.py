@@ -53,10 +53,32 @@ from antness.workflows.scheduler import (
     WorkflowScheduleError,
     WorkflowScheduler,
 )
+from antness.workflows.troubleshooting import (
+    TroubleshootingCase,
+    TroubleshootingEvidenceKind,
+    TroubleshootingEvidenceRecord,
+    TroubleshootingEvidenceSelection,
+    TroubleshootingFinding,
+    TroubleshootingHypothesis,
+    TroubleshootingPlan,
+    TroubleshootingPlanningError,
+    TroubleshootingStatus,
+    plan_troubleshooting,
+    record_hypothesis_evidence,
+)
 
 __all__ = [
     "EmbeddedLinuxBSPWorkflowDefinition",
     "MCUFirmwareWorkflowDefinition",
+    "TroubleshootingCase",
+    "TroubleshootingEvidenceKind",
+    "TroubleshootingEvidenceRecord",
+    "TroubleshootingEvidenceSelection",
+    "TroubleshootingFinding",
+    "TroubleshootingHypothesis",
+    "TroubleshootingPlan",
+    "TroubleshootingPlanningError",
+    "TroubleshootingStatus",
     "WorkflowApprovalRequirement",
     "WorkflowBudgetExceeded",
     "WorkflowBudgetGuard",
@@ -93,5 +115,7 @@ __all__ = [
     "firmware_test_workflow",
     "linux_bsp_build_workflow",
     "linux_bsp_test_workflow",
+    "plan_troubleshooting",
+    "record_hypothesis_evidence",
     "workflow_definition_sha256",
 ]

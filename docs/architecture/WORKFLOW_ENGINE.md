@@ -48,6 +48,12 @@ The corresponding Embedded Linux/BSP plans are documented in
 [Embedded Linux BSP workflow plans](LINUX_WORKFLOWS.md). They keep Yocto inspection
 read-only and restrict build/test planning to policy-controlled host operations.
 
+`plan_troubleshooting()` records bounded hypotheses and caller-reported evidence references,
+then selects from the registered local `doctor`, `project.inspect`, and `project.validate`
+operations. Selection is deterministic and can defer excess evidence requests explicitly.
+The result is still a plan: it neither gathers evidence nor changes a hypothesis based on
+unverified facts. See [troubleshooting workflow plans](TROUBLESHOOTING_WORKFLOWS.md).
+
 ## Git worktree isolation
 
 `antness.runtime.worktrees.GitWorktreeManager` creates a detached worktree from an
