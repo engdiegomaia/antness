@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "profile_version": "1",
+  "simulator_version": "1.17.1",
+  "source_revision": "v1.17.1",
+  "model_id": "stm32f4-discovery-core-v1",
+  "platform_description": "stm32f4-discovery-core-v1.repl",
+  "scenario_id": "renode.stm32f4-core-run.v1",
+  "virtual_time_seconds": "0.001"
+}

@@ -13,10 +13,10 @@ the request, checks evidence identity, duration, requested channels, observation
 bounded output. Observations and artifact IDs are explicit and size-limited.
 
 The generic contracts do not launch or sandbox a process, verify simulator authenticity,
-prove that evidence was actually collected, or model real hardware behavior. The QEMU
-subsection below documents one narrow adapter. Other QEMU scenarios, Renode integration,
-model limitations, and simulator output validation remain adapter-specific work; target and
-HIL operations remain separate and must follow the repository hardware safety rules.
+prove that evidence was actually collected, or model real hardware behavior. The QEMU and
+Renode subsections below document two narrow adapters. Other simulator scenarios, model
+limitations, and simulator output validation remain adapter-specific work; target and HIL
+operations remain separate and must follow the repository hardware safety rules.
 
 ## QEMU x86 machine-init adapter
 
@@ -33,3 +33,17 @@ This checks QEMU machine construction only. It does not load or boot an OS or fi
 exercise peripherals, measure timing fidelity, or validate a project-specific guest. The
 supported profiles are x86 machine models, not MCU/SoC models. A passing result is simulator
 evidence for this fixed initialization scenario only.
+
+## Renode STM32F4 core profile
+
+`antness.simulators.RenodeBackend` supports only the bundled
+`stm32f4-discovery-core-v1` profile and requires Renode 1.17.1. The versioned profile
+loads a local Cortex-M4/NVIC model with flash and SRAM regions and advances 1 ms of
+virtual time while the CPU is halted. It loads no firmware, scripts from the workspace,
+or remote artifacts. The profile and platform description are included in the installed
+package and their combined digest is bound to the scenario evidence.
+
+This is a core-model smoke scenario, not a complete STM32F4 Discovery board model. It
+does not exercise board peripherals, firmware, physical wiring, timing fidelity, or a
+target. The memory map, Cortex-M4 type, NVIC association, priority mask, and SysTick
+frequency follow the corresponding files in the [Renode v1.17.1 source tree](https://github.com/renode/renode/tree/v1.17.1/platforms/cpus).
