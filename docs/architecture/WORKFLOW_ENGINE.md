@@ -44,6 +44,10 @@ The MCU build/test plan templates are described in [MCU workflow plans](MCU_WORK
 They use registered host operations and remain plans only; they do not execute commands,
 grant approval, persist evidence, or access a target.
 
+The corresponding Embedded Linux/BSP plans are documented in
+[Embedded Linux BSP workflow plans](LINUX_WORKFLOWS.md). They keep Yocto inspection
+read-only and restrict build/test planning to policy-controlled host operations.
+
 ## Git worktree isolation
 
 `antness.runtime.worktrees.GitWorktreeManager` creates a detached worktree from an

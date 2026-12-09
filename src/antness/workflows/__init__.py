@@ -1,5 +1,10 @@
 """Declarative workflow definition contracts."""
 
+from antness.workflows.bsp import (
+    EmbeddedLinuxBSPWorkflowDefinition,
+    linux_bsp_build_workflow,
+    linux_bsp_test_workflow,
+)
 from antness.workflows.budgets import (
     WorkflowBudgetExceeded,
     WorkflowBudgetGuard,
@@ -50,6 +55,7 @@ from antness.workflows.scheduler import (
 )
 
 __all__ = [
+    "EmbeddedLinuxBSPWorkflowDefinition",
     "MCUFirmwareWorkflowDefinition",
     "WorkflowApprovalRequirement",
     "WorkflowBudgetExceeded",
@@ -85,5 +91,7 @@ __all__ = [
     "WorkflowValueType",
     "firmware_build_workflow",
     "firmware_test_workflow",
+    "linux_bsp_build_workflow",
+    "linux_bsp_test_workflow",
     "workflow_definition_sha256",
 ]

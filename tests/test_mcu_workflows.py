@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 import pytest
+from pydantic import ValidationError
 
 from antness.policy.defaults import DEFAULT_RISK_ENGINE
 from antness.workflows import (
@@ -87,6 +88,15 @@ def test_mcu_workflow_definitions_round_trip_through_the_existing_contract() -> 
     for workflow in (firmware_build_workflow(), firmware_test_workflow()):
         restored = MCUFirmwareWorkflowDefinition.model_validate_json(workflow.model_dump_json())
         assert restored == workflow
+
+
+def test_mcu_workflow_rejects_serialized_track_declaration_drift() -> None:
+    payload = firmware_build_workflow().model_dump(mode="json")
+    track = next(item for item in payload["inputs"] if item["name"] == "track")
+    track["required"] = False
+
+    with pytest.raises(ValidationError, match="host command workflow requires"):
+        MCUFirmwareWorkflowDefinition.model_validate(payload)
 
 
 def test_mcu_workflow_final_evidence_output_is_required_and_bounded() -> None:

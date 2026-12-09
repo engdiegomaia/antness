@@ -2,43 +2,28 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from typing import ClassVar
 
 from antness.workflows.contracts import (
     WorkflowApprovalRequirement,
     WorkflowCapabilityReference,
-    WorkflowContractError,
-    WorkflowDefinition,
     WorkflowInput,
     WorkflowOutput,
     WorkflowResourceClaim,
     WorkflowStep,
     WorkflowValueDeclaration,
 )
+from antness.workflows.host import _HostCommandWorkflowDefinition
 
 _MAX_COMMAND_BYTES = 4096
 _MAX_EVIDENCE_BYTES = 4096
-_MAX_MCU_COMMAND_TIMEOUT_SECONDS = 86_400
 
 
-class MCUFirmwareWorkflowDefinition(WorkflowDefinition):
+class MCUFirmwareWorkflowDefinition(_HostCommandWorkflowDefinition):
     """Workflow contract with MCU-specific command and timeout input checks."""
 
-    def validate_inputs(self, values: Mapping[str, object]) -> dict[str, object]:
-        """Validate common workflow values and MCU host-operation constraints."""
-        copied = super().validate_inputs(values)
-        if copied["track"] != "mcu":
-            raise WorkflowContractError("MCU firmware workflows require track 'mcu'")
-        command = copied["command"]
-        if not isinstance(command, str) or not command.strip():
-            raise WorkflowContractError("MCU firmware workflow command must not be blank")
-        timeout = copied["timeout"]
-        if type(timeout) is not int or not 1 <= timeout <= _MAX_MCU_COMMAND_TIMEOUT_SECONDS:
-            raise WorkflowContractError(
-                f"MCU firmware workflow timeout must be between 1 and "
-                f"{_MAX_MCU_COMMAND_TIMEOUT_SECONDS} seconds"
-            )
-        return copied
+    track_error: ClassVar[str] = "MCU firmware workflows require track 'mcu'"
+    expected_track = "mcu"
 
 
 def firmware_build_workflow() -> MCUFirmwareWorkflowDefinition:
