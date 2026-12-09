@@ -14,7 +14,7 @@ keywords = ["embedded", "firmware", "hardware", "agents", "mcu", "linux"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Environment :: Console",
-  "Operating System :: OS Independent",
+  "Operating System :: POSIX :: Linux",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.12",
   "Topic :: Software Development :: Build Tools",
