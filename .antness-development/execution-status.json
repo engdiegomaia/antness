@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "current_phase": "08",
-  "current_task": "REL-02",
+  "current_task": "REL-03",
   "status": "IN_PROGRESS",
   "completed_tasks": [
     "AGT-01",
@@ -72,6 +72,7 @@
     "HIL-09",
     "HIL-10",
     "REL-01",
+    "REL-02",
     "WF-01",
     "WF-02",
     "WF-03",
@@ -87,7 +88,6 @@
   ],
   "pending_tasks": [
     "FND-06",
-    "REL-02",
     "REL-03",
     "REL-04",
     "REL-05",
@@ -100,10 +100,10 @@
   "blocked_tasks": [],
   "awaiting_approval_tasks": [],
   "branch": "feat/antness-branding",
-  "commit": "6bbc90a",
-  "working_tree": "HIL-09, HIL-10, and the REL-01 public API inventory are implemented in local commits d562d61, 9d1de2e, and 6bbc90a. Their separate task/roadmap/checkpoint bookkeeping is being recorded. No remote push occurred.",
-  "last_successful_validation": "Host Linux / CPython 3.12: pytest 968 passed plus 61 subtests; focused public API contract tests 6 passed; scripts/validate.sh, Ruff, mypy across 89 source files, uv lock --check, development manifest validation, and git diff --check passed. Independent Python review approved. No target, simulator, or physical hardware was used.",
-  "last_failed_validation": "No failed acceptance checks for HIL-09, HIL-10, or REL-01. No physical hardware validation was attempted.",
+  "commit": "8267228",
+  "working_tree": "REL-02 platform support inventory and metadata correction are implemented in local commit 8267228. Its task, blocker, and recovery checkpoint bookkeeping is being recorded. No remote push occurred.",
+  "last_successful_validation": "Host Linux / CPython 3.12: focused compatibility tests 170 passed plus 41 subtests; full pytest 970 passed plus 61 subtests; scripts/validate.sh, Ruff, mypy across 89 source files, uv lock --check, offline sdist/wheel build and wheel metadata inspection, development manifest validation, and git diff --check passed. Independent Python review approved. Native Windows, WSL, macOS, live USB, vendor toolchains, live providers, and physical hardware were not validated.",
+  "last_failed_validation": "No failed acceptance checks for REL-02. Native platform and live integration checks were unavailable and are recorded as deferred, not failed.",
   "decisions": [
     "Core dependencies remain empty so local operation remains offline; optional extras follow once integrations and supported versions are verified.",
     "Package legacy MCU tools and shared runtime with the SDK wheel.",
@@ -170,10 +170,12 @@
     "HIL-04 is a report-only Twister integration: it reads native twister.json data and does not execute Twister or project-controlled builds.",
     "HIL-09 exposes only bounded plan metadata for allowlisted software faults. Physical boards require explicit trusted lab designation and remain R3; no fault executor exists.",
     "HIL-10 validation reports preserve explicit environments, digest-bearing artifact records, target identity, and pending hardware status; reports do not run checks or access devices.",
-    "REL-01 pins public Python exports and JSON schema names, checks CLI commands through public help output, and documents owner-specific configuration precedence."
+    "REL-01 pins public Python exports and JSON schema names, checks CLI commands through public help output, and documents owner-specific configuration precedence.",
+    "REL-02 treats Linux / CPython 3.12 as the only validated host. Host USB, toolchain, and provider tests used fakes or contract checks; native Windows, WSL, macOS, physical devices, external toolchains, and live providers remain unvalidated.",
+    "Package metadata names POSIX/Linux and no longer advertises OS Independent until broader host evidence exists."
   ],
-  "next_eligible_task": "REL-02 \u2014 operating-system compatibility.",
-  "updated_at": "2026-12-09T02:58:00Z",
+  "next_eligible_task": "REL-03 \u2014 complete documentation.",
+  "updated_at": "2026-12-09T03:07:00Z",
   "remaining_acceptance_criteria": [
     "A configured live-provider validation run remains unexecuted; record one only after an authorized real check.",
     "Codex and Claude provider runtime integrations remain unavailable until shared provider contracts and complete Antness operation/approval mediation are implemented.",
@@ -182,13 +184,14 @@
     "HIL-03 requires an available Renode executable and versioned MCU model configuration before supported MCU simulation can be run.",
     "Zephyr, ESP-IDF, Yocto, and Torizon real builds; physical hardware; native Windows/WSL; and GitHub-hosted CI remain unvalidated."
   ],
-  "current_commit": "6bbc90a",
-  "recovery_instructions": "Read docs/roadmap/STATUS.md and the latest checkpoint. HIL-05 through HIL-10 and REL-01 are completed locally. REL-02 is next: continue the operating-system compatibility work from the recorded platform limitations; do not treat Linux host checks as native Windows, WSL, or Python 3.9 runtime evidence.",
+  "current_commit": "8267228",
+  "recovery_instructions": "Read docs/roadmap/STATUS.md and the latest checkpoint. HIL-01 through HIL-10 and REL-01 through REL-02 are complete locally. REL-03 is next: reconcile installation, architecture, workflows, tracks, integrations, safety, and migration docs, beginning with navigation and factual drift checks. Do not claim native Windows/WSL/macOS or live integration validation.",
   "limitations": [
     "HIL-03 validates only a halted Cortex-M4 core-model smoke scenario; no firmware, board peripherals, target behavior, timing fidelity, or physical hardware was exercised.",
     "HIL-04 validates Twister report parsing with host fixtures only; no Zephyr Twister command, Zephyr build, device test, simulator, or physical hardware was run.",
     "HIL-05 through HIL-10 received host validation only except the earlier bounded QEMU and Renode evidence already recorded; no live lab coordinator, instrument, or physical hardware was accessed.",
-    "HIL-09 has no fault execution backend; HIL-10 reports record evidence metadata and do not verify artifact production."
+    "HIL-09 has no fault execution backend; HIL-10 reports record evidence metadata and do not verify artifact production.",
+    "REL-02 did not validate native Windows, WSL, macOS, Python 3.9 runtime, physical USB/probes, vendor toolchains, or live agent providers."
   ],
-  "checkpointed_at": "2026-12-09T02:58:00Z"
+  "checkpointed_at": "2026-12-09T03:07:00Z"
 }

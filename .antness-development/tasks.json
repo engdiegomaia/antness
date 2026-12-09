@@ -10846,7 +10846,7 @@
       "target_release": "v0.9.0\u2013v1.0.0",
       "title": "Operating-system compatibility",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "REL-01"
       ],
@@ -10869,17 +10869,89 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "REL-01 public API compatibility inventory is complete in local commit 6bbc90a; operating-system compatibility is dependency-eligible.",
+          "recorded_at": "2026-12-09T03:01:32+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Starting host evidence and metadata reconciliation. Native Windows, WSL, macOS, live USB hardware, external toolchains, and live agent providers are not available and will remain explicitly unvalidated.",
+          "recorded_at": "2026-12-09T03:01:32+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Added the per-host compatibility matrix for core/config, CLI, toolchain selection, USB/serial/probe contracts, and provider mocks; package metadata now identifies POSIX/Linux rather than claiming OS independence. Host tests use fakes for unavailable external tools/devices.",
+          "recorded_at": "2026-12-09T03:05:44+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python reviewer approved support claims and regression coverage, including the exact Linux result for each area and unvalidated Windows/WSL/macOS cells.",
+          "recorded_at": "2026-12-09T03:05:44+00:00",
+          "reviewer_identity": "/root/hil06_python_review"
+        },
+        {
+          "kind": "completion",
+          "summary": "REL-02 host compatibility evidence, support matrix, and package classifier scope are complete in local commit 8267228. Native Windows/WSL/macOS, live USB hardware, external vendor toolchains, and live providers remain explicitly unvalidated.",
+          "recorded_at": "2026-12-09T03:06:06+00:00"
+        }
+      ],
       "blockers": [],
-      "attempts": 0,
-      "implementation_notes": "Not started.",
+      "attempts": 1,
+      "implementation_notes": "Recorded the support boundary for core/config, CLI, toolchain selection, USB/serial/probe contracts, and provider mocks. Linux CPython 3.12 is the only validated host; removed the OS Independent classifier. External tools/devices/providers and native Windows/WSL/macOS remain unvalidated.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
+      "files_modified": [
+        "pyproject.toml",
+        "docs/reference/PLATFORM_SUPPORT.md",
+        "tests/test_platform_support_contract.py",
+        "docs/roadmap/BLOCKERS.md"
+      ],
+      "commit_reference": "8267228",
       "validation_commands": [],
-      "validation_results": [],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "Focused compatibility pytest files; full pytest; scripts/validate.sh; Ruff; mypy src; uv lock --check; uv build --offline; inspect wheel METADATA; development_manager validate; git diff --check",
+          "result": "Focused compatibility areas: 170 tests and 41 subtests; full suite: 970 tests and 61 subtests; scripts/validate.sh, Ruff, mypy across 89 source files, lock check, offline sdist/wheel build and metadata inspection, manifest validation, and diff check passed. Native Windows/WSL/macOS and live USB/toolchain/provider checks remain unavailable.",
+          "recorded_at": "2026-12-09T03:05:44+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-09T03:06:06+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-09T03:01:32+00:00",
+          "evidence": "REL-01 public API compatibility inventory is complete in local commit 6bbc90a; operating-system compatibility is dependency-eligible."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-09T03:01:32+00:00",
+          "evidence": "Starting host evidence and metadata reconciliation. Native Windows, WSL, macOS, live USB hardware, external toolchains, and live agent providers are not available and will remain explicitly unvalidated."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-09T03:05:44+00:00",
+          "evidence": "Added the per-host compatibility matrix for core/config, CLI, toolchain selection, USB/serial/probe contracts, and provider mocks; package metadata now identifies POSIX/Linux rather than claiming OS independence. Host tests use fakes for unavailable external tools/devices."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-09T03:05:44+00:00",
+          "evidence": "Focused compatibility areas: 170 tests and 41 subtests; full suite: 970 tests and 61 subtests; scripts/validate.sh, Ruff, mypy across 89 source files, lock check, offline sdist/wheel build and metadata inspection, manifest validation, and diff check passed. Native Windows/WSL/macOS and live USB/toolchain/provider checks remain unavailable."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-09T03:05:44+00:00",
+          "evidence": "Independent Python reviewer approved support claims and regression coverage, including the exact Linux result for each area and unvalidated Windows/WSL/macOS cells."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-09T03:06:06+00:00",
+          "evidence": "REL-02 host compatibility evidence, support matrix, and package classifier scope are complete in local commit 8267228. Native Windows/WSL/macOS, live USB hardware, external vendor toolchains, and live providers remain explicitly unvalidated."
+        }
+      ],
+      "reviewer_identity_required": true
     },
     {
       "schema_version": 1,

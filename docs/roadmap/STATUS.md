@@ -6,7 +6,7 @@ Target release: v0.9.0–v1.0.0 (implementation in progress; release gates remai
 
 Branch: `feat/antness-branding`
 
-Latest implementation commit: `6bbc90a` (REL-01 public API compatibility inventory).
+Latest implementation commit: `8267228` (REL-02 validated-host support matrix).
 
 ## Completed tasks
 
@@ -57,6 +57,7 @@ Latest implementation commit: `6bbc90a` (REL-01 public API compatibility invento
 - HIL-09 bounded plan-only software fault injection is restricted to trusted TargetIdentity designations; explicitly designated physical lab boards classify R3, with no execution backend.
 - HIL-10 immutable validation reports bind environment/status evidence to digest-bearing artifacts and keep unavailable hardware pending.
 - REL-01 documents and tests the public Python, CLI, JSON, plugin, workflow, MCP, and configuration compatibility surfaces.
+- REL-02 validates Linux / CPython 3.12 host contracts by subsystem and removes the unsupported OS Independent package classifier; native Windows/WSL/macOS and live integration checks remain unvalidated.
 
 ## Pending work
 
@@ -155,6 +156,8 @@ Latest implementation commit: `6bbc90a` (REL-01 public API compatibility invento
 - HIL-10 host validation: pytest 962 passed and 61 subtests; focused report tests 13 passed; `scripts/validate.sh`, Ruff, format check, mypy across 89 source files, offline lock check, and diff checks passed. Independent Python review approved. No simulator or physical hardware was used. Implementation commit: `9d1de2e`.
 - REL-01 host validation: pytest 968 passed and 61 subtests; focused public API tests 6 passed; `scripts/validate.sh`, Ruff, mypy across 89 source files, offline lock check, development manifest validation, and diff checks passed. Independent Python review approved. Host Linux / CPython 3.12 only; no target, simulator, or physical hardware. Implementation commit: `6bbc90a`.
 
+- REL-02 focused host matrix: 170 tests and 41 subtests passed across core/config, CLI, toolchain selection, USB/serial/probe contracts, and provider mocks. Full pytest 970 passed and 61 subtests; repository validation, Ruff, mypy, lock check, offline sdist/wheel build, and wheel classifier inspection passed. Independent Python review approved. Linux / CPython 3.12 only; live integrations and other hosts remain unvalidated. Implementation commit: `8267228`.
+
 ## Next eligible implementation batch
 
-REL-02 — operating-system compatibility is the next dependency-ready task. REL-01 is complete in local commit `6bbc90a`; its compatibility inventory is in [PUBLIC_API.md](../reference/PUBLIC_API.md). Native Windows/WSL, Python 3.9 runtime, and GitHub-hosted CI validation remain pending. No remote push occurred.
+REL-03 — complete documentation is the next dependency-ready task. REL-02 is complete in local commit `8267228`; its host limitations are documented in [PLATFORM_SUPPORT.md](../reference/PLATFORM_SUPPORT.md). Native Windows/WSL/macOS, Python 3.9 runtime, and GitHub-hosted CI validation remain pending. No remote push occurred.
