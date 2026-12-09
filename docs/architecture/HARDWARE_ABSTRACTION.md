@@ -25,6 +25,16 @@ of adapter claims. Callers must still pass through the trusted operation policy,
 reservation, approval, and backend checks. Discovery does not scan arbitrary networks,
 and the SDK does not provide a generic instrument command passthrough.
 
+Declarative test scenarios in `src/antness/scenarios.py` bind instrument inputs to target
+and instrument preconditions, express exact/absolute/relative tolerances, and list only
+fixed cleanup and evidence categories. A stimulus scenario requires deassert cleanup and
+measurement evidence from the stimulated instrument, with deassert ordered before
+instrument close. Instrument inputs and physical cleanup require matching target,
+instrument, and active-reservation preconditions. Scenario validation is plan-only: it does
+not check live preconditions, drive an instrument, or execute cleanup. Its computed risk is
+R0 with no inputs or cleanup, R2 for configuration or non-stimulus cleanup, and R3 when
+stimulus or stimulus deassertion is present.
+
 The initial SDK interface lives in `src/antness/platforms/base.py`. A backend publishes
 an immutable descriptor with its name, version, track, and individually supported
 operations. The application dispatches through `dispatch_backend`, which checks the

@@ -10124,7 +10124,7 @@
       "target_release": "v0.8.0",
       "title": "Instrumentation interfaces",
       "priority": "P1",
-      "status": "REVIEWED",
+      "status": "COMPLETED",
       "dependencies": [
         "HIL-05"
       ],
@@ -10168,6 +10168,11 @@
           "summary": "Independent Python reviewer approved with no medium-or-higher findings; primary review confirmed all HIL-06 boundaries.",
           "recorded_at": "2026-12-09T02:15:39+00:00",
           "reviewer_identity": "Codex primary agent"
+        },
+        {
+          "kind": "completion",
+          "summary": "HIL-06 bounded instrument discovery contracts, fixed R2/R3 operation classification, host validation, and independent Python review are complete in local commit 8b1d0cd. No live instrument, simulator, or physical hardware was used.",
+          "recorded_at": "2026-12-09T02:16:32+00:00"
         }
       ],
       "blockers": [],
@@ -10180,7 +10185,7 @@
         "tests/test_instrument_capabilities.py",
         "docs/architecture/HARDWARE_ABSTRACTION.md"
       ],
-      "commit_reference": null,
+      "commit_reference": "8b1d0cd",
       "validation_commands": [
         "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline pytest -q",
         "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline pytest -q tests/test_hardware_discovery.py tests/test_instrument_capabilities.py tests/test_simulation_contracts.py",
@@ -10200,7 +10205,7 @@
         }
       ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-09T02:15:39+00:00",
+      "updated_at": "2026-12-09T02:16:32+00:00",
       "status_history": [
         {
           "status": "READY",
@@ -10226,6 +10231,11 @@
           "status": "REVIEWED",
           "at": "2026-12-09T02:15:39+00:00",
           "evidence": "Independent Python reviewer approved with no medium-or-higher findings; primary review confirmed all HIL-06 boundaries."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-09T02:16:32+00:00",
+          "evidence": "HIL-06 bounded instrument discovery contracts, fixed R2/R3 operation classification, host validation, and independent Python review are complete in local commit 8b1d0cd. No live instrument, simulator, or physical hardware was used."
         }
       ],
       "reviewer_identity_required": true
@@ -10238,7 +10248,7 @@
       "target_release": "v0.8.0",
       "title": "Declarative test scenarios",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "REVIEWED",
       "dependencies": [
         "HIL-06"
       ],
@@ -10261,17 +10271,87 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "HIL-06 dependency completed and committed locally as 8b1d0cd; HIL-07 is dependency-eligible.",
+          "recorded_at": "2026-12-09T02:17:15+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started strict declarative scenario contracts for preconditions, inputs, tolerances, cleanup, and evidence. Scope excludes scenario execution and all live hardware operations.",
+          "recorded_at": "2026-12-09T02:17:15+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Added bounded declarative test scenario contracts for preconditions, inputs, tolerances, cleanup, and evidence. Stimulus plans are target-bound, reservation-bound, evidence-bound, and fixed at R3; no execution is provided.",
+          "recorded_at": "2026-12-09T02:24:41+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python reviewer approved with no remaining findings; primary review verified safety preconditions, risk derivation, bounds, and absence of execution.",
+          "recorded_at": "2026-12-09T02:24:41+00:00",
+          "reviewer_identity": "Codex primary agent"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Added strict immutable declarative scenario contracts for target/instrument/simulator/reservation preconditions, bounded scalar inputs, exact/absolute/relative tolerances, fixed cleanup actions, and evidence requirements. Physical inputs/cleanup require matching target, instrument, and active-reservation preconditions. Stimulus and deassertion classify as R3, require deassert cleanup and same-instrument measurement evidence, and order deassert before instrument close. Validation is plan-only; no scenario executor or hardware operation exists.",
       "related_adrs": [],
-      "files_modified": [],
+      "files_modified": [
+        "src/antness/scenarios.py",
+        "tests/test_scenarios.py",
+        "docs/architecture/HARDWARE_ABSTRACTION.md"
+      ],
       "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline pytest -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline pytest -q tests/test_scenarios.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline ruff check src/antness/scenarios.py tests/test_scenarios.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline ruff format --check src/antness/scenarios.py tests/test_scenarios.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline mypy src/antness/scenarios.py tests/test_scenarios.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh",
+        "python3 scripts/development_manager.py validate",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline pytest -q (929 passed, 61 subtests); focused scenario tests 18 passed; Ruff, formatting, and mypy on changed files; scripts/validate.sh; python3 scripts/development_manager.py validate; git diff --check",
+          "result": "Full host suite, focused scenario tests, static checks, and repository validation passed.",
+          "recorded_at": "2026-12-09T02:24:41+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-09T02:24:41+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-09T02:17:15+00:00",
+          "evidence": "HIL-06 dependency completed and committed locally as 8b1d0cd; HIL-07 is dependency-eligible."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-09T02:17:15+00:00",
+          "evidence": "Started strict declarative scenario contracts for preconditions, inputs, tolerances, cleanup, and evidence. Scope excludes scenario execution and all live hardware operations."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-09T02:24:41+00:00",
+          "evidence": "Added bounded declarative test scenario contracts for preconditions, inputs, tolerances, cleanup, and evidence. Stimulus plans are target-bound, reservation-bound, evidence-bound, and fixed at R3; no execution is provided."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-09T02:24:41+00:00",
+          "evidence": "Full host suite, focused scenario tests, static checks, and repository validation passed."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-09T02:24:41+00:00",
+          "evidence": "Independent Python reviewer approved with no remaining findings; primary review verified safety preconditions, risk derivation, bounds, and absence of execution."
+        }
+      ],
+      "reviewer_identity_required": true
     },
     {
       "schema_version": 1,
