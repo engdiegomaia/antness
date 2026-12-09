@@ -30,6 +30,11 @@ from antness.workflows.contracts import (
     WorkflowValueDeclaration,
     WorkflowValueType,
 )
+from antness.workflows.mcu import (
+    MCUFirmwareWorkflowDefinition,
+    firmware_build_workflow,
+    firmware_test_workflow,
+)
 from antness.workflows.recovery import (
     WorkflowRecoveryAction,
     WorkflowRecoveryDecision,
@@ -45,6 +50,7 @@ from antness.workflows.scheduler import (
 )
 
 __all__ = [
+    "MCUFirmwareWorkflowDefinition",
     "WorkflowApprovalRequirement",
     "WorkflowBudgetExceeded",
     "WorkflowBudgetGuard",
@@ -77,5 +83,7 @@ __all__ = [
     "WorkflowUsageLimit",
     "WorkflowValueDeclaration",
     "WorkflowValueType",
+    "firmware_build_workflow",
+    "firmware_test_workflow",
     "workflow_definition_sha256",
 ]

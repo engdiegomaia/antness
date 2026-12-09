@@ -40,6 +40,10 @@ for reconciliation. If reconciliation is required, it marks all other unfinished
 blocked. The planner never dispatches operations or inspects a target; recovery code must
 reconcile target state before any uncertain physical write can be retried.
 
+The MCU build/test plan templates are described in [MCU workflow plans](MCU_WORKFLOWS.md).
+They use registered host operations and remain plans only; they do not execute commands,
+grant approval, persist evidence, or access a target.
+
 ## Git worktree isolation
 
 `antness.runtime.worktrees.GitWorktreeManager` creates a detached worktree from an
