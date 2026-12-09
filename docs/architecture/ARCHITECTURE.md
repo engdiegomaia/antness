@@ -20,3 +20,6 @@ MCU, Linux, simulation, and instrument adapters
 This is the target dependency direction. The current repository has not yet completed
 this migration; `antness.py` and `shared/runtime/antness_runtime` are the current
 implementation baseline.
+
+Simulator adapters use the contracts in [Simulation interface](SIMULATION.md). The current
+SDK defines the boundary only; it does not include a simulator launcher or adapter.
