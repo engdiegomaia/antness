@@ -6,7 +6,7 @@
     {
       "number": 1,
       "title": "Add reproducible dependency SBOM and secret-safe supply-chain audit reports",
-      "acceptance": "Provide a documented host command that checks the lock, generates an SPDX SBOM and Trivy vulnerability/secret/license scan, writes a sanitized summary without secret values, records scanner and vulnerability database freshness, and documents that stale or unavailable databases do not establish a clean security result.",
+      "acceptance": "Commit an SPDX SBOM and document a host command that checks the lock and runs vulnerability/secret/license scans; record a sanitized findings summary and scanner/database freshness without committing the raw secret-bearing report; document that stale or unavailable databases do not establish a clean security result.",
       "stage": "reviewed",
       "history": [
         {

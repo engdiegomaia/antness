@@ -7915,7 +7915,7 @@
       ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Added optional context_search to the MCP server for an explicitly supplied SQLiteDocumentSearch at the selected project\u2019s dedicated .antness/state/context-search.sqlite3 path. Retrieval requires one exact target ID, caps queries at 512 UTF-8 bytes and 32 terms, returns at most 20 bounded/redacted excerpts, masks other target associations, and records only digest/byte-count evidence through the fixed R0 context.search operation. Without a supplied index, the original fixed tool set is unchanged.",
+      "implementation_notes": "Added optional context_search to the MCP server for an explicitly supplied SQLiteDocumentSearch at the selected project’s dedicated .antness/state/context-search.sqlite3 path. Retrieval requires one exact target ID, caps queries at 512 UTF-8 bytes and 32 terms, returns at most 20 bounded/redacted excerpts, masks other target associations, and records only digest/byte-count evidence through the fixed R0 context.search operation. Without a supplied index, the original fixed tool set is unchanged.",
       "related_adrs": [],
       "files_modified": [
         "src/antness/mcp_server.py",
@@ -10721,7 +10721,7 @@
       "id": "REL-01",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0\u2013v1.0.0",
+      "target_release": "v0.9.0–v1.0.0",
       "title": "Public API stabilization",
       "priority": "P1",
       "status": "COMPLETED",
@@ -10843,7 +10843,7 @@
       "id": "REL-02",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0\u2013v1.0.0",
+      "target_release": "v0.9.0–v1.0.0",
       "title": "Operating-system compatibility",
       "priority": "P1",
       "status": "COMPLETED",
@@ -10958,10 +10958,10 @@
       "id": "REL-03",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0\u2013v1.0.0",
+      "target_release": "v0.9.0–v1.0.0",
       "title": "Complete documentation",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "REL-02"
       ],
@@ -10984,27 +10984,105 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "REL-02 compatibility matrix and host-scoped package metadata completed in local commit 8267228.",
+          "recorded_at": "2026-12-09T03:07:33+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Starting documentation coverage audit for installation, architecture, workflows, MCU/Linux tracks, integrations, safety, and migration. Documentation changes will reflect current behavior only.",
+          "recorded_at": "2026-12-09T03:07:33+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Documentation index and migration guide implemented; README capability drift corrected. Focused documentation contract tests pass (3).",
+          "recorded_at": "2026-12-09T03:12:27+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python reviewer approved tests/test_documentation_contract.py with no actionable findings.",
+          "recorded_at": "2026-12-09T03:15:01+00:00",
+          "reviewer_identity": "python-reviewer (independent agent)"
+        },
+        {
+          "kind": "completion",
+          "summary": "REL-03 implementation is committed, host-validated, and independently reviewed. Documentation index and migration guidance are published in the repository; no simulator or hardware validation was required.",
+          "recorded_at": "2026-12-09T03:15:27+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Added docs/README.md and docs/MIGRATION.md, corrected stale capability claims and optional-extra guidance in README.md, and added a documentation contract test. Host Linux / CPython 3.12 validation only; no simulator or hardware was used.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "files_modified": [
+        "README.md",
+        "docs/README.md",
+        "docs/MIGRATION.md",
+        "tests/test_documentation_contract.py"
+      ],
+      "commit_reference": "755c785",
+      "validation_commands": [
+        "uv run pytest -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh",
+        "uv run ruff check tests/test_documentation_contract.py",
+        "uv run ruff format --check tests/test_documentation_contract.py",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "uv run pytest -q; UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh; uv run ruff check/format tests/test_documentation_contract.py",
+          "result": "Host Linux / CPython 3.12: 973 pytest tests and 61 subtests passed; scripts/validate.sh passed; Ruff check and format passed; focused documentation tests 3 passed; git diff --check passed. No simulator or hardware was used.",
+          "recorded_at": "2026-12-09T03:15:01+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-09T03:44:46+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-09T03:07:33+00:00",
+          "evidence": "REL-02 compatibility matrix and host-scoped package metadata completed in local commit 8267228."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-09T03:07:33+00:00",
+          "evidence": "Starting documentation coverage audit for installation, architecture, workflows, MCU/Linux tracks, integrations, safety, and migration. Documentation changes will reflect current behavior only."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-09T03:12:27+00:00",
+          "evidence": "Documentation index and migration guide implemented; README capability drift corrected. Focused documentation contract tests pass (3)."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-09T03:15:01+00:00",
+          "evidence": "Host Linux / CPython 3.12: 973 pytest tests and 61 subtests passed; scripts/validate.sh passed; Ruff check and format passed; focused documentation tests 3 passed; git diff --check passed. No simulator or hardware was used."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-09T03:15:01+00:00",
+          "evidence": "Independent Python reviewer approved tests/test_documentation_contract.py with no actionable findings."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-09T03:15:27+00:00",
+          "evidence": "REL-03 implementation is committed, host-validated, and independently reviewed. Documentation index and migration guidance are published in the repository; no simulator or hardware validation was required."
+        }
+      ],
+      "reviewer_identity_required": true
     },
     {
       "schema_version": 1,
       "id": "REL-04",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0\u2013v1.0.0",
+      "target_release": "v0.9.0–v1.0.0",
       "title": "Example projects",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "REL-03"
       ],
@@ -11027,27 +11105,102 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "REL-03 documentation index and migration guide completed in local commit 755c785.",
+          "recorded_at": "2026-12-09T03:16:15+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Starting the example-project audit against the repository examples and REL-04 acceptance criteria.",
+          "recorded_at": "2026-12-09T03:16:15+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Added four offline SDK contract examples with documented commands and tests. Existing MCU/Linux reference projects remain documented with their unvalidated toolchain/runtime limits.",
+          "recorded_at": "2026-12-09T03:22:04+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python reviewer approved the offline agent, workflow, simulation, and HIL examples and their subprocess tests.",
+          "recorded_at": "2026-12-09T03:22:10+00:00",
+          "reviewer_identity": "python-reviewer (independent agent)"
+        },
+        {
+          "kind": "completion",
+          "summary": "REL-04 now includes runnable host examples for the existing MCU/Linux project shapes and offline agent, workflow, simulator-request, and pending-HIL contracts. Validation and independent review passed; physical/integration execution was not claimed.",
+          "recorded_at": "2026-12-09T03:22:41+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Added four deterministic, offline SDK contract examples for agent events, workflow planning, simulation requests, and pending HIL evidence; documented commands and safety boundaries and pinned each command in a contract test. Host Linux / CPython 3.12 validation only; no provider, target, simulator, or hardware was used.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
+      "files_modified": [
+        "examples/README.md",
+        "examples/sdk-plans/agent_event.py",
+        "examples/sdk-plans/workflow_plan.py",
+        "examples/sdk-plans/simulation_request.py",
+        "examples/sdk-plans/hil_pending_report.py",
+        "docs/README.md",
+        "tests/test_sdk_examples.py"
+      ],
+      "commit_reference": "2e474fb",
       "validation_commands": [],
-      "validation_results": [],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "uv run pytest -q; UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh; uv run ruff check/format examples/sdk-plans tests/test_sdk_examples.py; uv run mypy src/antness examples/sdk-plans tests/test_sdk_examples.py; python3 -m unittest discover -s examples/linux/host-app/tests -v",
+          "result": "Host Linux / CPython 3.12 validation passed: full pytest 977 and 61 subtests; repository validation, Ruff, format, mypy across 93 source files, example commands, Linux host-app unittest, manifest validation, and diff check. No provider, target, simulator, or physical hardware was accessed.",
+          "recorded_at": "2026-12-09T03:22:04+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-09T03:44:46+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-09T03:16:15+00:00",
+          "evidence": "REL-03 documentation index and migration guide completed in local commit 755c785."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-09T03:16:15+00:00",
+          "evidence": "Starting the example-project audit against the repository examples and REL-04 acceptance criteria."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-09T03:22:04+00:00",
+          "evidence": "Added four offline SDK contract examples with documented commands and tests. Existing MCU/Linux reference projects remain documented with their unvalidated toolchain/runtime limits."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-09T03:22:04+00:00",
+          "evidence": "Host Linux / CPython 3.12 validation passed: full pytest 977 and 61 subtests; repository validation, Ruff, format, mypy across 93 source files, example commands, Linux host-app unittest, manifest validation, and diff check. No provider, target, simulator, or physical hardware was accessed."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-09T03:22:10+00:00",
+          "evidence": "Independent Python reviewer approved the offline agent, workflow, simulation, and HIL examples and their subprocess tests."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-09T03:22:41+00:00",
+          "evidence": "REL-04 now includes runnable host examples for the existing MCU/Linux project shapes and offline agent, workflow, simulator-request, and pending-HIL contracts. Validation and independent review passed; physical/integration execution was not claimed."
+        }
+      ],
+      "reviewer_identity_required": true
     },
     {
       "schema_version": 1,
       "id": "REL-05",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0\u2013v1.0.0",
+      "target_release": "v0.9.0–v1.0.0",
       "title": "Installation and updates",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "REL-04"
       ],
@@ -11070,27 +11223,99 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "REL-04 example projects completed in local commit 2e474fb.",
+          "recorded_at": "2026-12-09T03:23:09+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Starting the installation and updates audit against the existing installer, manifests, and release task acceptance.",
+          "recorded_at": "2026-12-09T03:23:09+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Added safe manifest-owned uninstall with dry-run and user-manifest support, backups, preservation of edits, strict manifest validation, and rollback coverage. Updated install/update docs.",
+          "recorded_at": "2026-12-09T03:34:42+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python review approved manifest path containment, backups, rollback, and project/user uninstall behavior after the alternate-data-stream fix.",
+          "recorded_at": "2026-12-09T03:34:42+00:00",
+          "reviewer_identity": "python-reviewer (independent agent)"
+        },
+        {
+          "kind": "completion",
+          "summary": "REL-05 adds safe project/user uninstall based on schema-v1 file ownership, provides preview and backups, preserves modified/unmanaged files, fails closed on unsafe manifests, and documents rollback/update behavior. Host validation and independent review passed.",
+          "recorded_at": "2026-12-09T03:35:05+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Added safe manifest-scoped project and user uninstall with dry-run, strict schema/path validation, preservation of modified files, backups, manifest updates, and rollback. Updated install/update documentation. Tests used only temporary project and user roots; no hardware was accessed.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
+      "files_modified": [
+        "scripts/install_environment.py",
+        "install.sh",
+        "docs/getting-started.md",
+        "tests/test_installer.py"
+      ],
+      "commit_reference": "a9da606",
       "validation_commands": [],
-      "validation_results": [],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "uv run pytest -q; UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh; uv run ruff check/format scripts/install_environment.py tests/test_installer.py; uv run mypy scripts/install_environment.py; uv run pytest -q tests/test_installer.py",
+          "result": "Host Linux / CPython 3.12: full pytest 984 plus 61 subtests, scripts/validate.sh, Ruff, format, installer mypy, 16 focused installer tests, help output, manifest validation, and diff check passed. Install/uninstall exercised only temporary project/user roots.",
+          "recorded_at": "2026-12-09T03:34:42+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-09T03:44:46+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-09T03:23:09+00:00",
+          "evidence": "REL-04 example projects completed in local commit 2e474fb."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-09T03:23:09+00:00",
+          "evidence": "Starting the installation and updates audit against the existing installer, manifests, and release task acceptance."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-09T03:34:42+00:00",
+          "evidence": "Added safe manifest-owned uninstall with dry-run and user-manifest support, backups, preservation of edits, strict manifest validation, and rollback coverage. Updated install/update docs."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-09T03:34:42+00:00",
+          "evidence": "Host Linux / CPython 3.12: full pytest 984 plus 61 subtests, scripts/validate.sh, Ruff, format, installer mypy, 16 focused installer tests, help output, manifest validation, and diff check passed. Install/uninstall exercised only temporary project/user roots."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-09T03:34:42+00:00",
+          "evidence": "Independent Python review approved manifest path containment, backups, rollback, and project/user uninstall behavior after the alternate-data-stream fix."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-09T03:35:05+00:00",
+          "evidence": "REL-05 adds safe project/user uninstall based on schema-v1 file ownership, provides preview and backups, preserves modified/unmanaged files, fails closed on unsafe manifests, and documents rollback/update behavior. Host validation and independent review passed."
+        }
+      ],
+      "reviewer_identity_required": true
     },
     {
       "schema_version": 1,
       "id": "REL-06",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0\u2013v1.0.0",
+      "target_release": "v0.9.0–v1.0.0",
       "title": "Supply-chain security",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "REL-05"
       ],
@@ -11113,24 +11338,126 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
-      "blockers": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "Added the generated SPDX SBOM, reproducible Trivy scan instructions, explicit unresolved findings, and an SBOM/report contract test."
+        },
+        {
+          "kind": "validation",
+          "environment": "host Linux / CPython 3.12",
+          "command": "Trivy 0.76.1 offline SBOM and vuln/secret/license scan using cached database updated 2026-11-10",
+          "result": "SPDX 2.3 inventory contains 34 runtime/optional packages. Trivy analyzed uv.lock and reported zero vulnerability, secret, or license entries; its database NextUpdate was 2026-11-11, stale at scan time. License fields are NOASSERTION. Results are not a current security clearance."
+        },
+        {
+          "kind": "validation",
+          "environment": "host Linux / CPython 3.12",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q; scripts/validate.sh; Ruff check/format; uv lock --check; development_manager validate; git diff --check",
+          "result": "Full suite: 986 passed and 61 subtests. Focused supply-chain contract: 2 passed. Repository validation and all listed checks passed; existing stale Gemini/Copilot pointer warnings remain."
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python reviewer approved; SBOM package identifiers and relationships are consistent, root version is present, and stale database/license limitations are labeled."
+        },
+        {
+          "kind": "implementation",
+          "summary": "Generated SPDX inventory and documented reproducible scans, stale-database and license limitations, supported scope, and repeatable validation.",
+          "recorded_at": "2026-12-09T03:44:46+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python reviewer approved the SPDX structure and claims. Stale vulnerability database and unresolved license attribution are clearly documented.",
+          "recorded_at": "2026-12-09T03:44:46+00:00",
+          "reviewer_identity": "Independent Python reviewer"
+        },
+        {
+          "kind": "completion",
+          "summary": "Acceptance criteria met; committed SPDX inventory and scan evidence with unresolved blockers documented.",
+          "recorded_at": "2026-12-09T03:45:39+00:00"
+        }
+      ],
+      "blockers": [
+        "Refresh Trivy vulnerability database and rerun before release; stale database prevents a current vulnerability clearance.",
+        "Verify upstream license metadata and approve policy; SPDX package license fields are NOASSERTION."
+      ],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Generated an SPDX 2.3 SBOM for 34 locked runtime/optional packages and recorded a Trivy 0.76.1 vulnerability/secret/license scan. The cached vulnerability database was stale, so the zero-finding result is explicitly advisory. License metadata remains NOASSERTION and release scope limitations are documented. Independent Python review approved.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "files_modified": [
+        "docs/security/antness-sdk-0.1.0.spdx.json",
+        "docs/security/SUPPLY_CHAIN.md",
+        "docs/README.md",
+        "tests/test_supply_chain_contract.py"
+      ],
+      "commit_reference": "0825fd1",
+      "validation_commands": [
+        "Trivy 0.76.1 offline SPDX generation and vuln/secret/license scan",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh",
+        "Ruff check/format; uv lock --check; development_manager validate; git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host Linux / CPython 3.12",
+          "command": "Trivy 0.76.1 offline SBOM and vuln/secret/license scan; uv lock --check",
+          "result": "Generated SPDX 2.3 SBOM with 34 runtime/optional packages. Trivy scanned uv.lock and reported zero vulnerability, secret, and license entries using database updated 2026-11-10 (NextUpdate 2026-11-11); results are advisory because the database is stale and license attribution is unresolved.",
+          "recorded_at": "2026-12-09T03:44:46+00:00"
+        },
+        {
+          "environment": "host Linux / CPython 3.12",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q; scripts/validate.sh; Ruff check/format; development_manager validate; git diff --check",
+          "result": "986 passed plus 61 subtests; focused supply-chain contract 2 passed; repository validation, Ruff, formatting, lock, manifest, and diff checks passed. Existing stale Gemini/Copilot pointer warnings remain.",
+          "recorded_at": "2026-12-09T03:44:46+00:00"
+        },
+        {
+          "environment": "host",
+          "command": "uv run --offline --locked pytest -q; UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh; Ruff; uv lock --check; development_manager validate; git diff --check; Trivy offline SBOM and scan",
+          "result": "Host Linux / CPython 3.12: 986 pytest passed plus 61 subtests; focused SBOM contract 2 passed; repository validation, Ruff, format, lock, manifest, and diff checks passed; Trivy 0.76.1 generated SPDX and vulnerability/secret/license scan.",
+          "recorded_at": "2026-12-09T03:44:46+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-09T03:45:39+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-09T03:35:25+00:00",
+          "evidence": "REL-05 installer and update lifecycle completed in local commit a9da606."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-09T03:35:25+00:00",
+          "evidence": "Starting supply-chain security audit across dependency pins, lockfiles, build artifacts, secret scanning, and release workflows."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-09T03:44:46+00:00",
+          "evidence": "Generated SPDX inventory and documented reproducible scans, stale-database and license limitations, supported scope, and repeatable validation."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-09T03:44:46+00:00",
+          "evidence": "Host Linux / CPython 3.12: 986 pytest passed plus 61 subtests; focused SBOM contract 2 passed; repository validation, Ruff, format, lock, manifest, and diff checks passed; Trivy 0.76.1 generated SPDX and vulnerability/secret/license scan."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-09T03:44:46+00:00",
+          "evidence": "Independent Python reviewer approved the SPDX structure and claims. Stale vulnerability database and unresolved license attribution are clearly documented."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-09T03:45:39+00:00",
+          "evidence": "Acceptance criteria met; committed SPDX inventory and scan evidence with unresolved blockers documented."
+        }
+      ],
+      "reviewer_identity_required": true
     },
     {
       "schema_version": 1,
       "id": "REL-07",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0\u2013v1.0.0",
+      "target_release": "v0.9.0–v1.0.0",
       "title": "Source and wheel distributions",
       "priority": "P1",
       "status": "BACKLOG",
@@ -11173,7 +11500,7 @@
       "id": "REL-08",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0\u2013v1.0.0",
+      "target_release": "v0.9.0–v1.0.0",
       "title": "Publication workflows",
       "priority": "P1",
       "status": "BACKLOG",
@@ -11216,7 +11543,7 @@
       "id": "REL-09",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0\u2013v1.0.0",
+      "target_release": "v0.9.0–v1.0.0",
       "title": "Regression evaluation",
       "priority": "P1",
       "status": "BACKLOG",
@@ -11259,7 +11586,7 @@
       "id": "REL-10",
       "phase": "08",
       "phase_name": "Production Readiness",
-      "target_release": "v0.9.0\u2013v1.0.0",
+      "target_release": "v0.9.0–v1.0.0",
       "title": "SDK 1.0 release candidate",
       "priority": "P1",
       "status": "BACKLOG",

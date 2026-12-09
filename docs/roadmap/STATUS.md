@@ -6,7 +6,7 @@ Target release: v0.9.0–v1.0.0 (implementation in progress; release gates remai
 
 Branch: `feat/antness-branding`
 
-Latest implementation commit: `8267228` (REL-02 validated-host support matrix).
+Latest implementation commit: `0825fd1` (REL-06 dependency SBOM and scan evidence).
 
 ## Completed tasks
 
@@ -58,6 +58,9 @@ Latest implementation commit: `8267228` (REL-02 validated-host support matrix).
 - HIL-10 immutable validation reports bind environment/status evidence to digest-bearing artifacts and keep unavailable hardware pending.
 - REL-01 documents and tests the public Python, CLI, JSON, plugin, workflow, MCP, and configuration compatibility surfaces.
 - REL-02 validates Linux / CPython 3.12 host contracts by subsystem and removes the unsupported OS Independent package classifier; native Windows/WSL/macOS and live integration checks remain unvalidated.
+- REL-03 adds a navigable documentation index and an evidence-based migration guide, corrects stale README capability claims, and checks required topics and local links. Host Linux / CPython 3.12 validation passed; no target, simulator, or physical hardware was used.
+- REL-04 adds runnable offline agent-event, workflow-schedule, simulator-request, and pending-HIL-report examples, with a command-checked example index. Existing MCU/Linux project fixtures remain documented with their validation limits. Host Linux / CPython 3.12 checks passed; no provider, target, simulator, or physical hardware was accessed.
+- REL-05 adds previewable manifest-scoped uninstall for project and optional user installs, removes only unchanged owned files, preserves modified and unmanaged files, backs up removals, validates schema/path data, and documents update rollback. Host Linux / CPython 3.12 checks passed; tests used temporary roots only.
 
 ## Pending work
 
@@ -65,7 +68,6 @@ Latest implementation commit: `8267228` (REL-02 validated-host support matrix).
 - HIL-04 Zephyr Twister report adapter is complete. It parses bounded `twister.json` reports and preserves scenario/platform/toolchain rows and native suite/testcase outcomes; Twister was unavailable locally, so no Zephyr build or device test was run.
 - HIL-02 QEMU validation covers only fixed x86 `q35` and `microvm` machine initialization with the guest held in `prelaunch`; it does not validate project firmware, peripherals, or timing fidelity.
 - No live provider was configured or contacted during AGT-12; a configured live-provider check remains pending. Codex/Claude runtime execution remains unavailable before complete Antness operation/approval mediation. EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing. Zephyr/ESP-IDF and Yocto real build validation remain pending because `west`, `idf.py`, and a Yocto workspace/BitBake were unavailable.
-- Remaining MCU and Linux backends, agent integrations, context, workflows, simulation, HIL, and production readiness.
 - FND-06 native Windows and WSL installer validation; Phase 01 release gate remains pending.
 - GitHub-hosted CI, native Python 3.9 runtime validation of standalone legacy tools, native Windows ACL validation, and physical hardware validation.
 
@@ -158,6 +160,8 @@ Latest implementation commit: `8267228` (REL-02 validated-host support matrix).
 
 - REL-02 focused host matrix: 170 tests and 41 subtests passed across core/config, CLI, toolchain selection, USB/serial/probe contracts, and provider mocks. Full pytest 970 passed and 61 subtests; repository validation, Ruff, mypy, lock check, offline sdist/wheel build, and wheel classifier inspection passed. Independent Python review approved. Linux / CPython 3.12 only; live integrations and other hosts remain unvalidated. Implementation commit: `8267228`.
 
+- REL-06 generated an SPDX 2.3 inventory for 34 locked runtime/optional packages and recorded Trivy vulnerability, secret, and license scans. Host Linux / CPython 3.12 validation: 986 tests and 61 subtests; independent Python review approved. The Trivy database was stale (updated 2026-11-10; next update 2026-11-11), so zero reported findings are advisory only. SPDX license attribution remains `NOASSERTION`. Implementation commit: `0825fd1`; no target, simulator, or physical hardware was used.
+
 ## Next eligible implementation batch
 
-REL-03 — complete documentation is the next dependency-ready task. REL-02 is complete in local commit `8267228`; its host limitations are documented in [PLATFORM_SUPPORT.md](../reference/PLATFORM_SUPPORT.md). Native Windows/WSL/macOS, Python 3.9 runtime, and GitHub-hosted CI validation remain pending. No remote push occurred.
+REL-07 — source and wheel distributions is now dependency-ready. REL-06 is complete in local commit `0825fd1`; its stale vulnerability database and unresolved license metadata remain release findings to resolve before security clearance. REL-02 host limitations are documented in [PLATFORM_SUPPORT.md](../reference/PLATFORM_SUPPORT.md). Native Windows/WSL/macOS, Python 3.9 runtime, and GitHub-hosted CI validation remain pending. No remote push occurred.
