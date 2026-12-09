@@ -72,3 +72,18 @@ evidence. The comparator does not normalize timestamps, addresses, error message
 fields. Update the reference and its version/digest together when expected output changes.
 It compares text only and does not run a simulator, inspect hardware, or authorize an
 operation.
+
+## Designated fault-injection plans
+
+`FaultInjectionRegistry` is the trusted bounded allowlist of configured `TargetIdentity`
+records, simulator/lab environment, scenario IDs, software fault kinds, and per-target
+duration/probability limits. Simulator designations must bind to a configured host.
+Physical boards are eligible only when trusted application configuration explicitly
+designates them as lab targets; their plans are R3. Debug probes and unregistered targets
+cannot be designated as fault targets. User requests cannot create or extend the registry
+or declare their own environment, and they cannot add arbitrary commands. The fixed
+fault set covers packet drop, response delay, payload corruption, and resource timeout;
+power loss, flash/erase, reset, and physical memory faults are not supported. Validation
+returns plan metadata only and does not inject a fault. Simulator plans classify R1 and
+designated lab plans R3; any future executor must still use the trusted operation, target,
+reservation, and approval path.
