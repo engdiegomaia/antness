@@ -61,3 +61,14 @@ The adapter consumes the report structure documented by [Zephyr Twister](https:/
 the top-level `twister.json` includes `environment.zephyr_version` and `testsuites`, while
 `testplan.json` is a separate resolved plan and is not parsed here. Twister execution,
 hardware-map handling, build scheduling, and device testing remain outside this adapter.
+
+## Versioned golden logs
+
+`GoldenLogReference` binds exact UTF-8 reference output to an explicit ID, version, and
+SHA-256 digest. `compare_golden_log()` compares bounded bytes exactly, preserving line
+endings, whitespace, and meaningful error text. Results contain only digests and bounded
+mismatch line numbers; reference and actual log contents are not copied into comparison
+evidence. The comparator does not normalize timestamps, addresses, error messages, or other
+fields. Update the reference and its version/digest together when expected output changes.
+It compares text only and does not run a simulator, inspect hardware, or authorize an
+operation.

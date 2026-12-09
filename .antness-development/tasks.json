@@ -10248,7 +10248,7 @@
       "target_release": "v0.8.0",
       "title": "Declarative test scenarios",
       "priority": "P1",
-      "status": "REVIEWED",
+      "status": "COMPLETED",
       "dependencies": [
         "HIL-06"
       ],
@@ -10292,6 +10292,11 @@
           "summary": "Independent Python reviewer approved with no remaining findings; primary review verified safety preconditions, risk derivation, bounds, and absence of execution.",
           "recorded_at": "2026-12-09T02:24:41+00:00",
           "reviewer_identity": "Codex primary agent"
+        },
+        {
+          "kind": "completion",
+          "summary": "HIL-07 declarative scenario contracts, host validation, and independent Python review are complete in local commit 19d7778. Scenarios remain plan-only; no target, instrument, simulator, or hardware operation was executed.",
+          "recorded_at": "2026-12-09T02:25:17+00:00"
         }
       ],
       "blockers": [],
@@ -10303,7 +10308,7 @@
         "tests/test_scenarios.py",
         "docs/architecture/HARDWARE_ABSTRACTION.md"
       ],
-      "commit_reference": null,
+      "commit_reference": "19d7778",
       "validation_commands": [
         "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline pytest -q",
         "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline pytest -q tests/test_scenarios.py",
@@ -10323,7 +10328,7 @@
         }
       ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-09T02:24:41+00:00",
+      "updated_at": "2026-12-09T02:25:17+00:00",
       "status_history": [
         {
           "status": "READY",
@@ -10349,6 +10354,11 @@
           "status": "REVIEWED",
           "at": "2026-12-09T02:24:41+00:00",
           "evidence": "Independent Python reviewer approved with no remaining findings; primary review verified safety preconditions, risk derivation, bounds, and absence of execution."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-09T02:25:17+00:00",
+          "evidence": "HIL-07 declarative scenario contracts, host validation, and independent Python review are complete in local commit 19d7778. Scenarios remain plan-only; no target, instrument, simulator, or hardware operation was executed."
         }
       ],
       "reviewer_identity_required": true
@@ -10361,7 +10371,7 @@
       "target_release": "v0.8.0",
       "title": "Golden logs",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "REVIEWED",
       "dependencies": [
         "HIL-07"
       ],
@@ -10384,17 +10394,87 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "HIL-07 dependency completed and committed locally as 19d7778; HIL-08 is dependency-eligible.",
+          "recorded_at": "2026-12-09T02:25:43+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started versioned bounded golden-log reference contracts with exact comparison; scope excludes normalization, log execution, simulator, and hardware.",
+          "recorded_at": "2026-12-09T02:25:43+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Added versioned, digest-bound exact golden-log comparison with no output normalization and bounded mismatch metadata.",
+          "recorded_at": "2026-12-09T02:31:39+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python reviewer approved exact comparison, bounds, digest/version binding, and log-content redaction; primary review verified no normalization or execution path.",
+          "recorded_at": "2026-12-09T02:31:39+00:00",
+          "reviewer_identity": "Codex primary agent"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Added immutable versioned golden-log references bound to exact UTF-8 SHA-256 content and an exact byte comparator. No whitespace, line ending, timestamp, or error normalization occurs. Results expose only reference/version, digests, and bounded mismatch line indices; reference content is excluded from repr and validation error text. Input size/line counts and mismatch reports are bounded. Comparison does not run simulators or hardware.",
       "related_adrs": [],
-      "files_modified": [],
+      "files_modified": [
+        "src/antness/golden_logs.py",
+        "tests/test_golden_logs.py",
+        "docs/architecture/SIMULATION.md"
+      ],
       "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline pytest -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline pytest -q tests/test_golden_logs.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline ruff check src/antness/golden_logs.py tests/test_golden_logs.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline ruff format --check src/antness/golden_logs.py tests/test_golden_logs.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline mypy src/antness/golden_logs.py tests/test_golden_logs.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh",
+        "python3 scripts/development_manager.py validate",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline pytest -q (939 passed, 61 subtests); focused golden-log tests 10 passed; Ruff, formatting, and mypy on changed files; scripts/validate.sh; python3 scripts/development_manager.py validate; git diff --check",
+          "result": "Full host suite, focused golden-log tests, static checks, and repository validation passed.",
+          "recorded_at": "2026-12-09T02:31:39+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-09T02:31:39+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-09T02:25:43+00:00",
+          "evidence": "HIL-07 dependency completed and committed locally as 19d7778; HIL-08 is dependency-eligible."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-09T02:25:43+00:00",
+          "evidence": "Started versioned bounded golden-log reference contracts with exact comparison; scope excludes normalization, log execution, simulator, and hardware."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-09T02:31:39+00:00",
+          "evidence": "Added versioned, digest-bound exact golden-log comparison with no output normalization and bounded mismatch metadata."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-09T02:31:39+00:00",
+          "evidence": "Full host suite, focused golden-log tests, static checks, and repository validation passed."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-09T02:31:39+00:00",
+          "evidence": "Independent Python reviewer approved exact comparison, bounds, digest/version binding, and log-content redaction; primary review verified no normalization or execution path."
+        }
+      ],
+      "reviewer_identity_required": true
     },
     {
       "schema_version": 1,
