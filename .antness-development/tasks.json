@@ -9740,7 +9740,7 @@
       "target_release": "v0.8.0",
       "title": "Renode integration",
       "priority": "P1",
-      "status": "READY",
+      "status": "IMPLEMENTED",
       "dependencies": [
         "HIL-02"
       ],
@@ -9768,23 +9768,77 @@
           "kind": "implementation",
           "summary": "HIL-02 dependency is complete in 4f20029. Renode integration is dependency-eligible; initial environment check found no Renode executable or versioned model configuration, so the required simulation run remains unavailable.",
           "recorded_at": "2026-12-09T01:04:19+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started a bounded Renode adapter for a versioned locally defined STM32F4 Cortex-M4 model. A checksummed Renode 1.17.1 portable download was attempted but the network transfer stalled; the simulator is not yet available for an integration run.",
+          "recorded_at": "2026-12-09T01:30:06+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Added fixed Renode 1.17.1 profile adapter for an STM32F4 Cortex-M4 core-only model, with bounded 1 ms virtual time, CPU held, and profile/executable identity binding. Host unit/contract checks passed. The required real Renode run remains outstanding because the simulator archive could not be retrieved.",
+          "recorded_at": "2026-12-09T01:36:37+00:00"
         }
       ],
-      "blockers": [],
+      "blockers": [
+        "Real Renode 1.17.1 run remains outstanding. No Renode executable or cached Docker image is available, and the official portable archive transfer stalled under the restricted network path."
+      ],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Added a fixed Renode 1.17.1 adapter and packaged versioned STM32F4 Cortex-M4 core profile. The profile advances 1 ms of virtual time with its CPU halted and loads no firmware, external model assets, or board peripherals. Host tests pass; real Renode execution is pending.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "files_modified": [
+        "docs/architecture/SIMULATION.md",
+        "docs/roadmap/BLOCKERS.md",
+        "pyproject.toml",
+        "src/antness/simulators/__init__.py",
+        "src/antness/simulators/profiles/stm32f4-discovery-core-v1.json",
+        "src/antness/simulators/profiles/stm32f4-discovery-core-v1.repl",
+        "src/antness/simulators/renode.py",
+        "tests/test_renode_adapter.py"
+      ],
+      "commit_reference": "e7e3fcd",
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked ruff check src tests scripts/development_manager.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked ruff format --check src/antness/simulators tests/test_renode_adapter.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked mypy src/antness scripts/development_manager.py",
+        "MYPYPATH=src UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked mypy tests/test_renode_adapter.py tests/test_simulation_contracts.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked uv lock --check --offline",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --out-dir /tmp/antness-hil03-dist",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked bash scripts/validate.sh",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host Linux / CPython 3.12",
+          "command": "pytest -q; Ruff; scoped Ruff format; source/test mypy; offline lock; offline sdist/wheel build; scripts/validate.sh; development manifest validation; git diff --check",
+          "result": "892 passed plus 61 subtests. Ruff, formatting, mypy (83 SDK source files plus two simulation test files), lock, manifest, package build, repository validation, and diff checks passed. Offline package includes both profile resources.",
+          "recorded_at": "2026-12-09T01:38:24+00:00"
+        },
+        {
+          "environment": "host adapter tests",
+          "command": "pytest -q tests/test_renode_adapter.py tests/test_simulation_contracts.py",
+          "result": "11 passed after the final bounded profile-resource read change.",
+          "recorded_at": "2026-12-09T01:38:24+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-09T01:04:19+00:00",
+      "updated_at": "2026-12-09T01:38:24+00:00",
       "status_history": [
         {
           "status": "READY",
           "at": "2026-12-09T01:04:19+00:00",
           "evidence": "HIL-02 dependency is complete in 4f20029. Renode integration is dependency-eligible; initial environment check found no Renode executable or versioned model configuration, so the required simulation run remains unavailable."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-09T01:30:06+00:00",
+          "evidence": "Started a bounded Renode adapter for a versioned locally defined STM32F4 Cortex-M4 model. A checksummed Renode 1.17.1 portable download was attempted but the network transfer stalled; the simulator is not yet available for an integration run."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-09T01:36:37+00:00",
+          "evidence": "Added fixed Renode 1.17.1 profile adapter for an STM32F4 Cortex-M4 core-only model, with bounded 1 ms virtual time, CPU held, and profile/executable identity binding. Host unit/contract checks passed. The required real Renode run remains outstanding because the simulator archive could not be retrieved."
         }
       ]
     },

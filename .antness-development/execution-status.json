@@ -2,7 +2,7 @@
   "schema_version": 1,
   "current_phase": "07",
   "current_task": "HIL-03",
-  "status": "READY",
+  "status": "IN_PROGRESS",
   "completed_tasks": [
     "AGT-01",
     "AGT-02",
@@ -100,10 +100,10 @@
   "blocked_tasks": [],
   "awaiting_approval_tasks": [],
   "branch": "feat/antness-branding",
-  "commit": "4f20029",
-  "working_tree": "HIL-02 fixed-profile QEMU q35/microvm machine initialization is implemented, host-validated, simulator-validated, and independently reviewed in local commit 4f20029. HIL-03 is dependency-ready; Renode and a versioned MCU model configuration are absent from the current environment/repository. Bookkeeping is being synchronized. No remote push, provider, target, or physical hardware operation occurred.",
-  "last_successful_validation": "Host Linux / CPython 3.12: pytest 886 passed plus 61 subtests; Ruff clean; scoped Ruff formatting passed; mypy clean across 82 source files and two simulation test files; offline lock, development manifest, offline sdist/wheel build, scripts/validate.sh, and git diff --check passed. QEMU 8.2.2 q35 and microvm machine initialization passed with QMP status prelaunch and guest paused. Independent Python review approved. Guest firmware/peripheral/target behavior and physical hardware remain unvalidated.",
-  "last_failed_validation": "scripts/validate.sh was initially run concurrently with the offline sdist build and inspected the temporary extracted sdist directory, producing transient invalid-JSON reports. After the build finished, the same validator passed. No product defect remains.",
+  "commit": "e7e3fcd",
+  "working_tree": "HIL-03 implementation is committed locally as e7e3fcd: fixed Renode 1.17.1 STM32F4 core profile, bounded adapter, and host tests. Host acceptance checks passed. The real Renode run remains open because the local tool is absent and the official portable archive transfer stalled. No remote push, target, or physical hardware operation occurred.",
+  "last_successful_validation": "Host Linux / CPython 3.12: full pytest 892 passed plus 61 subtests; focused Renode/simulation tests 11 passed after final resource-bound changes; Ruff and scoped formatting passed; mypy passed for 83 SDK source files and two simulation test files; offline lock, development manifest, package build (profile JSON and REPL included), scripts/validate.sh, and git diff --check passed. No real Renode run or physical hardware validation.",
+  "last_failed_validation": "Real Renode simulator validation could not run: Renode is not installed, no Renode Docker image is cached, and the checksum-verified official 1.17.1 portable release download stalled at about 447 KiB. The partial archive was not used or executed.",
   "decisions": [
     "Core dependencies remain empty so local operation remains offline; optional extras follow once integrations and supported versions are verified.",
     "Package legacy MCU tools and shared runtime with the SDK wheel.",
@@ -156,7 +156,7 @@
     "CTX-05 inspects bounded ELF32/64 files in either byte order from hash-verified indexed bytes, validates ELF header/table/section/segment ranges and extended counts, returns raw static metadata and provenance, and never executes, loads, decompresses, or interprets instruction contents. Symbols, relocations, dynamic state, and DWARF remain separate work.",
     "CTX-06 parses indexed ELF debug-section inventory and bounded DWARF v2-v5 line tables; legacy v2-v4 address size must be supplied from the corresponding CU, while v5 reads it from the line header. Aggregate path entries are capped across all units; duplicate relevant sections fail closed. No source paths are opened, relocations applied, or artifacts executed. Implementation commit e018645; workflow reconciliation fix ae61cae; no push.",
     "CTX-09 provenance classes describe caller-reported origins, not proof of authentication, parser execution, physical observation, or derivation correctness. TargetContext binds fact sources to selected source hashes, rejects target-identity fact conflicts, and hashes target/source/fact content into context_id. Implementation and bookkeeping are separate local commits; no push or hardware operation occurred.",
-    "CTX-10 exposes context search only when the MCP host explicitly supplies the selected project\u2019s dedicated local search index. Each request uses one exact target ID, limits query/results/excerpts, redacts other target associations, and stores only digest evidence. The tool is R0 and does not access hardware. Implementation and bookkeeping are separate local commits; no remote push.",
+    "CTX-10 exposes context search only when the MCP host explicitly supplies the selected project’s dedicated local search index. Each request uses one exact target ID, limits query/results/excerpts, redacts other target associations, and stores only digest evidence. The tool is R0 and does not access hardware. Implementation and bookkeeping are separate local commits; no remote push.",
     "WF-01 adds bounded immutable declarative workflow contracts and exact trusted capability validation; it does not execute operations or grant approvals and preserves the legacy config.WorkflowStep format. Host Linux only; no simulator or hardware.",
     "WF-02 produces only immutable deterministic schedule batches, bounded by configured concurrency and logical exclusive-resource claims; it does not execute operations, grant approvals, or acquire devices. Host Linux only; no simulator or hardware.",
     "WF-03 stores bounded immutable workflow snapshots atomically in existing workflow tables, preserving evidence references and side-effect uncertainty. It does not retry or reconcile operations. Host Linux only; no hardware.",
@@ -164,18 +164,20 @@
     "HIL-01 defines simulator contracts only; adapters bind evidence to explicit simulator identity, model, scenario digest, and observations.",
     "HIL-02 QEMU support is limited to fixed x86 q35/microvm machine-init profiles using TCG and QMP prelaunch; it does not load guest artifacts or validate firmware/peripherals.",
     "HIL-02 was validated on host Linux and local QEMU 8.2.2 only. No target or physical hardware was accessed.",
-    "HIL-03 remains dependency-eligible but its acceptance run requires Renode and a versioned MCU model configuration, neither of which was found locally."
+    "HIL-03 remains dependency-eligible but its acceptance run requires Renode and a versioned MCU model configuration, neither of which was found locally.",
+    "HIL-03 uses an offline, package-bundled core-only Renode profile pinned to v1.17.1. Its 1 ms virtual-time run holds the CPU and loads no firmware, remote model assets, or peripherals; host tests do not replace the required real simulator run."
   ],
-  "next_eligible_task": "HIL-03 \u2014 Renode integration; initial check found no Renode executable or versioned MCU model configuration, so the required simulator run remains pending.",
-  "updated_at": "2026-12-09T01:05:08+00:00",
+  "next_eligible_task": "HIL-03 — complete the real Renode 1.17.1 run with the bundled versioned profile; do not mark the task complete until the simulator acceptance run passes.",
+  "updated_at": "2026-12-09T01:38:24+00:00",
   "remaining_acceptance_criteria": [
     "A configured live-provider validation run remains unexecuted; record one only after an authorized real check.",
     "Codex and Claude provider runtime integrations remain unavailable until shared provider contracts and complete Antness operation/approval mediation are implemented.",
     "EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing.",
     "HIL-02 does not validate guest OS/firmware boot, peripheral behavior, timing fidelity, target behavior, or physical hardware.",
+    "HIL-03 real Renode 1.17.1 simulation run is outstanding; host adapter tests are not simulator evidence.",
     "HIL-03 requires an available Renode executable and versioned MCU model configuration before supported MCU simulation can be run.",
     "Zephyr, ESP-IDF, Yocto, and Torizon real builds; physical hardware; native Windows/WSL; and GitHub-hosted CI remain unvalidated."
   ],
-  "current_commit": "4f20029",
-  "recovery_instructions": "Read docs/roadmap/STATUS.md and the latest checkpoint. HIL-02 is complete in local implementation commit 4f20029. HIL-03 is the next dependency-eligible task, but Renode is not installed and no versioned MCU model configuration exists in this checkout. Resume with Renode availability/model selection before claiming the required MCU simulation run. No remote push or hardware operation occurred."
+  "current_commit": "e7e3fcd",
+  "recovery_instructions": "Read docs/roadmap/STATUS.md and the latest checkpoint. HIL-03 adapter/profile implementation is in e7e3fcd and host-validated. The real Renode run remains pending; continue by obtaining a trusted Renode 1.17.1 executable and run the bundled profile. No remote push or hardware operation occurred."
 }

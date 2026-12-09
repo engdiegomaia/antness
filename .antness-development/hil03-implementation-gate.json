@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "task": "HIL-03",
+  "created_at": "2026-12-09T01:30:18+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Implement bounded Renode MCU model adapter",
+      "acceptance": "Expose only the pinned STM32F4 core profile, execute a bounded 1 ms virtual-time run with CPU held, bind simulator/profile identity and digest to evidence, and pass mocked host tests. Real Renode run remains pending until the pinned simulator is available.",
+      "stage": "verified",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-09T01:30:18+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-09T01:36:32+00:00",
+          "evidence": "Added a strict Renode 1.17.1 profile contract and fixed STM32F4 Cortex-M4 core-only model, bounded 1 ms virtual-time run with CPU held, executable/profile digest checks, package resources, and host regression tests. No firmware, remote model assets, or arbitrary monitor commands are loaded."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-09T01:36:32+00:00",
+          "evidence": "Check passed: 892 pytest tests + 61 subtests; Ruff; scoped formatting; mypy (83 SDK source files plus two simulation test files); development manifest validation; offline lock; offline sdist/wheel package-data inspection; scripts/validate.sh; git diff --check"
+        }
+      ],
+      "checks": [
+        {
+          "command": "892 pytest tests + 61 subtests; Ruff; scoped formatting; mypy (83 SDK source files plus two simulation test files); development manifest validation; offline lock; offline sdist/wheel package-data inspection; scripts/validate.sh; git diff --check",
+          "result": "passed",
+          "at": "2026-12-09T01:36:32+00:00"
+        }
+      ]
+    }
+  ]
+}
