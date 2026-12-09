@@ -10007,7 +10007,7 @@
       "target_release": "v0.8.0",
       "title": "labgrid assessment",
       "priority": "P1",
-      "status": "REVIEWED",
+      "status": "COMPLETED",
       "dependencies": [
         "HIL-04"
       ],
@@ -10051,6 +10051,11 @@
           "summary": "Reviewed official-source citations, Antness source comparisons, integration boundaries, and validation claims against acceptance criteria. The report makes no live coordinator, target, or hardware claim.",
           "recorded_at": "2026-12-09T02:08:27+00:00",
           "reviewer_identity": "Codex primary agent"
+        },
+        {
+          "kind": "completion",
+          "summary": "HIL-05 sourced labgrid 26.0.1 reservation/control assessment, Antness boundary analysis, bounded integration recommendation, focused host contract validation, and review are complete in local commit 8ce2a04. No live coordinator, target, simulator, or physical hardware was used.",
+          "recorded_at": "2026-12-09T02:09:26+00:00"
         }
       ],
       "blockers": [],
@@ -10061,7 +10066,7 @@
         "docs/research/LABGRID_ASSESSMENT.md",
         "docs/research/TECHNOLOGY_ASSESSMENT.md"
       ],
-      "commit_reference": null,
+      "commit_reference": "8ce2a04",
       "validation_commands": [
         "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline pytest -q tests/test_evidence_store.py tests/test_cli_app.py",
         "python3 scripts/development_manager.py validate",
@@ -10076,7 +10081,7 @@
         }
       ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-09T02:08:27+00:00",
+      "updated_at": "2026-12-09T02:09:26+00:00",
       "status_history": [
         {
           "status": "READY",
@@ -10102,6 +10107,11 @@
           "status": "REVIEWED",
           "at": "2026-12-09T02:08:27+00:00",
           "evidence": "Reviewed official-source citations, Antness source comparisons, integration boundaries, and validation claims against acceptance criteria. The report makes no live coordinator, target, or hardware claim."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-09T02:09:26+00:00",
+          "evidence": "HIL-05 sourced labgrid 26.0.1 reservation/control assessment, Antness boundary analysis, bounded integration recommendation, focused host contract validation, and review are complete in local commit 8ce2a04. No live coordinator, target, simulator, or physical hardware was used."
         }
       ],
       "reviewer_identity_required": true
@@ -10114,7 +10124,7 @@
       "target_release": "v0.8.0",
       "title": "Instrumentation interfaces",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "REVIEWED",
       "dependencies": [
         "HIL-05"
       ],
@@ -10137,17 +10147,88 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "HIL-05 dependency completed and committed locally as 8ce2a04; HIL-06 is dependency-eligible.",
+          "recorded_at": "2026-12-09T02:11:26+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started bounded instrument capability discovery and fixed operation-risk classification contracts. Scope excludes instrument drivers, live bus access, physical stimulus, and hardware validation.",
+          "recorded_at": "2026-12-09T02:11:26+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Added bounded instrument capability discovery contracts and fixed operation-risk classification; no live hardware was used.",
+          "recorded_at": "2026-12-09T02:15:39+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent Python reviewer approved with no medium-or-higher findings; primary review confirmed all HIL-06 boundaries.",
+          "recorded_at": "2026-12-09T02:15:39+00:00",
+          "reviewer_identity": "Codex primary agent"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Added immutable bounded instrument identity/capability/discovery contracts and a protocol seam for one explicitly selected read-only adapter. Rejects duplicate identities, unsupported operations, malformed declarations, non-tuple adapter results, and inventories over 128. Trusted fixed risk classification maps measurement/configuration to R2 and stimulus to R3; adapter declarations do not authorize execution or lower risk. No generic command passthrough, live instrument discovery, measurement, or stimulus was used.",
       "related_adrs": [],
-      "files_modified": [],
+      "files_modified": [
+        "src/antness/hardware/instruments.py",
+        "src/antness/hardware/__init__.py",
+        "tests/test_instrument_capabilities.py",
+        "docs/architecture/HARDWARE_ABSTRACTION.md"
+      ],
       "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "validation_commands": [
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline pytest -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline pytest -q tests/test_hardware_discovery.py tests/test_instrument_capabilities.py tests/test_simulation_contracts.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline ruff check src/antness/hardware/instruments.py src/antness/hardware/__init__.py tests/test_instrument_capabilities.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline ruff format --check src/antness/hardware/instruments.py src/antness/hardware/__init__.py tests/test_instrument_capabilities.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline mypy src/antness/hardware/instruments.py src/antness/hardware/__init__.py tests/test_instrument_capabilities.py",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh",
+        "python3 scripts/development_manager.py validate",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline pytest -q (911 passed, 61 subtests); focused hardware/instrument/simulation tests (30 passed); Ruff, formatting, and mypy on changed files; scripts/validate.sh; python3 scripts/development_manager.py validate; git diff --check",
+          "result": "Full host suite and focused contracts passed; repository validation and changed-file static checks are clean.",
+          "recorded_at": "2026-12-09T02:15:39+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-09T02:15:39+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-09T02:11:26+00:00",
+          "evidence": "HIL-05 dependency completed and committed locally as 8ce2a04; HIL-06 is dependency-eligible."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-09T02:11:26+00:00",
+          "evidence": "Started bounded instrument capability discovery and fixed operation-risk classification contracts. Scope excludes instrument drivers, live bus access, physical stimulus, and hardware validation."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-09T02:15:39+00:00",
+          "evidence": "Added bounded instrument capability discovery contracts and fixed operation-risk classification; no live hardware was used."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-09T02:15:39+00:00",
+          "evidence": "Full host suite and focused contracts passed; repository validation and changed-file static checks are clean."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-09T02:15:39+00:00",
+          "evidence": "Independent Python reviewer approved with no medium-or-higher findings; primary review confirmed all HIL-06 boundaries."
+        }
+      ],
+      "reviewer_identity_required": true
     },
     {
       "schema_version": 1,
