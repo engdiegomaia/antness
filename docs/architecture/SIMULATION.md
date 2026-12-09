@@ -87,3 +87,15 @@ power loss, flash/erase, reset, and physical memory faults are not supported. Va
 returns plan metadata only and does not inject a fault. Simulator plans classify R1 and
 designated lab plans R3; any future executor must still use the trusted operation, target,
 reservation, and approval path.
+
+## Validation reports
+
+`ValidationReport` joins explicit host, simulator, target-build, and hardware evidence to
+report-local artifact IDs and the SDK's digest-bearing `Artifact` records. Evidence keeps
+its original environment and status. Completed hardware evidence requires a report target;
+artifact target identities must match it. A pending check has no completion time and must
+carry a reason. Missing artifact references, duplicate IDs, excessive nested references,
+or inconsistent completion metadata are rejected. Aggregate status reports failure before
+pending, and pending before pass, so an unavailable physical target remains pending rather
+than being counted as a pass. The report is a data contract: it does not run checks,
+discover artifacts, or contact targets.

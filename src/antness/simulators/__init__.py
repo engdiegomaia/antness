@@ -15,6 +15,11 @@ from antness.simulators.renode import (
     RenodeBackendError,
     renode_model_scenario_sha256,
 )
+from antness.simulators.reports import (
+    ValidationReport,
+    ValidationReportArtifact,
+    ValidationReportStatus,
+)
 from antness.simulators.twister import (
     TwisterCaseResult,
     TwisterOutcome,
@@ -41,6 +46,9 @@ __all__ = [
     "TwisterReportAdapter",
     "TwisterReportError",
     "TwisterSuiteResult",
+    "ValidationReport",
+    "ValidationReportArtifact",
+    "ValidationReportStatus",
     "qemu_machine_scenario_sha256",
     "renode_model_scenario_sha256",
     "validate_fault_injection",
