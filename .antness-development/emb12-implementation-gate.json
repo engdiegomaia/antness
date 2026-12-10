@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "task": "EMB-12",
+  "created_at": "2026-12-10T00:47:58+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Add schema-v2 target-exclusive expiring lease storage and lifecycle operations",
+      "acceptance": "Concurrent processes sharing one EvidenceStore database cannot hold two live leases for one target; leases expire, renew, release with owner binding, and preserve auditable history.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-10T00:47:58+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-10T00:54:51+00:00",
+          "evidence": "Implemented schema-v2 active target leases with transactional acquire, expire, renew, release, owner binding, and preserved reservation history; public lifecycle methods use only the internal UTC clock."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-10T01:00:47+00:00",
+          "evidence": "Check passed: uv run --locked pytest -q tests/test_device_reservations.py tests/test_evidence_store.py"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-10T01:00:47+00:00",
+          "evidence": "Independent embedded architecture review found no remaining issues after eliminating caller-controlled lease time; schema migration and lifecycle accepted."
+        }
+      ],
+      "checks": [
+        {
+          "command": "uv run --locked pytest -q tests/test_device_reservations.py tests/test_evidence_store.py",
+          "result": "passed",
+          "at": "2026-12-10T01:00:47+00:00"
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "title": "Guard application backend dispatch with target leases",
+      "acceptance": "Targeted dispatch obtains an exclusive lease before backend invocation, releases it after a known result, and retains it for uncertainty; targetless dispatch bypasses leases.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-10T01:00:54+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-10T01:00:54+00:00",
+          "evidence": "Added dispatch_reserved_backend with a 30-second bounded completion margin, conflict-before-call behavior, known-result release, uncertainty and exception retention, and targetless bypass."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-10T01:00:54+00:00",
+          "evidence": "Check passed: uv run --locked pytest -q tests/test_reserved_backend_dispatch.py tests/test_device_reservations.py"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-10T01:01:05+00:00",
+          "evidence": "Independent architecture reviewer approved the dispatch lifecycle; the review confirmed conflict gating and conservative lease retention after uncertainty."
+        }
+      ],
+      "checks": [
+        {
+          "command": "uv run --locked pytest -q tests/test_reserved_backend_dispatch.py tests/test_device_reservations.py",
+          "result": "passed",
+          "at": "2026-12-10T01:00:54+00:00"
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "title": "Document and verify EMB-12 behavior",
+      "acceptance": "Architecture docs describe schema v2 migration, lease limits, local coordination boundaries, authorization separation, uncertainty behavior, and host-only validation.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-10T01:01:05+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-10T01:01:05+00:00",
+          "evidence": "Added ADR 0028 and updated evidence-store and hardware-abstraction architecture docs with lease lifecycle and limits."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-10T01:02:40+00:00",
+          "evidence": "Check passed: uv run --locked pytest -q; uv run --locked python -m unittest discover -s tests; uv run --locked ruff check changed files; uv run --locked mypy src/antness; bash scripts/validate.sh; python scripts/development_manager.py validate; git diff --check"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-10T01:02:54+00:00",
+          "evidence": "Independent embedded architecture review resolved its initial time-control finding and approved the final lease schema, concurrency lifecycle, dispatch guard, and documentation."
+        }
+      ],
+      "checks": [
+        {
+          "command": "uv run --locked pytest -q; uv run --locked python -m unittest discover -s tests; uv run --locked ruff check changed files; uv run --locked mypy src/antness; bash scripts/validate.sh; python scripts/development_manager.py validate; git diff --check",
+          "result": "passed",
+          "at": "2026-12-10T01:02:40+00:00"
+        }
+      ]
+    }
+  ]
+}

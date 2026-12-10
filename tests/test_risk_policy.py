@@ -99,6 +99,29 @@ def test_ssh_diagnostics_are_registered_as_target_bound_r2_operations() -> None:
         engine.classify(request("diagnostics", {"diagnostic": "kernel"}))
 
 
+@pytest.mark.parametrize(
+    "diagnostic",
+    [
+        "peripherals_usb",
+        "peripherals_iio",
+        "peripherals_i2c",
+        "peripherals_spi",
+        "network_interfaces",
+        "media_video",
+        "media_sound",
+    ],
+)
+def test_added_linux_diagnostics_remain_registered_target_bound_r2_operations(
+    diagnostic: str,
+) -> None:
+    engine = build_default_risk_engine()
+    target = TargetIdentity(target_id="linux-board-1", kind="network")
+
+    assert engine.classify(
+        request("diagnostics", {"diagnostic": diagnostic}, target=target)
+    ).risk is RiskLevel.R2
+
+
 def test_unknown_operations_fail_closed_and_duplicate_registrations_are_rejected() -> None:
     engine = build_default_risk_engine()
     with pytest.raises(UnknownCapabilityError, match="unregistered operation"):

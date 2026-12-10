@@ -1,0 +1,11 @@
+manifest:
+  version: "0.13"
+  remotes:
+    - name: zephyrproject-rtos
+      url-base: https://github.com/zephyrproject-rtos
+  projects:
+    - name: zephyr
+      remote: zephyrproject-rtos
+      revision: bbbf8b30094dacd0d6830946ba206bcec8af6b0c
+  self:
+    path: manifest

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import shlex
 import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
@@ -157,6 +158,32 @@ def test_descriptor_exposes_only_remote_diagnostics() -> None:
     assert SSHTransportBackend.descriptor.operations == frozenset({PlatformOperation.DIAGNOSTICS})
     with pytest.raises(TypeError):
         _REMOTE_COMMANDS[SSHRemoteDiagnostic.KERNEL] = ("sh", "-c", "unexpected")  # type: ignore[index]
+
+
+@pytest.mark.parametrize(
+    ("diagnostic", "remote_argv"),
+    [
+        ("peripherals_usb", ("ls", "-1", "/sys/bus/usb/devices")),
+        ("peripherals_iio", ("ls", "-1", "/sys/bus/iio/devices")),
+        ("peripherals_i2c", ("ls", "-1", "/sys/bus/i2c/devices")),
+        ("peripherals_spi", ("ls", "-1", "/sys/bus/spi/devices")),
+        ("network_interfaces", ("ip", "-brief", "address")),
+        ("media_video", ("ls", "-1", "/sys/class/video4linux")),
+        ("media_sound", ("ls", "-1", "/sys/class/sound")),
+    ],
+)
+def test_registered_linux_diagnostics_use_fixed_bounded_commands(
+    tmp_path: Path, diagnostic: str, remote_argv: tuple[str, ...]
+) -> None:
+    backend, authorizer, executor = make_backend(tmp_path)
+
+    result = backend.execute(request(diagnostic=diagnostic))
+
+    assert result.status is OperationStatus.SUCCESS
+    assert authorizer.requests[0].parameters["diagnostic"] == diagnostic
+    assert executor.requests[0].argv[-1] == shlex.join(remote_argv)
+    assert executor.requests[0].timeout_seconds == 45
+    assert executor.requests[0].max_output_bytes == 2048
 
 
 def test_ssh_profile_validates_endpoint_and_private_key_mode(tmp_path: Path) -> None:

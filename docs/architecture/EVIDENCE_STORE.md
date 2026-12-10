@@ -2,9 +2,9 @@
 
 `EvidenceStore` uses Python's standard-library SQLite implementation and an explicit
 database path. It does not require a service, network connection, or additional package.
-The initial schema records projects, targets, operations and results, ordered operation
-events, artifacts, approval requests and decisions, device reservations, workflow runs
-and steps, agent sessions, and validation evidence.
+The schema records projects, targets, operations and results, ordered operation events,
+artifacts, approval requests and decisions, device reservation history and active leases,
+workflow runs and steps, agent sessions, and validation evidence.
 
 ## Integrity and transactions
 
@@ -18,9 +18,11 @@ Every connection enables foreign keys and a bounded busy timeout. Mutations use 
 `BEGIN IMMEDIATE` transactions. Connections are opened per operation and closed after
 use. SQLite uniqueness and composite foreign keys enforce project/target ownership,
 event sequence uniqueness, operation and artifact relationships, validation-to-artifact
-links, workflow parentage, and one approval decision per request. First-time migration
-rechecks `user_version` after acquiring the exclusive lock. Lock errors are surfaced; the
-store does not retry engineering or hardware operations.
+links, workflow parentage, one approval decision per request, and at most one active
+lease per target. Schema v2 adds active leases while retaining reservation history; v1
+databases migrate transactionally. First-time migration rechecks `user_version` after
+acquiring the exclusive lock. Lock errors are surfaced; the store does not retry
+engineering or hardware operations.
 
 ## Data safety
 
@@ -44,12 +46,21 @@ Persistence failures are reported to the caller and are never silently ignored. 
 permissions are inherited from the configured parent path; the store does not claim
 tamper-proof audit storage.
 
+## Reservations
+
+Device leases are bounded to 1–86,400 seconds and bind a target to a principal and
+operation ID. Expiry, renewal, and release update reservation history in the same
+transaction. This coordinates processes that share the same local database; it is not a
+distributed lock or authorization decision. The application-level reserved dispatch
+wrapper retains the lease after an uncertain result or exception so a possible side
+effect cannot immediately overlap another operation.
+
 ## Current limits
 
 The store is a persistence service, not an automatic observer. Runtime services and the
 approval engine are not yet wired to it, and existing process-local state remains in
-memory until explicit integration tasks use this API. The initial migration is schema
-version 1; later schema changes require numbered, tested migrations. Unknown migration
+memory until explicit integration tasks use this API. Later schema changes require
+numbered, tested migrations. Unknown migration
 paths fail closed. Native Windows and network-filesystem behavior have not been validated.
 `prune_oldest()` applies explicit count-based retention only to terminal event, validation,
 approval, workflow, and agent-session history in child-first transactions. It retains

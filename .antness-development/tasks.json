@@ -5062,7 +5062,7 @@
       "target_release": "v0.4.0",
       "title": "Linux diagnostics",
       "priority": "P0",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "EMB-10"
       ],
@@ -5085,17 +5085,119 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "EMB-10 is COMPLETED and EMB-11 was the only dependency-ready task at resume. Implementation selected from the current task manifest.",
+          "recorded_at": "2026-12-10T00:36:17+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Starting registered, bounded Linux diagnostics as BSP engineer using the Embedded Linux application and testing guidance. The existing SSH R2 boundary will be reused; no target or hardware access.",
+          "recorded_at": "2026-12-10T00:36:17+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Added seven fixed read-only target diagnostics for USB/IIO/I2C/SPI, interface addresses, and video/sound sysfs; registered them in target-bound R2 policy and updated architecture/SSH documentation. Implementation commit d5d611a.",
+          "recorded_at": "2026-12-10T00:36:17+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent review approved commit d5d611a with no Critical, Important, or Minor findings. Reviewer confirmed all new names are fixed argv and target-bound R2 policy entries; host tests use fake executor only. No live target/hardware.",
+          "recorded_at": "2026-12-10T00:39:03+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "EMB-11 acceptance criteria met for host-validated registered, bounded read-only OS, kernel, peripheral, network, and media diagnostics. Target image command availability and hardware correlation remain unvalidated; no hardware claim is made.",
+          "recorded_at": "2026-12-10T00:39:03+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Commit d5d611a adds seven fixed, bounded, read-only diagnostics for USB/IIO/I2C/SPI, network addresses, and video/sound sysfs, and registers them in target-bound R2 policy. Updated SSH ADR and hardware abstraction evidence limits.",
+          "recorded_at": "2026-12-10T00:39:03+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Ruling: Keep target image utility and optional sysfs path availability unverified for now and expose individual structured command failures. No representative Linux image was provided, so image-specific fallbacks would be speculative. Cost if wrong: diagnostics may report unavailable on images missing iproute2 or a sysfs class/bus path.",
+          "recorded_at": "2026-12-10T00:41:35+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Ruling: Treat sysfs and network output as target-reported observations only; do not infer physical wiring, health, or reachability without a named target and hardware evidence. Cost if wrong: users may otherwise mistake software-visible declarations for confirmed physical behavior.",
+          "recorded_at": "2026-12-10T00:41:35+00:00"
+        }
+      ],
       "blockers": [],
-      "attempts": 0,
-      "implementation_notes": "Not started.",
-      "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "attempts": 1,
+      "implementation_notes": "Extends the existing explicit-target SSH backend with fixed read-only queries for USB, IIO, I2C, SPI, network interface addresses, and video/sound sysfs listings. All diagnostics use the existing trusted R2 authorization, strict known_hosts, timeout/cancellation, and output limits. Host-only validation; target utility/path availability and physical-device correlation remain unverified.",
+      "related_adrs": [
+        "ADR-0025"
+      ],
+      "files_modified": [
+        "src/antness/hardware/transports/ssh.py",
+        "src/antness/policy/defaults.py",
+        "tests/test_ssh_transport.py",
+        "tests/test_risk_policy.py",
+        "docs/adr/0025-controlled-ssh-transport.md",
+        "docs/architecture/HARDWARE_ABSTRACTION.md",
+        "docs/superpowers/specs/2026-12-09-linux-diagnostics-design.md",
+        "docs/superpowers/plans/2026-12-09-linux-diagnostics.md"
+      ],
+      "commit_reference": "d5d611a",
+      "validation_commands": [
+        "UV_PROJECT_ENVIRONMENT=/tmp/antness-py314-env uv run --offline --locked pytest -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q tests/test_ssh_transport.py tests/test_risk_policy.py",
+        "UV_PROJECT_ENVIRONMENT=/tmp/antness-py314-env uv run --offline --locked python -m unittest discover -s tests -q",
+        "UV_PROJECT_ENVIRONMENT=/tmp/antness-py314-env uv run --offline --locked python -m unittest discover -s evals -q",
+        "UV_PROJECT_ENVIRONMENT=/tmp/antness-py314-env uv run --offline --locked ruff check src tests",
+        "UV_PROJECT_ENVIRONMENT=/tmp/antness-py314-env uv run --offline --locked mypy src",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh",
+        "python3 scripts/development_manager.py validate",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "uv run --locked pytest -q (CPython 3.14.10); unittest discover tests/evals; Ruff src/tests; mypy src; scripts/validate.sh; development_manager.py validate; git diff --check",
+          "result": "Host validation passed under locked CPython 3.14.10: 579 pytest tests + 61 subtests, 108 unittest tests, 17 offline evaluations, Ruff and mypy. Focused diagnostics tests also passed on CPython 3.12.12; scripts/validate.sh and manifest validation passed. No target, simulator, or hardware accessed.",
+          "recorded_at": "2026-12-10T00:36:17+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-10T00:37:43+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-10T00:36:17+00:00",
+          "evidence": "EMB-10 is COMPLETED and EMB-11 was the only dependency-ready task at resume. Implementation selected from the current task manifest."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-10T00:36:17+00:00",
+          "evidence": "Starting registered, bounded Linux diagnostics as BSP engineer using the Embedded Linux application and testing guidance. The existing SSH R2 boundary will be reused; no target or hardware access."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-10T00:36:17+00:00",
+          "evidence": "Added seven fixed read-only target diagnostics for USB/IIO/I2C/SPI, interface addresses, and video/sound sysfs; registered them in target-bound R2 policy and updated architecture/SSH documentation. Implementation commit d5d611a."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-10T00:36:17+00:00",
+          "evidence": "Host validation passed under locked CPython 3.14.10: 579 pytest tests + 61 subtests, 108 unittest tests, 17 offline evaluations, Ruff and mypy. Focused diagnostics tests also passed on CPython 3.12.12; scripts/validate.sh and manifest validation passed. No target, simulator, or hardware accessed."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-10T00:37:43+00:00",
+          "evidence": "Independent review approved commit d5d611a with no Critical, Important, or Minor findings. Reviewer confirmed all new names are fixed argv and target-bound R2 policy entries; host tests use fake executor only. No live target/hardware."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-10T00:37:43+00:00",
+          "evidence": "EMB-11 acceptance criteria met for host-validated registered, bounded read-only OS, kernel, peripheral, network, and media diagnostics. Target image command availability and hardware correlation remain unvalidated; no hardware claim is made."
+        }
+      ],
+      "implementation_gate_file": "emb11-implementation-gate.json"
     },
     {
       "schema_version": 1,
@@ -5105,7 +5207,7 @@
       "target_release": "v0.4.0",
       "title": "Device reservations",
       "priority": "P0",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "EMB-11"
       ],
@@ -5128,17 +5230,105 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "EMB-11 is COMPLETED. Device reservations is the only dependency-ready implementation batch.",
+          "recorded_at": "2026-12-10T00:47:58+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Starting persistent expiring device leases as firmware-engineer. Existing local SQLite evidence store supplies process-shared transactions; no target or hardware access.",
+          "recorded_at": "2026-12-10T00:47:58+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Implemented schema-v2 target-exclusive leases and reservation history, plus reservation-guarded application backend dispatch. Lease time is controlled internally, coordination is local to a shared SQLite database, and uncertainty retains the lease until expiry.",
+          "recorded_at": "2026-12-10T01:02:31+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent embedded architecture review approved the final implementation and its documented local-coordination and authorization limits.",
+          "recorded_at": "2026-12-10T01:02:54+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "EMB-12 implementation, validation, and independent review are complete; commit f05e141 is local and unpushed.",
+          "recorded_at": "2026-12-10T01:04:03+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
-      "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "implementation_notes": "Schema v2 adds durable, target-exclusive leases with owner-bound renew/release, transactional expiry, and auditable reservation history. The application dispatch wrapper leases targeted operations for timeout plus 30 seconds; uncertain outcomes retain the lease until expiry. Coordination is limited to processes sharing one local SQLite database. Lease timestamps use the internal UTC clock. No target, simulator, or physical hardware was accessed.",
+      "related_adrs": [
+        "0028"
+      ],
+      "files_modified": [
+        "src/antness/evidence/store.py",
+        "src/antness/evidence/__init__.py",
+        "src/antness/application/reservations.py",
+        "tests/test_device_reservations.py",
+        "tests/test_reserved_backend_dispatch.py",
+        "tests/test_evidence_store.py",
+        "docs/adr/0028-device-reservation-leases.md",
+        "docs/architecture/EVIDENCE_STORE.md",
+        "docs/architecture/HARDWARE_ABSTRACTION.md",
+        "docs/superpowers/specs/2026-12-10-device-reservations-design.md",
+        "docs/superpowers/plans/2026-12-10-device-reservations.md"
+      ],
+      "commit_reference": "f05e141",
+      "validation_commands": [
+        "uv run --locked pytest -q",
+        "uv run --locked python -m unittest discover -s tests",
+        "uv run --locked ruff check src/antness/evidence/store.py src/antness/application/reservations.py tests/test_device_reservations.py tests/test_reserved_backend_dispatch.py tests/test_evidence_store.py",
+        "uv run --locked mypy src/antness",
+        "bash scripts/validate.sh",
+        "python scripts/development_manager.py validate",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "uv run --locked pytest -q; uv run --locked python -m unittest discover -s tests; uv run --locked ruff check changed files; uv run --locked mypy src/antness; bash scripts/validate.sh; python scripts/development_manager.py validate; git diff --check",
+          "result": "Host Linux CPython 3.14.10: pytest 590 passed and 61 subtests; unittest 108 passed; changed-file Ruff and strict mypy passed; repository validator passed with the existing stale Copilot pointer warning; 17 offline workflow evaluations passed; development manifest validation and diff checks passed. No simulator or hardware validation.",
+          "recorded_at": "2026-12-10T01:02:54+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-10T01:04:03+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-10T00:47:58+00:00",
+          "evidence": "EMB-11 is COMPLETED. Device reservations is the only dependency-ready implementation batch."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-10T00:47:58+00:00",
+          "evidence": "Starting persistent expiring device leases as firmware-engineer. Existing local SQLite evidence store supplies process-shared transactions; no target or hardware access."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-10T01:02:31+00:00",
+          "evidence": "Implemented schema-v2 target-exclusive leases and reservation history, plus reservation-guarded application backend dispatch. Lease time is controlled internally, coordination is local to a shared SQLite database, and uncertainty retains the lease until expiry."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-10T01:02:54+00:00",
+          "evidence": "Full locked host validation passed: pytest 590 plus 61 subtests; unittest 108; changed-file Ruff and strict mypy; repository validator and offline workflow evaluations; task manifests and diff checks."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-10T01:02:54+00:00",
+          "evidence": "Independent embedded architecture review approved the final implementation and its documented local-coordination and authorization limits."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-10T01:04:03+00:00",
+          "evidence": "EMB-12 implementation, validation, and independent review are complete; commit f05e141 is local and unpushed."
+        }
+      ],
+      "implementation_gate_file": "emb12-implementation-gate.json"
     },
     {
       "schema_version": 1,
@@ -5148,7 +5338,7 @@
       "target_release": "v0.4.0",
       "title": "Reference projects",
       "priority": "P0",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "EMB-12"
       ],
@@ -5171,17 +5361,115 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "EMB-12 Device reservations is COMPLETED and its implementation commit f05e141 is local; Reference projects is now dependency-ready.",
+          "recorded_at": "2026-12-10T01:06:17+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started EMB-13 after confirming EMB-12 is complete and the worktree is clean. Target-neutral reference examples use pinned upstream inputs; host contract checks will avoid device operations.",
+          "recorded_at": "2026-12-10T01:21:57+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Implemented four pinned target-neutral examples and host contract tests; MCU firmware review approved with no findings. West 1.2.0 and Kas 5.2 parsed the manifests. No target build or hardware operation performed yet.",
+          "recorded_at": "2026-12-10T01:40:31+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Final diff review passed. Firmware reviewer reported no MCU findings; host review confirmed pinned inputs, application inclusion in the Yocto image, identical shared payload copies, and no hardware operation. Post-edit validations passed.",
+          "recorded_at": "2026-12-10T01:47:11+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "Committed reference projects as f91278fe9d72e70edc206f3a1fec9c5bf3b8918b after host validation and code review. No simulator, target image, physical hardware, deployment, or remote push.",
+          "recorded_at": "2026-12-10T01:47:36+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Added pinned target-neutral Zephyr, Linux, Yocto, and Torizon reference examples. Shared dependency-free POSIX shell payload is host-tested and byte-identical in the Linux, Yocto, and Torizon projects. No target hardware facts are assumed.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "files_modified": [
+        "examples/README.md",
+        "examples/embedded-linux/AGENTS.md",
+        "examples/embedded-linux/LICENSE",
+        "examples/embedded-linux/app/antness-reference.sh",
+        "examples/mcu-zephyr/AGENTS.md",
+        "examples/mcu-zephyr/manifest/west.yml",
+        "examples/mcu-zephyr/app/CMakeLists.txt",
+        "examples/mcu-zephyr/app/prj.conf",
+        "examples/mcu-zephyr/app/src/main.c",
+        "examples/yocto/AGENTS.md",
+        "examples/yocto/kas.yml",
+        "examples/yocto/meta-antness/conf/layer.conf",
+        "examples/yocto/meta-antness/recipes-apps/antness-reference/antness-reference.bb",
+        "examples/yocto/meta-antness/recipes-apps/antness-reference/files/LICENSE",
+        "examples/yocto/meta-antness/recipes-apps/antness-reference/files/antness-reference.sh",
+        "examples/torizon/AGENTS.md",
+        "examples/torizon/Dockerfile",
+        "examples/torizon/docker-compose.yml",
+        "examples/torizon/app/antness-reference.sh",
+        "tests/test_reference_projects.py"
+      ],
+      "commit_reference": "f91278fe9d72e70edc206f3a1fec9c5bf3b8918b",
+      "validation_commands": [
+        "uv run --locked pytest -q",
+        "uv run --locked python -m unittest discover -s tests -q",
+        "uv run --locked python -m unittest discover -s evals -q",
+        "uv run --locked ruff check tests/test_reference_projects.py",
+        "uv run --locked mypy src/antness",
+        "bash scripts/validate.sh",
+        "KAS_WORK_DIR=\"$PWD/build/yocto\" kas dump examples/yocto/kas.yml --format json",
+        "west manifest --validate (temporary West 1.2.0 workspace)",
+        "docker compose -f examples/torizon/docker-compose.yml config --quiet",
+        "python scripts/development_manager.py validate",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "uv run --locked pytest -q; uv run --locked python -m unittest discover -s tests -q; uv run --locked python -m unittest discover -s evals -q; uv run --locked ruff check tests/test_reference_projects.py; uv run --locked mypy src/antness; bash scripts/validate.sh; Kas 5.2 dump; West 1.2.0 manifest --validate; docker compose config --quiet; python scripts/development_manager.py validate; git diff --check",
+          "result": "Host validation passed: pytest 595 + 61 subtests, unittest 108, offline evaluations 17, Ruff changed test, mypy 47 source files, repository validator PASS with existing stale Copilot pointer warning, Kas 5.2 manifest parsing, West 1.2.0 manifest validation, Compose syntax, manager validation, and git diff --check. No Zephyr SDK/QEMU or BitBake build; no hardware.",
+          "recorded_at": "2026-12-10T01:43:46+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-10T01:47:49+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-10T01:06:17+00:00",
+          "evidence": "EMB-12 Device reservations is COMPLETED and its implementation commit f05e141 is local; Reference projects is now dependency-ready."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-10T01:21:57+00:00",
+          "evidence": "Started EMB-13 after confirming EMB-12 is complete and the worktree is clean. Target-neutral reference examples use pinned upstream inputs; host contract checks will avoid device operations."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-10T01:40:31+00:00",
+          "evidence": "Implemented four pinned target-neutral examples and host contract tests; MCU firmware review approved with no findings. West 1.2.0 and Kas 5.2 parsed the manifests. No target build or hardware operation performed yet."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-10T01:43:46+00:00",
+          "evidence": "Host validation passed: pytest 595 + 61 subtests, unittest 108, offline evaluations 17, Ruff changed test, mypy 47 source files, repository validator PASS with existing stale Copilot pointer warning, Kas 5.2 manifest parsing, West 1.2.0 manifest validation, Compose syntax, manager validation, and git diff --check. No Zephyr SDK/QEMU or BitBake build; no hardware."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-10T01:47:11+00:00",
+          "evidence": "Final diff review passed. Firmware reviewer reported no MCU findings; host review confirmed pinned inputs, application inclusion in the Yocto image, identical shared payload copies, and no hardware operation. Post-edit validations passed."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-10T01:47:36+00:00",
+          "evidence": "Committed reference projects as f91278fe9d72e70edc206f3a1fec9c5bf3b8918b after host validation and code review. No simulator, target image, physical hardware, deployment, or remote push."
+        }
+      ]
     },
     {
       "schema_version": 1,

@@ -1,0 +1,33 @@
+header:
+  version: 14
+
+machine: qemux86-64
+distro: poky
+target: core-image-minimal
+
+repos:
+  bitbake:
+    url: https://git.openembedded.org/bitbake
+    commit: 51fd94a67fa17650a9ff623492005972bbc7d26f
+    layers:
+      .: disabled
+  openembedded-core:
+    url: https://git.openembedded.org/openembedded-core
+    commit: 0f03c732a0a2d0506b41b1abe60b3f368b2300dc
+    layers:
+      meta:
+  meta-yocto:
+    url: https://git.yoctoproject.org/meta-yocto
+    commit: 7c25b11156553145fa6b241a2d4f65d94438f804
+    layers:
+      meta-poky:
+  meta-antness:
+    path: ../../examples/yocto/meta-antness
+    layers:
+      .:
+
+local_conf_header:
+  reference: |
+    IMAGE_INSTALL:append = " antness-reference"
+    BB_NUMBER_THREADS = "4"
+    PARALLEL_MAKE = "-j4"
