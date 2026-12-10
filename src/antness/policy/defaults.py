@@ -106,10 +106,22 @@ def build_default_risk_engine() -> RiskEngine:
             capability=Capability(
                 name="antness.workflow.plan",
                 version="1.0",
-                operations=("workflow.list", "workflow.plan"),
+                operations=("workflow.list",),
                 risk=RiskLevel.R0,
                 description="List or plan configured workflow steps without executing them.",
             ),
+        ),
+        OperationDefinition(
+            capability=Capability(
+                name="antness.workflow.plan",
+                version="1.0",
+                operations=("workflow.plan",),
+                risk=RiskLevel.R0,
+                description="Plan configured workflow steps without executing them.",
+            ),
+            required_parameters=frozenset({"name"}),
+            allowed_parameters=frozenset({"name"}),
+            parameter_types={"name": str},
         ),
     )
     return RiskEngine(CapabilityRegistry(definitions))

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import sqlite3
 from pathlib import Path
 
 from mcp import Client
@@ -88,6 +89,41 @@ def test_workflow_plan_returns_steps_without_executing_them(tmp_path: Path) -> N
     }
 
 
+def test_every_mcp_handler_persists_its_fixed_r0_operation(tmp_path: Path) -> None:
+    _write_project(tmp_path)
+    server = create_server(tmp_path)
+
+    async def call_all() -> None:
+        async with Client(server) as client:
+            calls = (
+                ("project_inspect", {}),
+                ("project_validate", {}),
+                ("project_diagnose", {}),
+                ("workflow_list", {}),
+                ("workflow_plan", {"name": "ci"}),
+            )
+            for tool, arguments in calls:
+                result = await client.call_tool(tool, arguments)
+                assert not result.is_error
+
+    asyncio.run(call_all())
+    with sqlite3.connect(tmp_path / ".antness" / "evidence.sqlite3") as connection:
+        rows = connection.execute(
+            "SELECT request_json, result_json, status FROM operations"
+        ).fetchall()
+    requests = [json.loads(request_json) for request_json, _, _ in rows]
+    assert sorted(request["operation"] for request in requests) == [
+        "doctor",
+        "project.inspect",
+        "project.validate",
+        "workflow.list",
+        "workflow.plan",
+    ]
+    assert all(request["requesting_principal"] == "agent:mcp-local" for request in requests)
+    assert all(request["target"] is None and request["backend"] is None for request in requests)
+    assert all(status == "success" for _, _, status in rows)
+
+
 def test_unknown_workflow_plan_returns_structured_error(tmp_path: Path) -> None:
     _write_project(tmp_path)
     server = create_server(tmp_path)
@@ -141,6 +177,10 @@ def test_inspection_and_diagnostics_do_not_disclose_build_credentials(tmp_path: 
     assert all("command-secret" not in output for output in outputs)
     assert all("environment-secret" not in output for output in outputs)
     assert all("API_TOKEN" not in output for output in outputs)
+    evidence_bytes = (ant / "evidence.sqlite3").read_bytes()
+    assert b"command-secret" not in evidence_bytes
+    assert b"environment-secret" not in evidence_bytes
+    assert b"API_TOKEN" not in evidence_bytes
 
 
 def test_diagnostics_preserve_malformed_project_configuration_error(tmp_path: Path) -> None:

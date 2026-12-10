@@ -49,7 +49,11 @@ uv run antness --project /path/to/project mcp serve --transport stdio
 
 The server provides read-only project inspection, configuration validation, diagnostics,
 workflow listing, and workflow planning. Planning never runs a workflow. The selected
-project is fixed when the server starts.
+project is fixed when the server starts. Calls are classified as local R0 operations and
+recorded in `.antness/evidence.sqlite3`; they create or update this local audit database.
+The current tools have no target and need no human approval. Higher-risk or target-bound
+operations remain unavailable through MCP until a trusted approval and reservation flow
+is configured.
 
 Branding text is read from `assets/branding/logo-unicode.txt` and
 `assets/branding/logo-ascii.txt` in a source checkout. Packaged installs include these
