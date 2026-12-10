@@ -5622,7 +5622,7 @@
       "target_release": "v0.5.0",
       "title": "MCP contracts",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "AGT-01"
       ],
@@ -5645,17 +5645,85 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "AGT-01 is complete; AGT-02 acceptance is already covered by the pinned mcp==2.3.0 adapter and its negotiated read-only tool surface.",
+          "recorded_at": "2026-12-10T02:31:12+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Reconciling AGT-02 against the committed AGT-01 adapter; no separate protocol implementation is planned.",
+          "recorded_at": "2026-12-10T02:31:12+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Reconciled against AGT-01 commits: the official SDK is pinned, MCPServer performs protocol negotiation, and the fixed five-tool allowlist is implemented. No duplicate implementation was necessary.",
+          "recorded_at": "2026-12-10T02:31:52+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Acceptance and implementation were reconciled; pinned SDK, negotiated protocol, and allowlisted tools were verified. No separate implementation layer was added.",
+          "recorded_at": "2026-12-10T02:31:52+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "MCP contract acceptance is satisfied by AGT-01 implementation and validated on host; no target or hardware operation.",
+          "recorded_at": "2026-12-10T02:31:52+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Acceptance is satisfied by the AGT-01 implementation: pinned official MCP SDK, negotiated protocol, and exact five-tool read-only allowlist. No duplicate protocol layer was added.",
       "related_adrs": [],
       "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "commit_reference": "4b03011",
+      "validation_commands": [
+        "uv run --locked --extra mcp --python 3.14 pytest tests/test_mcp_server.py -q",
+        "In-memory MCP Client negotiation and tool listing"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "uv run --locked --extra mcp --python 3.14 pytest tests/test_mcp_server.py -q; in-memory MCP Client negotiation and tool listing",
+          "result": "Host contract validation passed: six MCP server tests and an in-memory SDK client negotiated protocol 2026-07-28 and listed the exact five supported tools.",
+          "recorded_at": "2026-12-10T02:31:52+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-10T02:31:52+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-10T02:31:12+00:00",
+          "evidence": "AGT-01 is complete; AGT-02 acceptance is already covered by the pinned mcp==2.3.0 adapter and its negotiated read-only tool surface."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-10T02:31:12+00:00",
+          "evidence": "Reconciling AGT-02 against the committed AGT-01 adapter; no separate protocol implementation is planned."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-10T02:31:52+00:00",
+          "evidence": "Reconciled against AGT-01 commits: the official SDK is pinned, MCPServer performs protocol negotiation, and the fixed five-tool allowlist is implemented. No duplicate implementation was necessary."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-10T02:31:52+00:00",
+          "evidence": "Host contract validation passed: six MCP server tests and an in-memory SDK client negotiated protocol 2026-07-28 and listed the exact five supported tools."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-10T02:31:52+00:00",
+          "evidence": "Acceptance and implementation were reconciled; pinned SDK, negotiated protocol, and allowlisted tools were verified. No separate implementation layer was added."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-10T02:31:52+00:00",
+          "evidence": "MCP contract acceptance is satisfied by AGT-01 implementation and validated on host; no target or hardware operation."
+        }
+      ]
     },
     {
       "schema_version": 1,
@@ -5665,7 +5733,7 @@
       "target_release": "v0.5.0",
       "title": "MCP permissions and approvals",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "AGT-02"
       ],
@@ -5688,17 +5756,101 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "AGT-02 is complete and the AGT-03 acceptance gap is confirmed: current MCP handlers bypass shared risk classification and operation evidence.",
+          "recorded_at": "2026-12-10T02:37:25+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Starting the scoped policy/evidence gateway in the existing isolated MCP feature worktree; current MCP tools remain read-only, targetless, and R0.",
+          "recorded_at": "2026-12-10T02:37:25+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "All five existing MCP tool handlers build trusted bounded OperationRequests and route through the R0 policy/evidence gateway. Non-MCP capabilities, elevated-risk requests, unsafe evidence paths, and oversized workflow names fail before callback execution; no new MCP capability was added.",
+          "recorded_at": "2026-12-10T02:47:28+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Self-review found the adapter preserves the fixed MCP capability set and read-only semantics. Operation identity, principal, target, risk, and project scope are server-owned; only R0 targetless calls execute. Evidence is bounded and secrets are absent from stored summaries. Current tools need no approval or lease; higher-risk or target-bound extensions remain denied until trusted approval/reservation is wired.",
+          "recorded_at": "2026-12-10T02:47:58+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "AGT-03 policy and evidence gateway committed as 4c9dff5. The existing MCP read-only tool set is bound to trusted R0 requests and evidence records; no new target or approval authority was exposed. All host acceptance checks passed; no hardware, simulator, target, or remote service was used.",
+          "recorded_at": "2026-12-10T02:48:43+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "All five MCP handlers use a server-owned R0 operation gateway and persist bounded operation evidence. Current tools remain targetless and read-only; elevated-risk and targeted calls fail closed because this adapter has no trusted human approval channel or target operation.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "files_modified": [
+        "README.md",
+        "docs/superpowers/plans/2026-12-10-mcp-policy-approvals.md",
+        "docs/superpowers/specs/2026-12-10-mcp-policy-approvals-design.md",
+        "src/antness/application/agent_tools.py",
+        "src/antness/mcp/server.py",
+        "src/antness/policy/defaults.py",
+        "tests/test_agent_tool_gateway.py",
+        "tests/test_mcp_server.py"
+      ],
+      "commit_reference": "4c9dff5",
+      "validation_commands": [
+        "uv run --locked --extra mcp --python 3.14 pytest -q",
+        "uv run --locked --extra mcp --python 3.14 python -m unittest discover -s tests -q",
+        "uv run --locked --extra mcp --python 3.14 python -m unittest discover -s evals -q",
+        "uv run --locked --extra mcp --python 3.14 ruff check <changed Python files>",
+        "uv run --locked --extra mcp --python 3.14 mypy src/antness",
+        "uv lock --check",
+        "uv build --offline --wheel",
+        "./scripts/validate.sh",
+        "python scripts/development_manager.py validate && git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "uv run --locked --extra mcp --python 3.14 pytest -q; unittest tests 108; offline evals 17; Ruff; mypy src/antness; uv lock --check; uv build --offline --wheel; ./scripts/validate.sh; development_manager.py validate; git diff --check",
+          "result": "Host validation passed: pytest 613 passed + 61 subtests; unittest 108 passed; offline evals 17 passed; Ruff clean; strict mypy passed for 50 source files; lock check, wheel build, repository validation, task manifest validation, and diff check passed. No simulator or hardware.",
+          "recorded_at": "2026-12-10T02:47:51+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-10T02:48:43+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-10T02:37:25+00:00",
+          "evidence": "AGT-02 is complete and the AGT-03 acceptance gap is confirmed: current MCP handlers bypass shared risk classification and operation evidence."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-10T02:37:25+00:00",
+          "evidence": "Starting the scoped policy/evidence gateway in the existing isolated MCP feature worktree; current MCP tools remain read-only, targetless, and R0."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-10T02:47:28+00:00",
+          "evidence": "All five existing MCP tool handlers build trusted bounded OperationRequests and route through the R0 policy/evidence gateway. Non-MCP capabilities, elevated-risk requests, unsafe evidence paths, and oversized workflow names fail before callback execution; no new MCP capability was added."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-10T02:47:51+00:00",
+          "evidence": "Host validation passed: pytest 613 passed + 61 subtests; unittest 108 passed; offline evals 17 passed; Ruff clean; strict mypy passed for 50 source files; lock check, wheel build, repository validation, task manifest validation, and diff check passed. No simulator or hardware."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-10T02:47:58+00:00",
+          "evidence": "Self-review found the adapter preserves the fixed MCP capability set and read-only semantics. Operation identity, principal, target, risk, and project scope are server-owned; only R0 targetless calls execute. Evidence is bounded and secrets are absent from stored summaries. Current tools need no approval or lease; higher-risk or target-bound extensions remain denied until trusted approval/reservation is wired."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-10T02:48:43+00:00",
+          "evidence": "AGT-03 policy and evidence gateway committed as 4c9dff5. The existing MCP read-only tool set is bound to trusted R0 requests and evidence records; no new target or approval authority was exposed. All host acceptance checks passed; no hardware, simulator, target, or remote service was used."
+        }
+      ]
     },
     {
       "schema_version": 1,
