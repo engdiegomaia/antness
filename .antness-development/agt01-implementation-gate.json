@@ -77,7 +77,7 @@
       "number": 3,
       "title": "Keep agent-visible project summaries secret-free and preserve invalid configuration status",
       "acceptance": "MCP inspection and diagnostics never disclose project build commands or environment values; malformed project configuration remains a reported error and cannot produce a healthy diagnostic status.",
-      "stage": "verified",
+      "stage": "reviewed",
       "history": [
         {
           "stage": "ready",
@@ -93,6 +93,11 @@
           "stage": "verified",
           "at": "2026-12-10T02:25:40+00:00",
           "evidence": "Check passed: uv run --locked --extra mcp --python 3.14 pytest -q (605 passed + 61 subtests); unittest tests (108 passed); offline evals (17 passed); Ruff changed files; mypy src/antness (49 files); uv build --offline --wheel; ./scripts/validate.sh PASS; actual stdio SDK secrecy smoke; core import blocker smoke"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-10T02:26:56+00:00",
+          "evidence": "Independent whole-branch review identified two important findings and one minor issue. The fix pass addressed raw command/environment disclosure, malformed configuration status, and import-error classification; regression tests failed before the changes and pass in the final full suite. No second review was requested by the review workflow."
         }
       ],
       "checks": [

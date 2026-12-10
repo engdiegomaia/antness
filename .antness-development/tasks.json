@@ -5479,7 +5479,7 @@
       "target_release": "v0.5.0",
       "title": "MCP server",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "EMB-01",
         "EMB-02",
@@ -5514,17 +5514,105 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "AGT-01 is the next eligible roadmap task; EMB-01 through EMB-13 dependencies are completed and validation evidence is reconciled with the clean repository state.",
+          "recorded_at": "2026-12-10T02:05:08+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started AGT-01 in isolated worktree feat/agt-01-mcp-server; accepted scope is pinned optional SDK over stdio with read-only service adapters.",
+          "recorded_at": "2026-12-10T02:05:08+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "AGT-01 implementation is committed in fd4b07c and b14aa24; independent review found two disclosure/diagnostic issues and one minor import-classification issue, now fixed with failing regression tests.",
+          "recorded_at": "2026-12-10T02:23:28+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent review returned two important findings and one minor issue; all were corrected with regression tests. Security review confirmed MCP outputs no raw project config, build commands, or environment entries. Final code was self-reviewed against acceptance and all gates are reviewed.",
+          "recorded_at": "2026-12-10T02:26:56+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "MCP server delivered and host-validated; implementation commits fd4b07c, b14aa24, and 4b03011; no target, simulator, physical hardware, remote deployment, or push.",
+          "recorded_at": "2026-12-10T02:26:56+00:00"
+        }
+      ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Implemented an optional mcp==2.3.0 SDK adapter over stdio with a fixed project scope and a read-only allowlist (project inspection, validation, diagnostics, workflow list/plan). Agent-facing inspection and diagnostics expose safe summaries, not raw configuration commands or environment entries. Shared inspection preserves malformed configuration errors.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "files_modified": [
+        "README.md",
+        "pyproject.toml",
+        "uv.lock",
+        "src/antness/application/projects.py",
+        "src/antness/cli/app.py",
+        "src/antness/cli/parser.py",
+        "src/antness/mcp/__init__.py",
+        "src/antness/mcp/server.py",
+        "tests/test_cli_parser.py",
+        "tests/test_mcp_cli.py",
+        "tests/test_mcp_server.py",
+        "docs/superpowers/plans/2026-12-10-mcp-server.md",
+        "docs/superpowers/specs/2026-12-10-mcp-server-design.md"
+      ],
+      "commit_reference": "4b030111f6051f706505d2bc318f664ac116ad52",
+      "validation_commands": [
+        "uv run --locked --extra mcp --python 3.14 pytest -q",
+        "uv run --locked --extra mcp --python 3.14 python -m unittest discover -s tests",
+        "uv run --locked --extra mcp --python 3.14 python -m unittest discover -s evals",
+        "uv run --locked --extra mcp --python 3.14 ruff check <changed Python files>",
+        "uv run --locked --extra mcp --python 3.14 mypy src/antness",
+        "uv build --offline --wheel",
+        "./scripts/validate.sh",
+        "MCP SDK stdio subprocess contract smoke (protocol 2026-07-28)"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "uv run --locked --extra mcp --python 3.14 pytest -q; uv run --locked --extra mcp --python 3.14 python -m unittest discover -s tests; uv run --locked --extra mcp --python 3.14 python -m unittest discover -s evals; uv run --locked --extra mcp --python 3.14 ruff check <changed Python files>; uv run --locked --extra mcp --python 3.14 mypy src/antness; uv build --offline --wheel; ./scripts/validate.sh; MCP SDK stdio subprocess contract smoke (protocol 2026-07-28)",
+          "result": "Host: pytest 605 passed + 61 subtests; unittest tests 108 passed; offline evaluations 17 passed; changed-file Ruff passed; strict mypy passed for 49 SDK files; locked wheel built and declares mcp==2.3.0 as an optional extra; scripts/validate.sh PASS; real MCP stdio subprocess negotiated protocol 2026-07-28 and did not disclose synthetic command/environment credentials. No target, simulator, physical hardware, remote deployment, or push.",
+          "recorded_at": "2026-12-10T02:27:24+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-10T02:27:24+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-10T02:05:08+00:00",
+          "evidence": "AGT-01 is the next eligible roadmap task; EMB-01 through EMB-13 dependencies are completed and validation evidence is reconciled with the clean repository state."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-10T02:05:08+00:00",
+          "evidence": "Started AGT-01 in isolated worktree feat/agt-01-mcp-server; accepted scope is pinned optional SDK over stdio with read-only service adapters."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-10T02:23:28+00:00",
+          "evidence": "AGT-01 implementation is committed in fd4b07c and b14aa24; independent review found two disclosure/diagnostic issues and one minor import-classification issue, now fixed with failing regression tests."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-10T02:25:40+00:00",
+          "evidence": "Host validation passed after reviewer fixes: 605 pytest cases + 61 subtests; unittest 108; offline evaluations 17; Ruff, strict mypy, locked wheel build, and repository validator passed. Actual MCP stdio negotiation reports no synthetic command/env secrets; no hardware or target was accessed."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-10T02:26:56+00:00",
+          "evidence": "Independent review returned two important findings and one minor issue; all were corrected with regression tests. Security review confirmed MCP outputs no raw project config, build commands, or environment entries. Final code was self-reviewed against acceptance and all gates are reviewed."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-10T02:26:56+00:00",
+          "evidence": "MCP server delivered and host-validated; implementation commits fd4b07c, b14aa24, and 4b03011; no target, simulator, physical hardware, remote deployment, or push."
+        }
+      ]
     },
     {
       "schema_version": 1,
