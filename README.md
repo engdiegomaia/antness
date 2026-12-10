@@ -185,14 +185,20 @@ backends are implemented. `mcp serve --transport stdio` never prints the termina
 ## Architecture and status
 
 Current implementation is in `antness.py`, `shared/runtime/antness_runtime/`,
-`mcu/tools/`, and `.ai/`. New package code lives under `src/antness/`. The full 89-task
-roadmap and recovery state are in [`docs/roadmap/ROADMAP.md`](docs/roadmap/ROADMAP.md)
+`mcu/tools/`, and `.ai/`. New package code lives under `src/antness/`. The original
+implementation plan contains 89 activities; Phase 09 adds 27 operator-reported
+qualification checks. The roadmap and recovery state are in
+[`docs/roadmap/ROADMAP.md`](docs/roadmap/ROADMAP.md),
+[`docs/qualification/QUALIFICATION_PLAN.md`](docs/qualification/QUALIFICATION_PLAN.md),
 and `.antness-development/`.
 
-For the complete documentation map, start at [`docs/README.md`](docs/README.md). For
-project setup, validation, and harness use, see [`docs/getting-started.md`](docs/getting-started.md),
+For the complete documentation map, start at [`docs/README.md`](docs/README.md) or the
+[GitHub Pages source](docs/index.md). The qualification plan and 27-check Phase 09 queue
+are in [`docs/qualification/`](docs/qualification/QUALIFICATION_PLAN.md). For project setup,
+validation, and harness use, see [`docs/getting-started.md`](docs/getting-started.md),
 [`docs/multi-harness.md`](docs/multi-harness.md), [`docs/ai-assisted-workflow.md`](docs/ai-assisted-workflow.md),
-and the [migration guide](docs/MIGRATION.md).
+and the [migration guide](docs/MIGRATION.md). The Wiki source pages are in [`wiki/`](wiki/Home.md);
+GitHub Pages/Wiki activation steps are in [`docs/PUBLISHING.md`](docs/PUBLISHING.md).
 
 ## Contributing
 

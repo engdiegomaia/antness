@@ -15,7 +15,7 @@ local device mappings in `.antness/local.json`.
 Never copy configuration from another board without checking its identity and recovery
 details. Do not run flash, boot-chain, fuse, deployment, or other hardware-changing
 commands as part of documentation or software migration. See the
-[hardware safety rules](../.ai/rules/shared/10-hardware-safety.md).
+[hardware safety rules](https://github.com/engdiegomaia/antness/blob/main/.ai/rules/shared/10-hardware-safety.md).
 
 ## 2. Choose the entry point you intend to migrate
 

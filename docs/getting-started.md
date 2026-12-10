@@ -223,7 +223,7 @@ Agents are Markdown files in `.ai/agents/<track>/` with `name`, `description`, `
 `model` frontmatter. Rules go in `.ai/rules/shared/` or `.ai/rules/<track>/`, referenced from
 the relevant `AGENTS.md`.
 
-Contributions back to the template: see [`../CONTRIBUTING.md`](../CONTRIBUTING.md).
+Contributions back to the template: see [CONTRIBUTING.md](https://github.com/engdiegomaia/antness/blob/main/CONTRIBUTING.md).
 
 ## What this does not do
 

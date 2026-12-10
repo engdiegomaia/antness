@@ -1,0 +1,19 @@
+title: Antness SDK Documentation
+description: User guide, architecture, qualification plan, and release evidence for Antness.
+url: https://engdiegomaia.github.io
+baseurl: /antness
+theme: minima
+markdown: kramdown
+header_pages:
+  - index.md
+  - wiki/Home.md
+  - wiki/User-Guide.md
+  - qualification/QUALIFICATION_PLAN.md
+  - qualification/REPORTING_GUIDE.md
+plugins:
+  - jekyll-relative-links
+relative_links:
+  enabled: true
+  collections: true
+exclude:
+  - README.md
