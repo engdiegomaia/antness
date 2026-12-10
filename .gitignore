@@ -69,10 +69,13 @@ session-*.log
 
 # Machine-local tool configuration and run state.
 # project.json IS versioned — it is the team's shared hardware context.
+/.ai/
+/.antness-development/
+/AGENTS.md
+/GEMINI.md
 .antness/local.json
 .antness/state.json
 .antness/state/
 .antness/implementation.json
 .antness/install-manifest.json
 .antness/backups/
-.antness-development/.tasks.lock

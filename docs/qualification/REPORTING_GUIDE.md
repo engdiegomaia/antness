@@ -1,9 +1,8 @@
 # Reporting qualification results
 
 The operator runs each QAL check and sends its task ID with the result. The project
-maintainer records the supplied evidence in `.antness-development/tasks.json`, updates the
-status/checkpoint, and advances the task only after reviewing the report. No tests are
-assumed to have run until a report arrives.
+maintainer records supplied evidence in the public roadmap status after reviewing the
+report. No tests are assumed to have run until a report arrives.
 
 ## Required report
 
@@ -60,7 +59,7 @@ maintainer will:
    auto-approve the next test or any hardware action. Failed and blocked tasks remain held
    and do not unlock dependent tasks.
 6. Update the current roadmap status and Wiki/Pages qualification summary after review so
-   the public progress count matches the task manifest.
+   the public progress count reflects the reviewed evidence.
 
 The lifecycle for passing qualification evidence is
 `BACKLOG → READY → IN_PROGRESS → IMPLEMENTED → VALIDATED → REVIEWED → COMPLETED`. For

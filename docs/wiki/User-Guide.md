@@ -75,8 +75,8 @@ support currently includes bounded read-only inspection for some project familie
 authorized read-only SSH diagnostics; this is not a general image build or deployment
 system.
 
-- [MCU instructions](https://github.com/engdiegomaia/antness/blob/main/.ai/tracks/mcu/AGENTS.md)
-- [Embedded Linux instructions](https://github.com/engdiegomaia/antness/blob/main/.ai/tracks/linux-embedded/AGENTS.md)
+- [MCU workflows](../architecture/MCU_WORKFLOWS.md)
+- [Embedded Linux workflows](../architecture/LINUX_WORKFLOWS.md)
 - [Safety model](../architecture/SAFETY_MODEL.md)
 
 ## 7. Workflows, simulation, and evidence

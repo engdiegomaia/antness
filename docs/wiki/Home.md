@@ -1,8 +1,8 @@
 # Antness SDK Wiki
 
-Antness is a local-first embedded engineering environment and SDK for human developers
-and AI coding agents. This wiki is the user-facing index; the repository documentation
-and task manifests remain the canonical technical sources.
+Antness is a local-first embedded engineering SDK for human developers and AI coding
+agents. This wiki is the user-facing index; repository documentation is the canonical
+technical source.
 
 ## Start using Antness
 
@@ -41,8 +41,8 @@ and task manifests remain the canonical technical sources.
 - [Safety model](../architecture/SAFETY_MODEL.md),
   [risk policy](../architecture/RISK_POLICY.md), and
   [threat model](../architecture/THREAT_MODEL.md).
-- [Hardware safety rule](https://github.com/engdiegomaia/antness/blob/main/.ai/rules/shared/10-hardware-safety.md): irreversible
-  hardware operations require explicit per-command approval for the identified target.
+- [Hardware safety model](../architecture/SAFETY_MODEL.md): irreversible hardware
+  operations require explicit per-command approval for the identified target.
 - [Evidence store](../architecture/EVIDENCE_STORE.md): records support claims, but do not
   prove physical operations unless the trusted source and validation level are explicit.
 

@@ -17,6 +17,7 @@ See [current status](roadmap/STATUS.md) and the
 
 - [User Guide](wiki/User-Guide.md)
 - [Installation and project setup](getting-started.md)
+- [Self-contained project initialization](architecture/PROJECT_INITIALIZATION.md)
 - [Five-minute SDK start](https://github.com/engdiegomaia/antness/blob/main/README.md#five-minute-start)
 - [CLI support and limitations](https://github.com/engdiegomaia/antness/blob/main/README.md#what-works-today)
 - [Platform support evidence](reference/PLATFORM_SUPPORT.md)

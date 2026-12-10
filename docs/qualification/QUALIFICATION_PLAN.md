@@ -11,11 +11,10 @@ progress starts at **0/27**. No QAL check is marked passed. `QAL-01-01` is ready
 operator; remaining checks are dependency-sequenced and will become ready as evidence is
 reported and reviewed.
 
-The detailed machine-readable state is in
-[`.antness-development/tasks.json`](https://github.com/engdiegomaia/antness/blob/main/.antness-development/tasks.json),
-[`dependencies.json`](https://github.com/engdiegomaia/antness/blob/main/.antness-development/dependencies.json), and
-[`roadmap.json`](https://github.com/engdiegomaia/antness/blob/main/.antness-development/roadmap.json). The task IDs below are the
-stable identifiers to include in every report.
+The check IDs and acceptance criteria below are the stable identifiers to include in
+every report. The public progress summary is maintained in
+[`docs/roadmap/STATUS.md`](../roadmap/STATUS.md); private development manifests are not
+part of the SDK repository.
 
 ## Initial roadmap status reported
 

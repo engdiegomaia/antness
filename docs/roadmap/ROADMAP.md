@@ -1,9 +1,10 @@
 # Antness SDK roadmap
 
 The original implementation plan contains 89 activities across eight release
-workstreams. Its task manifest also tracks one follow-up and ten release tasks. Phase 09
-adds 27 system qualification and field validation checks. Task state and dependencies are
-maintained in `.antness-development/`; this document is a human-readable overview.
+workstreams. Its former private task catalog also tracked one follow-up and ten release
+tasks. Phase 09 adds 27 system qualification and field validation checks. This tracked
+document and the qualification plan are the public status and acceptance criteria; private
+development manifests are not included in the SDK repository.
 Runtime project state remains under `.antness/`.
 
 | Phase | Workstream | Target | Tasks | Gate |

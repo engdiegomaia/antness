@@ -1,8 +1,9 @@
 # Backlog
 
-The authoritative backlog is the 89-record task catalog in
-`.antness-development/tasks.json`. It includes task IDs, phase, priority, dependencies,
-acceptance criteria, validation requirements, evidence, blockers, and status.
+The original 89-record task catalog is maintainer-only and is not included in the SDK
+repository. This public summary records implementation and qualification status; stable
+qualification IDs and acceptance criteria are maintained in
+[`docs/qualification/QUALIFICATION_PLAN.md`](../qualification/QUALIFICATION_PLAN.md).
 
 Completed: `FND-01` branding, `FND-02` README, `FND-03` packaging, `FND-07` versioning,
 `FND-08` quality infrastructure, and `FND-09` ADRs. The package ships the CLI, approved
