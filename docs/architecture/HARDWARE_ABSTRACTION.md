@@ -6,11 +6,13 @@ path such as `/dev/ttyUSB0` is not a stable device identity. Discovery begins wi
 configured targets and safe local enumeration; arbitrary network scanning is excluded.
 
 The initial Embedded Linux SSH adapter takes an explicit `SSHHostProfile` and does not
-discover or scan remote systems. It accepts only a fixed set of read-only diagnostics,
-requires a trusted authorizer, and verifies the configured server key from the selected
-`known_hosts` file with strict OpenSSH checking. It does not expose arbitrary shell,
-forwarding, file transfer, or deployment. Native Windows fails closed pending a safe
-reparse-point-aware file opener; POSIX and WSL are supported.
+discover or scan remote systems. It accepts only a fixed set of read-only OS, kernel,
+peripheral, network-interface, and media diagnostics, requires a trusted authorizer, and
+verifies the configured server key from the selected `known_hosts` file with strict
+OpenSSH checking. Sysfs listings and interface addresses are target-reported evidence;
+they do not prove physical wiring, device health, or network reachability. It does not
+expose arbitrary shell, forwarding, file transfer, or deployment. Native Windows fails
+closed pending a safe reparse-point-aware file opener; POSIX and WSL are supported.
 
 Each adapter declares supported capabilities and side effects. Reset, halt, resume,
 transmit, deployment, flash, and power control are classified according to their actual
