@@ -5062,7 +5062,7 @@
       "target_release": "v0.4.0",
       "title": "Linux diagnostics",
       "priority": "P0",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "dependencies": [
         "EMB-10"
       ],
@@ -5085,17 +5085,119 @@
         ],
         "environment": "host"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "implementation",
+          "summary": "EMB-10 is COMPLETED and EMB-11 was the only dependency-ready task at resume. Implementation selected from the current task manifest.",
+          "recorded_at": "2026-12-10T00:36:17+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Starting registered, bounded Linux diagnostics as BSP engineer using the Embedded Linux application and testing guidance. The existing SSH R2 boundary will be reused; no target or hardware access.",
+          "recorded_at": "2026-12-10T00:36:17+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Added seven fixed read-only target diagnostics for USB/IIO/I2C/SPI, interface addresses, and video/sound sysfs; registered them in target-bound R2 policy and updated architecture/SSH documentation. Implementation commit d5d611a.",
+          "recorded_at": "2026-12-10T00:36:17+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Independent review approved commit d5d611a with no Critical, Important, or Minor findings. Reviewer confirmed all new names are fixed argv and target-bound R2 policy entries; host tests use fake executor only. No live target/hardware.",
+          "recorded_at": "2026-12-10T00:39:03+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "EMB-11 acceptance criteria met for host-validated registered, bounded read-only OS, kernel, peripheral, network, and media diagnostics. Target image command availability and hardware correlation remain unvalidated; no hardware claim is made.",
+          "recorded_at": "2026-12-10T00:39:03+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Commit d5d611a adds seven fixed, bounded, read-only diagnostics for USB/IIO/I2C/SPI, network addresses, and video/sound sysfs, and registers them in target-bound R2 policy. Updated SSH ADR and hardware abstraction evidence limits.",
+          "recorded_at": "2026-12-10T00:39:03+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Ruling: Keep target image utility and optional sysfs path availability unverified for now and expose individual structured command failures. No representative Linux image was provided, so image-specific fallbacks would be speculative. Cost if wrong: diagnostics may report unavailable on images missing iproute2 or a sysfs class/bus path.",
+          "recorded_at": "2026-12-10T00:41:35+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Ruling: Treat sysfs and network output as target-reported observations only; do not infer physical wiring, health, or reachability without a named target and hardware evidence. Cost if wrong: users may otherwise mistake software-visible declarations for confirmed physical behavior.",
+          "recorded_at": "2026-12-10T00:41:35+00:00"
+        }
+      ],
       "blockers": [],
-      "attempts": 0,
-      "implementation_notes": "Not started.",
-      "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "attempts": 1,
+      "implementation_notes": "Extends the existing explicit-target SSH backend with fixed read-only queries for USB, IIO, I2C, SPI, network interface addresses, and video/sound sysfs listings. All diagnostics use the existing trusted R2 authorization, strict known_hosts, timeout/cancellation, and output limits. Host-only validation; target utility/path availability and physical-device correlation remain unverified.",
+      "related_adrs": [
+        "ADR-0025"
+      ],
+      "files_modified": [
+        "src/antness/hardware/transports/ssh.py",
+        "src/antness/policy/defaults.py",
+        "tests/test_ssh_transport.py",
+        "tests/test_risk_policy.py",
+        "docs/adr/0025-controlled-ssh-transport.md",
+        "docs/architecture/HARDWARE_ABSTRACTION.md",
+        "docs/superpowers/specs/2026-12-09-linux-diagnostics-design.md",
+        "docs/superpowers/plans/2026-12-09-linux-diagnostics.md"
+      ],
+      "commit_reference": "d5d611a",
+      "validation_commands": [
+        "UV_PROJECT_ENVIRONMENT=/tmp/antness-py314-env uv run --offline --locked pytest -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q tests/test_ssh_transport.py tests/test_risk_policy.py",
+        "UV_PROJECT_ENVIRONMENT=/tmp/antness-py314-env uv run --offline --locked python -m unittest discover -s tests -q",
+        "UV_PROJECT_ENVIRONMENT=/tmp/antness-py314-env uv run --offline --locked python -m unittest discover -s evals -q",
+        "UV_PROJECT_ENVIRONMENT=/tmp/antness-py314-env uv run --offline --locked ruff check src tests",
+        "UV_PROJECT_ENVIRONMENT=/tmp/antness-py314-env uv run --offline --locked mypy src",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh",
+        "python3 scripts/development_manager.py validate",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "uv run --locked pytest -q (CPython 3.14.10); unittest discover tests/evals; Ruff src/tests; mypy src; scripts/validate.sh; development_manager.py validate; git diff --check",
+          "result": "Host validation passed under locked CPython 3.14.10: 579 pytest tests + 61 subtests, 108 unittest tests, 17 offline evaluations, Ruff and mypy. Focused diagnostics tests also passed on CPython 3.12.12; scripts/validate.sh and manifest validation passed. No target, simulator, or hardware accessed.",
+          "recorded_at": "2026-12-10T00:36:17+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-04T16:27:17+00:00"
+      "updated_at": "2026-12-10T00:37:43+00:00",
+      "status_history": [
+        {
+          "status": "READY",
+          "at": "2026-12-10T00:36:17+00:00",
+          "evidence": "EMB-10 is COMPLETED and EMB-11 was the only dependency-ready task at resume. Implementation selected from the current task manifest."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-10T00:36:17+00:00",
+          "evidence": "Starting registered, bounded Linux diagnostics as BSP engineer using the Embedded Linux application and testing guidance. The existing SSH R2 boundary will be reused; no target or hardware access."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-10T00:36:17+00:00",
+          "evidence": "Added seven fixed read-only target diagnostics for USB/IIO/I2C/SPI, interface addresses, and video/sound sysfs; registered them in target-bound R2 policy and updated architecture/SSH documentation. Implementation commit d5d611a."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-10T00:36:17+00:00",
+          "evidence": "Host validation passed under locked CPython 3.14.10: 579 pytest tests + 61 subtests, 108 unittest tests, 17 offline evaluations, Ruff and mypy. Focused diagnostics tests also passed on CPython 3.12.12; scripts/validate.sh and manifest validation passed. No target, simulator, or hardware accessed."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-10T00:37:43+00:00",
+          "evidence": "Independent review approved commit d5d611a with no Critical, Important, or Minor findings. Reviewer confirmed all new names are fixed argv and target-bound R2 policy entries; host tests use fake executor only. No live target/hardware."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-10T00:37:43+00:00",
+          "evidence": "EMB-11 acceptance criteria met for host-validated registered, bounded read-only OS, kernel, peripheral, network, and media diagnostics. Target image command availability and hardware correlation remain unvalidated; no hardware claim is made."
+        }
+      ],
+      "implementation_gate_file": "emb11-implementation-gate.json"
     },
     {
       "schema_version": 1,

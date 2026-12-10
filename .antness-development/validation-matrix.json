@@ -128,7 +128,14 @@
       "result": "Host Linux CPython 3.12.3: pytest 365 passed + 61 subtests; unittest 108 passed; offline evaluations 17 passed; Ruff clean for src/tests; mypy clean across 36 SDK source files. Unsupported/unknown operations, mismatched selected backend no-call behavior, and result identity checks passed.",
       "environment": "host Linux CPython 3.12.3",
       "recorded_at": "2026-12-04T22:36:53+00:00"
+    },
+    "linux_diagnostics": {
+      "status": "passed",
+      "command": "pytest -q (locked CPython 3.14.10); focused SSH/policy tests on CPython 3.12.12; unittest tests/evals; Ruff; mypy; scripts/validate.sh; development_manager.py validate; git diff --check",
+      "result": "EMB-11: 579 pytest passed + 61 subtests, 108 unittest passed, 17 offline evaluations passed; Ruff and mypy clean. Synthetic fake executor only. No target, simulator, or hardware validation.",
+      "environment": "host Linux CPython 3.14.10; focused SSH/policy tests also on CPython 3.12.12",
+      "recorded_at": "2026-12-10T00:39:03+00:00"
     }
   },
-  "updated_at": "2026-12-04T22:36:53+00:00"
+  "updated_at": "2026-12-10T00:39:03+00:00"
 }

@@ -43,4 +43,4 @@
 - [x] Add fixed diagnostic enum values and argv tuples for peripheral, network, and media views; add the same names to default policy parameter values.
 - [x] Update ADR/architecture wording to document the expanded read-only registry and its evidence limits.
 - [x] Run focused SSH/policy tests, complete host suite, lint/type checks, and repository validator.
-- [ ] Review the diff against EMB-11 and confirm no live target or hardware command ran.
+- [x] Review the diff against EMB-11 and confirm no live target or hardware command ran; independent review found no Critical, Important, or Minor findings.
