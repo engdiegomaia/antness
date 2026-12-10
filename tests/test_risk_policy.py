@@ -82,9 +82,13 @@ def test_ssh_diagnostics_are_registered_as_target_bound_r2_operations() -> None:
         "uptime",
         "memory",
         "storage",
-        "peripherals",
-        "network",
-        "media",
+        "peripherals_usb",
+        "peripherals_iio",
+        "peripherals_i2c",
+        "peripherals_spi",
+        "network_interfaces",
+        "media_video",
+        "media_sound",
     ):
         assert engine.classify(
             request("diagnostics", {"diagnostic": diagnostic}, target=target)
