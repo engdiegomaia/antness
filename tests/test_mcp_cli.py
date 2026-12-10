@@ -7,6 +7,8 @@ import sys
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
+
 from antness.cli import app
 from antness.cli.exit_codes import ExitCode
 
@@ -52,7 +54,7 @@ def test_mcp_missing_optional_sdk_reports_only_to_stderr(tmp_path: Path) -> None
 
     def import_without_mcp(name: str, *args: object, **kwargs: object) -> object:
         if name == "antness.mcp.server":
-            raise ImportError("No module named 'mcp'")
+            raise ModuleNotFoundError("No module named 'mcp'", name="mcp")
         return real_import(name, *args, **kwargs)
 
     with patch("builtins.__import__", side_effect=import_without_mcp):
@@ -61,4 +63,19 @@ def test_mcp_missing_optional_sdk_reports_only_to_stderr(tmp_path: Path) -> None
     assert code == ExitCode.UNAVAILABLE
     assert stdout == ""
     assert "install antness-sdk[mcp]" in stderr
+
+
+def test_mcp_does_not_hide_internal_adapter_import_errors(tmp_path: Path) -> None:
+    real_import = __import__
+
+    def import_with_internal_error(name: str, *args: object, **kwargs: object) -> object:
+        if name == "antness.mcp.server":
+            raise ModuleNotFoundError("No module named 'mcp.server'", name="mcp.server")
+        return real_import(name, *args, **kwargs)
+
+    with (
+        patch("builtins.__import__", side_effect=import_with_internal_error),
+        pytest.raises(ModuleNotFoundError, match="mcp.server"),
+    ):
+        _invoke("--project", str(tmp_path), "mcp", "serve")
 

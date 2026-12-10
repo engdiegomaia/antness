@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "task": "AGT-01 MCP server",
+  "task": "AGT-01",
   "created_at": "2026-12-10T02:05:53+00:00",
   "steps": [
     {
@@ -70,6 +70,36 @@
           "command": "uv run --locked --extra mcp --python 3.14 pytest -q (602 passed + 61 subtests); changed-file Ruff; mypy src/antness (49 files); actual SDK stdio subprocess negotiated 2026-07-28; ./scripts/validate.sh PASS; uv build --offline --wheel",
           "result": "passed",
           "at": "2026-12-10T02:17:35+00:00"
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "title": "Keep agent-visible project summaries secret-free and preserve invalid configuration status",
+      "acceptance": "MCP inspection and diagnostics never disclose project build commands or environment values; malformed project configuration remains a reported error and cannot produce a healthy diagnostic status.",
+      "stage": "verified",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-10T02:21:35+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-10T02:23:16+00:00",
+          "evidence": "Applied the independent review fixes: safe MCP result projections exclude raw commands and environment settings; shared inspection now preserves parse errors; internal import failures are no longer hidden as missing extras."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-10T02:25:40+00:00",
+          "evidence": "Check passed: uv run --locked --extra mcp --python 3.14 pytest -q (605 passed + 61 subtests); unittest tests (108 passed); offline evals (17 passed); Ruff changed files; mypy src/antness (49 files); uv build --offline --wheel; ./scripts/validate.sh PASS; actual stdio SDK secrecy smoke; core import blocker smoke"
+        }
+      ],
+      "checks": [
+        {
+          "command": "uv run --locked --extra mcp --python 3.14 pytest -q (605 passed + 61 subtests); unittest tests (108 passed); offline evals (17 passed); Ruff changed files; mypy src/antness (49 files); uv build --offline --wheel; ./scripts/validate.sh PASS; actual stdio SDK secrecy smoke; core import blocker smoke",
+          "result": "passed",
+          "at": "2026-12-10T02:25:40+00:00"
         }
       ]
     }

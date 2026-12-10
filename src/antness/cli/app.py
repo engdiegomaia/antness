@@ -88,7 +88,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             return int(ExitCode.INVALID_REQUEST)
         try:
             from antness.mcp.server import serve
-        except ImportError:
+        except ModuleNotFoundError as import_error:
+            if import_error.name != "mcp":
+                raise
             emit_error("MCP support is optional; install antness-sdk[mcp] to enable it.", "text", code="UNAVAILABLE")
             return int(ExitCode.UNAVAILABLE)
         serve(root)

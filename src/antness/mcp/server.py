@@ -22,8 +22,26 @@ def create_server(project_root: Path) -> MCPServer:
 
     @server.tool()
     def project_inspect() -> dict[str, Any]:
-        """Inspect known project markers and the selected Antness configuration."""
-        return inspect_project(root)
+        """Inspect project markers and configuration status without exposing config values."""
+        inspected = inspect_project(root)
+        configuration = inspected.get("configuration")
+        configured_tracks = configuration.get("tracks", {}) if isinstance(configuration, dict) else {}
+        workflows = configuration.get("workflows", {}) if isinstance(configuration, dict) else {}
+        if "configuration_error" in inspected:
+            configuration_status = "invalid"
+        elif isinstance(configuration, dict):
+            configuration_status = "valid"
+        else:
+            configuration_status = "missing"
+        return {
+            "project": inspected["project"],
+            "tracks": inspected["tracks"],
+            "frameworks": inspected["frameworks"],
+            "configuration_status": configuration_status,
+            "configuration_errors": inspected["configuration_errors"],
+            "configured_tracks": sorted(configured_tracks) if isinstance(configured_tracks, dict) else [],
+            "workflows": sorted(workflows) if isinstance(workflows, dict) else [],
+        }
 
     @server.tool()
     def project_validate() -> dict[str, Any]:
@@ -44,8 +62,19 @@ def create_server(project_root: Path) -> MCPServer:
 
     @server.tool()
     def project_diagnose() -> dict[str, Any]:
-        """Diagnose project markers, local build tools, and configuration status."""
-        return diagnose_project(root)
+        """Diagnose project tools and configuration status without returning config values."""
+        diagnosed = diagnose_project(root)
+        return {
+            key: diagnosed[key]
+            for key in (
+                "project",
+                "tracks",
+                "frameworks",
+                "configuration_errors",
+                "tools",
+                "status",
+            )
+        }
 
     @server.tool()
     def workflow_list() -> dict[str, Any]:

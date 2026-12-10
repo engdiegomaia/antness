@@ -100,6 +100,8 @@ def inspect_project(root: Path) -> dict[str, Any]:
             result["configuration_error"] = str(exc)
     if "configuration" in result:
         result["configuration_errors"] = []
+    elif "configuration_error" in result:
+        result["configuration_errors"] = [result["configuration_error"]]
     else:
         result["configuration_errors"] = [".antness/project.json is missing"]
     return result

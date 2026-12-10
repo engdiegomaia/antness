@@ -33,10 +33,12 @@ Expose existing Antness engineering services to local agent hosts through a real
 
 `antness.mcp.server` owns SDK registration and adapts requests to existing project application services. The CLI imports it only for `mcp serve`, validates that the selected project directory exists, and starts the SDK's stdio transport. The tool set contains project inspection, project validation, project diagnostics, workflow listing, and workflow planning. Workflow planning accepts only a workflow name; plans have no selected target. All project reads remain bound to the process-selected root.
 
+Agent-facing project results are safe summaries only: they do not expose raw project configuration, build commands, environment variable names, or values. Inspection and diagnostics distinguish malformed configuration from a missing configuration file.
+
 ## Acceptance
 
 - An in-memory SDK client negotiates with the server and sees exactly the supported tool allowlist.
 - Each tool delegates to its established application service and returns structured JSON-compatible data.
-- Project scope and target identity cannot be changed by tool input; no mutating, process-running, device, or hardware tool is registered.
+- Project scope and target identity cannot be changed by tool input; configuration commands and credentials are not disclosed; no mutating, process-running, device, or hardware tool is registered.
 - CLI stdio startup emits no Antness banner or human-readable stdout text, and MCP remains unavailable with a clear stderr message when the extra is absent.
 - Unit and contract validation run on host only; no target or hardware access.

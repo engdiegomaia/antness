@@ -21,10 +21,10 @@
 ## Review Focus
 
 - Caller attempts to redirect project scope or choose a target: tools expose neither project-path nor target-identity inputs and remain bound to the CLI-selected root.
-- Unconfigured or malformed project: tool results remain structured and do not start other operations.
+- Unconfigured or malformed project: tool results remain structured, preserve parse errors, and do not start other operations.
 - Unknown workflow name: planning returns a clear structured error without executing workflow steps.
-- Absent optional SDK: normal Antness imports still work and MCP startup reports an actionable stderr error.
-- Accidental stdout from server startup: the MCP SDK stdio runner owns stdout and no banner is rendered.
+- Project build commands and environment settings contain credentials: agent-facing inspection and diagnostics return no configuration values.
+- Server startup with a missing SDK, internal import failure, or redirected stdio: normal imports remain optional, startup errors are classified accurately, and stdout carries protocol frames only.
 
 ## File Map
 
@@ -59,5 +59,17 @@
 - [x] Run the new CLI tests and verify they fail before implementation.
 - [x] Add lazy MCP dispatch and a clear stderr error when the optional extra is not installed; call the SDK stdio runner for valid paths.
 - [x] Run focused MCP tests, the full repository pytest suite, Ruff on changed Python files, and strict mypy on changed SDK modules.
-- [ ] Inspect the full diff and commit `feat(cli): serve MCP tools over stdio`.
+- [x] Inspect the full diff and commit `feat(cli): serve MCP tools over stdio`.
+
+### Task 3: Preserve safe summaries and malformed-configuration errors
+
+**Files:** `src/antness/mcp/server.py`, `src/antness/application/projects.py`, `src/antness/cli/app.py`, `tests/test_mcp_server.py`, and `tests/test_mcp_cli.py`.
+
+**Interfaces:** MCP inspection returns project markers, configuration status, configured track names, workflow names, and validation errors only. MCP diagnostics returns safe project facts, local tool availability, and status. The shared project service preserves parse and validation errors in `configuration_errors`.
+
+- [x] Add failing MCP tests for synthetic command/environment secrets, malformed `project.json` in a detected Zephyr project, and internal adapter import errors.
+- [x] Reproduce failures through an SDK client and trace them to raw service result export, missing-error normalization, and broad import exception handling.
+- [x] Return safe summaries from MCP inspection and diagnostics, preserve malformed configuration errors in `inspect_project`, and re-raise internal import failures.
+- [x] Run the complete test suite, static checks, package check, and repository validator.
+- [x] Commit `fix(mcp): prevent config leaks and report invalid projects`.
 

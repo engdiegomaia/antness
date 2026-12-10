@@ -61,7 +61,9 @@ def test_project_tools_are_bound_to_server_root(tmp_path: Path) -> None:
     schema, result = asyncio.run(inspect())
     assert schema["input_schema"]["properties"] == {}
     assert result["project"] == project_root.name
-    assert result["configuration"]["project"]["name"] == project_root.name
+    assert result["configuration_status"] == "valid"
+    assert result["configured_tracks"] == ["mcu"]
+    assert result["workflows"] == ["ci"]
 
 
 def test_workflow_plan_returns_steps_without_executing_them(tmp_path: Path) -> None:
@@ -102,3 +104,63 @@ def test_unknown_workflow_plan_returns_structured_error(tmp_path: Path) -> None:
         "status": "error",
         "error": "Unknown workflow 'missing'.",
     }
+
+
+def test_inspection_and_diagnostics_do_not_disclose_build_credentials(tmp_path: Path) -> None:
+    ant = tmp_path / ".antness"
+    ant.mkdir()
+    (ant / "project.json").write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "project": {"name": tmp_path.name},
+                "tracks": {
+                    "mcu": {
+                        "build": {
+                            "command": "make TOKEN=command-secret",
+                            "environment": {"API_TOKEN": "environment-secret"},
+                        }
+                    }
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    server = create_server(tmp_path)
+
+    async def inspect_and_diagnose() -> list[str]:
+        async with Client(server) as client:
+            results = []
+            for name in ("project_inspect", "project_diagnose"):
+                result = await client.call_tool(name, {})
+                assert result.structured_content is not None
+                results.append(json.dumps(result.structured_content))
+            return results
+
+    outputs = asyncio.run(inspect_and_diagnose())
+    assert all("command-secret" not in output for output in outputs)
+    assert all("environment-secret" not in output for output in outputs)
+    assert all("API_TOKEN" not in output for output in outputs)
+
+
+def test_diagnostics_preserve_malformed_project_configuration_error(tmp_path: Path) -> None:
+    (tmp_path / "west.yml").touch()
+    ant = tmp_path / ".antness"
+    ant.mkdir()
+    (ant / "project.json").write_text("{", encoding="utf-8")
+    server = create_server(tmp_path)
+
+    async def inspect_and_diagnose() -> tuple[dict[str, object], dict[str, object]]:
+        async with Client(server) as client:
+            inspected = await client.call_tool("project_inspect", {})
+            diagnosed = await client.call_tool("project_diagnose", {})
+            assert inspected.structured_content is not None
+            assert diagnosed.structured_content is not None
+            return inspected.structured_content, diagnosed.structured_content
+
+    inspected, diagnosed = asyncio.run(inspect_and_diagnose())
+    assert inspected["configuration_status"] == "invalid"
+    assert len(inspected["configuration_errors"]) == 1
+    assert "cannot parse configuration file project.json" in inspected["configuration_errors"][0]
+    assert diagnosed["status"] == "incomplete"
+    assert diagnosed["configuration_errors"] == inspected["configuration_errors"]
