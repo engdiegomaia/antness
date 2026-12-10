@@ -1,0 +1,14 @@
+services:
+  reference:
+    platform: linux/arm64
+    user: "65532:65532"
+    build:
+      context: .
+      dockerfile: Dockerfile
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 32m
+    pids_limit: 16

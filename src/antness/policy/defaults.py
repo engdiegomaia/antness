@@ -48,17 +48,6 @@ def build_default_risk_engine() -> RiskEngine:
                 description="Inspect local project markers and tool availability.",
             ),
         ),
-        OperationDefinition(
-            capability=Capability(
-                name="antness.context.search",
-                version="1.0",
-                operations=("context.search",),
-                risk=RiskLevel.R0,
-                description=(
-                    "Search pre-indexed project context using a bounded query and exact target filter."
-                ),
-            ),
-        ),
         _host_operation("build", "Build a configured MCU or embedded Linux project."),
         _host_operation("test", "Run configured host or simulator project tests."),
         OperationDefinition(
@@ -101,9 +90,13 @@ def build_default_risk_engine() -> RiskEngine:
                         "uptime",
                         "memory",
                         "storage",
-                        "peripherals",
-                        "network",
-                        "media",
+                        "peripherals_usb",
+                        "peripherals_iio",
+                        "peripherals_i2c",
+                        "peripherals_spi",
+                        "network_interfaces",
+                        "media_video",
+                        "media_sound",
                     }
                 )
             },
@@ -113,10 +106,22 @@ def build_default_risk_engine() -> RiskEngine:
             capability=Capability(
                 name="antness.workflow.plan",
                 version="1.0",
-                operations=("workflow.list", "workflow.plan"),
+                operations=("workflow.list",),
                 risk=RiskLevel.R0,
                 description="List or plan configured workflow steps without executing them.",
             ),
+        ),
+        OperationDefinition(
+            capability=Capability(
+                name="antness.workflow.plan",
+                version="1.0",
+                operations=("workflow.plan",),
+                risk=RiskLevel.R0,
+                description="Plan configured workflow steps without executing them.",
+            ),
+            required_parameters=frozenset({"name"}),
+            allowed_parameters=frozenset({"name"}),
+            parameter_types={"name": str},
         ),
     )
     return RiskEngine(CapabilityRegistry(definitions))

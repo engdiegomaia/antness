@@ -137,7 +137,7 @@ def build_parser() -> argparse.ArgumentParser:
         mcp_actions,
         "serve",
         "serve Antness tools over an agent protocol",
-        available=False,
+        available=True,
     )
     serve.add_argument("--transport", choices=("stdio",), default="stdio")
     return parser

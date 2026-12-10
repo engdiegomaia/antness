@@ -1,40 +1,40 @@
 {
   "version": 1,
   "task": "EMB-11",
-  "created_at": "2026-12-08T15:05:21+00:00",
+  "created_at": "2026-12-10T00:30:09+00:00",
   "steps": [
     {
       "number": 1,
-      "title": "Register bounded peripheral, network, and media diagnostics",
-      "acceptance": "Each category maps to a fixed read-only command, is accepted by the R2 diagnostic policy, and remains covered by bounded shared SSH execution",
+      "title": "Extend the authorized fixed Linux SSH diagnostic registry to cover OS, kernel, peripherals, network, and media",
+      "acceptance": "All registered diagnostics map to fixed bounded read-only argv; requests are validated by shared R2 policy and exact target authorization; no arbitrary command or live target access is introduced.",
       "stage": "reviewed",
       "history": [
         {
           "stage": "ready",
-          "at": "2026-12-08T15:05:21+00:00",
+          "at": "2026-12-10T00:30:09+00:00",
           "evidence": "Acceptance criteria recorded."
         },
         {
           "stage": "implemented",
-          "at": "2026-12-08T15:05:21+00:00",
-          "evidence": "Added fixed /proc/interrupts, /proc/net/dev, and /proc/partitions diagnostics; extended the policy allowlist and updated ADR, module map, and roadmap. Existing SSH transport provides bounded output, timeout, cancellation, authorization, and strict host-key checks."
+          "at": "2026-12-10T00:32:21+00:00",
+          "evidence": "Extended the immutable SSH diagnostics registry and shared R2 allow-list with fixed USB, IIO, I2C, SPI, network-interface, video, and sound queries. Updated evidence-limit documentation. No live target access."
         },
         {
           "stage": "verified",
-          "at": "2026-12-08T15:10:35+00:00",
-          "evidence": "Check passed: UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked pytest tests/test_ssh_transport.py tests/test_risk_policy.py -q"
+          "at": "2026-12-10T00:34:03+00:00",
+          "evidence": "Check passed: Locked CPython 3.14.10 host checks: pytest -q (579 passed + 61 subtests); unittest discover tests (108 passed); unittest discover evals (17 passed); Ruff src/tests; mypy src. Focused SSH/policy tests also passed on CPython 3.12.12. No hardware or remote target accessed."
         },
         {
           "stage": "reviewed",
-          "at": "2026-12-08T15:10:59+00:00",
-          "evidence": "Reviewed fixed command mapping, immutable registry, target-bound authorization, R2 policy allowlist, and bounded shared SSH execution. No arbitrary remote command path was introduced; host contract tests passed."
+          "at": "2026-12-10T00:37:43+00:00",
+          "evidence": "Independent read-only review of 54a34be..d5d611a returned Ready to merge with no findings. Fixed command registry and policy values, exact target/R2 binding, output and timeout bounds, documentation evidence limits, and fake-executor tests were checked. No live target or hardware access."
         }
       ],
       "checks": [
         {
-          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked pytest tests/test_ssh_transport.py tests/test_risk_policy.py -q",
+          "command": "Locked CPython 3.14.10 host checks: pytest -q (579 passed + 61 subtests); unittest discover tests (108 passed); unittest discover evals (17 passed); Ruff src/tests; mypy src. Focused SSH/policy tests also passed on CPython 3.12.12. No hardware or remote target accessed.",
           "result": "passed",
-          "at": "2026-12-08T15:10:35+00:00"
+          "at": "2026-12-10T00:34:03+00:00"
         }
       ]
     }

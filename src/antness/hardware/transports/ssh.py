@@ -50,28 +50,38 @@ _DNS_LABEL = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$", re.IGNORECASE
 
 
 class SSHRemoteDiagnostic(StrEnum):
-    """Fixed, read-only commands supported by this initial SSH adapter."""
+    """Fixed, read-only commands supported by the SSH diagnostics adapter."""
 
     KERNEL = "kernel"
     OS_RELEASE = "os_release"
     UPTIME = "uptime"
     MEMORY = "memory"
     STORAGE = "storage"
-    PERIPHERALS = "peripherals"
-    NETWORK = "network"
-    MEDIA = "media"
+    PERIPHERALS_USB = "peripherals_usb"
+    PERIPHERALS_IIO = "peripherals_iio"
+    PERIPHERALS_I2C = "peripherals_i2c"
+    PERIPHERALS_SPI = "peripherals_spi"
+    NETWORK_INTERFACES = "network_interfaces"
+    MEDIA_VIDEO = "media_video"
+    MEDIA_SOUND = "media_sound"
 
 
-_REMOTE_COMMANDS = MappingProxyType({
-    SSHRemoteDiagnostic.KERNEL: ("uname", "-a"),
-    SSHRemoteDiagnostic.OS_RELEASE: ("cat", "/etc/os-release"),
-    SSHRemoteDiagnostic.UPTIME: ("uptime",),
-    SSHRemoteDiagnostic.MEMORY: ("cat", "/proc/meminfo"),
-    SSHRemoteDiagnostic.STORAGE: ("df", "-P"),
-    SSHRemoteDiagnostic.PERIPHERALS: ("cat", "/proc/interrupts"),
-    SSHRemoteDiagnostic.NETWORK: ("cat", "/proc/net/dev"),
-    SSHRemoteDiagnostic.MEDIA: ("cat", "/proc/partitions"),
-})
+_REMOTE_COMMANDS = MappingProxyType(
+    {
+        SSHRemoteDiagnostic.KERNEL: ("uname", "-a"),
+        SSHRemoteDiagnostic.OS_RELEASE: ("cat", "/etc/os-release"),
+        SSHRemoteDiagnostic.UPTIME: ("uptime",),
+        SSHRemoteDiagnostic.MEMORY: ("cat", "/proc/meminfo"),
+        SSHRemoteDiagnostic.STORAGE: ("df", "-P"),
+        SSHRemoteDiagnostic.PERIPHERALS_USB: ("ls", "-1", "/sys/bus/usb/devices"),
+        SSHRemoteDiagnostic.PERIPHERALS_IIO: ("ls", "-1", "/sys/bus/iio/devices"),
+        SSHRemoteDiagnostic.PERIPHERALS_I2C: ("ls", "-1", "/sys/bus/i2c/devices"),
+        SSHRemoteDiagnostic.PERIPHERALS_SPI: ("ls", "-1", "/sys/bus/spi/devices"),
+        SSHRemoteDiagnostic.NETWORK_INTERFACES: ("ip", "-brief", "address"),
+        SSHRemoteDiagnostic.MEDIA_VIDEO: ("ls", "-1", "/sys/class/video4linux"),
+        SSHRemoteDiagnostic.MEDIA_SOUND: ("ls", "-1", "/sys/class/sound"),
+    }
+)
 
 
 class SSHOperationAuthorizer(Protocol):

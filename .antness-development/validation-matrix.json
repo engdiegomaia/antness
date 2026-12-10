@@ -128,7 +128,28 @@
       "result": "Host Linux CPython 3.12.3: pytest 365 passed + 61 subtests; unittest 108 passed; offline evaluations 17 passed; Ruff clean for src/tests; mypy clean across 36 SDK source files. Unsupported/unknown operations, mismatched selected backend no-call behavior, and result identity checks passed.",
       "environment": "host Linux CPython 3.12.3",
       "recorded_at": "2026-12-04T22:36:53+00:00"
+    },
+    "linux_diagnostics": {
+      "status": "passed",
+      "command": "pytest -q (locked CPython 3.14.10); focused SSH/policy tests on CPython 3.12.12; unittest tests/evals; Ruff; mypy; scripts/validate.sh; development_manager.py validate; git diff --check",
+      "result": "EMB-11: 579 pytest passed + 61 subtests, 108 unittest passed, 17 offline evaluations passed; Ruff and mypy clean. Synthetic fake executor only. No target, simulator, or hardware validation.",
+      "environment": "host Linux CPython 3.14.10; focused SSH/policy tests also on CPython 3.12.12",
+      "recorded_at": "2026-12-10T00:39:03+00:00"
+    },
+    "device_reservations": {
+      "status": "passed",
+      "command": "uv run --locked pytest -q; uv run --locked python -m unittest discover -s tests; changed-file Ruff; uv run --locked mypy src/antness; bash scripts/validate.sh; python scripts/development_manager.py validate; git diff --check",
+      "result": "EMB-12 host Linux CPython 3.14.10: pytest 590 passed + 61 subtests; unittest 108 passed; changed-file Ruff and strict mypy passed; repository validator passed with stale Copilot pointer warning; offline evaluations 17 passed. Independent architecture review approved. Synthetic SQLite targets/backends only; no simulator or hardware.",
+      "environment": "host Linux CPython 3.14.10",
+      "recorded_at": "2026-12-10T01:05:00+00:00"
+    },
+    "reference_projects": {
+      "status": "passed_with_platform_limits",
+      "command": "uv run --locked pytest -q; uv run --locked python -m unittest discover -s tests -q; uv run --locked python -m unittest discover -s evals -q; uv run --locked ruff check tests/test_reference_projects.py; uv run --locked mypy src/antness; bash scripts/validate.sh; KAS_WORK_DIR=\"$PWD/build/yocto\" kas dump examples/yocto/kas.yml --format json; west manifest --validate (temporary West 1.2.0 workspace); docker compose -f examples/torizon/docker-compose.yml config --quiet; python scripts/development_manager.py validate; git diff --check",
+      "result": "EMB-13 host Linux: pytest 595 passed + 61 subtests; unittest 108 passed; offline evaluations 17 passed; changed-test Ruff passed; strict mypy passed for 47 SDK files; scripts/validate.sh PASS with the existing stale Copilot pointer warning; Kas 5.2 manifest resolved pinned source commits and local layer; West 1.2.0 manifest validated in a temporary workspace; Docker Compose config passed; development manager validate and git diff --check passed. No Zephyr build/QEMU, Yocto image build/QEMU, Torizon image build, remote deployment, simulator target run, or physical hardware access.",
+      "environment": "host Linux; CPython 3.14.10; Kas 5.2; West 1.2.0; Docker Compose 5.8.0",
+      "recorded_at": "2026-12-10T01:47:49+00:00"
     }
   },
-  "updated_at": "2026-12-04T22:36:53+00:00"
+  "updated_at": "2026-12-10T01:47:49+00:00"
 }

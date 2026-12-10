@@ -1,40 +1,40 @@
 {
   "version": 1,
   "task": "EMB-13",
-  "created_at": "2026-12-08T15:22:42+00:00",
+  "created_at": "2026-12-10T01:21:57+00:00",
   "steps": [
     {
       "number": 1,
-      "title": "Add reproducible MCU and Embedded Linux reference examples",
-      "acceptance": "Provide buildable examples for MCU, generic Embedded Linux, Yocto, and Torizon with pinned inputs and documented host-only validation commands; no target actions",
+      "title": "Add target-neutral pinned MCU, Linux, Yocto, and Torizon reference examples plus host contract validation",
+      "acceptance": "All four examples have pinned reproducible build inputs and clean build/run commands; application behavior is covered by host tests; no target facts are invented and hardware is untouched.",
       "stage": "reviewed",
       "history": [
         {
           "stage": "ready",
-          "at": "2026-12-08T15:22:42+00:00",
+          "at": "2026-12-10T01:21:57+00:00",
           "evidence": "Acceptance criteria recorded."
         },
         {
           "stage": "implemented",
-          "at": "2026-12-08T15:29:35+00:00",
-          "evidence": "Added four reference examples: Zephyr native_sim, Python Linux host app, Yocto layer, and digest-pinned Torizon Compose. Each records its pinned input and host-only commands."
+          "at": "2026-12-10T01:40:15+00:00",
+          "evidence": "Added the target-neutral Zephyr/QEMU sample, host Linux shell app, pinned Yocto 6.0.4 layer/image manifest, and pinned Torizon arm64 container. Added host contracts for app behavior, artifact consistency, immutable inputs, reproducible commands, and hardware-safety settings. Firmware reviewer found no findings. West 1.2.0 and Kas 5.2 both parsed their manifests in temporary host workspaces."
         },
         {
           "stage": "verified",
-          "at": "2026-12-08T15:29:56+00:00",
-          "evidence": "Check passed: UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked pytest tests/test_reference_projects.py examples/linux/host-app/tests -q; ruff check new example tests; YAML and JSON parse; git diff --check"
+          "at": "2026-12-10T01:43:46+00:00",
+          "evidence": "Check passed: uv run --locked pytest -q (595 passed + 61 subtests); unittest tests (108); offline evaluations (17); changed-test Ruff; strict mypy (47 files); scripts/validate.sh; Kas 5.2 and West 1.2.0 manifest validation; docker compose config; manager validate; git diff --check"
         },
         {
           "stage": "reviewed",
-          "at": "2026-12-08T15:29:56+00:00",
-          "evidence": "Reviewed all four reference project files for explicit pinned inputs, command documentation, absence of physical pin/board assumptions, and lack of flash/deploy/start actions. Cross-build/runtime limitations are recorded."
+          "at": "2026-12-10T01:47:11+00:00",
+          "evidence": "Reviewed the final examples and test diff against EMB-13. The Yocto image explicitly installs the application; host and container copies match; argument handling is bounded; all external revisions and the Toradex arm64 base are pinned; no hardware, deployment, device nodes, or invented board facts are present. Firmware reviewer approved the Zephyr sample with no findings. Final post-edit validation passed."
         }
       ],
       "checks": [
         {
-          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked pytest tests/test_reference_projects.py examples/linux/host-app/tests -q; ruff check new example tests; YAML and JSON parse; git diff --check",
+          "command": "uv run --locked pytest -q (595 passed + 61 subtests); unittest tests (108); offline evaluations (17); changed-test Ruff; strict mypy (47 files); scripts/validate.sh; Kas 5.2 and West 1.2.0 manifest validation; docker compose config; manager validate; git diff --check",
           "result": "passed",
-          "at": "2026-12-08T15:29:56+00:00"
+          "at": "2026-12-10T01:43:46+00:00"
         }
       ]
     }

@@ -26,10 +26,10 @@ silently trusting a first connection.
   therefore fail closed; Antness never bootstraps trust with `ssh-keyscan` or
   `accept-new`.
 - Expose only a fixed registry of read-only diagnostics: kernel identity, OS release,
-  uptime, memory summary, filesystem summary, peripheral interrupt counters, network
-  interface counters, and block-media partition inventory. Arbitrary command strings,
-  deploy, file transfer, port forwarding, and interactive shell operations are not part
-  of this adapter.
+  uptime, memory and storage summaries; USB, IIO, I2C, and SPI sysfs device listings;
+  network interface addresses; and video/sound sysfs device listings. Arbitrary command
+  strings, deploy, file transfer, port forwarding, and interactive shell operations are
+  not part of this adapter.
 - Require an injected trusted authorizer to approve the canonical request before
   launching OpenSSH. The authorized request binds target, endpoint, user, known-hosts
   content digest, identity-key digest, diagnostic, and effective timeout/output limits.
@@ -67,7 +67,8 @@ manual](https://man.openbsd.org/ssh_config.5).
 - Host-key verification protects server identity, not the integrity of the remote OS or
   the truth of its diagnostic output.
 - The supported remote commands are Linux-oriented and report evidence from the target;
-  they do not establish that a board's physical peripherals or wiring match its profile.
+  peripheral and media sysfs listings do not establish that physical peripherals or
+  wiring match a board profile, and interface addresses do not establish network reachability.
 - No live SSH server, embedded target, or physical hardware was used during host
   validation. The installed host OpenSSH client version and option compatibility are
   recorded in the milestone validation evidence.

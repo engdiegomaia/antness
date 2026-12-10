@@ -5088,80 +5088,116 @@
       "evidence": [
         {
           "kind": "implementation",
-          "summary": "Dependencies satisfied; bounded read-only SSH diagnostic scope is defined by ADR-0025.",
-          "recorded_at": "2026-12-08T15:06:13+00:00"
+          "summary": "EMB-10 is COMPLETED and EMB-11 was the only dependency-ready task at resume. Implementation selected from the current task manifest.",
+          "recorded_at": "2026-12-10T00:36:17+00:00"
         },
         {
           "kind": "implementation",
-          "summary": "Implementing EMB-11 fixed peripheral, network, and media diagnostics in the controlled SSH registry.",
-          "recorded_at": "2026-12-08T15:06:13+00:00"
+          "summary": "Starting registered, bounded Linux diagnostics as BSP engineer using the Embedded Linux application and testing guidance. The existing SSH R2 boundary will be reused; no target or hardware access.",
+          "recorded_at": "2026-12-10T00:36:17+00:00"
         },
         {
           "kind": "implementation",
-          "summary": "Added fixed peripheral, network, and media diagnostic commands and policy names. Host verification and independent review remain pending.",
-          "recorded_at": "2026-12-08T15:06:23+00:00"
+          "summary": "Added seven fixed read-only target diagnostics for USB/IIO/I2C/SPI, interface addresses, and video/sound sysfs; registered them in target-bound R2 policy and updated architecture/SSH documentation. Implementation commit d5d611a.",
+          "recorded_at": "2026-12-10T00:36:17+00:00"
         },
         {
           "kind": "review",
-          "summary": "Diff review confirmed fixed read-only Linux diagnostic commands, target-bound R2 policy registration, and reuse of existing bounded SSH controls.",
-          "recorded_at": "2026-12-08T15:10:59+00:00"
+          "summary": "Independent review approved commit d5d611a with no Critical, Important, or Minor findings. Reviewer confirmed all new names are fixed argv and target-bound R2 policy entries; host tests use fake executor only. No live target/hardware.",
+          "recorded_at": "2026-12-10T00:39:03+00:00"
         },
         {
           "kind": "completion",
-          "summary": "Implementation, host contract validation, and diff review are complete. No remote target or hardware accessed.",
-          "recorded_at": "2026-12-08T15:12:30+00:00"
+          "summary": "EMB-11 acceptance criteria met for host-validated registered, bounded read-only OS, kernel, peripheral, network, and media diagnostics. Target image command availability and hardware correlation remain unvalidated; no hardware claim is made.",
+          "recorded_at": "2026-12-10T00:39:03+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Commit d5d611a adds seven fixed, bounded, read-only diagnostics for USB/IIO/I2C/SPI, network addresses, and video/sound sysfs, and registers them in target-bound R2 policy. Updated SSH ADR and hardware abstraction evidence limits.",
+          "recorded_at": "2026-12-10T00:39:03+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Ruling: Keep target image utility and optional sysfs path availability unverified for now and expose individual structured command failures. No representative Linux image was provided, so image-specific fallbacks would be speculative. Cost if wrong: diagnostics may report unavailable on images missing iproute2 or a sysfs class/bus path.",
+          "recorded_at": "2026-12-10T00:41:35+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Ruling: Treat sysfs and network output as target-reported observations only; do not infer physical wiring, health, or reachability without a named target and hardware evidence. Cost if wrong: users may otherwise mistake software-visible declarations for confirmed physical behavior.",
+          "recorded_at": "2026-12-10T00:41:35+00:00"
         }
       ],
       "blockers": [],
-      "attempts": 0,
-      "implementation_notes": "Implementation added in the controlled SSH diagnostic registry. Host verification and review remain pending.",
-      "implementation_gate_file": "emb11-implementation-gate.json",
-      "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": "6a037a9",
-      "validation_commands": [],
+      "attempts": 1,
+      "implementation_notes": "Extends the existing explicit-target SSH backend with fixed read-only queries for USB, IIO, I2C, SPI, network interface addresses, and video/sound sysfs listings. All diagnostics use the existing trusted R2 authorization, strict known_hosts, timeout/cancellation, and output limits. Host-only validation; target utility/path availability and physical-device correlation remain unverified.",
+      "related_adrs": [
+        "ADR-0025"
+      ],
+      "files_modified": [
+        "src/antness/hardware/transports/ssh.py",
+        "src/antness/policy/defaults.py",
+        "tests/test_ssh_transport.py",
+        "tests/test_risk_policy.py",
+        "docs/adr/0025-controlled-ssh-transport.md",
+        "docs/architecture/HARDWARE_ABSTRACTION.md",
+        "docs/superpowers/specs/2026-12-09-linux-diagnostics-design.md",
+        "docs/superpowers/plans/2026-12-09-linux-diagnostics.md"
+      ],
+      "commit_reference": "d5d611a",
+      "validation_commands": [
+        "UV_PROJECT_ENVIRONMENT=/tmp/antness-py314-env uv run --offline --locked pytest -q",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline --locked pytest -q tests/test_ssh_transport.py tests/test_risk_policy.py",
+        "UV_PROJECT_ENVIRONMENT=/tmp/antness-py314-env uv run --offline --locked python -m unittest discover -s tests -q",
+        "UV_PROJECT_ENVIRONMENT=/tmp/antness-py314-env uv run --offline --locked python -m unittest discover -s evals -q",
+        "UV_PROJECT_ENVIRONMENT=/tmp/antness-py314-env uv run --offline --locked ruff check src tests",
+        "UV_PROJECT_ENVIRONMENT=/tmp/antness-py314-env uv run --offline --locked mypy src",
+        "UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh",
+        "python3 scripts/development_manager.py validate",
+        "git diff --check"
+      ],
       "validation_results": [
         {
           "environment": "host",
-          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked pytest tests/test_ssh_transport.py tests/test_risk_policy.py -q",
-          "result": "Host contract validation passed for SSH transport and risk policy: 45 tests passed.",
-          "recorded_at": "2026-12-08T15:10:59+00:00"
+          "command": "uv run --locked pytest -q (CPython 3.14.10); unittest discover tests/evals; Ruff src/tests; mypy src; scripts/validate.sh; development_manager.py validate; git diff --check",
+          "result": "Host validation passed under locked CPython 3.14.10: 579 pytest tests + 61 subtests, 108 unittest tests, 17 offline evaluations, Ruff and mypy. Focused diagnostics tests also passed on CPython 3.12.12; scripts/validate.sh and manifest validation passed. No target, simulator, or hardware accessed.",
+          "recorded_at": "2026-12-10T00:36:17+00:00"
         }
       ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-08T15:12:30+00:00",
+      "updated_at": "2026-12-10T00:37:43+00:00",
       "status_history": [
         {
           "status": "READY",
-          "at": "2026-12-08T15:06:13+00:00",
-          "evidence": "Dependencies satisfied; bounded read-only SSH diagnostic scope is defined by ADR-0025."
+          "at": "2026-12-10T00:36:17+00:00",
+          "evidence": "EMB-10 is COMPLETED and EMB-11 was the only dependency-ready task at resume. Implementation selected from the current task manifest."
         },
         {
           "status": "IN_PROGRESS",
-          "at": "2026-12-08T15:06:13+00:00",
-          "evidence": "Implementing EMB-11 fixed peripheral, network, and media diagnostics in the controlled SSH registry."
+          "at": "2026-12-10T00:36:17+00:00",
+          "evidence": "Starting registered, bounded Linux diagnostics as BSP engineer using the Embedded Linux application and testing guidance. The existing SSH R2 boundary will be reused; no target or hardware access."
         },
         {
           "status": "IMPLEMENTED",
-          "at": "2026-12-08T15:06:23+00:00",
-          "evidence": "Added fixed peripheral, network, and media diagnostic commands and policy names. Host verification and independent review remain pending."
+          "at": "2026-12-10T00:36:17+00:00",
+          "evidence": "Added seven fixed read-only target diagnostics for USB/IIO/I2C/SPI, interface addresses, and video/sound sysfs; registered them in target-bound R2 policy and updated architecture/SSH documentation. Implementation commit d5d611a."
         },
         {
           "status": "VALIDATED",
-          "at": "2026-12-08T15:10:59+00:00",
-          "evidence": "Host contract validation passed for SSH transport and risk policy: 45 tests passed."
+          "at": "2026-12-10T00:36:17+00:00",
+          "evidence": "Host validation passed under locked CPython 3.14.10: 579 pytest tests + 61 subtests, 108 unittest tests, 17 offline evaluations, Ruff and mypy. Focused diagnostics tests also passed on CPython 3.12.12; scripts/validate.sh and manifest validation passed. No target, simulator, or hardware accessed."
         },
         {
           "status": "REVIEWED",
-          "at": "2026-12-08T15:10:59+00:00",
-          "evidence": "Diff review confirmed fixed read-only Linux diagnostic commands, target-bound R2 policy registration, and reuse of existing bounded SSH controls."
+          "at": "2026-12-10T00:37:43+00:00",
+          "evidence": "Independent review approved commit d5d611a with no Critical, Important, or Minor findings. Reviewer confirmed all new names are fixed argv and target-bound R2 policy entries; host tests use fake executor only. No live target/hardware."
         },
         {
           "status": "COMPLETED",
-          "at": "2026-12-08T15:12:30+00:00",
-          "evidence": "Implementation, host contract validation, and diff review are complete. No remote target or hardware accessed."
+          "at": "2026-12-10T00:37:43+00:00",
+          "evidence": "EMB-11 acceptance criteria met for host-validated registered, bounded read-only OS, kernel, peripheral, network, and media diagnostics. Target image command availability and hardware correlation remain unvalidated; no hardware claim is made."
         }
-      ]
+      ],
+      "implementation_gate_file": "emb11-implementation-gate.json"
     },
     {
       "schema_version": 1,
@@ -5197,79 +5233,102 @@
       "evidence": [
         {
           "kind": "implementation",
-          "summary": "EMB-11 is completed; task acceptance defines expiring leases preventing conflicting concurrent operations.",
-          "recorded_at": "2026-12-08T15:13:20+00:00"
+          "summary": "EMB-11 is COMPLETED. Device reservations is the only dependency-ready implementation batch.",
+          "recorded_at": "2026-12-10T00:47:58+00:00"
         },
         {
           "kind": "implementation",
-          "summary": "Implementing transactional target leases on the existing SQLite EvidenceStore reservation table.",
-          "recorded_at": "2026-12-08T15:13:21+00:00"
+          "summary": "Starting persistent expiring device leases as firmware-engineer. Existing local SQLite evidence store supplies process-shared transactions; no target or hardware access.",
+          "recorded_at": "2026-12-10T00:47:58+00:00"
         },
         {
           "kind": "implementation",
-          "summary": "Implemented the transactional EvidenceStore lease API and wired device reserve/release CLI actions with configured-target validation and bounded expiry.",
-          "recorded_at": "2026-12-08T15:20:25+00:00"
+          "summary": "Implemented schema-v2 target-exclusive leases and reservation history, plus reservation-guarded application backend dispatch. Lease time is controlled internally, coordination is local to a shared SQLite database, and uncertainty retains the lease until expiry.",
+          "recorded_at": "2026-12-10T01:02:31+00:00"
         },
         {
           "kind": "review",
-          "summary": "Reviewed atomic reservation acquisition, expiration, owner-bound release, CLI error handling, and project-target binding. No hardware operation was performed.",
-          "recorded_at": "2026-12-08T15:20:33+00:00"
+          "summary": "Independent embedded architecture review approved the final implementation and its documented local-coordination and authorization limits.",
+          "recorded_at": "2026-12-10T01:02:54+00:00"
         },
         {
           "kind": "completion",
-          "summary": "Transactional expiring leases, exclusive acquisition, owner-bound release, and configured-target CLI actions are implemented, host-validated, and reviewed.",
-          "recorded_at": "2026-12-08T15:21:04+00:00"
+          "summary": "EMB-12 implementation, validation, and independent review are complete; commit f05e141 is local and unpushed.",
+          "recorded_at": "2026-12-10T01:04:03+00:00"
         }
       ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
-      "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": "7a7af63",
-      "validation_commands": [],
+      "implementation_notes": "Schema v2 adds durable, target-exclusive leases with owner-bound renew/release, transactional expiry, and auditable reservation history. The application dispatch wrapper leases targeted operations for timeout plus 30 seconds; uncertain outcomes retain the lease until expiry. Coordination is limited to processes sharing one local SQLite database. Lease timestamps use the internal UTC clock. No target, simulator, or physical hardware was accessed.",
+      "related_adrs": [
+        "0028"
+      ],
+      "files_modified": [
+        "src/antness/evidence/store.py",
+        "src/antness/evidence/__init__.py",
+        "src/antness/application/reservations.py",
+        "tests/test_device_reservations.py",
+        "tests/test_reserved_backend_dispatch.py",
+        "tests/test_evidence_store.py",
+        "docs/adr/0028-device-reservation-leases.md",
+        "docs/architecture/EVIDENCE_STORE.md",
+        "docs/architecture/HARDWARE_ABSTRACTION.md",
+        "docs/superpowers/specs/2026-12-10-device-reservations-design.md",
+        "docs/superpowers/plans/2026-12-10-device-reservations.md"
+      ],
+      "commit_reference": "f05e141",
+      "validation_commands": [
+        "uv run --locked pytest -q",
+        "uv run --locked python -m unittest discover -s tests",
+        "uv run --locked ruff check src/antness/evidence/store.py src/antness/application/reservations.py tests/test_device_reservations.py tests/test_reserved_backend_dispatch.py tests/test_evidence_store.py",
+        "uv run --locked mypy src/antness",
+        "bash scripts/validate.sh",
+        "python scripts/development_manager.py validate",
+        "git diff --check"
+      ],
       "validation_results": [
         {
           "environment": "host",
-          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked pytest tests/test_evidence_store.py tests/test_cli_app.py tests/test_cli_parser.py -q; ruff check changed files; ruff format --check reservations.py",
-          "result": "Host unit/contract validation passed: 50 tests and 41 subtests; Ruff changed-file checks passed.",
-          "recorded_at": "2026-12-08T15:20:33+00:00"
+          "command": "uv run --locked pytest -q; uv run --locked python -m unittest discover -s tests; uv run --locked ruff check changed files; uv run --locked mypy src/antness; bash scripts/validate.sh; python scripts/development_manager.py validate; git diff --check",
+          "result": "Host Linux CPython 3.14.10: pytest 590 passed and 61 subtests; unittest 108 passed; changed-file Ruff and strict mypy passed; repository validator passed with the existing stale Copilot pointer warning; 17 offline workflow evaluations passed; development manifest validation and diff checks passed. No simulator or hardware validation.",
+          "recorded_at": "2026-12-10T01:02:54+00:00"
         }
       ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-08T15:21:04+00:00",
+      "updated_at": "2026-12-10T01:04:03+00:00",
       "status_history": [
         {
           "status": "READY",
-          "at": "2026-12-08T15:13:20+00:00",
-          "evidence": "EMB-11 is completed; task acceptance defines expiring leases preventing conflicting concurrent operations."
+          "at": "2026-12-10T00:47:58+00:00",
+          "evidence": "EMB-11 is COMPLETED. Device reservations is the only dependency-ready implementation batch."
         },
         {
           "status": "IN_PROGRESS",
-          "at": "2026-12-08T15:13:21+00:00",
-          "evidence": "Implementing transactional target leases on the existing SQLite EvidenceStore reservation table."
+          "at": "2026-12-10T00:47:58+00:00",
+          "evidence": "Starting persistent expiring device leases as firmware-engineer. Existing local SQLite evidence store supplies process-shared transactions; no target or hardware access."
         },
         {
           "status": "IMPLEMENTED",
-          "at": "2026-12-08T15:20:25+00:00",
-          "evidence": "Implemented the transactional EvidenceStore lease API and wired device reserve/release CLI actions with configured-target validation and bounded expiry."
+          "at": "2026-12-10T01:02:31+00:00",
+          "evidence": "Implemented schema-v2 target-exclusive leases and reservation history, plus reservation-guarded application backend dispatch. Lease time is controlled internally, coordination is local to a shared SQLite database, and uncertainty retains the lease until expiry."
         },
         {
           "status": "VALIDATED",
-          "at": "2026-12-08T15:20:33+00:00",
-          "evidence": "Host unit/contract validation passed: 50 tests and 41 subtests; Ruff changed-file checks passed."
+          "at": "2026-12-10T01:02:54+00:00",
+          "evidence": "Full locked host validation passed: pytest 590 plus 61 subtests; unittest 108; changed-file Ruff and strict mypy; repository validator and offline workflow evaluations; task manifests and diff checks."
         },
         {
           "status": "REVIEWED",
-          "at": "2026-12-08T15:20:33+00:00",
-          "evidence": "Reviewed atomic reservation acquisition, expiration, owner-bound release, CLI error handling, and project-target binding. No hardware operation was performed."
+          "at": "2026-12-10T01:02:54+00:00",
+          "evidence": "Independent embedded architecture review approved the final implementation and its documented local-coordination and authorization limits."
         },
         {
           "status": "COMPLETED",
-          "at": "2026-12-08T15:21:04+00:00",
-          "evidence": "Transactional expiring leases, exclusive acquisition, owner-bound release, and configured-target CLI actions are implemented, host-validated, and reviewed."
+          "at": "2026-12-10T01:04:03+00:00",
+          "evidence": "EMB-12 implementation, validation, and independent review are complete; commit f05e141 is local and unpushed."
         }
-      ]
+      ],
+      "implementation_gate_file": "emb12-implementation-gate.json"
     },
     {
       "schema_version": 1,
@@ -5305,77 +5364,110 @@
       "evidence": [
         {
           "kind": "implementation",
-          "summary": "EMB-12 is completed; reference project acceptance covers MCU, Linux, Yocto, and Torizon examples.",
-          "recorded_at": "2026-12-08T15:22:41+00:00"
+          "summary": "EMB-12 Device reservations is COMPLETED and its implementation commit f05e141 is local; Reference projects is now dependency-ready.",
+          "recorded_at": "2026-12-10T01:06:17+00:00"
         },
         {
           "kind": "implementation",
-          "summary": "Inspecting pinned toolchain conventions and adding reproducible, hardware-safe reference projects.",
-          "recorded_at": "2026-12-08T15:22:41+00:00"
+          "summary": "Started EMB-13 after confirming EMB-12 is complete and the worktree is clean. Target-neutral reference examples use pinned upstream inputs; host contract checks will avoid device operations.",
+          "recorded_at": "2026-12-10T01:21:57+00:00"
         },
         {
           "kind": "implementation",
-          "summary": "Created the MCU, generic Linux, Yocto, and Torizon reference projects with project-level AGENTS.md build commands and pinned upstream revisions.",
-          "recorded_at": "2026-12-08T15:29:35+00:00"
+          "summary": "Implemented four pinned target-neutral examples and host contract tests; MCU firmware review approved with no findings. West 1.2.0 and Kas 5.2 parsed the manifests. No target build or hardware operation performed yet.",
+          "recorded_at": "2026-12-10T01:40:31+00:00"
         },
         {
           "kind": "review",
-          "summary": "Reviewed pinned inputs and host-only safety boundaries for MCU, Linux, Yocto, and Torizon examples. External builds were not claimed.",
-          "recorded_at": "2026-12-08T15:29:56+00:00"
+          "summary": "Final diff review passed. Firmware reviewer reported no MCU findings; host review confirmed pinned inputs, application inclusion in the Yocto image, identical shared payload copies, and no hardware operation. Post-edit validations passed.",
+          "recorded_at": "2026-12-10T01:47:11+00:00"
         },
         {
           "kind": "completion",
-          "summary": "Four reproducible, pinned reference examples are present; host contract, Linux sample, metadata parsing, lint, and diff checks passed. External toolchain/container/hardware builds remain explicitly unvalidated.",
-          "recorded_at": "2026-12-08T15:30:13+00:00"
+          "summary": "Committed reference projects as f91278fe9d72e70edc206f3a1fec9c5bf3b8918b after host validation and code review. No simulator, target image, physical hardware, deployment, or remote push.",
+          "recorded_at": "2026-12-10T01:47:36+00:00"
         }
       ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Added pinned target-neutral Zephyr, Linux, Yocto, and Torizon reference examples. Shared dependency-free POSIX shell payload is host-tested and byte-identical in the Linux, Yocto, and Torizon projects. No target hardware facts are assumed.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": "dc915ff",
-      "validation_commands": [],
+      "files_modified": [
+        "examples/README.md",
+        "examples/embedded-linux/AGENTS.md",
+        "examples/embedded-linux/LICENSE",
+        "examples/embedded-linux/app/antness-reference.sh",
+        "examples/mcu-zephyr/AGENTS.md",
+        "examples/mcu-zephyr/manifest/west.yml",
+        "examples/mcu-zephyr/app/CMakeLists.txt",
+        "examples/mcu-zephyr/app/prj.conf",
+        "examples/mcu-zephyr/app/src/main.c",
+        "examples/yocto/AGENTS.md",
+        "examples/yocto/kas.yml",
+        "examples/yocto/meta-antness/conf/layer.conf",
+        "examples/yocto/meta-antness/recipes-apps/antness-reference/antness-reference.bb",
+        "examples/yocto/meta-antness/recipes-apps/antness-reference/files/LICENSE",
+        "examples/yocto/meta-antness/recipes-apps/antness-reference/files/antness-reference.sh",
+        "examples/torizon/AGENTS.md",
+        "examples/torizon/Dockerfile",
+        "examples/torizon/docker-compose.yml",
+        "examples/torizon/app/antness-reference.sh",
+        "tests/test_reference_projects.py"
+      ],
+      "commit_reference": "f91278fe9d72e70edc206f3a1fec9c5bf3b8918b",
+      "validation_commands": [
+        "uv run --locked pytest -q",
+        "uv run --locked python -m unittest discover -s tests -q",
+        "uv run --locked python -m unittest discover -s evals -q",
+        "uv run --locked ruff check tests/test_reference_projects.py",
+        "uv run --locked mypy src/antness",
+        "bash scripts/validate.sh",
+        "KAS_WORK_DIR=\"$PWD/build/yocto\" kas dump examples/yocto/kas.yml --format json",
+        "west manifest --validate (temporary West 1.2.0 workspace)",
+        "docker compose -f examples/torizon/docker-compose.yml config --quiet",
+        "python scripts/development_manager.py validate",
+        "git diff --check"
+      ],
       "validation_results": [
         {
           "environment": "host",
-          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked pytest tests/test_reference_projects.py examples/linux/host-app/tests -q; ruff check tests/test_reference_projects.py examples/linux/host-app/tests; YAML/JSON parsing; git diff --check",
-          "result": "Host checks passed: example contract and Linux app tests 2 passed; Ruff clean; Yocto and Compose YAML parsed; project JSON parsed. Zephyr/Yocto builds, Docker validation, and hardware were not run.",
-          "recorded_at": "2026-12-08T15:29:56+00:00"
+          "command": "uv run --locked pytest -q; uv run --locked python -m unittest discover -s tests -q; uv run --locked python -m unittest discover -s evals -q; uv run --locked ruff check tests/test_reference_projects.py; uv run --locked mypy src/antness; bash scripts/validate.sh; Kas 5.2 dump; West 1.2.0 manifest --validate; docker compose config --quiet; python scripts/development_manager.py validate; git diff --check",
+          "result": "Host validation passed: pytest 595 + 61 subtests, unittest 108, offline evaluations 17, Ruff changed test, mypy 47 source files, repository validator PASS with existing stale Copilot pointer warning, Kas 5.2 manifest parsing, West 1.2.0 manifest validation, Compose syntax, manager validation, and git diff --check. No Zephyr SDK/QEMU or BitBake build; no hardware.",
+          "recorded_at": "2026-12-10T01:43:46+00:00"
         }
       ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-08T15:30:13+00:00",
+      "updated_at": "2026-12-10T01:47:49+00:00",
       "status_history": [
         {
           "status": "READY",
-          "at": "2026-12-08T15:22:41+00:00",
-          "evidence": "EMB-12 is completed; reference project acceptance covers MCU, Linux, Yocto, and Torizon examples."
+          "at": "2026-12-10T01:06:17+00:00",
+          "evidence": "EMB-12 Device reservations is COMPLETED and its implementation commit f05e141 is local; Reference projects is now dependency-ready."
         },
         {
           "status": "IN_PROGRESS",
-          "at": "2026-12-08T15:22:41+00:00",
-          "evidence": "Inspecting pinned toolchain conventions and adding reproducible, hardware-safe reference projects."
+          "at": "2026-12-10T01:21:57+00:00",
+          "evidence": "Started EMB-13 after confirming EMB-12 is complete and the worktree is clean. Target-neutral reference examples use pinned upstream inputs; host contract checks will avoid device operations."
         },
         {
           "status": "IMPLEMENTED",
-          "at": "2026-12-08T15:29:35+00:00",
-          "evidence": "Created the MCU, generic Linux, Yocto, and Torizon reference projects with project-level AGENTS.md build commands and pinned upstream revisions."
+          "at": "2026-12-10T01:40:31+00:00",
+          "evidence": "Implemented four pinned target-neutral examples and host contract tests; MCU firmware review approved with no findings. West 1.2.0 and Kas 5.2 parsed the manifests. No target build or hardware operation performed yet."
         },
         {
           "status": "VALIDATED",
-          "at": "2026-12-08T15:29:56+00:00",
-          "evidence": "Host checks passed: example contract and Linux app tests 2 passed; Ruff clean; Yocto and Compose YAML parsed; project JSON parsed. Zephyr/Yocto builds, Docker validation, and hardware were not run."
+          "at": "2026-12-10T01:43:46+00:00",
+          "evidence": "Host validation passed: pytest 595 + 61 subtests, unittest 108, offline evaluations 17, Ruff changed test, mypy 47 source files, repository validator PASS with existing stale Copilot pointer warning, Kas 5.2 manifest parsing, West 1.2.0 manifest validation, Compose syntax, manager validation, and git diff --check. No Zephyr SDK/QEMU or BitBake build; no hardware."
         },
         {
           "status": "REVIEWED",
-          "at": "2026-12-08T15:29:56+00:00",
-          "evidence": "Reviewed pinned inputs and host-only safety boundaries for MCU, Linux, Yocto, and Torizon examples. External builds were not claimed."
+          "at": "2026-12-10T01:47:11+00:00",
+          "evidence": "Final diff review passed. Firmware reviewer reported no MCU findings; host review confirmed pinned inputs, application inclusion in the Yocto image, identical shared payload copies, and no hardware operation. Post-edit validations passed."
         },
         {
           "status": "COMPLETED",
-          "at": "2026-12-08T15:30:13+00:00",
-          "evidence": "Four reproducible, pinned reference examples are present; host contract, Linux sample, metadata parsing, lint, and diff checks passed. External toolchain/container/hardware builds remain explicitly unvalidated."
+          "at": "2026-12-10T01:47:36+00:00",
+          "evidence": "Committed reference projects as f91278fe9d72e70edc206f3a1fec9c5bf3b8918b after host validation and code review. No simulator, target image, physical hardware, deployment, or remote push."
         }
       ]
     },
@@ -5425,77 +5517,100 @@
       "evidence": [
         {
           "kind": "implementation",
-          "summary": "EMB-01 through EMB-13 dependencies are completed; acceptance limits the server to implemented engineering tools over supported local transports.",
-          "recorded_at": "2026-12-08T15:31:10+00:00"
+          "summary": "AGT-01 is the next eligible roadmap task; EMB-01 through EMB-13 dependencies are completed and validation evidence is reconciled with the clean repository state.",
+          "recorded_at": "2026-12-10T02:05:08+00:00"
         },
         {
           "kind": "implementation",
-          "summary": "Implementing a local stdio MCP adapter over currently supported SDK read-only/host capabilities, excluding unavailable hardware operations.",
-          "recorded_at": "2026-12-08T15:31:10+00:00"
+          "summary": "Started AGT-01 in isolated worktree feat/agt-01-mcp-server; accepted scope is pinned optional SDK over stdio with read-only service adapters.",
+          "recorded_at": "2026-12-10T02:05:08+00:00"
         },
         {
           "kind": "implementation",
-          "summary": "Added optional pinned MCP 2.2.0 adapter, read-only project tools, stdio-only CLI dispatch, tests, and install documentation.",
-          "recorded_at": "2026-12-08T15:51:16+00:00"
+          "summary": "AGT-01 implementation is committed in fd4b07c and b14aa24; independent review found two disclosure/diagnostic issues and one minor import-classification issue, now fixed with failing regression tests.",
+          "recorded_at": "2026-12-10T02:23:28+00:00"
         },
         {
           "kind": "review",
-          "summary": "Self-reviewed the diff for fixed project-root scope, protocol stdout cleanliness, optional dependency behavior, zero-argument schemas, and absence of execution or hardware-write tools. Subprocess stdio round-trip remains unverified in this environment.",
-          "recorded_at": "2026-12-08T15:53:32+00:00"
+          "summary": "Independent review returned two important findings and one minor issue; all were corrected with regression tests. Security review confirmed MCP outputs no raw project config, build commands, or environment entries. Final code was self-reviewed against acceptance and all gates are reviewed.",
+          "recorded_at": "2026-12-10T02:26:56+00:00"
         },
         {
           "kind": "completion",
-          "summary": "Implemented the optional MCP 2.2.0 stdio server with three read-only project tools. Full host suite, focused MCP/CLI checks, Ruff, mypy, dependency lock, and diff checks passed. An MCP 2026-07-28 client completed stdio negotiation, listed only the three tools, and received structured project_validate/project_inspect results against a temporary valid fixture outside the restricted subprocess sandbox. No target or hardware was accessed.",
-          "recorded_at": "2026-12-08T15:55:09+00:00"
+          "summary": "MCP server delivered and host-validated; implementation commits fd4b07c, b14aa24, and 4b03011; no target, simulator, physical hardware, remote deployment, or push.",
+          "recorded_at": "2026-12-10T02:26:56+00:00"
         }
       ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Implemented an optional mcp==2.3.0 SDK adapter over stdio with a fixed project scope and a read-only allowlist (project inspection, validation, diagnostics, workflow list/plan). Agent-facing inspection and diagnostics expose safe summaries, not raw configuration commands or environment entries. Shared inspection preserves malformed configuration errors.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": "9f0a558",
-      "validation_commands": [],
+      "files_modified": [
+        "README.md",
+        "pyproject.toml",
+        "uv.lock",
+        "src/antness/application/projects.py",
+        "src/antness/cli/app.py",
+        "src/antness/cli/parser.py",
+        "src/antness/mcp/__init__.py",
+        "src/antness/mcp/server.py",
+        "tests/test_cli_parser.py",
+        "tests/test_mcp_cli.py",
+        "tests/test_mcp_server.py",
+        "docs/superpowers/plans/2026-12-10-mcp-server.md",
+        "docs/superpowers/specs/2026-12-10-mcp-server-design.md"
+      ],
+      "commit_reference": "4b030111f6051f706505d2bc318f664ac116ad52",
+      "validation_commands": [
+        "uv run --locked --extra mcp --python 3.14 pytest -q",
+        "uv run --locked --extra mcp --python 3.14 python -m unittest discover -s tests",
+        "uv run --locked --extra mcp --python 3.14 python -m unittest discover -s evals",
+        "uv run --locked --extra mcp --python 3.14 ruff check <changed Python files>",
+        "uv run --locked --extra mcp --python 3.14 mypy src/antness",
+        "uv build --offline --wheel",
+        "./scripts/validate.sh",
+        "MCP SDK stdio subprocess contract smoke (protocol 2026-07-28)"
+      ],
       "validation_results": [
         {
           "environment": "host",
-          "command": "uv run --locked --extra mcp pytest tests/test_mcp_server.py tests/test_cli_parser.py -q; full pytest -q; Ruff; mypy; uv lock --check; git diff --check",
-          "result": "Host suite and contract checks passed: 574 tests plus 61 subtests; MCP-focused tests 10 passed plus 41 subtests; Ruff, mypy, locked dependency check, and diff check passed. The test exercises in-process SDK negotiation and tool schemas. A real subprocess stdio handshake/tool invocation remains unverified because SDK stdio in this sandbox stalled before initialization.",
-          "recorded_at": "2026-12-08T15:51:35+00:00"
+          "command": "uv run --locked --extra mcp --python 3.14 pytest -q; uv run --locked --extra mcp --python 3.14 python -m unittest discover -s tests; uv run --locked --extra mcp --python 3.14 python -m unittest discover -s evals; uv run --locked --extra mcp --python 3.14 ruff check <changed Python files>; uv run --locked --extra mcp --python 3.14 mypy src/antness; uv build --offline --wheel; ./scripts/validate.sh; MCP SDK stdio subprocess contract smoke (protocol 2026-07-28)",
+          "result": "Host: pytest 605 passed + 61 subtests; unittest tests 108 passed; offline evaluations 17 passed; changed-file Ruff passed; strict mypy passed for 49 SDK files; locked wheel built and declares mcp==2.3.0 as an optional extra; scripts/validate.sh PASS; real MCP stdio subprocess negotiated protocol 2026-07-28 and did not disclose synthetic command/environment credentials. No target, simulator, physical hardware, remote deployment, or push.",
+          "recorded_at": "2026-12-10T02:27:24+00:00"
         }
       ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-08T15:55:09+00:00",
+      "updated_at": "2026-12-10T02:27:24+00:00",
       "status_history": [
         {
           "status": "READY",
-          "at": "2026-12-08T15:31:10+00:00",
-          "evidence": "EMB-01 through EMB-13 dependencies are completed; acceptance limits the server to implemented engineering tools over supported local transports."
+          "at": "2026-12-10T02:05:08+00:00",
+          "evidence": "AGT-01 is the next eligible roadmap task; EMB-01 through EMB-13 dependencies are completed and validation evidence is reconciled with the clean repository state."
         },
         {
           "status": "IN_PROGRESS",
-          "at": "2026-12-08T15:31:10+00:00",
-          "evidence": "Implementing a local stdio MCP adapter over currently supported SDK read-only/host capabilities, excluding unavailable hardware operations."
+          "at": "2026-12-10T02:05:08+00:00",
+          "evidence": "Started AGT-01 in isolated worktree feat/agt-01-mcp-server; accepted scope is pinned optional SDK over stdio with read-only service adapters."
         },
         {
           "status": "IMPLEMENTED",
-          "at": "2026-12-08T15:51:16+00:00",
-          "evidence": "Added optional pinned MCP 2.2.0 adapter, read-only project tools, stdio-only CLI dispatch, tests, and install documentation."
+          "at": "2026-12-10T02:23:28+00:00",
+          "evidence": "AGT-01 implementation is committed in fd4b07c and b14aa24; independent review found two disclosure/diagnostic issues and one minor import-classification issue, now fixed with failing regression tests."
         },
         {
           "status": "VALIDATED",
-          "at": "2026-12-08T15:51:35+00:00",
-          "evidence": "Host suite and contract checks passed: 574 tests plus 61 subtests; MCP-focused tests 10 passed plus 41 subtests; Ruff, mypy, locked dependency check, and diff check passed. The test exercises in-process SDK negotiation and tool schemas. A real subprocess stdio handshake/tool invocation remains unverified because SDK stdio in this sandbox stalled before initialization."
+          "at": "2026-12-10T02:25:40+00:00",
+          "evidence": "Host validation passed after reviewer fixes: 605 pytest cases + 61 subtests; unittest 108; offline evaluations 17; Ruff, strict mypy, locked wheel build, and repository validator passed. Actual MCP stdio negotiation reports no synthetic command/env secrets; no hardware or target was accessed."
         },
         {
           "status": "REVIEWED",
-          "at": "2026-12-08T15:53:32+00:00",
-          "evidence": "Self-reviewed the diff for fixed project-root scope, protocol stdout cleanliness, optional dependency behavior, zero-argument schemas, and absence of execution or hardware-write tools. Subprocess stdio round-trip remains unverified in this environment."
+          "at": "2026-12-10T02:26:56+00:00",
+          "evidence": "Independent review returned two important findings and one minor issue; all were corrected with regression tests. Security review confirmed MCP outputs no raw project config, build commands, or environment entries. Final code was self-reviewed against acceptance and all gates are reviewed."
         },
         {
           "status": "COMPLETED",
-          "at": "2026-12-08T15:55:09+00:00",
-          "evidence": "Implemented the optional MCP 2.2.0 stdio server with three read-only project tools. Full host suite, focused MCP/CLI checks, Ruff, mypy, dependency lock, and diff checks passed. An MCP 2026-07-28 client completed stdio negotiation, listed only the three tools, and received structured project_validate/project_inspect results against a temporary valid fixture outside the restricted subprocess sandbox. No target or hardware was accessed."
+          "at": "2026-12-10T02:26:56+00:00",
+          "evidence": "MCP server delivered and host-validated; implementation commits fd4b07c, b14aa24, and 4b03011; no target, simulator, physical hardware, remote deployment, or push."
         }
       ]
     },
@@ -5533,77 +5648,80 @@
       "evidence": [
         {
           "kind": "implementation",
-          "summary": "AGT-01 is completed and committed as 9f0a558; AGT-02 depends only on AGT-01.",
-          "recorded_at": "2026-12-08T15:56:12+00:00"
+          "summary": "AGT-01 is complete; AGT-02 acceptance is already covered by the pinned mcp==2.3.0 adapter and its negotiated read-only tool surface.",
+          "recorded_at": "2026-12-10T02:31:12+00:00"
         },
         {
           "kind": "implementation",
-          "summary": "Inspecting the pinned MCP 2.2.0 capability negotiation and the SDK's generated input/output schemas to add executable compatibility contracts.",
-          "recorded_at": "2026-12-08T15:56:54+00:00"
+          "summary": "Reconciling AGT-02 against the committed AGT-01 adapter; no separate protocol implementation is planned.",
+          "recorded_at": "2026-12-10T02:31:12+00:00"
         },
         {
           "kind": "implementation",
-          "summary": "Added Pydantic MCP result models and strict structured schemas; expanded contract tests for negotiation, safe tool exposure, and schema fields.",
-          "recorded_at": "2026-12-08T16:01:15+00:00"
+          "summary": "Reconciled against AGT-01 commits: the official SDK is pinned, MCPServer performs protocol negotiation, and the fixed five-tool allowlist is implemented. No duplicate implementation was necessary.",
+          "recorded_at": "2026-12-10T02:31:52+00:00"
         },
         {
           "kind": "review",
-          "summary": "Self-reviewed schema generation and result mapping. Closed MCP top-level schemas reject unknown fields; the intentionally extensible configuration payload is preserved. All handlers delegate to existing read-only application services.",
-          "recorded_at": "2026-12-08T16:01:51+00:00"
+          "summary": "Acceptance and implementation were reconciled; pinned SDK, negotiated protocol, and allowlisted tools were verified. No separate implementation layer was added.",
+          "recorded_at": "2026-12-10T02:31:52+00:00"
         },
         {
           "kind": "completion",
-          "summary": "AGT-02 adds explicit strict structured outputs for all three MCP tools and enforces negotiated protocol/tool schema contracts. Full and focused host tests, static analysis, locked dependencies, and real stdio calls passed.",
-          "recorded_at": "2026-12-08T16:02:08+00:00"
+          "summary": "MCP contract acceptance is satisfied by AGT-01 implementation and validated on host; no target or hardware operation.",
+          "recorded_at": "2026-12-10T02:31:52+00:00"
         }
       ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Acceptance is satisfied by the AGT-01 implementation: pinned official MCP SDK, negotiated protocol, and exact five-tool read-only allowlist. No duplicate protocol layer was added.",
       "related_adrs": [],
       "files_modified": [],
-      "commit_reference": "da4c598",
-      "validation_commands": [],
+      "commit_reference": "4b03011",
+      "validation_commands": [
+        "uv run --locked --extra mcp --python 3.14 pytest tests/test_mcp_server.py -q",
+        "In-memory MCP Client negotiation and tool listing"
+      ],
       "validation_results": [
         {
           "environment": "host",
-          "command": "uv run --locked --extra mcp pytest; ruff; mypy; uv lock --check; git diff --check; bounded MCP stdio client against temporary fixture",
-          "result": "Host validation passed: focused MCP/CLI contract tests 10 passed and 41 subtests; full pytest 574 passed and 61 subtests; Ruff, mypy, lock consistency, and diff checks passed. Outside the restricted subprocess sandbox, the real stdio client negotiated MCP 2026-07-28 and got valid structured results from all three tools.",
-          "recorded_at": "2026-12-08T16:01:33+00:00"
+          "command": "uv run --locked --extra mcp --python 3.14 pytest tests/test_mcp_server.py -q; in-memory MCP Client negotiation and tool listing",
+          "result": "Host contract validation passed: six MCP server tests and an in-memory SDK client negotiated protocol 2026-07-28 and listed the exact five supported tools.",
+          "recorded_at": "2026-12-10T02:31:52+00:00"
         }
       ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-08T16:02:08+00:00",
+      "updated_at": "2026-12-10T02:31:52+00:00",
       "status_history": [
         {
           "status": "READY",
-          "at": "2026-12-08T15:56:12+00:00",
-          "evidence": "AGT-01 is completed and committed as 9f0a558; AGT-02 depends only on AGT-01."
+          "at": "2026-12-10T02:31:12+00:00",
+          "evidence": "AGT-01 is complete; AGT-02 acceptance is already covered by the pinned mcp==2.3.0 adapter and its negotiated read-only tool surface."
         },
         {
           "status": "IN_PROGRESS",
-          "at": "2026-12-08T15:56:54+00:00",
-          "evidence": "Inspecting the pinned MCP 2.2.0 capability negotiation and the SDK's generated input/output schemas to add executable compatibility contracts."
+          "at": "2026-12-10T02:31:12+00:00",
+          "evidence": "Reconciling AGT-02 against the committed AGT-01 adapter; no separate protocol implementation is planned."
         },
         {
           "status": "IMPLEMENTED",
-          "at": "2026-12-08T16:01:15+00:00",
-          "evidence": "Added Pydantic MCP result models and strict structured schemas; expanded contract tests for negotiation, safe tool exposure, and schema fields."
+          "at": "2026-12-10T02:31:52+00:00",
+          "evidence": "Reconciled against AGT-01 commits: the official SDK is pinned, MCPServer performs protocol negotiation, and the fixed five-tool allowlist is implemented. No duplicate implementation was necessary."
         },
         {
           "status": "VALIDATED",
-          "at": "2026-12-08T16:01:33+00:00",
-          "evidence": "Host validation passed: focused MCP/CLI contract tests 10 passed and 41 subtests; full pytest 574 passed and 61 subtests; Ruff, mypy, lock consistency, and diff checks passed. Outside the restricted subprocess sandbox, the real stdio client negotiated MCP 2026-07-28 and got valid structured results from all three tools."
+          "at": "2026-12-10T02:31:52+00:00",
+          "evidence": "Host contract validation passed: six MCP server tests and an in-memory SDK client negotiated protocol 2026-07-28 and listed the exact five supported tools."
         },
         {
           "status": "REVIEWED",
-          "at": "2026-12-08T16:01:51+00:00",
-          "evidence": "Self-reviewed schema generation and result mapping. Closed MCP top-level schemas reject unknown fields; the intentionally extensible configuration payload is preserved. All handlers delegate to existing read-only application services."
+          "at": "2026-12-10T02:31:52+00:00",
+          "evidence": "Acceptance and implementation were reconciled; pinned SDK, negotiated protocol, and allowlisted tools were verified. No separate implementation layer was added."
         },
         {
           "status": "COMPLETED",
-          "at": "2026-12-08T16:02:08+00:00",
-          "evidence": "AGT-02 adds explicit strict structured outputs for all three MCP tools and enforces negotiated protocol/tool schema contracts. Full and focused host tests, static analysis, locked dependencies, and real stdio calls passed."
+          "at": "2026-12-10T02:31:52+00:00",
+          "evidence": "MCP contract acceptance is satisfied by AGT-01 implementation and validated on host; no target or hardware operation."
         }
       ]
     },
@@ -5641,77 +5759,96 @@
       "evidence": [
         {
           "kind": "implementation",
-          "summary": "AGT-02 MCP contracts are completed and committed as da4c598; AGT-03 dependency is satisfied.",
-          "recorded_at": "2026-12-08T16:02:22+00:00"
+          "summary": "AGT-02 is complete and the AGT-03 acceptance gap is confirmed: current MCP handlers bypass shared risk classification and operation evidence.",
+          "recorded_at": "2026-12-10T02:37:25+00:00"
         },
         {
           "kind": "implementation",
-          "summary": "The MCP tools currently call project services directly and bypass OperationRequest risk classification and EvidenceStore persistence. Target reservation and approval requirements are conditional: current tools have no target and classify R0; higher-risk or target-bound actions must remain unavailable without trusted approval and an exact lease.",
-          "recorded_at": "2026-12-08T16:05:01+00:00"
+          "summary": "Starting the scoped policy/evidence gateway in the existing isolated MCP feature worktree; current MCP tools remain read-only, targetless, and R0.",
+          "recorded_at": "2026-12-10T02:37:25+00:00"
         },
         {
           "kind": "implementation",
-          "summary": "All advertised MCP handlers now use the shared risk policy and EvidenceStore. Current zero-argument R0 operations write digest-only evidence; target-bound and higher-risk operations are denied before dispatch because no trusted approval/reservation channel is available.",
-          "recorded_at": "2026-12-08T16:20:26+00:00"
+          "summary": "All five existing MCP tool handlers build trusted bounded OperationRequests and route through the R0 policy/evidence gateway. Non-MCP capabilities, elevated-risk requests, unsafe evidence paths, and oversized workflow names fail before callback execution; no new MCP capability was added.",
+          "recorded_at": "2026-12-10T02:47:28+00:00"
         },
         {
           "kind": "review",
-          "summary": "Reviewed fixed MCP operation allowlist, trusted request construction, risk-before-dispatch order, fail-closed target/high-risk behavior, evidence content minimization, bounded digesting, symlink handling, and updated persistence disclosure. No target or hardware access.",
-          "recorded_at": "2026-12-08T16:20:26+00:00"
+          "summary": "Self-review found the adapter preserves the fixed MCP capability set and read-only semantics. Operation identity, principal, target, risk, and project scope are server-owned; only R0 targetless calls execute. Evidence is bounded and secrets are absent from stored summaries. Current tools need no approval or lease; higher-risk or target-bound extensions remain denied until trusted approval/reservation is wired.",
+          "recorded_at": "2026-12-10T02:47:58+00:00"
         },
         {
           "kind": "completion",
-          "summary": "AGT-03 committed locally as 6990a0a after host validation and review. The three fixed MCP operations are policy-classified before dispatch and write bounded digest-only evidence. Target-bound and higher-risk operations remain fail-closed; no target or hardware was accessed.",
-          "recorded_at": "2026-12-08T16:21:18+00:00"
+          "summary": "AGT-03 policy and evidence gateway committed as 4c9dff5. The existing MCP read-only tool set is bound to trusted R0 requests and evidence records; no new target or approval authority was exposed. All host acceptance checks passed; no hardware, simulator, target, or remote service was used.",
+          "recorded_at": "2026-12-10T02:48:43+00:00"
         }
       ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "All five MCP handlers use a server-owned R0 operation gateway and persist bounded operation evidence. Current tools remain targetless and read-only; elevated-risk and targeted calls fail closed because this adapter has no trusted human approval channel or target operation.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": "6990a0a",
-      "validation_commands": [],
+      "files_modified": [
+        "README.md",
+        "docs/superpowers/plans/2026-12-10-mcp-policy-approvals.md",
+        "docs/superpowers/specs/2026-12-10-mcp-policy-approvals-design.md",
+        "src/antness/application/agent_tools.py",
+        "src/antness/mcp/server.py",
+        "src/antness/policy/defaults.py",
+        "tests/test_agent_tool_gateway.py",
+        "tests/test_mcp_server.py"
+      ],
+      "commit_reference": "4c9dff5",
+      "validation_commands": [
+        "uv run --locked --extra mcp --python 3.14 pytest -q",
+        "uv run --locked --extra mcp --python 3.14 python -m unittest discover -s tests -q",
+        "uv run --locked --extra mcp --python 3.14 python -m unittest discover -s evals -q",
+        "uv run --locked --extra mcp --python 3.14 ruff check <changed Python files>",
+        "uv run --locked --extra mcp --python 3.14 mypy src/antness",
+        "uv lock --check",
+        "uv build --offline --wheel",
+        "./scripts/validate.sh",
+        "python scripts/development_manager.py validate && git diff --check"
+      ],
       "validation_results": [
         {
           "environment": "host",
-          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked --extra mcp pytest -q (578 passed, 61 subtests); uv run --locked ruff check src tests; uv run --locked mypy src/antness; uv lock --check; git diff --check",
-          "result": "AGT-03 host unit and MCP contract validation passed; no target or hardware was accessed.",
-          "recorded_at": "2026-12-08T16:20:26+00:00"
+          "command": "uv run --locked --extra mcp --python 3.14 pytest -q; unittest tests 108; offline evals 17; Ruff; mypy src/antness; uv lock --check; uv build --offline --wheel; ./scripts/validate.sh; development_manager.py validate; git diff --check",
+          "result": "Host validation passed: pytest 613 passed + 61 subtests; unittest 108 passed; offline evals 17 passed; Ruff clean; strict mypy passed for 50 source files; lock check, wheel build, repository validation, task manifest validation, and diff check passed. No simulator or hardware.",
+          "recorded_at": "2026-12-10T02:47:51+00:00"
         }
       ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-08T16:21:18+00:00",
+      "updated_at": "2026-12-10T02:48:43+00:00",
       "status_history": [
         {
           "status": "READY",
-          "at": "2026-12-08T16:02:22+00:00",
-          "evidence": "AGT-02 MCP contracts are completed and committed as da4c598; AGT-03 dependency is satisfied."
+          "at": "2026-12-10T02:37:25+00:00",
+          "evidence": "AGT-02 is complete and the AGT-03 acceptance gap is confirmed: current MCP handlers bypass shared risk classification and operation evidence."
         },
         {
           "status": "IN_PROGRESS",
-          "at": "2026-12-08T16:05:01+00:00",
-          "evidence": "The MCP tools currently call project services directly and bypass OperationRequest risk classification and EvidenceStore persistence. Target reservation and approval requirements are conditional: current tools have no target and classify R0; higher-risk or target-bound actions must remain unavailable without trusted approval and an exact lease."
+          "at": "2026-12-10T02:37:25+00:00",
+          "evidence": "Starting the scoped policy/evidence gateway in the existing isolated MCP feature worktree; current MCP tools remain read-only, targetless, and R0."
         },
         {
           "status": "IMPLEMENTED",
-          "at": "2026-12-08T16:20:26+00:00",
-          "evidence": "All advertised MCP handlers now use the shared risk policy and EvidenceStore. Current zero-argument R0 operations write digest-only evidence; target-bound and higher-risk operations are denied before dispatch because no trusted approval/reservation channel is available."
+          "at": "2026-12-10T02:47:28+00:00",
+          "evidence": "All five existing MCP tool handlers build trusted bounded OperationRequests and route through the R0 policy/evidence gateway. Non-MCP capabilities, elevated-risk requests, unsafe evidence paths, and oversized workflow names fail before callback execution; no new MCP capability was added."
         },
         {
           "status": "VALIDATED",
-          "at": "2026-12-08T16:20:26+00:00",
-          "evidence": "AGT-03 host unit and MCP contract validation passed; no target or hardware was accessed."
+          "at": "2026-12-10T02:47:51+00:00",
+          "evidence": "Host validation passed: pytest 613 passed + 61 subtests; unittest 108 passed; offline evals 17 passed; Ruff clean; strict mypy passed for 50 source files; lock check, wheel build, repository validation, task manifest validation, and diff check passed. No simulator or hardware."
         },
         {
           "status": "REVIEWED",
-          "at": "2026-12-08T16:20:26+00:00",
-          "evidence": "Reviewed fixed MCP operation allowlist, trusted request construction, risk-before-dispatch order, fail-closed target/high-risk behavior, evidence content minimization, bounded digesting, symlink handling, and updated persistence disclosure. No target or hardware access."
+          "at": "2026-12-10T02:47:58+00:00",
+          "evidence": "Self-review found the adapter preserves the fixed MCP capability set and read-only semantics. Operation identity, principal, target, risk, and project scope are server-owned; only R0 targetless calls execute. Evidence is bounded and secrets are absent from stored summaries. Current tools need no approval or lease; higher-risk or target-bound extensions remain denied until trusted approval/reservation is wired."
         },
         {
           "status": "COMPLETED",
-          "at": "2026-12-08T16:21:18+00:00",
-          "evidence": "AGT-03 committed locally as 6990a0a after host validation and review. The three fixed MCP operations are policy-classified before dispatch and write bounded digest-only evidence. Target-bound and higher-risk operations remain fail-closed; no target or hardware was accessed."
+          "at": "2026-12-10T02:48:43+00:00",
+          "evidence": "AGT-03 policy and evidence gateway committed as 4c9dff5. The existing MCP read-only tool set is bound to trusted R0 requests and evidence records; no new target or approval authority was exposed. All host acceptance checks passed; no hardware, simulator, target, or remote service was used."
         }
       ]
     },

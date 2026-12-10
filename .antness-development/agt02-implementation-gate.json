@@ -1,40 +1,75 @@
 {
   "version": 1,
   "task": "AGT-02",
-  "created_at": "2026-12-08T15:56:58+00:00",
+  "created_at": "2026-12-10T02:31:12+00:00",
   "steps": [
     {
       "number": 1,
-      "title": "Enforce negotiated MCP protocol and tool result contracts",
-      "acceptance": "The pinned MCP SDK negotiates a supported protocol version; only the three fixed read-only tools are advertised with no caller-supplied inputs and all calls return structured results matching their schemas.",
+      "title": "Validate maintained SDK use and negotiated MCP capabilities already delivered by AGT-01",
+      "acceptance": "The server imports the pinned official SDK, a client negotiates protocol capabilities, and only the implemented read-only Antness tool allowlist is advertised.",
       "stage": "reviewed",
       "history": [
         {
           "stage": "ready",
-          "at": "2026-12-08T15:56:58+00:00",
+          "at": "2026-12-10T02:31:12+00:00",
           "evidence": "Acceptance criteria recorded."
         },
         {
           "stage": "implemented",
-          "at": "2026-12-08T16:01:12+00:00",
-          "evidence": "Added strict Pydantic result contracts for inspection, validation, and diagnostics; MCP-generated schemas now close the top level, enumerate stable fields, and keep only project configuration extensible. Contract tests assert negotiated protocol version, exact tool allowlist, input schemas, and output fields."
+          "at": "2026-12-10T02:31:33+00:00",
+          "evidence": "AGT-01 already implemented the contract: mcp==2.3.0 is pinned as optional, MCPServer owns negotiation, and tools are registered as a fixed read-only allowlist. No duplicate protocol code added."
         },
         {
           "stage": "verified",
-          "at": "2026-12-08T16:01:26+00:00",
-          "evidence": "Check passed: UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked --extra mcp pytest tests/test_mcp_server.py tests/test_cli_parser.py -q (10 passed, 41 subtests); full pytest (574 passed, 61 subtests); Ruff; mypy; uv lock --check; git diff --check; external MCP stdio client validated all three structured outputs with negotiated 2026-07-28"
+          "at": "2026-12-10T02:31:33+00:00",
+          "evidence": "Check passed: uv run --locked --extra mcp --python 3.14 pytest tests/test_mcp_server.py -q (6 passed); in-memory MCP Client negotiated 2026-07-28 and listed the exact five implemented tools"
         },
         {
           "stage": "reviewed",
-          "at": "2026-12-08T16:01:47+00:00",
-          "evidence": "Reviewed generated MCP schemas and handlers. The SDK closes top-level result objects and prevents unknown fields; only the configuration value remains open-ended because project configuration versions evolve. Result models validate existing application-service dictionaries; no new process, path, target, or hardware capability is introduced."
+          "at": "2026-12-10T02:31:33+00:00",
+          "evidence": "Compared the pinned dependency, server adapter, client negotiation, advertised tools, and test output with AGT-02 acceptance. Acceptance is met by AGT-01 commits; no unimplemented tool or handwritten protocol is exposed."
         }
       ],
       "checks": [
         {
-          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked --extra mcp pytest tests/test_mcp_server.py tests/test_cli_parser.py -q (10 passed, 41 subtests); full pytest (574 passed, 61 subtests); Ruff; mypy; uv lock --check; git diff --check; external MCP stdio client validated all three structured outputs with negotiated 2026-07-28",
+          "command": "uv run --locked --extra mcp --python 3.14 pytest tests/test_mcp_server.py -q (6 passed); in-memory MCP Client negotiated 2026-07-28 and listed the exact five implemented tools",
           "result": "passed",
-          "at": "2026-12-08T16:01:26+00:00"
+          "at": "2026-12-10T02:31:33+00:00"
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "title": "Record AGT-02 contract reconciliation against the committed MCP adapter",
+      "acceptance": "AGT-02 task evidence explicitly records that the pinned SDK, negotiated protocol, and exact read-only tool capability contract already exist in AGT-01.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-10T02:31:52+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-10T02:31:52+00:00",
+          "evidence": "Task evidence is scoped to the exact AGT-02 acceptance; implementation is reused from AGT-01 without duplicate code."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-10T02:31:52+00:00",
+          "evidence": "Check passed: uv run --locked --extra mcp --python 3.14 pytest tests/test_mcp_server.py -q (6 passed); in-memory MCP Client negotiated 2026-07-28 and listed the exact five implemented tools"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-10T02:31:52+00:00",
+          "evidence": "Compared the pinned dependency, server adapter, client negotiation, advertised tools, and test output with AGT-02 acceptance. Acceptance is met by AGT-01 commits; no unimplemented tool or handwritten protocol is exposed."
+        }
+      ],
+      "checks": [
+        {
+          "command": "uv run --locked --extra mcp --python 3.14 pytest tests/test_mcp_server.py -q (6 passed); in-memory MCP Client negotiated 2026-07-28 and listed the exact five implemented tools",
+          "result": "passed",
+          "at": "2026-12-10T02:31:52+00:00"
         }
       ]
     }

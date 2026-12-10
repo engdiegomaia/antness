@@ -9,9 +9,11 @@ import sqlite3
 import stat
 from collections.abc import Mapping
 from contextlib import closing
-from datetime import UTC, datetime
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, Literal, Self
+from uuid import uuid4
 
 from antness.agents.validation import ProviderValidationRecord
 from antness.core.models import (
@@ -26,12 +28,13 @@ from antness.core.models import (
 )
 from antness.workflows.checkpoints import WorkflowCheckpoint
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 DEFAULT_BUSY_TIMEOUT_MS = 5_000
 MAX_RECORD_BYTES = 1_048_576
 MAX_EXPORT_ROWS = 10_000
 MAX_EXPORT_BYTES = 10_485_760
 MAX_PRUNE_BATCH = 1_000
+MAX_DEVICE_LEASE_SECONDS = 86_400
 _SECRET_KEY = re.compile(
     r"(?:password|passwd|secret|credential|private.?key|api.?key|authorization|cookie|"
     r"access.?token|refresh.?token|(?:^|[_-])token(?:$|[_-]))",
@@ -68,6 +71,23 @@ class EvidenceStoreValidationError(EvidenceStoreError):
 
 class EvidenceStoreConflictError(EvidenceStoreError):
     """A target already has a live reservation or a lease check failed."""
+
+
+class DeviceLeaseConflictError(EvidenceStoreError):
+    """Another unexpired lease currently owns this target."""
+
+
+@dataclass(frozen=True, slots=True)
+class DeviceLease:
+    """A persisted, expiring lease for one configured target."""
+
+    lease_id: str
+    project_id: str
+    target_id: str
+    owner_principal: str
+    operation_id: str
+    created_at: datetime
+    expires_at: datetime
 
 
 class EvidenceStore:
@@ -132,6 +152,202 @@ class EvidenceStore:
                      payload_json=excluded.payload_json""",
                 (target.target_id, project_id, payload),
             )
+
+    def acquire_device_lease(
+        self,
+        *,
+        project_id: str,
+        target_id: str,
+        owner_principal: str,
+        operation_id: str,
+        ttl_seconds: int,
+    ) -> DeviceLease:
+        """Atomically reserve one target until the bounded lease expires."""
+        _validate_id(project_id, "project_id")
+        _validate_id(target_id, "target_id")
+        _validate_id(operation_id, "operation_id")
+        _validate_principal(owner_principal)
+        _validate_lease_ttl(ttl_seconds)
+        created_at = _normalize_utc()
+        expires_at = created_at + timedelta(seconds=ttl_seconds)
+        lease_id = f"lease-{uuid4().hex}"
+        lease = DeviceLease(
+            lease_id=lease_id,
+            project_id=project_id,
+            target_id=target_id,
+            owner_principal=owner_principal,
+            operation_id=operation_id,
+            created_at=created_at,
+            expires_at=expires_at,
+        )
+        created_text = created_at.isoformat(timespec="microseconds")
+        expires_text = expires_at.isoformat(timespec="microseconds")
+        with self._transaction() as connection:
+            self._require_target_project(connection, target_id, project_id)
+            existing = connection.execute(
+                "SELECT * FROM device_leases WHERE target_id = ?", (target_id,)
+            ).fetchone()
+            if existing is not None:
+                existing_expiry = datetime.fromisoformat(existing["expires_at"])
+                if existing_expiry > created_at:
+                    raise DeviceLeaseConflictError(
+                        f"target {target_id!r} already has an active lease"
+                    )
+                self._expire_device_lease(connection, existing, created_text)
+            history_payload = self._encode(_lease_payload(lease, status="active"))
+            connection.execute(
+                """INSERT INTO device_reservations(
+                       reservation_id, project_id, target_id, payload_json
+                   ) VALUES (?, ?, ?, ?)""",
+                (lease_id, project_id, target_id, history_payload),
+            )
+            connection.execute(
+                """INSERT INTO device_leases(
+                       lease_id, project_id, target_id, owner_principal,
+                       operation_id, created_at, expires_at
+                   ) VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    lease_id,
+                    project_id,
+                    target_id,
+                    owner_principal,
+                    operation_id,
+                    created_text,
+                    expires_text,
+                ),
+            )
+        return lease
+
+    def renew_device_lease(
+        self,
+        lease_id: str,
+        *,
+        owner_principal: str,
+        ttl_seconds: int,
+    ) -> DeviceLease:
+        """Extend an active lease without changing its target or owner."""
+        _validate_id(lease_id, "lease_id")
+        _validate_principal(owner_principal)
+        _validate_lease_ttl(ttl_seconds)
+        renewed_at = _normalize_utc()
+        expires_at = renewed_at + timedelta(seconds=ttl_seconds)
+        renewed_text = renewed_at.isoformat(timespec="microseconds")
+        expires_text = expires_at.isoformat(timespec="microseconds")
+        expired = False
+        with self._transaction() as connection:
+            row = connection.execute(
+                "SELECT * FROM device_leases WHERE lease_id = ?", (lease_id,)
+            ).fetchone()
+            if row is None:
+                raise EvidenceStoreValidationError("device lease is not active")
+            if row["owner_principal"] != owner_principal:
+                raise EvidenceStoreValidationError("device lease owner does not match")
+            if datetime.fromisoformat(row["expires_at"]) <= renewed_at:
+                self._expire_device_lease(connection, row, renewed_text)
+                expired = True
+            else:
+                connection.execute(
+                    "UPDATE device_leases SET expires_at = ? WHERE lease_id = ?",
+                    (expires_text, lease_id),
+                )
+                history = self._reservation_payload(connection, lease_id)
+                history.update(expires_at=expires_text, updated_at=renewed_text)
+                connection.execute(
+                    "UPDATE device_reservations SET payload_json = ? WHERE reservation_id = ?",
+                    (self._encode(history), lease_id),
+                )
+        if expired:
+            raise EvidenceStoreValidationError("device lease has expired")
+        return DeviceLease(
+            lease_id=row["lease_id"],
+            project_id=row["project_id"],
+            target_id=row["target_id"],
+            owner_principal=row["owner_principal"],
+            operation_id=row["operation_id"],
+            created_at=datetime.fromisoformat(row["created_at"]),
+            expires_at=expires_at,
+        )
+
+    def release_device_lease(
+        self,
+        lease_id: str,
+        *,
+        owner_principal: str,
+    ) -> bool:
+        """Release an owner's active lease; return false when it is absent or expired."""
+        _validate_id(lease_id, "lease_id")
+        _validate_principal(owner_principal)
+        released_at = _normalize_utc()
+        released_text = released_at.isoformat(timespec="microseconds")
+        with self._transaction() as connection:
+            row = connection.execute(
+                "SELECT * FROM device_leases WHERE lease_id = ?", (lease_id,)
+            ).fetchone()
+            if row is None:
+                return False
+            if row["owner_principal"] != owner_principal:
+                raise EvidenceStoreValidationError("device lease owner does not match")
+            if datetime.fromisoformat(row["expires_at"]) <= released_at:
+                self._expire_device_lease(connection, row, released_text)
+                return False
+            history = self._reservation_payload(connection, lease_id)
+            history.update(status="released", released_at=released_text, updated_at=released_text)
+            connection.execute(
+                "UPDATE device_reservations SET payload_json = ? WHERE reservation_id = ?",
+                (self._encode(history), lease_id),
+            )
+            connection.execute("DELETE FROM device_leases WHERE lease_id = ?", (lease_id,))
+        return True
+
+    def get_active_device_lease(
+        self,
+        target_id: str,
+    ) -> DeviceLease | None:
+        """Return a live target lease, expiring stale state as part of the read."""
+        _validate_id(target_id, "target_id")
+        checked_at = _normalize_utc()
+        checked_text = checked_at.isoformat(timespec="microseconds")
+        with self._transaction() as connection:
+            row = connection.execute(
+                "SELECT * FROM device_leases WHERE target_id = ?", (target_id,)
+            ).fetchone()
+            if row is None:
+                return None
+            if datetime.fromisoformat(row["expires_at"]) <= checked_at:
+                self._expire_device_lease(connection, row, checked_text)
+                return None
+            return _device_lease_from_row(row)
+
+    def _reservation_payload(
+        self, connection: sqlite3.Connection, lease_id: str
+    ) -> dict[str, Any]:
+        row = connection.execute(
+            "SELECT payload_json FROM device_reservations WHERE reservation_id = ?",
+            (lease_id,),
+        ).fetchone()
+        if row is None:
+            raise EvidenceStoreCorruptError("active device lease has no reservation history")
+        try:
+            payload = json.loads(row["payload_json"])
+        except json.JSONDecodeError as error:
+            raise EvidenceStoreCorruptError("device reservation history is invalid JSON") from error
+        if not isinstance(payload, dict):
+            raise EvidenceStoreCorruptError("device reservation history must be an object")
+        return payload
+
+    def _expire_device_lease(
+        self,
+        connection: sqlite3.Connection,
+        row: sqlite3.Row,
+        expired_at: str,
+    ) -> None:
+        history = self._reservation_payload(connection, row["lease_id"])
+        history.update(status="expired", expired_at=expired_at, updated_at=expired_at)
+        connection.execute(
+            "UPDATE device_reservations SET payload_json = ? WHERE reservation_id = ?",
+            (self._encode(history), row["lease_id"]),
+        )
+        connection.execute("DELETE FROM device_leases WHERE lease_id = ?", (row["lease_id"],))
 
     def save_operation(
         self,
@@ -640,7 +856,7 @@ class EvidenceStore:
             _validate_id(project_id, "project_id")
         tables = (
             "projects", "targets", "operations", "operation_events", "artifacts",
-            "approval_requests", "approval_decisions", "device_reservations", "workflow_runs",
+            "approval_requests", "approval_decisions", "device_reservations", "device_leases", "workflow_runs",
             "workflow_steps", "agent_sessions", "validation_evidence", "validation_artifacts",
         )
         exported: dict[str, list[dict[str, Any]]] = {}
@@ -655,6 +871,7 @@ class EvidenceStore:
             "approval_requests": ("payload_json",),
             "approval_decisions": ("payload_json",),
             "device_reservations": ("payload_json",),
+            "device_leases": (),
             "workflow_runs": ("payload_json",),
             "workflow_steps": ("payload_json",),
             "agent_sessions": ("payload_json",),
@@ -686,6 +903,7 @@ class EvidenceStore:
                             "approval_requests": "SELECT * FROM approval_requests WHERE project_id = ? ORDER BY rowid LIMIT ?",
                             "approval_decisions": "SELECT d.* FROM approval_decisions d JOIN approval_requests a USING(approval_id) WHERE a.project_id = ? ORDER BY d.rowid LIMIT ?",
                             "device_reservations": "SELECT * FROM device_reservations WHERE project_id = ? ORDER BY rowid LIMIT ?",
+                            "device_leases": "SELECT * FROM device_leases WHERE project_id = ? ORDER BY rowid LIMIT ?",
                             "workflow_runs": "SELECT * FROM workflow_runs WHERE project_id = ? ORDER BY rowid LIMIT ?",
                             "workflow_steps": "SELECT * FROM workflow_steps WHERE project_id = ? ORDER BY rowid LIMIT ?",
                             "agent_sessions": "SELECT * FROM agent_sessions WHERE project_id = ? ORDER BY rowid LIMIT ?",
@@ -880,7 +1098,7 @@ class EvidenceStore:
             if version == SCHEMA_VERSION:
                 connection.commit()
                 return
-            if version != 0:
+            if version not in (0, 1):
                 connection.rollback()
                 raise EvidenceStoreVersionError(
                     f"no migration path is registered from evidence schema {version}"
@@ -957,9 +1175,26 @@ class EvidenceStore:
                 "CREATE INDEX idx_artifacts_sha256 ON artifacts(sha256)",
                 "CREATE INDEX idx_validation_project ON validation_evidence(project_id)",
             )
-            for statement in statements:
-                connection.execute(statement)
-            connection.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+            if version == 0:
+                for statement in statements:
+                    connection.execute(statement)
+                connection.execute("PRAGMA user_version = 1")
+                version = 1
+            if version == 1:
+                connection.execute(
+                    """CREATE TABLE device_leases(
+                        lease_id TEXT PRIMARY KEY,
+                        project_id TEXT NOT NULL,
+                        target_id TEXT NOT NULL UNIQUE,
+                        owner_principal TEXT NOT NULL,
+                        operation_id TEXT NOT NULL,
+                        created_at TEXT NOT NULL,
+                        expires_at TEXT NOT NULL,
+                        FOREIGN KEY(project_id, target_id) REFERENCES targets(project_id, target_id) ON DELETE RESTRICT,
+                        FOREIGN KEY(lease_id) REFERENCES device_reservations(reservation_id) ON DELETE RESTRICT)"""
+                )
+                connection.execute("CREATE INDEX idx_device_leases_expiry ON device_leases(expires_at)")
+                connection.execute("PRAGMA user_version = 2")
             connection.commit()
         except EvidenceStoreError:
             raise
@@ -1120,6 +1355,46 @@ def _sanitize(value: Any, *, export: bool = False) -> Any:
 def _validate_id(value: str, field: str) -> None:
     if not isinstance(value, str) or not value or len(value) > 128 or "\x00" in value:
         raise EvidenceStoreValidationError(f"{field} must be non-empty text of at most 128 characters")
+
+
+def _validate_principal(value: str) -> None:
+    if not isinstance(value, str) or not value or len(value) > 256 or "\x00" in value:
+        raise EvidenceStoreValidationError("owner_principal must be non-empty text of at most 256 characters")
+
+
+def _validate_lease_ttl(value: int) -> None:
+    if type(value) is not int or not 1 <= value <= MAX_DEVICE_LEASE_SECONDS:
+        raise ValueError(f"ttl_seconds must be between 1 and {MAX_DEVICE_LEASE_SECONDS}")
+
+
+def _normalize_utc() -> datetime:
+    """Read the production clock internally so callers cannot falsify lease expiry."""
+    return datetime.now(UTC)
+
+
+def _lease_payload(lease: DeviceLease, *, status: str) -> dict[str, Any]:
+    return {
+        "lease_id": lease.lease_id,
+        "project_id": lease.project_id,
+        "target_id": lease.target_id,
+        "owner_principal": lease.owner_principal,
+        "operation_id": lease.operation_id,
+        "created_at": lease.created_at.isoformat(timespec="microseconds"),
+        "expires_at": lease.expires_at.isoformat(timespec="microseconds"),
+        "status": status,
+    }
+
+
+def _device_lease_from_row(row: sqlite3.Row) -> DeviceLease:
+    return DeviceLease(
+        lease_id=row["lease_id"],
+        project_id=row["project_id"],
+        target_id=row["target_id"],
+        owner_principal=row["owner_principal"],
+        operation_id=row["operation_id"],
+        created_at=datetime.fromisoformat(row["created_at"]),
+        expires_at=datetime.fromisoformat(row["expires_at"]),
+    )
 
 
 def _canonical_parameters_sha256(parameters: Mapping[str, Any]) -> str:

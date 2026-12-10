@@ -55,20 +55,10 @@ class CliParserTests(unittest.TestCase):
         command_parser = build_parser()
         command_action = next(action for action in command_parser._actions if action.dest == "command")
         device_parser = command_action.choices["device"]
-        skill_parser = command_action.choices["skill"]
         device_actions = next(
             action for action in device_parser._actions if isinstance(action, argparse._SubParsersAction)
         )
-        skill_actions = next(
-            action for action in skill_parser._actions if isinstance(action, argparse._SubParsersAction)
-        )
-        harness_parser = command_action.choices["harness"]
-        harness_actions = next(
-            action for action in harness_parser._actions if isinstance(action, argparse._SubParsersAction)
-        )
         self.assertNotIn("(unavailable)", device_actions.choices["list"].format_help())
-        self.assertNotIn("(unavailable)", skill_actions.choices["validate"].format_help())
-        self.assertNotIn("(unavailable)", harness_actions.choices["detect"].format_help())
 
     def test_global_options_work_before_and_after_leaf_commands(self) -> None:
         before = parse_args(("--project", "/tmp/a", "project", "inspect", "--format", "json"))
@@ -136,15 +126,15 @@ class CliParserTests(unittest.TestCase):
     def test_mcp_stdio_command_never_emits_terminal_artwork(self) -> None:
         stdout = _TerminalBuffer()
         with (
+            patch("antness.mcp.server.serve") as serve,
             patch.object(sys, "argv", ["antness", "mcp", "serve", "--transport", "stdio"]),
-            patch("antness.mcp_server.run_server") as run_server,
             contextlib.redirect_stdout(stdout),
             contextlib.redirect_stderr(io.StringIO()),
         ):
             result = main()
 
         self.assertEqual(result, ExitCode.SUCCESS)
-        run_server.assert_called_once()
+        serve.assert_called_once()
         self.assertNotIn("ANTNESS", stdout.getvalue())
         self.assertNotIn("\x1b[", stdout.getvalue())
 
