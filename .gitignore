@@ -52,6 +52,7 @@ dist/
 htmlcov/
 
 # Editors / OS
+.devcontainer/
 .vscode/
 !.vscode/extensions.json
 .idea/
