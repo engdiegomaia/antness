@@ -10,6 +10,8 @@ from antness.evidence.artifacts import (
     VerifiedArtifact,
 )
 from antness.evidence.store import (
+    DeviceLease,
+    DeviceLeaseConflictError,
     EvidenceStore,
     EvidenceStoreCorruptError,
     EvidenceStoreError,
@@ -24,6 +26,8 @@ __all__ = [
     "ArtifactRegistry",
     "ArtifactRegistryError",
     "ArtifactSafetyError",
+    "DeviceLease",
+    "DeviceLeaseConflictError",
     "EvidenceStore",
     "EvidenceStoreCorruptError",
     "EvidenceStoreError",

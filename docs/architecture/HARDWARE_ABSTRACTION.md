@@ -26,7 +26,11 @@ operation on the exact `OperationRequest` before invoking the adapter and reject
 identity mismatches. A request naming a backend must match the selected descriptor.
 Unknown operation names and operations absent from the descriptor fail closed.
 Capability checking does not authorize execution: application policy, target identity,
-reservations, and approval requirements remain separate prerequisites.
+reservations, and approval requirements remain separate prerequisites. Targeted
+application dispatch can use `dispatch_reserved_backend`, which holds a bounded local
+SQLite lease across the backend call. This prevents concurrent calls through the wrapper
+from using one target, but does not coordinate separate databases or protect direct
+low-level calls to `dispatch_backend`.
 
 The protocol accepts the shared `OperationRequest` and returns `OperationResult` so
 backends preserve operation identity, status, risk, and validation environment. Declaring

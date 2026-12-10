@@ -81,7 +81,7 @@ def test_migrates_persists_and_reopens_records(tmp_path: Path) -> None:
     reopened = EvidenceStore(database)
     assert reopened.get("operation", "op-42")["status"] == "pending"
     with sqlite3.connect(database) as connection:
-        assert connection.execute("PRAGMA user_version").fetchone()[0] == 1
+        assert connection.execute("PRAGMA user_version").fetchone()[0] == 2
         assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
 
 
