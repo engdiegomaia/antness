@@ -21,11 +21,12 @@ def test_committed_spdx_inventory_has_unique_versioned_packages() -> None:
     assert project["versionInfo"] == "0.1.0"
 
 
-def test_supply_chain_report_documents_freshness_and_unresolved_scope() -> None:
+def test_supply_chain_report_documents_fresh_scan_and_unresolved_scope() -> None:
     report = (ROOT / "docs/security/SUPPLY_CHAIN.md").read_text(encoding="utf-8")
 
-    assert "2026-11-10T13:03:09Z" in report
-    assert "stale" in report
+    assert "2026-12-10T13:11:34Z" in report
+    assert "2026-12-11T13:11:34Z" in report
+    assert "current host scan" in report
     assert "NOASSERTION" in report
     assert "--scanners vuln,secret,license" in report
     assert 'project[0]["versionInfo"] = __version__' in report

@@ -1,8 +1,10 @@
 # Antness SDK roadmap
 
-The roadmap contains 89 implementation tasks across eight release workstreams. Task
-state and dependencies are maintained in `.antness-development/`; this document is a
-human-readable overview. Runtime project state remains under `.antness/`.
+The original implementation plan contains 89 activities across eight release
+workstreams. Its task manifest also tracks one follow-up and ten release tasks. Phase 09
+adds 27 system qualification and field validation checks. Task state and dependencies are
+maintained in `.antness-development/`; this document is a human-readable overview.
+Runtime project state remains under `.antness/`.
 
 | Phase | Workstream | Target | Tasks | Gate |
 |---|---|---|---:|---|
@@ -14,7 +16,12 @@ human-readable overview. Runtime project state remains under `.antness/`.
 | 06 | Agentic Workflow Engine | v0.7.0 | 12 | Restart-safe workflow execution with safe recovery |
 | 07 | Simulation and Hardware-in-the-Loop | v0.8.0 | 10 | Reproducible simulation and clearly identified hardware evidence |
 | 08 | Production Readiness | v0.9.0–v1.0.0 | 10 | Stable contracts, packaging, security review, and release evidence |
+| 09 | System Qualification and Field Validation | v0.2.0–v1.0.0 | 27 | Operator-reported evidence for platform, agents, hardware, security, and release gates |
 
-The current checkout remains the implementation authority. Planned integrations are not
-advertised as available until their task acceptance criteria and validation evidence are
-complete. No physical hardware or remote release action is implied by this roadmap.
+Phases 01–08 describe implementation work; implementation status alone does not qualify
+the product. Phase 09 is operator-run: maintainers record results only after the operator
+reports evidence for each task ID. QAL tests have not been run or passed at plan creation.
+`FND-06` native Windows/WSL installer validation remains separately pending. Planned
+integrations are not advertised as available until their acceptance criteria and validation
+evidence are complete. No physical hardware or remote release action is implied by this
+roadmap.

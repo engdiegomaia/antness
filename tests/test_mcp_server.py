@@ -31,7 +31,7 @@ def test_server_exposes_only_read_only_inspection_and_planning_tools(tmp_path: P
     server = create_server(tmp_path)
 
     async def list_tools() -> list[str]:
-        async with Client(server) as client:
+        async with Client(server, read_timeout_seconds=10) as client:
             response = await client.list_tools()
             return sorted(tool.name for tool in response.tools)
 
@@ -51,7 +51,7 @@ def test_project_tools_are_bound_to_server_root(tmp_path: Path) -> None:
     server = create_server(project_root)
 
     async def inspect() -> tuple[dict[str, object], dict[str, object]]:
-        async with Client(server) as client:
+        async with Client(server, read_timeout_seconds=10) as client:
             tools = {tool.name: tool for tool in (await client.list_tools()).tools}
             schema = tools["project_inspect"].model_dump()
             result = await client.call_tool("project_inspect", {})
@@ -72,7 +72,7 @@ def test_workflow_plan_returns_steps_without_executing_them(tmp_path: Path) -> N
     server = create_server(tmp_path)
 
     async def plan() -> dict[str, object]:
-        async with Client(server) as client:
+        async with Client(server, read_timeout_seconds=10) as client:
             tools = {tool.name: tool for tool in (await client.list_tools()).tools}
             assert "target" not in tools["workflow_plan"].input_schema["properties"]
             result = await client.call_tool("workflow_plan", {"name": "ci"})
@@ -94,7 +94,7 @@ def test_every_mcp_handler_persists_its_fixed_r0_operation(tmp_path: Path) -> No
     server = create_server(tmp_path)
 
     async def call_all() -> None:
-        async with Client(server) as client:
+        async with Client(server, read_timeout_seconds=10) as client:
             calls = (
                 ("project_inspect", {}),
                 ("project_validate", {}),
@@ -129,7 +129,7 @@ def test_unknown_workflow_plan_returns_structured_error(tmp_path: Path) -> None:
     server = create_server(tmp_path)
 
     async def plan() -> dict[str, object]:
-        async with Client(server) as client:
+        async with Client(server, read_timeout_seconds=10) as client:
             result = await client.call_tool("workflow_plan", {"name": "missing"})
             assert not result.is_error
             assert result.structured_content is not None
@@ -165,7 +165,7 @@ def test_inspection_and_diagnostics_do_not_disclose_build_credentials(tmp_path: 
     server = create_server(tmp_path)
 
     async def inspect_and_diagnose() -> list[str]:
-        async with Client(server) as client:
+        async with Client(server, read_timeout_seconds=10) as client:
             results = []
             for name in ("project_inspect", "project_diagnose"):
                 result = await client.call_tool(name, {})
@@ -191,7 +191,7 @@ def test_diagnostics_preserve_malformed_project_configuration_error(tmp_path: Pa
     server = create_server(tmp_path)
 
     async def inspect_and_diagnose() -> tuple[dict[str, object], dict[str, object]]:
-        async with Client(server) as client:
+        async with Client(server, read_timeout_seconds=10) as client:
             inspected = await client.call_tool("project_inspect", {})
             diagnosed = await client.call_tool("project_diagnose", {})
             assert inspected.structured_content is not None

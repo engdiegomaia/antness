@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "task": "REL-07",
+  "created_at": "2026-12-10T18:20:18+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Build and inspect the source distribution and wheel",
+      "acceptance": "A clean offline build produces one sdist and one wheel; both metadata records match the canonical version, Python floor, runtime/optional dependencies, and expected Antness modules/resources; artifact file hashes are recorded; no artifact is published.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-10T18:20:18+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-10T18:28:36+00:00",
+          "evidence": "Updated the pinned build backend from setuptools 68.1.2 to 68.2.2 after fresh artifacts showed sdist PKG-INFO omitted Requires-Dist; rebuilt the sdist and wheel and confirmed matching metadata plus required modules and resources. Artifacts remain in /tmp and were not published."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-10T18:39:28+00:00",
+          "evidence": "Check passed: uv build --offline; wheel-from-sdist; package metadata/resource/hash inspection; pytest focused contracts"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-10T18:39:28+00:00",
+          "evidence": "Independent Python reviewer found no actionable findings in MCP dispatch and policy/test changes."
+        }
+      ],
+      "checks": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked pytest -q",
+          "result": "failed",
+          "at": "2026-12-10T18:30:27+00:00"
+        },
+        {
+          "command": "uv build --offline; wheel-from-sdist; package metadata/resource/hash inspection; pytest focused contracts",
+          "result": "passed",
+          "at": "2026-12-10T18:39:28+00:00"
+        }
+      ]
+    }
+  ]
+}

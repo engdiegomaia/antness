@@ -44,7 +44,7 @@ host cannot reach the database, but must be labeled with the database's
 
 ## Recorded host result
 
-Generated on 2026-12-09 on host Linux / CPython 3.12 with Trivy 0.76.1. The
+Generated on 2026-12-10 on host Linux / CPython 3.12 with Trivy 0.76.1. The
 scanner analyzed `uv.lock`, suppressed development and testing dependencies,
 and reported:
 
@@ -54,17 +54,17 @@ and reported:
 | Secrets | 0 |
 | License entries | 0 |
 
-The run used the cached vulnerability database updated at 2026-11-10T13:03:09Z,
-with `NextUpdate` 2026-11-11T13:03:09Z. That database was stale at scan time.
-Therefore, zero findings are an observation from stale data, not a current
-vulnerability clearance. Refresh the database and rerun before a release or
-security decision. Native Windows, macOS, WSL, CI-hosted scans, and target images
-were not scanned.
+The scan used a freshly downloaded vulnerability database updated at
+`2026-12-10T13:11:34Z`, with `NextUpdate` `2026-12-11T13:11:34Z`. This is a
+current host scan for the locked runtime and optional Python dependencies, not
+a complete security clearance. Trivy emitted no license entries, and the SPDX
+inventory still records `NOASSERTION`; license compliance remains unresolved.
+Native Windows, macOS, WSL, CI-hosted scans, built release artifacts, and target
+images were not scanned. The raw scan report remains outside the repository
+because secret results can contain matched text.
 
 ## Unresolved findings
 
-- **Vulnerability freshness:** refresh Trivy's database and retain the new
-  `UpdatedAt` / `NextUpdate` values with the sanitized scan summary.
 - **License attribution:** the SPDX package records currently use `NOASSERTION`
   for declared and concluded licenses. Trivy produced no license entries from
   the lock file, which does not establish license compliance. Verify licenses

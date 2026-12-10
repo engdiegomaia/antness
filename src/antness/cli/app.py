@@ -81,19 +81,6 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
     command_name = args.command
     subcommand = getattr(args, "subcommand", None)
-    if command_name == "mcp" and subcommand == "serve":
-        root = Path(args.project).expanduser().resolve()
-        if not root.is_dir():
-            print("MCP project path must be an existing directory", file=sys.stderr)
-            return int(ExitCode.INVALID_REQUEST)
-        try:
-            from antness.mcp_server import run_server
-
-            run_server(root)
-        except (OSError, RuntimeError, ValueError) as server_error:
-            print(f"MCP server could not start: {server_error}", file=sys.stderr)
-            return int(ExitCode.UNAVAILABLE)
-        return int(ExitCode.SUCCESS)
     if command_name == "skill" and subcommand == "validate":
         from antness.application.skills import SkillCatalogError, validate_skill_catalog
 
