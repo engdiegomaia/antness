@@ -1,0 +1,16 @@
+# Offline core-only subset of Renode v1.17.1's STM32F4 Cortex-M4 model.
+# Board peripherals and remote SVD metadata are intentionally omitted.
+flash: Memory.MappedMemory @ sysbus 0x08000000
+    size: 0x200000
+
+sram: Memory.MappedMemory @ sysbus 0x20000000
+    size: 0x00040000
+
+nvic: IRQControllers.NVIC @ sysbus 0xE000E000
+    priorityMask: 0xF0
+    systickFrequency: 72000000
+    IRQ -> cpu@0
+
+cpu: CPU.CortexM @ sysbus
+    cpuType: "cortex-m4"
+    nvic: nvic

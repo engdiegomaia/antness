@@ -14,7 +14,7 @@ keywords = ["embedded", "firmware", "hardware", "agents", "mcu", "linux"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Environment :: Console",
-  "Operating System :: OS Independent",
+  "Operating System :: POSIX :: Linux",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.12",
   "Topic :: Software Development :: Build Tools",
@@ -24,6 +24,7 @@ dependencies = ["pydantic>=2.14.4,<3"]
 [project.optional-dependencies]
 mcp = ["mcp==2.3.0"]
 torizon = ["PyYAML>=6.0.2,<7"]
+skills = ["PyYAML>=6.0.2,<7"]
 
 [dependency-groups]
 dev = [
@@ -49,7 +50,12 @@ include-package-data = true
 where = ["src"]
 
 [tool.setuptools.package-data]
-antness = ["assets/branding/*.txt", "schemas/*.schema.json"]
+antness = [
+    "assets/branding/*.txt",
+    "schemas/*.schema.json",
+    "simulators/profiles/*.json",
+    "simulators/profiles/*.repl",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "evals"]

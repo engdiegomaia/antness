@@ -18,6 +18,7 @@ from antness.runtime.process import (
     redact_argument_vector,
     redact_text,
 )
+from antness.runtime.worktrees import GitWorktreeError, GitWorktreeHandle, GitWorktreeManager
 
 __all__ = [
     "EventBus",
@@ -27,6 +28,9 @@ __all__ = [
     "EventPublishReport",
     "EventSequenceError",
     "EventSubscription",
+    "GitWorktreeError",
+    "GitWorktreeHandle",
+    "GitWorktreeManager",
     "ProcessErrorCode",
     "ProcessExecutor",
     "ProcessRequest",

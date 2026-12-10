@@ -102,7 +102,9 @@ def build_parser() -> argparse.ArgumentParser:
                 action_parsers,
                 action,
                 f"{action.capitalize()} {group_name}",
-                available=group_name == "device" and action == "list",
+                available=(group_name == "device" and action == "list")
+                or (group_name == "skill" and action == "validate")
+                or (group_name == "harness" and action == "detect"),
             )
             if group_name == "agent" and action == "run":
                 leaf.add_argument("task")
@@ -114,13 +116,20 @@ def build_parser() -> argparse.ArgumentParser:
                 leaf.add_argument("query")
             elif group_name == "device" and action in ("inspect", "reserve"):
                 leaf.add_argument("target_id")
+                if action == "reserve":
+                    leaf.add_argument("--ttl-seconds", type=int, default=900)
             elif group_name == "device" and action == "release":
                 leaf.add_argument("lease_id")
             elif group_name == "evidence" and action in ("inspect", "export"):
                 leaf.add_argument("evidence_id")
             if group_name == "harness" and action == "install":
                 leaf.add_argument("--dry-run", action="store_true")
-                leaf.add_argument("--mode", choices=("copy", "link"), default="copy")
+                leaf.add_argument(
+                    "--action",
+                    choices=("preview", "diff", "manifest", "update", "uninstall"),
+                    default="preview",
+                    help="managed generated-adapter operation (default: preview)",
+                )
 
     mcp = _leaf(commands, "mcp", "run the local engineering tools protocol server")
     mcp_actions = mcp.add_subparsers(dest="subcommand", required=True)

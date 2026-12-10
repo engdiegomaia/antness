@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "task": "HIL-08",
+  "created_at": "2026-12-09T02:25:43+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Add versioned exact golden-log references",
+      "acceptance": "Define bounded immutable versioned reference output bound to a SHA-256 digest; compare bounded actual output exactly with no normalization; report only reference identity, digests, match state, and bounded mismatch line numbers; meaningful error differences remain visible as mismatches; no simulator or hardware operation.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-09T02:25:43+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-09T02:31:39+00:00",
+          "evidence": "Added immutable versioned golden-log references bound to exact UTF-8 SHA-256 content, exact byte comparison with no whitespace/error/line-ending normalization, bounded digest-only comparison metadata, mismatch line truncation, and safe version identity. Reference content is hidden from repr and validation errors. No simulator or hardware operation."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-09T02:31:39+00:00",
+          "evidence": "Check passed: UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline pytest -q (939 passed, 61 subtests); focused golden-log tests 10 passed; Ruff, formatting, and mypy on changed files; scripts/validate.sh; python3 scripts/development_manager.py validate; git diff --check"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-09T02:31:39+00:00",
+          "evidence": "Independent Python reviewer approved exact comparison, bounds, digest/version binding, and input-content redaction; no remaining findings. Primary review confirmed meaningful errors and formatting remain exact mismatches."
+        }
+      ],
+      "checks": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline pytest -q (939 passed, 61 subtests); focused golden-log tests 10 passed; Ruff, formatting, and mypy on changed files; scripts/validate.sh; python3 scripts/development_manager.py validate; git diff --check",
+          "result": "passed",
+          "at": "2026-12-09T02:31:39+00:00"
+        }
+      ]
+    }
+  ]
+}

@@ -72,4 +72,3 @@
 - [x] Return safe summaries from MCP inspection and diagnostics, preserve malformed configuration errors in `inspect_project`, and re-raise internal import failures.
 - [x] Run the complete test suite, static checks, package check, and repository validator.
 - [x] Commit `fix(mcp): prevent config leaks and report invalid projects`.
-

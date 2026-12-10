@@ -25,6 +25,11 @@ unfinished callbacks, callback errors, and output-pipe readers left open by desc
 are reported in the result. JSON CLI responses never stream decorative or raw process
 output to stdout.
 
+Internal parsers may opt into `ProcessRequest.capture_stdout_verbatim` when stdout is
+document content whose exact bytes must be retained. The capture remains bounded, output
+callbacks remain redacted, and stderr remains redacted. Callers should use this only for
+content extraction and must not publish the captured text as diagnostics.
+
 Timeout and cancellation stop the spawned process. POSIX execution starts a new session
 and sends termination to the process group. If the direct process exits while a member
 remains, the executor escalates from SIGTERM to SIGKILL and checks group absence within

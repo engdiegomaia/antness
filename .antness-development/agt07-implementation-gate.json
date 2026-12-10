@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "task": "AGT-07",
+  "created_at": "2026-12-08T17:12:51+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Assess Codex integration interface and define only the safe supported subset",
+      "acceptance": "Use official current Codex interface documentation to select the integration surface; document supported capabilities, permission and hardware-safety boundaries, constraints, and host validation evidence. Do not expose protected operations without Antness approval mediation.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-08T17:12:51+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-08T17:14:09+00:00",
+          "evidence": "Added a sourced Codex interface assessment and updated the technology and agent-integration architecture notes. Selected the official Python SDK as the future optional provider path; runtime execution remains unavailable until approval mediation is implemented."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-08T17:15:03+00:00",
+          "evidence": "Check passed: UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked --no-sync pytest -q; python3 scripts/development_manager.py validate; git diff --check; official Codex docs review; codex --version and codex exec --help"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-08T17:15:26+00:00",
+          "evidence": "Reviewed official capability claims against current Codex SDK, app-server, non-interactive mode, and API library documentation. Verified local CLI version/help without running a provider session. Confirmed no dependency, provider command, credential/config read, or hardware operation was introduced."
+        }
+      ],
+      "checks": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh; UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked --no-sync pytest -q; python3 scripts/development_manager.py validate; git diff --check; official Codex docs review; codex --version and codex exec --help",
+          "result": "passed",
+          "at": "2026-12-08T17:15:03+00:00"
+        }
+      ]
+    }
+  ]
+}

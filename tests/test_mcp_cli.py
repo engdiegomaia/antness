@@ -78,4 +78,3 @@ def test_mcp_does_not_hide_internal_adapter_import_errors(tmp_path: Path) -> Non
         pytest.raises(ModuleNotFoundError, match="mcp.server"),
     ):
         _invoke("--project", str(tmp_path), "mcp", "serve")
-

@@ -26,6 +26,7 @@ LIFECYCLE = (
     "REVIEWED",
     "COMPLETED",
 )
+GATE_STAGE_ORDER = {"ready": 0, "implemented": 1, "verified": 2, "reviewed": 3}
 DEVELOPMENT_DIR = ".antness-development"
 TASK_ID_PATTERN = re.compile(r"[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+\Z")
 
@@ -97,6 +98,23 @@ def _manifest(root: pathlib.Path) -> tuple[dict[str, Any], dict[str, Any], dict[
                 or not isinstance(task.get("evidence"), list)
                 or not all(isinstance(item, dict) for item in task["evidence"])):
             raise ManagerError(f"Task {task_id} has malformed dependencies or evidence")
+        for evidence in task["evidence"]:
+            if "reviewer_identity" not in evidence:
+                continue
+            if evidence.get("kind") != "review":
+                raise ManagerError(f"Reviewer identity must be stored on review evidence for {task_id}")
+            try:
+                _validated_reviewer_identity(evidence["reviewer_identity"])
+            except ManagerError as exc:
+                raise ManagerError(f"Task {task_id} has an invalid reviewer identity") from exc
+        reviewer_identity_required = task.get("reviewer_identity_required", False)
+        if type(reviewer_identity_required) is not bool:
+            raise ManagerError(f"Task {task_id} has an invalid reviewer_identity_required marker")
+        if reviewer_identity_required and not any(
+            evidence.get("kind") == "review" and "reviewer_identity" in evidence
+            for evidence in task["evidence"]
+        ):
+            raise ManagerError(f"Task {task_id} requires reviewer identity on its review evidence")
         if ("status_history" in task and (not isinstance(task["status_history"], list)
                                            or not all(isinstance(item, dict) for item in task["status_history"]))):
             raise ManagerError(f"Task {task_id} has malformed status_history")
@@ -222,11 +240,30 @@ def _load_tasks(root: pathlib.Path) -> tuple[pathlib.Path, dict[str, Any]]:
     return path, doc
 
 
-def _evidence_record(kind: str, summary: str, command: str | None = None) -> dict[str, str]:
+def _evidence_record(
+    kind: str,
+    summary: str,
+    command: str | None = None,
+    reviewer_identity: str | None = None,
+) -> dict[str, str]:
     item = {"kind": kind, "summary": summary, "recorded_at": now()}
     if command:
         item["command"] = command
+    if reviewer_identity is not None:
+        item["reviewer_identity"] = reviewer_identity
     return item
+
+
+def _validated_reviewer_identity(value: object) -> str:
+    if (
+        not isinstance(value, str)
+        or not value
+        or value != value.strip()
+        or len(value) > 128
+        or not value.isprintable()
+    ):
+        raise ManagerError("REVIEWED requires a printable reviewer identity of 1 to 128 characters")
+    return value
 
 
 def _gate_for(root: pathlib.Path, task: dict[str, Any]) -> tuple[pathlib.Path, dict[str, Any]]:
@@ -312,9 +349,14 @@ def transition(
     summary: str,
     command: str | None = None,
     commit: str | None = None,
+    reviewer_identity: str | None = None,
 ) -> dict[str, Any]:
     if not summary.strip():
         raise ManagerError("Evidence summary must not be empty")
+    if target == "REVIEWED":
+        reviewer_identity = _validated_reviewer_identity(reviewer_identity)
+    elif reviewer_identity is not None:
+        raise ManagerError("--reviewer is only valid when advancing to REVIEWED")
     path = root / DEVELOPMENT_DIR / "tasks.json"
     with _exclusive_lock(root):
         _, doc, _ = _manifest(root)
@@ -335,11 +377,17 @@ def transition(
         if target in {"IMPLEMENTED", "VALIDATED", "REVIEWED", "COMPLETED"}:
             _, gate = _gate_for(root, task)
             steps = gate["steps"]
-            if target == "IMPLEMENTED" and steps[-1].get("stage") != "implemented":
+            if target == "IMPLEMENTED" and any(
+                GATE_STAGE_ORDER[step["stage"]] < GATE_STAGE_ORDER["implemented"] for step in steps
+            ):
                 raise ManagerError("Implementation gate must be at implemented before task advancement")
             if target == "VALIDATED":
                 checks = steps[-1].get("checks", [])
-                if steps[-1].get("stage") != "verified" or not checks or checks[-1].get("result") != "passed":
+                if (
+                    GATE_STAGE_ORDER[steps[-1]["stage"]] < GATE_STAGE_ORDER["verified"]
+                    or not checks
+                    or checks[-1].get("result") != "passed"
+                ):
                     raise ManagerError("Implementation gate must contain passed verification before task advancement")
             if target in {"REVIEWED", "COMPLETED"} and any(step.get("stage") != "reviewed" for step in steps):
                 raise ManagerError("All implementation gate steps must be reviewed before task advancement")
@@ -350,7 +398,10 @@ def transition(
         elif target == "REVIEWED":
             if command or commit:
                 raise ManagerError("REVIEWED accepts evidence only")
-            task["evidence"].append(_evidence_record("review", summary))
+            task["reviewer_identity_required"] = True
+            task["evidence"].append(
+                _evidence_record("review", summary, reviewer_identity=reviewer_identity)
+            )
         elif target == "COMPLETED":
             if command or not commit:
                 raise ManagerError("COMPLETED requires --commit with the milestone commit hash")
@@ -429,6 +480,7 @@ def parser() -> argparse.ArgumentParser:
     advance.add_argument("--evidence", required=True)
     advance.add_argument("--command", dest="validation_command", help="validation command when advancing to VALIDATED")
     advance.add_argument("--commit", help="local commit hash when advancing to COMPLETED")
+    advance.add_argument("--reviewer", dest="reviewer_identity", help="reviewer identity when advancing to REVIEWED")
     hold_task = commands.add_parser("hold", help="record a blocked, failed, approval, or deferred state")
     hold_task.add_argument("task")
     hold_task.add_argument("--to", choices=("BLOCKED", "FAILED", "AWAITING_APPROVAL", "DEFERRED"), required=True)
@@ -448,7 +500,15 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "list":
             result = list_tasks(root, args.ready)
         elif args.command == "advance":
-            result = transition(root, args.task, args.to, args.evidence, args.validation_command, args.commit)
+            result = transition(
+                root,
+                args.task,
+                args.to,
+                args.evidence,
+                args.validation_command,
+                args.commit,
+                args.reviewer_identity,
+            )
         elif args.command == "hold":
             result = hold(root, args.task, args.to, args.evidence)
         else:

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "task": "WF-12",
+  "created_at": "2026-12-09T00:27:39+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Track bounded troubleshooting hypotheses and plan registered evidence operations",
+      "acceptance": "Provide immutable bounded troubleshooting cases with unique hypotheses, explicit status and evidence references, and a deterministic planner that selects/defer bounded evidence requests from a closed set of exact registered read-only R0 operations. Produce only a WorkflowDefinition plan; validate registry compatibility and deterministic scheduling; no commands or target diagnostics execute.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-09T00:27:39+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-09T00:33:28+00:00",
+          "evidence": "Added immutable bounded troubleshooting cases, hypotheses, caller-reported evidence records, derived statuses, deterministic evidence selection/defer behavior, a closed R0 operation allowlist, malformed-plan validation, exports, tests, and documentation."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-09T00:33:28+00:00",
+          "evidence": "Check passed: pytest 872 plus 61 subtests; Ruff; format; mypy 79 SDK source files and three affected tests; scripts/validate.sh; development manifest validation; offline lock and sdist/wheel build; git diff --check"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-09T00:33:28+00:00",
+          "evidence": "Independent Python review by /root/wf06_python_review approved bounded immutable tracking, deterministic selection and deferral, exact registered R0 operations, serialized-plan validation, and no target access."
+        }
+      ],
+      "checks": [
+        {
+          "command": "pytest 872 plus 61 subtests; Ruff; format; mypy 79 SDK source files and three affected tests; scripts/validate.sh; development manifest validation; offline lock and sdist/wheel build; git diff --check",
+          "result": "passed",
+          "at": "2026-12-09T00:33:28+00:00"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "task": "CTX-02",
+  "created_at": "2026-12-08T19:05:20+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Add verified content reads and bounded source/XML parsing contracts",
+      "acceptance": "Read only bytes matching an indexed document hash; parse selected UTF-8 source and XML/SVD with strict input, element/depth, and output limits; reject DTD/entity declarations and malformed input.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-08T19:05:20+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-08T19:08:54+00:00",
+          "evidence": "Added revalidated bounded content reads, strict UTF-8 source extraction, and XML/SVD labeled-text extraction with byte, element-count, nesting-depth, entity/DTD, and output limits."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-08T19:08:54+00:00",
+          "evidence": "Check passed: pytest tests/test_document_index.py tests/test_document_parsers.py; Ruff changed context files; mypy changed context files"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-08T19:08:54+00:00",
+          "evidence": "Reviewed exact source text preservation, indexed-hash revalidation, parser input limits during reads, XML declaration rejection, depth/count/output bounds, and no source execution."
+        }
+      ],
+      "checks": [
+        {
+          "command": "pytest tests/test_document_index.py tests/test_document_parsers.py; Ruff changed context files; mypy changed context files",
+          "result": "passed",
+          "at": "2026-12-08T19:08:54+00:00"
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "title": "Add bounded version-pinned PDF text extraction adapter",
+      "acceptance": "Parse only indexed PDF bytes through an explicitly configured pdftotext path and exact expected version; use bounded process timeout/output, reject version/process/output failures, and test orchestration plus available host integration.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-08T19:08:54+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-08T19:16:31+00:00",
+          "evidence": "Added configured Poppler PDF text adapter with exact version verification, private staging, fixed argv, ProcessExecutor timeout/output bounds, indexed-byte source binding, and host integration fixture. Documentation records optional tool and no-sandbox limits."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-08T19:19:01+00:00",
+          "evidence": "Check passed: uv run pytest -q (661 passed, 61 subtests); uv run ruff check src/antness/context tests/test_document_index.py tests/test_document_parsers.py; uv run mypy src tests/test_document_index.py tests/test_document_parsers.py; bash scripts/validate.sh; python3 scripts/development_manager.py validate; uv build --offline --wheel --out-dir /tmp/antness-ctx02-dist"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-08T19:22:52+00:00",
+          "evidence": "Independent Python review found no remaining actionable findings. Reviewed strict UTF-8 XML declaration handling, bounded raw PDF stdout capture, redacted stderr/callbacks, parser input/output/process bounds, and tests."
+        }
+      ],
+      "checks": [
+        {
+          "command": "uv run pytest -q (661 passed, 61 subtests); uv run ruff check src/antness/context tests/test_document_index.py tests/test_document_parsers.py; uv run mypy src tests/test_document_index.py tests/test_document_parsers.py; bash scripts/validate.sh; python3 scripts/development_manager.py validate; uv build --offline --wheel --out-dir /tmp/antness-ctx02-dist",
+          "result": "passed",
+          "at": "2026-12-08T19:19:01+00:00"
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "title": "Close review findings and revalidate XML/PDF output boundaries",
+      "acceptance": "Reject UTF-16 XML before DTD/entity processing; preserve bounded PDF parser stdout verbatim while keeping stderr and callbacks redacted; pass focused/full host validation, packaging, and independent review.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-08T19:23:07+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-08T19:23:12+00:00",
+          "evidence": "Closed review findings: XML must decode as strict UTF-8 before declaration checks; ProcessRequest supports explicitly requested bounded verbatim stdout capture for document text while callback/stderr redaction remains. Added UTF-16 XML and credential-like extracted-text regression coverage."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-08T19:23:21+00:00",
+          "evidence": "Check passed: UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q (664 passed, 61 subtests); UV_CACHE_DIR=/tmp/antness-uv-cache uv run ruff check src/antness/runtime/process.py src/antness/context tests/test_process_executor.py tests/test_document_index.py tests/test_document_parsers.py; UV_CACHE_DIR=/tmp/antness-uv-cache uv run mypy src tests/test_document_index.py tests/test_document_parsers.py; UV_CACHE_DIR=/tmp/antness-uv-cache bash scripts/validate.sh; python3 scripts/development_manager.py validate; UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --wheel --out-dir /tmp/antness-ctx02-dist; git diff --check"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-08T19:23:28+00:00",
+          "evidence": "Independent Python review rechecked the UTF-16 XML fix and bounded verbatim PDF capture; no remaining actionable findings. Final suite, changed-file lint/type checks, repository validation, manifest validation, wheel build, and diff check passed."
+        }
+      ],
+      "checks": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q (664 passed, 61 subtests); UV_CACHE_DIR=/tmp/antness-uv-cache uv run ruff check src/antness/runtime/process.py src/antness/context tests/test_process_executor.py tests/test_document_index.py tests/test_document_parsers.py; UV_CACHE_DIR=/tmp/antness-uv-cache uv run mypy src tests/test_document_index.py tests/test_document_parsers.py; UV_CACHE_DIR=/tmp/antness-uv-cache bash scripts/validate.sh; python3 scripts/development_manager.py validate; UV_CACHE_DIR=/tmp/antness-uv-cache uv build --offline --wheel --out-dir /tmp/antness-ctx02-dist; git diff --check",
+          "result": "passed",
+          "at": "2026-12-08T19:23:21+00:00"
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "title": "Record the final CTX-02 milestone snapshot",
+      "acceptance": "Task lifecycle records the already implemented bounded parser snapshot; its final host validation passes and independent Python review remains clear.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-08T19:23:59+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-08T19:24:03+00:00",
+          "evidence": "Final CTX-02 snapshot includes verified indexed reads, strict bounded UTF-8 source/XML, explicitly configured bounded PDF extraction, verbatim text capture with sanitized diagnostics, tests, and architecture documentation."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-08T19:24:14+00:00",
+          "evidence": "Check passed: UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q (664 passed, 61 subtests); changed-file Ruff passed; mypy passed on 61 SDK source files and parser/index tests; scripts/validate.sh passed with writable uv cache; development_manager validate passed; offline wheel build and git diff --check passed"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-08T19:24:18+00:00",
+          "evidence": "Independent Python review inspected the final parser and process-output changes and found no remaining actionable findings."
+        }
+      ],
+      "checks": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run pytest -q (664 passed, 61 subtests); changed-file Ruff passed; mypy passed on 61 SDK source files and parser/index tests; scripts/validate.sh passed with writable uv cache; development_manager validate passed; offline wheel build and git diff --check passed",
+          "result": "passed",
+          "at": "2026-12-08T19:24:14+00:00"
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "title": "Hold final validation evidence for the task transition",
+      "acceptance": "Keep the final CTX-02 source snapshot at verified while the development manager records validation; all required host checks pass.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-08T19:24:39+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-08T19:24:43+00:00",
+          "evidence": "The validated CTX-02 source snapshot is unchanged; this gate step holds the already recorded host validation for the task lifecycle transition."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-08T19:24:47+00:00",
+          "evidence": "Check passed: Final CTX-02 snapshot: pytest 664 passed and 61 subtests; Ruff passed; mypy passed; scripts/validate.sh passed with UV_CACHE_DIR=/tmp/antness-uv-cache; development manifests validated; offline wheel built; git diff --check passed"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-08T19:25:00+00:00",
+          "evidence": "Independent Python review of this exact source snapshot found no actionable findings; review fixes and all validation results are already recorded in prior gate steps."
+        }
+      ],
+      "checks": [
+        {
+          "command": "Final CTX-02 snapshot: pytest 664 passed and 61 subtests; Ruff passed; mypy passed; scripts/validate.sh passed with UV_CACHE_DIR=/tmp/antness-uv-cache; development manifests validated; offline wheel built; git diff --check passed",
+          "result": "passed",
+          "at": "2026-12-08T19:24:47+00:00"
+        }
+      ]
+    }
+  ]
+}

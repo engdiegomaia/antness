@@ -20,15 +20,21 @@ python3 scripts/development_manager.py advance CORE-10 --to IN_PROGRESS --eviden
 python3 scripts/development_manager.py advance CORE-10 --to IMPLEMENTED --evidence "Changes are implemented"
 python3 scripts/development_manager.py advance CORE-10 --to VALIDATED \
   --command "uv run --offline --locked pytest -q tests" --evidence "Tests passed"
-python3 scripts/development_manager.py advance CORE-10 --to REVIEWED --evidence "Independent review passed"
+python3 scripts/development_manager.py advance CORE-10 --to REVIEWED \
+  --reviewer "python-reviewer-agent" --evidence "Independent review passed"
 python3 scripts/development_manager.py advance CORE-10 --to COMPLETED \
   --commit 0123456789abcdef --evidence "Milestone commit recorded"
 ```
 
 Each lifecycle transition is sequential. `READY` requires all declared dependencies to
-be completed. `VALIDATED` records a command and result; `REVIEWED` records review
-evidence; `COMPLETED` requires a local commit reference and a separate implementation
-gate whose steps have all reached `reviewed`. The manager records evidence and does not
+be completed. `VALIDATED` records a command and result; `REVIEWED` requires a printable
+reviewer identity (1 to 128 characters) and stores it on a distinct review evidence record.
+Implementation evidence remains separate and does not carry reviewer identity. Legacy
+review records without an identity remain readable, while new review transitions require
+one; new tasks carry `reviewer_identity_required` so manifest validation enforces it.
+Reviewer identity is caller-reported and is not authenticated by the manager. `COMPLETED`
+requires a local commit reference and a separate implementation gate
+whose steps have all reached `reviewed`. The manager records evidence and does not
 execute the named validation command or verify that a supplied commit exists; the
 operator must run checks and inspect Git before recording those claims.
 

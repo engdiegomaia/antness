@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any, Literal, Self
 from uuid import uuid4
 
+from antness.agents.validation import ProviderValidationRecord
 from antness.core.models import (
     ApprovalDecision,
     ApprovalRequest,
@@ -25,6 +26,7 @@ from antness.core.models import (
     TargetIdentity,
     ValidationEvidence,
 )
+from antness.workflows.checkpoints import WorkflowCheckpoint
 
 SCHEMA_VERSION = 2
 DEFAULT_BUSY_TIMEOUT_MS = 5_000
@@ -65,6 +67,10 @@ class EvidenceStoreVersionError(EvidenceStoreError):
 
 class EvidenceStoreValidationError(EvidenceStoreError):
     """A record is invalid, oversized, or contains an invalid relationship."""
+
+
+class EvidenceStoreConflictError(EvidenceStoreError):
+    """A target already has a live reservation or a lease check failed."""
 
 
 class DeviceLeaseConflictError(EvidenceStoreError):
@@ -534,6 +540,26 @@ class EvidenceStore:
                     (evidence.evidence_id, project_id, artifact_id),
                 )
 
+    def save_provider_validation_evidence(
+        self,
+        evidence: ProviderValidationRecord,
+        *,
+        project_id: str,
+        operation_id: str | None = None,
+    ) -> None:
+        """Persist provider provenance under a source-specific evidence category.
+
+        The record is an operator-supplied validation report, not proof that a
+        provider was contacted or that its output is safe to execute.
+        """
+        if not isinstance(evidence, ProviderValidationRecord):
+            raise TypeError("evidence must be a validated ProviderValidationRecord")
+        self.save_validation_evidence(
+            evidence.to_validation_evidence(),
+            project_id=project_id,
+            operation_id=operation_id,
+        )
+
     def save_record(
         self,
         record_type: str,
@@ -592,6 +618,206 @@ class EvidenceStore:
                 f"INSERT INTO {table}({column_sql}) VALUES ({placeholders})",
                 values,
             )
+
+    def save_workflow_checkpoint(self, checkpoint: WorkflowCheckpoint) -> None:
+        """Atomically persist one monotonic, complete workflow checkpoint snapshot."""
+        if not isinstance(checkpoint, WorkflowCheckpoint):
+            raise TypeError("checkpoint must be a validated WorkflowCheckpoint")
+        header = checkpoint.model_dump(mode="json", exclude={"steps"})
+        header_json = self._encode(header)
+        step_rows = [
+            (
+                hashlib.sha256(f"{checkpoint.run_id}\0{step.step_id}".encode()).hexdigest(),
+                self._encode(step.model_dump(mode="json")),
+            )
+            for step in checkpoint.steps
+        ]
+
+        with self._transaction() as connection:
+            project = connection.execute(
+                "SELECT 1 FROM projects WHERE project_id = ?", (checkpoint.project_id,)
+            ).fetchone()
+            if project is None:
+                raise EvidenceStoreValidationError("workflow checkpoint project is not registered")
+
+            current_row = connection.execute(
+                "SELECT project_id FROM workflow_runs WHERE run_id = ?", (checkpoint.run_id,)
+            ).fetchone()
+            if current_row is None:
+                if checkpoint.sequence != 0:
+                    raise EvidenceStoreConflictError("initial workflow checkpoint sequence must be zero")
+                connection.execute(
+                    "INSERT INTO workflow_runs(run_id, project_id, status, payload_json) VALUES (?, ?, ?, ?)",
+                    (checkpoint.run_id, checkpoint.project_id, checkpoint.status, header_json),
+                )
+            else:
+                if current_row["project_id"] != checkpoint.project_id:
+                    raise EvidenceStoreConflictError("workflow run is bound to another project")
+                current = self._read_workflow_checkpoint(connection, checkpoint.run_id)
+                if current is None:
+                    raise EvidenceStoreCorruptError("workflow run disappeared during checkpoint save")
+                if (
+                    current.workflow_id != checkpoint.workflow_id
+                    or current.workflow_sha256 != checkpoint.workflow_sha256
+                ):
+                    raise EvidenceStoreConflictError("workflow run identity cannot change")
+                if checkpoint.sequence < current.sequence:
+                    raise EvidenceStoreConflictError("workflow checkpoint sequence is stale")
+                if checkpoint.sequence == current.sequence:
+                    if checkpoint == current:
+                        return
+                    raise EvidenceStoreConflictError("conflicting workflow checkpoint at the same sequence")
+                connection.execute(
+                    "UPDATE workflow_runs SET status = ?, payload_json = ? WHERE run_id = ? AND project_id = ?",
+                    (checkpoint.status, header_json, checkpoint.run_id, checkpoint.project_id),
+                )
+                connection.execute(
+                    "DELETE FROM workflow_steps WHERE run_id = ? AND project_id = ?",
+                    (checkpoint.run_id, checkpoint.project_id),
+                )
+
+            connection.executemany(
+                "INSERT INTO workflow_steps(step_id, project_id, run_id, payload_json) VALUES (?, ?, ?, ?)",
+                [
+                    (storage_id, checkpoint.project_id, checkpoint.run_id, payload)
+                    for storage_id, payload in step_rows
+                ],
+            )
+
+    def load_workflow_checkpoint(self, run_id: str) -> WorkflowCheckpoint | None:
+        """Load and validate one complete workflow checkpoint snapshot."""
+        _validate_id(run_id, "run_id")
+        try:
+            with closing(self._connect()) as connection:
+                connection.execute("BEGIN")
+                checkpoint = self._read_workflow_checkpoint(connection, run_id)
+                connection.commit()
+                return checkpoint
+        except EvidenceStoreError:
+            raise
+        except sqlite3.DatabaseError as error:
+            raise EvidenceStoreError(f"could not load workflow checkpoint: {error}") from error
+
+    @staticmethod
+    def _read_workflow_checkpoint(
+        connection: sqlite3.Connection, run_id: str
+    ) -> WorkflowCheckpoint | None:
+        row = connection.execute(
+            "SELECT project_id, status, payload_json FROM workflow_runs WHERE run_id = ?",
+            (run_id,),
+        ).fetchone()
+        if row is None:
+            return None
+        try:
+            header = json.loads(row["payload_json"])
+            if not isinstance(header, dict):
+                raise TypeError("workflow checkpoint header is not an object")
+            if header.get("run_id") != run_id or header.get("project_id") != row["project_id"]:
+                raise ValueError("workflow checkpoint identity does not match its row")
+            if header.get("status") != row["status"]:
+                raise ValueError("workflow checkpoint status does not match its row")
+            steps = connection.execute(
+                "SELECT payload_json FROM workflow_steps WHERE run_id = ? AND project_id = ? ORDER BY rowid",
+                (run_id, row["project_id"]),
+            ).fetchall()
+            payloads = [json.loads(step["payload_json"]) for step in steps]
+            payload = json.dumps({**header, "steps": payloads}, ensure_ascii=False)
+            checkpoint = WorkflowCheckpoint.model_validate_json(payload)
+            if len(checkpoint.steps) != len(steps):
+                raise ValueError("workflow checkpoint step records are incomplete")
+            return checkpoint
+        except (json.JSONDecodeError, TypeError, ValueError) as error:
+            raise EvidenceStoreCorruptError(f"stored workflow checkpoint is invalid: {error}") from error
+
+    def reserve_target(
+        self,
+        *,
+        reservation_id: str,
+        project_id: str,
+        target_id: str,
+        owner: str,
+        expires_at: datetime,
+        now: datetime | None = None,
+    ) -> dict[str, Any]:
+        """Atomically acquire an expiring exclusive lease for a registered target."""
+        for value, label in ((reservation_id, "reservation_id"), (project_id, "project_id"),
+                             (target_id, "target_id"), (owner, "owner")):
+            _validate_id(value, label)
+        current = now or datetime.now(UTC)
+        if current.tzinfo is None or expires_at.tzinfo is None:
+            raise EvidenceStoreValidationError("lease timestamps must include a timezone")
+        current = current.astimezone(UTC)
+        expiry = expires_at.astimezone(UTC)
+        if expiry <= current:
+            raise EvidenceStoreValidationError("lease expiry must be in the future")
+        payload = {"status": "active", "owner": owner, "created_at": current.isoformat(),
+                   "expires_at": expiry.isoformat()}
+        encoded = self._encode(payload)
+        with self._transaction() as connection:
+            self._require_target_project(connection, target_id, project_id)
+            rows = connection.execute(
+                "SELECT reservation_id, payload_json FROM device_reservations WHERE target_id = ?",
+                (target_id,),
+            ).fetchall()
+            for row in rows:
+                record = json.loads(row["payload_json"])
+                if record.get("status") != "active":
+                    continue
+                try:
+                    active_until = datetime.fromisoformat(record["expires_at"])
+                except (KeyError, TypeError, ValueError) as error:
+                    raise EvidenceStoreCorruptError("stored device lease has an invalid expiry") from error
+                if active_until.tzinfo is None:
+                    raise EvidenceStoreCorruptError("stored device lease expiry has no timezone")
+                if active_until.astimezone(UTC) > current:
+                    raise EvidenceStoreConflictError("target already has an active reservation")
+                expired = {**record, "status": "expired", "expired_at": current.isoformat()}
+                connection.execute(
+                    "UPDATE device_reservations SET payload_json = ? WHERE reservation_id = ?",
+                    (self._encode(expired), row["reservation_id"]),
+                )
+            connection.execute(
+                "INSERT INTO device_reservations(reservation_id, project_id, target_id, payload_json) "
+                "VALUES (?, ?, ?, ?)",
+                (reservation_id, project_id, target_id, encoded),
+            )
+        return payload
+
+    def release_target(
+        self, *, reservation_id: str, owner: str, now: datetime | None = None
+    ) -> bool:
+        """Release a lease only for its owner; missing, expired, or foreign leases return false."""
+        _validate_id(reservation_id, "reservation_id")
+        _validate_id(owner, "owner")
+        current = now or datetime.now(UTC)
+        if current.tzinfo is None:
+            raise EvidenceStoreValidationError("lease timestamp must include a timezone")
+        current = current.astimezone(UTC)
+        with self._transaction() as connection:
+            row = connection.execute(
+                "SELECT payload_json FROM device_reservations WHERE reservation_id = ?",
+                (reservation_id,),
+            ).fetchone()
+            if row is None:
+                return False
+            record = json.loads(row["payload_json"])
+            if record.get("status") != "active" or record.get("owner") != owner:
+                return False
+            try:
+                expiry = datetime.fromisoformat(record["expires_at"])
+            except (KeyError, TypeError, ValueError) as error:
+                raise EvidenceStoreCorruptError("stored device lease has an invalid expiry") from error
+            if expiry.tzinfo is None:
+                raise EvidenceStoreCorruptError("stored device lease expiry has no timezone")
+            released = expiry.astimezone(UTC) > current
+            status = "released" if released else "expired"
+            stamp_key = "released_at" if released else "expired_at"
+            record = {**record, "status": status, stamp_key: current.isoformat()}
+            connection.execute(
+                "UPDATE device_reservations SET payload_json = ? WHERE reservation_id = ?",
+                (self._encode(record), reservation_id),
+            )
+            return released
 
     def get(self, record_type: str, record_id: str) -> dict[str, Any] | None:
         table_spec = {

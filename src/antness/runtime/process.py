@@ -97,9 +97,11 @@ class ProcessRequest:
     environment: Mapping[str, str] = field(default_factory=dict, repr=False)
     inherit_environment: bool = True
     max_output_bytes: int = DEFAULT_MAX_OUTPUT_BYTES
+    capture_stdout_verbatim: bool = False
     cancellation: threading.Event | None = field(default=None, repr=False, compare=False)
     on_output: OutputCallback | None = field(default=None, repr=False, compare=False)
     terminate_grace_seconds: float = 1.0
+    stdin_data: bytes | None = field(default=None, repr=False)
 
     def __post_init__(self) -> None:
         if isinstance(self.argv, (str, bytes)):
@@ -135,6 +137,12 @@ class ProcessRequest:
             raise ValueError("terminate_grace_seconds must be between 0 and 30")
         if not isinstance(self.inherit_environment, bool):
             raise TypeError("inherit_environment must be a bool")
+        if not isinstance(self.capture_stdout_verbatim, bool):
+            raise TypeError("capture_stdout_verbatim must be a bool")
+        if self.stdin_data is not None and not isinstance(self.stdin_data, bytes):
+            raise TypeError("stdin_data must be bytes or None")
+        if self.stdin_data is not None and len(self.stdin_data) > 1_000_000:
+            raise ValueError("stdin_data exceeds the supported 1000000-byte limit")
         if self.cancellation is not None and not isinstance(self.cancellation, threading.Event):
             raise TypeError("cancellation must be a threading.Event or None")
         if self.on_output is not None and not callable(self.on_output):
@@ -183,6 +191,7 @@ class ProcessResult:
     termination_scope: str = "none"
     side_effect_state: str = "completed"
     warnings: tuple[str, ...] = ()
+    stdin_delivery_incomplete: bool = False
 
     @property
     def ok(self) -> bool:
@@ -196,7 +205,9 @@ class _TailBuffer:
         self.truncated = False
 
     def append(self, value: str) -> None:
-        encoded = value.encode("utf-8", errors="replace")
+        self.append_bytes(value.encode("utf-8", errors="replace"))
+
+    def append_bytes(self, encoded: bytes) -> None:
         if self.limit == 0:
             self.truncated |= bool(encoded)
             return
@@ -264,10 +275,18 @@ class _TerminationOutcome:
 class _SafeStream:
     """Buffer complete bounded lines so credentials split across reads stay hidden."""
 
-    def __init__(self, name: str, sink: _TailBuffer, dispatcher: _OutputDispatcher) -> None:
+    def __init__(
+        self,
+        name: str,
+        sink: _TailBuffer,
+        dispatcher: _OutputDispatcher,
+        *,
+        capture_verbatim: bool = False,
+    ) -> None:
         self.name = name
         self.sink = sink
         self.dispatcher = dispatcher
+        self.capture_verbatim = capture_verbatim
         self.secret_values: tuple[str, ...] = ()
         self.pending = bytearray()
         self.discarding_long_line = False
@@ -278,6 +297,8 @@ class _SafeStream:
         with self.lock:
             if self.finished:
                 return
+            if self.capture_verbatim:
+                self.sink.append_bytes(chunk)
             for piece in chunk.splitlines(keepends=True):
                 has_newline = piece.endswith((b"\n", b"\r"))
                 self._append_piece(piece, has_newline)
@@ -314,7 +335,8 @@ class _SafeStream:
         return redact_text(value.decode("utf-8", errors="replace"), self.secret_values)
 
     def _emit(self, safe_text: str) -> None:
-        self.sink.append(safe_text)
+        if not self.capture_verbatim:
+            self.sink.append(safe_text)
         self.dispatcher.submit(self.name, safe_text)
 
 
@@ -335,6 +357,7 @@ class ProcessExecutor:
                 duration_ms=0,
                 error_code=ProcessErrorCode.CANCELLED,
                 error_message="process cancelled before launch",
+                stdin_delivery_incomplete=bool(request.stdin_data),
                 process_termination_confirmed=True,
                 process_group_termination_confirmed=True,
                 termination_scope="none",
@@ -359,7 +382,7 @@ class ProcessExecutor:
                 request.argv,
                 cwd=request.cwd,
                 env=environment,
-                stdin=subprocess.DEVNULL,
+                stdin=subprocess.PIPE if request.stdin_data is not None else subprocess.DEVNULL,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 shell=False,
@@ -375,6 +398,7 @@ class ProcessExecutor:
                 ProcessErrorCode.DEPENDENCY_MISSING,
                 f"executable not found: {safe_argv[0]}",
                 127,
+                stdin_delivery_incomplete=bool(request.stdin_data),
             )
         except PermissionError:
             dispatcher.finish()
@@ -385,6 +409,7 @@ class ProcessExecutor:
                 ProcessErrorCode.PERMISSION_DENIED,
                 f"permission denied launching executable: {safe_argv[0]}",
                 126,
+                stdin_delivery_incomplete=bool(request.stdin_data),
             )
         except OSError as error:
             dispatcher.finish()
@@ -395,11 +420,41 @@ class ProcessExecutor:
                 ProcessErrorCode.EXECUTION_FAILED,
                 f"could not start process ({type(error).__name__})",
                 1,
+                stdin_delivery_incomplete=bool(request.stdin_data),
             )
 
         assert process.stdout is not None
         assert process.stderr is not None
-        out_stream = _SafeStream("stdout", stdout, dispatcher)
+        stdin_delivery_incomplete = threading.Event()
+        stdin_writer: threading.Thread | None = None
+        stdin_data = request.stdin_data
+        stdin_stream = process.stdin
+        if stdin_data is not None:
+            assert stdin_stream is not None
+
+            def write_stdin() -> None:
+                try:
+                    written = stdin_stream.write(stdin_data)
+                    stdin_stream.flush()
+                    if written != len(stdin_data):
+                        stdin_delivery_incomplete.set()
+                except (BrokenPipeError, OSError, ValueError):
+                    stdin_delivery_incomplete.set()
+                finally:
+                    try:
+                        stdin_stream.close()
+                    except (OSError, ValueError):
+                        stdin_delivery_incomplete.set()
+
+            stdin_writer = threading.Thread(
+                target=write_stdin,
+                name="antness-stdin",
+                daemon=True,
+            )
+            stdin_writer.start()
+        out_stream = _SafeStream(
+            "stdout", stdout, dispatcher, capture_verbatim=request.capture_stdout_verbatim
+        )
         err_stream = _SafeStream("stderr", stderr, dispatcher)
         out_stream.secret_values = secret_values
         err_stream.secret_values = secret_values
@@ -435,6 +490,10 @@ class ProcessExecutor:
             termination = self._terminate(process, request.terminate_grace_seconds)
         for reader in readers:
             reader.join(timeout=0.2)
+        if stdin_writer is not None:
+            stdin_writer.join(timeout=0.2)
+            if stdin_writer.is_alive():
+                stdin_delivery_incomplete.set()
         readers_incomplete = any(reader.is_alive() for reader in readers)
         out_stream.finish()
         err_stream.finish()
@@ -457,6 +516,8 @@ class ProcessExecutor:
             warnings.append("output callback did not finish before the bounded shutdown wait; events may remain in flight")
         if callback_error:
             warnings.append(f"process output callback failed with {callback_error}")
+        if stdin_delivery_incomplete.is_set():
+            warnings.append("process stdin input was not fully delivered")
         if stop_reason is ProcessStatus.TIMED_OUT:
             status = ProcessStatus.TIMED_OUT
             error_code: ProcessErrorCode | None = ProcessErrorCode.TIMEOUT
@@ -512,6 +573,7 @@ class ProcessExecutor:
             output_events_dropped=dispatcher.dropped.is_set(),
             output_delivery_incomplete=callback_incomplete,
             output_callback_error=callback_error,
+            stdin_delivery_incomplete=stdin_delivery_incomplete.is_set(),
             process_termination_confirmed=(
                 termination.direct_process_confirmed if termination is not None else None
             ),
@@ -652,6 +714,8 @@ class ProcessExecutor:
         error_code: ProcessErrorCode,
         error_message: str,
         exit_code: int,
+        *,
+        stdin_delivery_incomplete: bool = False,
     ) -> ProcessResult:
         return ProcessResult(
             argv=argv,
@@ -663,6 +727,7 @@ class ProcessExecutor:
             duration_ms=int((time.monotonic() - started) * 1000),
             error_code=error_code,
             error_message=error_message,
+            stdin_delivery_incomplete=stdin_delivery_incomplete,
             process_termination_confirmed=None,
             side_effect_state="not_started",
         )

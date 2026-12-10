@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "task": "HIL-06",
+  "created_at": "2026-12-09T02:11:26+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Add bounded instrument capability discovery and fixed operation risk classification",
+      "acceptance": "Expose immutable, bounded instrument identity/capability contracts and an explicit discovery adapter seam; reject malformed, duplicate, or excessive declarations; classify measurement/configuration as R2 and stimulus as R3 independent of adapter claims; capability declarations never authorize execution; host tests use a fake adapter with no live instruments.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-09T02:11:26+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-09T02:15:19+00:00",
+          "evidence": "Added immutable bounded instrument identity, capability, discovery snapshot, and explicit backend contracts; rejected duplicate, malformed, and oversized declarations; added fixed R2 measurement/configuration and R3 stimulus classification that adapters cannot lower; documented authorization separation and added fake-adapter host tests. No live instrument or stimulus path was invoked."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-09T02:15:19+00:00",
+          "evidence": "Check passed: UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline pytest -q (911 passed, 61 subtests); focused hardware/instrument/simulation tests (30 passed); Ruff, formatting, and mypy on changed files; scripts/validate.sh; development manifest validate; git diff --check"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-09T02:15:19+00:00",
+          "evidence": "Independent Python reviewer approved with no medium-or-higher findings. Primary review confirmed explicit adapter selection, bounded immutable contracts, duplicate rejection, fixed stimulus risk, and no authorization bypass."
+        }
+      ],
+      "checks": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --offline pytest -q (911 passed, 61 subtests); focused hardware/instrument/simulation tests (30 passed); Ruff, formatting, and mypy on changed files; scripts/validate.sh; development manifest validate; git diff --check",
+          "result": "passed",
+          "at": "2026-12-09T02:15:19+00:00"
+        }
+      ]
+    }
+  ]
+}

@@ -49,6 +49,36 @@ class CliAppTests(unittest.TestCase):
         self.assertEqual(app.validate_config(config), [])
         self.assertEqual(app.validate_config([]), ["configuration: expected an object"])
 
+    def test_device_reservation_cli_acquires_exclusive_lease_and_releases_it(self):
+        self.write_config({
+            "schema_version": 1,
+            "project": {"name": "sample"},
+            "tracks": {"mcu": {}},
+            "targets": [{"target_id": "board-a", "kind": "board"}],
+        })
+
+        self.assertEqual(
+            self.invoke("--project", self.root, "--format", "json", "device", "reserve", "board-a"), 0
+        )
+        reservation = json.loads(self.stdout.getvalue())["reservation"]
+        self.assertEqual(reservation["status"], "active")
+
+        self.stdout = io.StringIO()
+        self.stderr = io.StringIO()
+        self.assertEqual(
+            self.invoke("--project", self.root, "--format", "json", "device", "reserve", "board-a"), 4
+        )
+
+        self.stdout = io.StringIO()
+        self.stderr = io.StringIO()
+        self.assertEqual(
+            self.invoke(
+                "--project", self.root, "--format", "json", "device", "release",
+                reservation["reservation_id"],
+            ), 0
+        )
+        self.assertEqual(json.loads(self.stdout.getvalue())["status"], "released")
+
     def test_config_validation_rejects_unknown_track_and_bad_working_directory(self):
         config = {
             "schema_version": 1,

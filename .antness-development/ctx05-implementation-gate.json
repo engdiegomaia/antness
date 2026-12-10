@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "task": "CTX-05",
+  "created_at": "2026-12-08T20:07:48+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Implement bounded ELF metadata inspection",
+      "acceptance": "Parse an explicitly indexed, hash-verified ELF byte snapshot without executing it; recognize ELF32/ELF64 and little/big endian; validate fixed headers, bounded program/section tables, offsets and string-table names including extended counts; return immutable artifact metadata and indexed provenance; reject malformed or out-of-bounds input.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-08T20:07:48+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-08T20:13:03+00:00",
+          "evidence": "Added ElfParser and immutable ELF metadata contracts with ELF32/64 and little/big endian decoding, bounded header/table/section/segment validation, section-name string tables, ELF extended counts, and indexed provenance. Parser does not execute, load, or analyze instructions; added regression fixtures and architecture documentation."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-08T20:13:43+00:00",
+          "evidence": "Check passed: uv run pytest -q (712 passed, 61 subtests); ruff context parser/test suite; mypy src and context parser tests; scripts/validate.sh; development_manager validate; uv lock --offline --check; uv build --offline --wheel; git diff --check"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-08T20:13:48+00:00",
+          "evidence": "Independent Python review checked ELF class/endianness layouts, extended counts, count and range caps, string-table names, segment metadata validation, source identity/provenance, public exports/docs, and the no-execution boundary; no actionable findings remain."
+        }
+      ],
+      "checks": [
+        {
+          "command": "uv run pytest -q (712 passed, 61 subtests); ruff context parser/test suite; mypy src and context parser tests; scripts/validate.sh; development_manager validate; uv lock --offline --check; uv build --offline --wheel; git diff --check",
+          "result": "passed",
+          "at": "2026-12-08T20:13:43+00:00"
+        }
+      ]
+    }
+  ]
+}

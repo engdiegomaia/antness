@@ -18,6 +18,7 @@ from antness.application.projects import (
     inspect_project,
     validate_config,
 )
+from antness.application.reservations import ReservationError, release_target, reserve_target
 from antness.cli.exit_codes import ExitCode, for_status
 from antness.cli.parser import parse_args
 from antness.cli.rendering import (
@@ -80,6 +81,85 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
     command_name = args.command
     subcommand = getattr(args, "subcommand", None)
+    if command_name == "mcp" and subcommand == "serve":
+        root = Path(args.project).expanduser().resolve()
+        if not root.is_dir():
+            print("MCP project path must be an existing directory", file=sys.stderr)
+            return int(ExitCode.INVALID_REQUEST)
+        try:
+            from antness.mcp_server import run_server
+
+            run_server(root)
+        except (OSError, RuntimeError, ValueError) as server_error:
+            print(f"MCP server could not start: {server_error}", file=sys.stderr)
+            return int(ExitCode.UNAVAILABLE)
+        return int(ExitCode.SUCCESS)
+    if command_name == "skill" and subcommand == "validate":
+        from antness.application.skills import SkillCatalogError, validate_skill_catalog
+
+        try:
+            skills_result = validate_skill_catalog(Path(args.project).expanduser())
+        except (OSError, SkillCatalogError, ValueError) as skill_error:
+            emit_error(
+                f"Skill validation could not run: {skill_error}",
+                args.format,
+                code="UNAVAILABLE",
+            )
+            return int(ExitCode.UNAVAILABLE)
+        errors = skills_result["errors"]
+        summary = (
+            f"{'valid' if skills_result['valid'] else 'invalid'}: "
+            f"{skills_result['skill_count']} skills, {len(errors)} errors, "
+            f"{len(skills_result['warnings'])} warnings; bundled scripts were not executed"
+        )
+        if errors:
+            summary += "\n" + "\n".join(f"- {error}" for error in errors)
+        emit_output(skills_result, args.format, text=summary)
+        return int(ExitCode.SUCCESS if skills_result["valid"] else ExitCode.INVALID_REQUEST)
+    if command_name == "harness" and subcommand == "detect":
+        from antness.application.harness import detect_harnesses
+
+        try:
+            result = detect_harnesses(Path(args.project).expanduser())
+        except (OSError, RuntimeError, ValueError) as discovery_error:
+            emit_error(f"Harness discovery could not run: {discovery_error}", args.format)
+            return int(ExitCode.INVALID_REQUEST)
+        emit_output(
+            result,
+            args.format,
+            text=f"{result['summary']} No configuration contents were read or files changed.",
+        )
+        return int(ExitCode.SUCCESS)
+    if command_name == "harness" and subcommand == "install":
+        from antness.application.harness_management import (
+            HarnessManagementError,
+            manage_harnesses,
+        )
+
+        action = "preview" if args.dry_run else args.action
+        if args.dry_run and args.action != "preview":
+            emit_error("--dry-run can only be combined with the preview action", args.format)
+            return int(ExitCode.INVALID_REQUEST)
+        try:
+            result = manage_harnesses(Path(args.project).expanduser(), action)
+        except (OSError, RuntimeError, HarnessManagementError) as management_error:
+            emit_error(f"Harness management could not run: {management_error}", args.format)
+            return int(ExitCode.INVALID_REQUEST)
+        details = [f"{action}: {result['status']}"]
+        for operation in result.get("operations", []):
+            details.append(f"{operation['action']}: {operation['path']}")
+            if operation.get("diff"):
+                details.append(operation["diff"].rstrip())
+        if action == "manifest":
+            details.append(json.dumps(result["manifest"], indent=2))
+        if result.get("mutations"):
+            details.append("Changed: " + ", ".join(result["mutations"]))
+        if result.get("backups"):
+            details.append("Backups: " + ", ".join(result["backups"]))
+        if result.get("conflicts"):
+            details.append("Preserved conflicts: " + ", ".join(result["conflicts"]))
+        emit_output(result, args.format, text="\n".join(details))
+        return int(ExitCode.SUCCESS if result["status"] == "ok" else ExitCode.INVALID_REQUEST)
     capability = f"{command_name} {subcommand}" if subcommand else command_name
     if command_name == "mcp" and subcommand == "serve":
         root = Path(args.project).resolve()
@@ -98,7 +178,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     supported = command_name in {"init", "doctor", "project", "build", "test", "report"}
     supported = supported or (command_name == "workflow" and subcommand in {"list", "plan", "run"})
-    supported = supported or (command_name == "device" and subcommand == "list")
+    supported = supported or (command_name == "device" and subcommand in {"list", "reserve", "release"})
     if not supported:
         result = unavailable_result(capability, "This capability is not implemented in this SDK version.")
         if command_name != "mcp":
@@ -110,6 +190,30 @@ def main(argv: Sequence[str] | None = None) -> int:
     if command_name == "device" and subcommand == "list" and not root.is_dir():
         emit_error("Project path must be an existing directory", args.format)
         return int(ExitCode.INVALID_REQUEST)
+    if command_name == "device" and subcommand in {"reserve", "release"}:
+        if not root.is_dir():
+            emit_error("Project path must be an existing directory", args.format)
+            return int(ExitCode.INVALID_REQUEST)
+        try:
+            reservation_result = (
+                reserve_target(root, args.target_id, ttl_seconds=args.ttl_seconds)
+                if subcommand == "reserve"
+                else release_target(root, args.lease_id)
+            )
+        except (ReservationError, OSError, ValueError) as reservation_error:
+            emit_error(f"Device reservation failed: {reservation_error}", args.format)
+            return int(ExitCode.INVALID_REQUEST)
+        show_banner(args)
+        emit_output(
+            reservation_result,
+            args.format,
+            text=(
+                f"reserved: {reservation_result['target_id']} until {reservation_result['reservation']['expires_at']}"
+                if subcommand == "reserve"
+                else f"released: {reservation_result['reservation_id']}"
+            ),
+        )
+        return int(ExitCode.SUCCESS)
     config = root / ".antness" / "project.json"
     data = inspect_project(root)
     if "configuration_error" in data:

@@ -102,11 +102,45 @@ symlink behavior has not yet been validated, so use `--mode copy` there.
 Installation assumes a single writer to the target directory for the duration of the
 operation; the installer rechecks path containment before writes, but does not claim to
 defend against a hostile process racing filesystem changes concurrently.
+The environment installer is a standard-library script, separate from the SDK package
+which requires Python 3.12 or newer. Its ownership manifests use schema version 1;
+unsupported or malformed manifests fail closed and are not automatically migrated.
+
+Uninstall only files whose current contents or symlink target still match the install
+manifest. Preview first, then apply:
+
+```bash
+~/tools/antness/install.sh ~/work/my-bsp --uninstall --dry-run
+~/tools/antness/install.sh ~/work/my-bsp --uninstall
+```
+
+Changed managed files cause the uninstall to stop without removing other files. Missing
+files are dropped from the ownership manifest; removed files and the previous manifest are
+backed up under `.antness/backups/` for recovery. Empty directories and `.antness/` are
+left in place. Pass `--user` to include entries installed under `AI_CONFIG_DIR` (or
+`~/.ai`). Generated Gemini/Copilot pointers managed by `antness harness install` use that
+command's separate `--action uninstall` flow.
 
 The generated `AGENTS.md` includes a hardware, software, command, and recovery template
 for each selected track. Complete every placeholder from project files and vendor
 documentation; the installer does not guess board details. The source templates are in
 `templates/mcu-project/` and `templates/linux-project/`.
+
+Manage only the generated Gemini and Copilot instruction pointers through the SDK:
+
+```bash
+antness --project ~/work/my-bsp harness install --action preview
+antness --project ~/work/my-bsp harness install --action diff
+antness --project ~/work/my-bsp harness install --action manifest
+antness --project ~/work/my-bsp harness install --action update
+antness --project ~/work/my-bsp harness install --action uninstall
+```
+
+Preview is the default. Update adopts a pointer only when its content exactly matches
+Antness output, backs up changes to previously managed pointers, and refuses any modified
+or unmanaged conflict. Uninstall removes only unchanged managed pointers. The manifest
+keeps unrelated installer entries. `scripts/sync-agent-configs.sh` creates missing
+pointers but refuses to overwrite differing files.
 
 ---
 
@@ -165,7 +199,16 @@ repository root. Configure harness-specific tool settings locally; do not commit
 
 Pulls `.ai/`, executable track tools, runtime libraries, scripts and docs from upstream.
 `AGENTS.md` is never overwritten — your hardware context stays. Upstream changes to the
-rule sections are reported so you can merge them deliberately.
+rule sections are reported so you can merge them deliberately. `--dry-run` avoids checkout
+and staging, but it still checks the Git tree and fetches the selected remote/ref; it may
+add the configured remote first. An applied update is staged for review. If you decide to
+discard it before committing, inspect `git status` and `git diff --cached` first, then
+restore only the paths changed by that update. Do this only while those paths contain no
+other work:
+
+```bash
+git restore --source=HEAD --staged --worktree -- <reviewed-paths>
+```
 
 ## Extending
 

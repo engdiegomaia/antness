@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "task": "AGT-06",
+  "created_at": "2026-12-08T16:52:59+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Add managed generated-adapter preview, diff, manifest, update, and uninstall",
+      "acceptance": "Harness management exposes non-mutating preview/diff/manifest plus explicit update and ownership-safe uninstall for generated Gemini/Copilot adapters, preserving unmanaged and user-modified files and unrelated manifest entries.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-08T16:52:59+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-08T17:04:52+00:00",
+          "evidence": "Added generated-pointer preview, textual diff, safe exact-content adoption, manifest inspection, fingerprint-guarded update with backups, and ownership-safe uninstall. CLI now defaults to preview; the legacy sync script preflights both destinations and refuses to overwrite differing files."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-08T17:04:52+00:00",
+          "evidence": "Check passed: UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked --no-sync pytest -q; Ruff; changed-file format; mypy src/antness; bash -n scripts/sync-agent-configs.sh; development_manager validate; uv lock --offline --check; git diff --check; UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-08T17:04:52+00:00",
+          "evidence": "Reviewed generated payload parity with sync-agent-configs.sh, manifest schema compatibility, adoption without file rewrite, update ownership fingerprints and persistent backups, rollback paths, uninstall preservation on conflicts, symlink/non-regular-file rejection, bounded manifest and adapter reads, and human-readable preview/diff. No user-owned configuration was overwritten."
+        }
+      ],
+      "checks": [
+        {
+          "command": "UV_CACHE_DIR=/tmp/antness-uv-cache uv run --locked --no-sync pytest -q; Ruff; changed-file format; mypy src/antness; bash -n scripts/sync-agent-configs.sh; development_manager validate; uv lock --offline --check; git diff --check; UV_CACHE_DIR=/tmp/antness-uv-cache ./scripts/validate.sh",
+          "result": "passed",
+          "at": "2026-12-08T17:04:52+00:00"
+        }
+      ]
+    }
+  ]
+}

@@ -152,7 +152,9 @@ def issue_serial_approval(
 ) -> str:
     """Create an opaque, short-lived token bound to the exact operation."""
     issued_at = int(time.time()) if now is None else now
-    token = secrets.token_urlsafe(32)
+    # Keep the CLI value safe as a separate argparse option value even when the
+    # URL-safe random payload happens to begin with '-' or '_'.
+    token = "a" + secrets.token_urlsafe(32)
     token_hash = hashlib.sha256(token.encode("ascii")).hexdigest()
     fingerprint = _fingerprint(operation)
     connection = _connect(database_path or serial_approval_database_path())
