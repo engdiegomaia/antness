@@ -42,12 +42,12 @@
 - Consumes `inspect_project(Path)`, `validate_config(config)`, `diagnose_project(Path)`, and project workflow data from `inspect_project`.
 - Produces `create_server(project_root: Path) -> MCPServer` and `serve(project_root: Path) -> None` in `antness.mcp.server`; `workflow_plan` accepts only `name: str`.
 
-- [ ] Write an in-memory SDK contract test that creates a server for a temporary project and negotiates with `mcp.Client(server)`.
-- [ ] Assert the exact tool allowlist: `project_inspect`, `project_validate`, `project_diagnose`, `workflow_list`, `workflow_plan`; assert plan calls do not execute steps, cannot select a target, and caller inputs cannot change the bound project root.
-- [ ] Run the new tests and verify they fail because the server module is absent.
-- [ ] Add the exact pinned optional extra `mcp = ["mcp==2.3.0"]`, update `uv.lock`, and implement the SDK adapter with no core-path imports.
-- [ ] Run the server unit/contract tests and changed-file lint/type checks.
-- [ ] Commit `feat(mcp): add safe local inspection server`.
+- [x] Write an in-memory SDK contract test that creates a server for a temporary project and negotiates with `mcp.Client(server)`.
+- [x] Assert the exact tool allowlist: `project_inspect`, `project_validate`, `project_diagnose`, `workflow_list`, `workflow_plan`; assert plan calls do not execute steps, cannot select a target, and caller inputs cannot change the bound project root.
+- [x] Run the new tests and verify they fail because the server module is absent.
+- [x] Add the exact pinned optional extra `mcp = ["mcp==2.3.0"]`, update `uv.lock`, and implement the SDK adapter with no core-path imports.
+- [x] Run the server unit/contract tests and changed-file lint/type checks.
+- [x] Commit `feat(mcp): add safe local inspection server`.
 
 ### Task 2: Wire `antness mcp serve` to stdio
 
@@ -55,9 +55,9 @@
 
 **Interfaces:** consumes `serve(Path)` from Task 1; the command accepts only `--transport stdio` and uses `--project` from the CLI process.
 
-- [ ] Add CLI tests that verify MCP dispatch occurs before project inspection, invalid/nonexistent project paths fail without starting a server, and banner/human output is absent from stdout.
-- [ ] Run the new CLI tests and verify they fail before implementation.
-- [ ] Add lazy MCP dispatch and a structured stderr error when the optional extra is not installed; call the SDK stdio runner for valid paths.
-- [ ] Run focused MCP tests, the full repository pytest suite, Ruff on changed Python files, and strict mypy on changed SDK modules.
+- [x] Add CLI tests that verify MCP dispatch occurs before project inspection, invalid/nonexistent project paths fail without starting a server, and banner/human output is absent from stdout.
+- [x] Run the new CLI tests and verify they fail before implementation.
+- [x] Add lazy MCP dispatch and a clear stderr error when the optional extra is not installed; call the SDK stdio runner for valid paths.
+- [x] Run focused MCP tests, the full repository pytest suite, Ruff on changed Python files, and strict mypy on changed SDK modules.
 - [ ] Inspect the full diff and commit `feat(cli): serve MCP tools over stdio`.
 

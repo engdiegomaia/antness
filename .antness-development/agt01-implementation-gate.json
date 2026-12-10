@@ -42,12 +42,34 @@
       "number": 2,
       "title": "Wire the MCP command to the SDK-managed stdio transport",
       "acceptance": "antness mcp serve validates the selected project first, lazily imports optional MCP support, keeps stdout protocol-only, and returns a clear stderr error when the extra is absent.",
-      "stage": "ready",
+      "stage": "reviewed",
       "history": [
         {
           "stage": "ready",
           "at": "2026-12-10T02:14:55+00:00",
           "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-10T02:17:35+00:00",
+          "evidence": "Wired mcp serve before generic project inspection; it checks the process-selected project, lazily loads the optional SDK, uses the SDK stdio runner, and reports missing-extra errors only to stderr."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-10T02:17:35+00:00",
+          "evidence": "Check passed: uv run --locked --extra mcp --python 3.14 pytest -q (602 passed + 61 subtests); changed-file Ruff; mypy src/antness (49 files); actual SDK stdio subprocess negotiated 2026-07-28; ./scripts/validate.sh PASS; uv build --offline --wheel"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-10T02:17:35+00:00",
+          "evidence": "Reviewed CLI dispatch, optional-import boundary, parser scope, README, and tests. Stdio emits no banner or normal CLI text; no project/target identity input or mutating tool is exposed."
+        }
+      ],
+      "checks": [
+        {
+          "command": "uv run --locked --extra mcp --python 3.14 pytest -q (602 passed + 61 subtests); changed-file Ruff; mypy src/antness (49 files); actual SDK stdio subprocess negotiated 2026-07-28; ./scripts/validate.sh PASS; uv build --offline --wheel",
+          "result": "passed",
+          "at": "2026-12-10T02:17:35+00:00"
         }
       ]
     }

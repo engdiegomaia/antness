@@ -126,13 +126,15 @@ class CliParserTests(unittest.TestCase):
     def test_mcp_stdio_command_never_emits_terminal_artwork(self) -> None:
         stdout = _TerminalBuffer()
         with (
+            patch("antness.mcp.server.serve") as serve,
             patch.object(sys, "argv", ["antness", "mcp", "serve", "--transport", "stdio"]),
             contextlib.redirect_stdout(stdout),
             contextlib.redirect_stderr(io.StringIO()),
         ):
             result = main()
 
-        self.assertEqual(result, ExitCode.UNAVAILABLE)
+        self.assertEqual(result, ExitCode.SUCCESS)
+        serve.assert_called_once()
         self.assertNotIn("ANTNESS", stdout.getvalue())
         self.assertNotIn("\x1b[", stdout.getvalue())
 
