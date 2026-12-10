@@ -1,0 +1,206 @@
+name: Publish Antness SDK
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag to build and publish (for example, v0.1.0)
+        required: true
+        type: string
+      publish_to_pypi:
+        description: Explicitly request PyPI publication after the protected environment review
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build release distributions
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the requested tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag }}
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.6
+
+      - name: Verify tag matches package version
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]
+          [[ "$GITHUB_REF_TYPE" == "tag" && "$GITHUB_REF_NAME" == "$RELEASE_TAG" ]]
+          [[ "$(git describe --exact-match --tags HEAD)" == "$RELEASE_TAG" ]]
+          PACKAGE_VERSION="$(python3 - <<'PY'
+          import ast
+          from pathlib import Path
+
+          module = ast.parse(Path("src/antness/__init__.py").read_text())
+          print(next(
+              ast.literal_eval(node.value)
+              for node in module.body
+              if isinstance(node, ast.Assign)
+              and any(isinstance(target, ast.Name) and target.id == "__version__" for target in node.targets)
+          ))
+          PY
+          )"
+          [[ "$RELEASE_TAG" == "v$PACKAGE_VERSION" ]]
+
+      - name: Build source and wheel distributions
+        run: uv build --out-dir "$RUNNER_TEMP/antness-dist"
+
+      - name: Verify distribution set and checksums
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          artifacts=("$RUNNER_TEMP"/antness-dist/*)
+          [[ "${#artifacts[@]}" -eq 2 ]]
+          printf '%s\n' "${artifacts[@]}" | sort
+          (
+            cd "$RUNNER_TEMP"
+            sha256sum antness-dist/*.whl antness-dist/*.tar.gz
+          ) > "$RUNNER_TEMP/antness-sha256.txt"
+          uv run --locked python3 - <<'PY'
+          from email.parser import Parser
+          import ast
+          from pathlib import Path
+          import os
+          import tarfile
+          import tomllib
+          import zipfile
+          from packaging.requirements import Requirement
+          from packaging.utils import canonicalize_name
+
+          expected_version = os.environ["RELEASE_TAG"][1:]
+          module = ast.parse(Path("src/antness/__init__.py").read_text())
+          canonical_version = next(
+              ast.literal_eval(node.value)
+              for node in module.body
+              if isinstance(node, ast.Assign)
+              and any(isinstance(target, ast.Name) and target.id == "__version__" for target in node.targets)
+          )
+          assert expected_version == canonical_version
+          project = tomllib.loads(Path("pyproject.toml").read_text())["project"]
+          expected_requirements = set(project["dependencies"])
+          for extra, requirements in project["optional-dependencies"].items():
+              expected_requirements.update(
+                  f'{requirement}; extra == "{extra}"' for requirement in requirements
+              )
+
+          def normalize_requirement(value):
+              requirement = Requirement(value)
+              return (
+                  canonicalize_name(requirement.name),
+                  tuple(sorted(str(specifier) for specifier in requirement.specifier)),
+                  str(requirement.marker) if requirement.marker else "",
+              )
+
+          expected_requirements = {normalize_requirement(value) for value in expected_requirements}
+          expected_extras = set(project["optional-dependencies"])
+          paths = [
+              path
+              for path in (Path(os.environ["RUNNER_TEMP"]) / "antness-dist").iterdir()
+              if path.is_file() and (path.suffix == ".whl" or path.name.endswith(".tar.gz"))
+          ]
+          assert len(paths) == 2
+          records = []
+          for path in paths:
+              if path.suffix == ".whl":
+                  with zipfile.ZipFile(path) as archive:
+                      metadata_name = next(name for name in archive.namelist() if name.endswith(".dist-info/METADATA"))
+                      raw = archive.read(metadata_name).decode()
+              else:
+                  assert path.name.endswith(".tar.gz")
+                  with tarfile.open(path, "r:gz") as archive:
+                      metadata_name = next(name for name in archive.getnames() if name.endswith("/PKG-INFO"))
+                      raw = archive.extractfile(metadata_name).read().decode()
+              metadata = Parser().parsestr(raw)
+              records.append((
+                  metadata["Name"],
+                  metadata["Version"],
+                  metadata["Requires-Python"],
+                  sorted(metadata.get_all("Requires-Dist", [])),
+                  sorted(metadata.get_all("Provides-Extra", [])),
+              ))
+          assert records[0] == records[1]
+          assert records[0][0:3] == ("antness-sdk", canonical_version, ">=3.12")
+          actual_requirements = {normalize_requirement(value) for value in records[0][3]}
+          assert actual_requirements == expected_requirements
+          assert set(records[0][4]) == expected_extras
+          PY
+
+      - name: Upload distributions for the protected publish job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: antness-sdk-${{ inputs.tag }}
+          path: |
+            ${{ runner.temp }}/antness-dist/*.whl
+            ${{ runner.temp }}/antness-dist/*.tar.gz
+            ${{ runner.temp }}/antness-sha256.txt
+          if-no-files-found: error
+          retention-days: 14
+
+  environment-guard:
+    name: Verify PyPI environment protections
+    if: inputs.publish_to_pypi
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    steps:
+      - name: Require reviewer and deployment branch protections
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          environment="repos/$GITHUB_REPOSITORY/environments/pypi"
+          reviewers="$(gh api "$environment" --jq '[.protection_rules[]? | select(.type == "required_reviewers") | .reviewers[]?] | length')"
+          branch_patterns="$(gh api "$environment/deployment-branch-policies" --jq '[.branch_policies[]?.name] | sort | join(",")')"
+          if [[ "$reviewers" -lt 1 || "$branch_patterns" != "v*" ]]; then
+            echo "::error::The pypi environment must exist, require at least one reviewer, and allow only the v* release-tag pattern before publishing."
+            exit 1
+          fi
+
+  publish:
+    name: Publish to PyPI
+    if: inputs.publish_to_pypi
+    needs: [build, environment-guard]
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/antness-sdk/
+    permissions:
+      id-token: write
+    steps:
+      - name: Download verified distributions
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: antness-sdk-${{ inputs.tag }}
+          path: release-bundle
+
+      - name: Recheck distribution hashes
+        run: cd release-bundle && sha256sum --check antness-sha256.txt
+
+      - name: Publish through PyPI trusted publishing
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: release-bundle/antness-dist/
