@@ -5338,7 +5338,7 @@
       "target_release": "v0.4.0",
       "title": "Reference projects",
       "priority": "P0",
-      "status": "READY",
+      "status": "COMPLETED",
       "dependencies": [
         "EMB-12"
       ],
@@ -5366,23 +5366,108 @@
           "kind": "implementation",
           "summary": "EMB-12 Device reservations is COMPLETED and its implementation commit f05e141 is local; Reference projects is now dependency-ready.",
           "recorded_at": "2026-12-10T01:06:17+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Started EMB-13 after confirming EMB-12 is complete and the worktree is clean. Target-neutral reference examples use pinned upstream inputs; host contract checks will avoid device operations.",
+          "recorded_at": "2026-12-10T01:21:57+00:00"
+        },
+        {
+          "kind": "implementation",
+          "summary": "Implemented four pinned target-neutral examples and host contract tests; MCU firmware review approved with no findings. West 1.2.0 and Kas 5.2 parsed the manifests. No target build or hardware operation performed yet.",
+          "recorded_at": "2026-12-10T01:40:31+00:00"
+        },
+        {
+          "kind": "review",
+          "summary": "Final diff review passed. Firmware reviewer reported no MCU findings; host review confirmed pinned inputs, application inclusion in the Yocto image, identical shared payload copies, and no hardware operation. Post-edit validations passed.",
+          "recorded_at": "2026-12-10T01:47:11+00:00"
+        },
+        {
+          "kind": "completion",
+          "summary": "Committed reference projects as f91278fe9d72e70edc206f3a1fec9c5bf3b8918b after host validation and code review. No simulator, target image, physical hardware, deployment, or remote push.",
+          "recorded_at": "2026-12-10T01:47:36+00:00"
         }
       ],
       "blockers": [],
       "attempts": 0,
-      "implementation_notes": "Not started.",
+      "implementation_notes": "Added pinned target-neutral Zephyr, Linux, Yocto, and Torizon reference examples. Shared dependency-free POSIX shell payload is host-tested and byte-identical in the Linux, Yocto, and Torizon projects. No target hardware facts are assumed.",
       "related_adrs": [],
-      "files_modified": [],
-      "commit_reference": null,
-      "validation_commands": [],
-      "validation_results": [],
+      "files_modified": [
+        "examples/README.md",
+        "examples/embedded-linux/AGENTS.md",
+        "examples/embedded-linux/LICENSE",
+        "examples/embedded-linux/app/antness-reference.sh",
+        "examples/mcu-zephyr/AGENTS.md",
+        "examples/mcu-zephyr/manifest/west.yml",
+        "examples/mcu-zephyr/app/CMakeLists.txt",
+        "examples/mcu-zephyr/app/prj.conf",
+        "examples/mcu-zephyr/app/src/main.c",
+        "examples/yocto/AGENTS.md",
+        "examples/yocto/kas.yml",
+        "examples/yocto/meta-antness/conf/layer.conf",
+        "examples/yocto/meta-antness/recipes-apps/antness-reference/antness-reference.bb",
+        "examples/yocto/meta-antness/recipes-apps/antness-reference/files/LICENSE",
+        "examples/yocto/meta-antness/recipes-apps/antness-reference/files/antness-reference.sh",
+        "examples/torizon/AGENTS.md",
+        "examples/torizon/Dockerfile",
+        "examples/torizon/docker-compose.yml",
+        "examples/torizon/app/antness-reference.sh",
+        "tests/test_reference_projects.py"
+      ],
+      "commit_reference": "f91278fe9d72e70edc206f3a1fec9c5bf3b8918b",
+      "validation_commands": [
+        "uv run --locked pytest -q",
+        "uv run --locked python -m unittest discover -s tests -q",
+        "uv run --locked python -m unittest discover -s evals -q",
+        "uv run --locked ruff check tests/test_reference_projects.py",
+        "uv run --locked mypy src/antness",
+        "bash scripts/validate.sh",
+        "KAS_WORK_DIR=\"$PWD/build/yocto\" kas dump examples/yocto/kas.yml --format json",
+        "west manifest --validate (temporary West 1.2.0 workspace)",
+        "docker compose -f examples/torizon/docker-compose.yml config --quiet",
+        "python scripts/development_manager.py validate",
+        "git diff --check"
+      ],
+      "validation_results": [
+        {
+          "environment": "host",
+          "command": "uv run --locked pytest -q; uv run --locked python -m unittest discover -s tests -q; uv run --locked python -m unittest discover -s evals -q; uv run --locked ruff check tests/test_reference_projects.py; uv run --locked mypy src/antness; bash scripts/validate.sh; Kas 5.2 dump; West 1.2.0 manifest --validate; docker compose config --quiet; python scripts/development_manager.py validate; git diff --check",
+          "result": "Host validation passed: pytest 595 + 61 subtests, unittest 108, offline evaluations 17, Ruff changed test, mypy 47 source files, repository validator PASS with existing stale Copilot pointer warning, Kas 5.2 manifest parsing, West 1.2.0 manifest validation, Compose syntax, manager validation, and git diff --check. No Zephyr SDK/QEMU or BitBake build; no hardware.",
+          "recorded_at": "2026-12-10T01:43:46+00:00"
+        }
+      ],
       "created_at": "2026-12-04T00:00:00Z",
-      "updated_at": "2026-12-10T01:06:17+00:00",
+      "updated_at": "2026-12-10T01:47:49+00:00",
       "status_history": [
         {
           "status": "READY",
           "at": "2026-12-10T01:06:17+00:00",
           "evidence": "EMB-12 Device reservations is COMPLETED and its implementation commit f05e141 is local; Reference projects is now dependency-ready."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "at": "2026-12-10T01:21:57+00:00",
+          "evidence": "Started EMB-13 after confirming EMB-12 is complete and the worktree is clean. Target-neutral reference examples use pinned upstream inputs; host contract checks will avoid device operations."
+        },
+        {
+          "status": "IMPLEMENTED",
+          "at": "2026-12-10T01:40:31+00:00",
+          "evidence": "Implemented four pinned target-neutral examples and host contract tests; MCU firmware review approved with no findings. West 1.2.0 and Kas 5.2 parsed the manifests. No target build or hardware operation performed yet."
+        },
+        {
+          "status": "VALIDATED",
+          "at": "2026-12-10T01:43:46+00:00",
+          "evidence": "Host validation passed: pytest 595 + 61 subtests, unittest 108, offline evaluations 17, Ruff changed test, mypy 47 source files, repository validator PASS with existing stale Copilot pointer warning, Kas 5.2 manifest parsing, West 1.2.0 manifest validation, Compose syntax, manager validation, and git diff --check. No Zephyr SDK/QEMU or BitBake build; no hardware."
+        },
+        {
+          "status": "REVIEWED",
+          "at": "2026-12-10T01:47:11+00:00",
+          "evidence": "Final diff review passed. Firmware reviewer reported no MCU findings; host review confirmed pinned inputs, application inclusion in the Yocto image, identical shared payload copies, and no hardware operation. Post-edit validations passed."
+        },
+        {
+          "status": "COMPLETED",
+          "at": "2026-12-10T01:47:36+00:00",
+          "evidence": "Committed reference projects as f91278fe9d72e70edc206f3a1fec9c5bf3b8918b after host validation and code review. No simulator, target image, physical hardware, deployment, or remote push."
         }
       ]
     },
