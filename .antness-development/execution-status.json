@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "current_phase": "04",
-  "current_task": "AGT-01",
+  "current_task": "AGT-04",
   "status": "READY",
   "completed_tasks": [
     "FND-01",
@@ -38,13 +38,13 @@
     "EMB-10",
     "EMB-11",
     "EMB-12",
-    "EMB-13"
+    "EMB-13",
+    "AGT-01",
+    "AGT-02",
+    "AGT-03"
   ],
   "pending_tasks": [
     "FND-06",
-    "AGT-01",
-    "AGT-02",
-    "AGT-03",
     "AGT-04",
     "AGT-05",
     "AGT-06",
@@ -99,10 +99,10 @@
   ],
   "blocked_tasks": [],
   "awaiting_approval_tasks": [],
-  "branch": "main",
-  "commit": "f91278f",
-  "working_tree": "EMB-13 implementation and completion bookkeeping are committed locally in separate commits; no push occurred.",
-  "last_successful_validation": "EMB-13 host Linux: pytest 595 passed + 61 subtests; unittest 108 passed; offline evaluations 17 passed; changed-test Ruff passed; strict mypy passed for 47 SDK files; scripts/validate.sh PASS with the existing stale Copilot pointer warning; Kas 5.2 manifest resolved pinned source commits and local layer; West 1.2.0 manifest validated in a temporary workspace; Docker Compose config passed; development manager validate and git diff --check passed. No Zephyr build/QEMU, Yocto image build/QEMU, Torizon image build, remote deployment, simulator target run, or physical hardware access.",
+  "branch": "feat/agt-01-mcp-server",
+  "commit": "4c9dff5",
+  "working_tree": "AGT-03 implementation commit 4c9dff5 is local; completion bookkeeping is recorded separately; no merge or push occurred.",
+  "last_successful_validation": "AGT-03 host Linux, locked CPython 3.14: pytest 613 passed + 61 subtests; unittest 108 passed; offline evaluations 17 passed; changed-file Ruff clean; strict mypy clean across 50 SDK files; uv lock --check, offline wheel build, scripts/validate.sh, development manifest validation, and git diff --check passed. No target, simulator, physical hardware, or remote service was accessed.",
   "last_failed_validation": "The full locked suite under CPython 3.12.12 has one unrelated artifact-approval failure because that interpreter build lacks os.memfd_create; the full suite passes under locked CPython 3.14.10. A repository-wide ruff check reports pre-existing findings in untouched files; every EMB-12 changed source and test file passes Ruff.",
   "decisions": [
     "Core dependencies remain empty so local operation remains offline; optional extras follow once integrations and supported versions are verified.",
@@ -152,15 +152,24 @@
     "The Yocto reference uses Kas 5.2 with Yocto 6.0.4 BitBake, OE-Core, and meta-yocto commits pinned; it builds core-image-minimal for qemux86-64 and installs the reference application.",
     "The Torizon example uses the Toradex Debian 4.20.0 arm64 image pinned by digest; its container has no device mappings, privileged mode, or deployment behavior.",
     "All Linux packaging examples share the same dependency-free POSIX shell payload; host contract tests check behavior and byte identity.",
-    "No Zephyr/QEMU build, Yocto image build, Torizon image build, remote deployment, or physical hardware operation was performed for EMB-13."
+    "No Zephyr/QEMU build, Yocto image build, Torizon image build, remote deployment, or physical hardware operation was performed for EMB-13.",
+    "AGT-01 pins the official MCP Python SDK at mcp==2.3.0 in a runtime optional extra and dev test group; the SDK negotiated MCP protocol 2026-07-28 over stdio.",
+    "The MCP server exposes only read-only project inspection, validation, diagnostics, workflow listing, and workflow planning; project scope is fixed at launch and planning cannot choose a target.",
+    "MCP inspection and diagnostics return safe project summaries, never raw build commands or environment entries; malformed configuration errors remain visible.",
+    "No target, simulator, physical hardware, remote deployment, or remote push was used for AGT-01.",
+    "AGT-02 acceptance is satisfied by the AGT-01 pinned SDK, negotiated protocol, and exact read-only allowlist; no duplicate implementation was added.",
+    "AGT-03 routes all existing MCP tools through fixed server-owned R0 classification and local EvidenceStore records; MCP does not expose target, backend, principal, approval, or risk inputs.",
+    "Current MCP tools do not require approval or a device lease because they are targetless R0 reads. Elevated-risk or targeted calls remain unavailable until trusted approval and reservation handling is integrated.",
+    "MCP operation evidence is written locally to the selected project .antness/evidence.sqlite3; this database write is documented for users."
   ],
-  "next_eligible_task": "AGT-01 — MCP server",
-  "updated_at": "2026-12-10T01:47:49+00:00",
+  "next_eligible_task": "AGT-04 \u2014 Agent Skills validation",
+  "updated_at": "2026-12-10T02:49:59+00:00",
   "remaining_acceptance_criteria": [
-    "Remaining AGT, CTX, WF, HIL, and REL roadmap tasks are pending.",
+    "FND-06 and AGT-04 through AGT-12, CTX, WF, HIL, and REL roadmap tasks remain pending.",
     "EMB-06 OpenOCD SDK target actions remain unavailable pending safe trusted configuration or sandboxing.",
-    "Zephyr build/QEMU execution, Yocto image/QEMU build, Torizon arm64 image build, physical hardware, native Windows/WSL, and GitHub-hosted CI remain unvalidated."
+    "Zephyr build/QEMU execution, Yocto image/QEMU build, Torizon arm64 image build, physical hardware, native Windows/WSL, and GitHub-hosted CI remain unvalidated.",
+    "MCP exposes only targetless R0 tools; a trusted human approval channel and target reservation dispatch remain unavailable for future higher-risk MCP tools."
   ],
-  "current_commit": "f91278fe9d72e70edc206f3a1fec9c5bf3b8918b",
-  "recovery_instructions": "Check git status and HEAD. EMB-13 implementation is committed locally as f91278fe9d72e70edc206f3a1fec9c5bf3b8918b; completion bookkeeping is a separate local commit. No push occurred. AGT-01 MCP server is the next eligible task. Preserve the git-ignored .antness/implementation.json runtime gate. Do not access hardware without explicit authorization."
+  "current_commit": "4c9dff5aba925d42f347741297da328777e83c08",
+  "recovery_instructions": "Check git status and HEAD. AGT-01 through AGT-03 are complete on local branch feat/agt-01-mcp-server; AGT-03 implementation is 4c9dff5. AGT-04 Agent Skills validation is next eligible. No merge, push, target, simulator, or hardware operation occurred. Preserve the git-ignored .antness/implementation.json runtime gate."
 }

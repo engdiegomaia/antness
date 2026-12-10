@@ -81,6 +81,21 @@ def main(argv: Sequence[str] | None = None) -> int:
     command_name = args.command
     subcommand = getattr(args, "subcommand", None)
     capability = f"{command_name} {subcommand}" if subcommand else command_name
+    if command_name == "mcp" and subcommand == "serve":
+        root = Path(args.project).resolve()
+        if not root.is_dir():
+            emit_error("Project path must be an existing directory", "text")
+            return int(ExitCode.INVALID_REQUEST)
+        try:
+            from antness.mcp.server import serve
+        except ModuleNotFoundError as import_error:
+            if import_error.name != "mcp":
+                raise
+            emit_error("MCP support is optional; install antness-sdk[mcp] to enable it.", "text", code="UNAVAILABLE")
+            return int(ExitCode.UNAVAILABLE)
+        serve(root)
+        return int(ExitCode.SUCCESS)
+
     supported = command_name in {"init", "doctor", "project", "build", "test", "report"}
     supported = supported or (command_name == "workflow" and subcommand in {"list", "plan", "run"})
     supported = supported or (command_name == "device" and subcommand == "list")
