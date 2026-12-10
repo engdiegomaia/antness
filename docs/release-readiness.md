@@ -49,10 +49,23 @@ platform, security, or hardware validation.
   but it has not run. GitHub environment and trusted-publisher configuration
   have not been verified from a live workflow.
 
-## Candidate decision
+## REL-10 candidate status
 
-The SDK can be described as a locally verified, limited candidate for Linux /
-CPython 3.12.3. It is not ready for a general release or security clearance
-until license metadata is verified and approved, supported platform coverage
-is completed, and the protected GitHub release workflow is exercised. No
-package was uploaded and no remote workflow was dispatched.
+**Limited candidate status — current package 0.1.0; not an SDK 1.0 release
+candidate.** The source distribution and wheel were verified on Linux /
+CPython 3.12.3, and the regression checks listed above passed. The evidence
+supports only that host and package version.
+
+Release blockers:
+
+- Verify upstream package license metadata and approve the license policy;
+  SPDX license fields remain `NOASSERTION`.
+- Complete and record supported-platform validation for native Windows, WSL,
+  macOS, and Python 3.9.
+- Configure and exercise the protected GitHub Actions / PyPI trusted-publisher
+  workflow, then retain its successful run evidence.
+- Extend supply-chain coverage to the release artifacts and other excluded
+  inputs before claiming complete security clearance.
+
+No package was uploaded and no remote workflow was dispatched. The status is
+documented locally; it does not authorize publication.
