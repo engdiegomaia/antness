@@ -1,0 +1,61 @@
+name: SDK quality
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  sdk-package:
+    name: SDK package and offline CLI
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install pinned uv and Python
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.6"
+          require-checksums: true
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Install the locked SDK
+        run: uv sync --locked --all-groups
+
+      - name: Static analysis
+        run: |
+          uv run --offline --locked ruff check src tests
+          uv run --offline --locked mypy src/antness
+
+      - name: Test suite and coverage target
+        run: |
+          uv run --offline --locked coverage erase
+          uv run --offline --locked coverage run --branch -m pytest -q
+          uv run --offline --locked coverage report
+
+      - name: CLI entry points
+        run: |
+          uv run --offline --locked antness --version
+          uv run --offline --locked python -m antness --help >/dev/null
+
+      - name: Build distributions
+        run: uv build --out-dir "$RUNNER_TEMP/antness-dist"
+
+      - name: Install wheel outside the checkout
+        run: |
+          python3 -m venv "$RUNNER_TEMP/antness-wheel-env"
+          "$RUNNER_TEMP/antness-wheel-env/bin/python" -m pip install --no-deps \
+            "$RUNNER_TEMP"/antness-dist/*.whl
+          "$RUNNER_TEMP/antness-wheel-env/bin/antness" --version
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/antness-wheel-env/bin/python" - <<'PY'
+          from importlib.resources import files
+
+          package = files("antness")
+          assert (package / "assets/branding/logo.png").is_file()
+          assert (package / "assets/branding/logo-unicode.txt").is_file()
+          assert (package / "resources/mcu/tools/build/scripts/build_cli.py").is_file()
+          assert (package / "resources/shared/runtime/antness_runtime/__init__.py").is_file()
+          PY

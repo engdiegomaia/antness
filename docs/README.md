@@ -18,6 +18,8 @@ capability overview.
 ## Architecture and contracts
 
 - [Architecture overview](architecture/ARCHITECTURE.md) and [module map](architecture/MODULES.md).
+- [Self-contained project initialization](architecture/PROJECT_INITIALIZATION.md) describes the
+  files created by an installed SDK without source-checkout dependencies.
 - [Dependency rules](architecture/DEPENDENCY_RULES.md), [data model](architecture/DATA_MODEL.md),
   and [configuration layers](architecture/CONFIGURATION.md).
 - [Public API and compatibility](reference/PUBLIC_API.md) and
@@ -38,9 +40,9 @@ capability overview.
 
 ## Tracks and integrations
 
-- [MCU track instructions](https://github.com/engdiegomaia/antness/blob/main/.ai/tracks/mcu/AGENTS.md) cover Zephyr, FreeRTOS/MCUXpresso,
+- [MCU workflows](architecture/MCU_WORKFLOWS.md) cover Zephyr, FreeRTOS/MCUXpresso,
   ESP-IDF, STM32 HAL, and NuttX.
-- [Embedded Linux track instructions](https://github.com/engdiegomaia/antness/blob/main/.ai/tracks/linux-embedded/AGENTS.md) cover
+- [Embedded Linux workflows](architecture/LINUX_WORKFLOWS.md) cover
   Yocto/OpenEmbedded, Torizon OS, Buildroot, kernel/device-tree, and AOSP.
 - [Agent integration](architecture/AGENT_INTEGRATION.md),
   [plugins](architecture/PLUGINS.md), [MCP](https://github.com/engdiegomaia/antness/blob/main/README.md#what-works-today), and
@@ -55,7 +57,7 @@ capability overview.
   [approval boundaries](architecture/APPROVALS.md),
   [risk policy](architecture/RISK_POLICY.md), and
   [threat model](architecture/THREAT_MODEL.md).
-- [Hardware safety rules](https://github.com/engdiegomaia/antness/blob/main/.ai/rules/shared/10-hardware-safety.md) define the required
+- [Hardware safety model](architecture/SAFETY_MODEL.md) defines the required
   per-command confirmation for irreversible operations.
 - [Troubleshooting](architecture/TROUBLESHOOTING_WORKFLOWS.md) and
   [known blockers](roadmap/BLOCKERS.md) describe recovery and unvalidated areas.

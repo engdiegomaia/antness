@@ -49,3 +49,9 @@ through this shared validator before any configured subprocess is launched.
 Applying `init --apply` also requires descriptor-relative no-follow file creation. On a
 platform without those filesystem primitives, Antness returns a conflict and leaves the
 configuration unwritten until a safe platform-specific writer is available.
+
+`init --apply` also creates the project-specific `AGENTS.md`, selected track guidance under
+`.ai/`, and Gemini/Copilot pointers from templates bundled in the installed SDK. It does
+not load those templates from the Antness source checkout. See
+[self-contained project initialization](PROJECT_INITIALIZATION.md) for the generated file
+list and conflict behavior.

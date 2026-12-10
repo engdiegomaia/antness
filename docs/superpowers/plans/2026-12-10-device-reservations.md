@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.11+, SQLite, pytest, Pydantic operation contracts, existing `dispatch_backend` protocol.
 
-**Spec:** `docs/superpowers/specs/2026-12-10-device-reservations-design.md`; task contract in `.antness-development/tasks.json` (`EMB-12`).
+**Spec:** `docs/superpowers/specs/2026-12-10-device-reservations-design.md`; task `EMB-12` in the private implementation catalog.
 
 ## Global Constraints
 

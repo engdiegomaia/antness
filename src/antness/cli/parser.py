@@ -46,9 +46,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"Antness {__version__}")
 
     commands = parser.add_subparsers(dest="command", required=True)
-    _leaf(commands, "init", "preview or create Antness project configuration").add_argument(
-        "--apply", action="store_true", help="write the displayed configuration"
-    )
+    _leaf(
+        commands,
+        "init",
+        "preview or create Antness configuration and project agent guidance",
+    ).add_argument("--apply", action="store_true", help="write the displayed files")
     _leaf(commands, "setup", "inspect or prepare the local Antness environment", available=False)
     _leaf(commands, "doctor", "diagnose project tools and setup")
 

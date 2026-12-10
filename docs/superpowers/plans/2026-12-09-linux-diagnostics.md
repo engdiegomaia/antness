@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.11+, pytest, Pydantic operation contracts, shared `ProcessExecutor`, OpenSSH client.
 
-**Spec:** `docs/superpowers/specs/2026-12-09-linux-diagnostics-design.md`; task contract in `.antness-development/tasks.json` (`EMB-11`).
+**Spec:** `docs/superpowers/specs/2026-12-09-linux-diagnostics-design.md`; task `EMB-11` in the private implementation catalog.
 
 ## Global Constraints
 

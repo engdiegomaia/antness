@@ -257,7 +257,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "doctor":
             data = diagnose_project(root)
         if args.command == "init":
-            data = initialize_project(root, apply=args.apply)
+            data = initialize_project(root, apply=args.apply, track=args.track)
             if "conflict" in data:
                 reason = data.get("conflict_reason")
                 detail = f": {reason}" if reason else ""

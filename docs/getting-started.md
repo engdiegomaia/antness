@@ -126,6 +126,31 @@ for each selected track. Complete every placeholder from project files and vendo
 documentation; the installer does not guess board details. The source templates are in
 `templates/mcu-project/` and `templates/linux-project/`.
 
+## Install the SDK command and initialize a project directly
+
+Install Antness as a managed command-line tool from a source checkout:
+
+```bash
+cd /path/to/antness
+uv tool install .
+```
+
+Then point the installed command at an existing project directory. Preview first, choose
+the track if it cannot be detected from project files, then apply:
+
+```bash
+antness --project ~/work/my-firmware init --track mcu
+antness --project ~/work/my-firmware init --track mcu --apply
+```
+
+The SDK creates `.antness/project.json`, a project-specific `AGENTS.md`, shared hardware
+safety and selected-track guidance under `.ai/`, plus `GEMINI.md` and GitHub Copilot
+pointers. These templates are bundled with the installed Python package; initialization
+does not read the Antness source checkout's `.ai/`, `AGENTS.md`, `GEMINI.md`, or development
+task manifests. Existing or symlinked output paths cause a conflict and are not replaced.
+Unknown board, silicon, memory, clock, power, and recovery details remain explicit
+placeholders for the project owner to verify.
+
 Manage only the generated Gemini and Copilot instruction pointers through the SDK:
 
 ```bash
