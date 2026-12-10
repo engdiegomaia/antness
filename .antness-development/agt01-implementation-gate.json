@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "task": "AGT-01 MCP server",
+  "created_at": "2026-12-10T02:05:53+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Expose a safe MCP service allowlist with the maintained SDK",
+      "acceptance": "An in-memory SDK client negotiates with an Antness server and sees only project inspection, validation, diagnostics, workflow listing, and workflow planning; all tools are read-only and bound to the launch-selected project.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-10T02:05:53+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-10T02:14:55+00:00",
+          "evidence": "Added the pinned optional MCP SDK adapter with only project inspection, validation, diagnostics, workflow listing, and name-only plan tools. Tool inputs cannot redirect the selected project or choose a target."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-10T02:14:55+00:00",
+          "evidence": "Check passed: uv run --locked --extra mcp --python 3.14 pytest tests/test_mcp_server.py -q; Ruff changed MCP files; mypy src/antness/mcp"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-10T02:14:55+00:00",
+          "evidence": "Self-reviewed the adapter and optional-dependency boundary against AGENT_INTEGRATION and DEPENDENCY_RULES; no operations, hardware discovery, project-path inputs, or target-identity inputs are exposed."
+        }
+      ],
+      "checks": [
+        {
+          "command": "uv run --locked --extra mcp --python 3.14 pytest tests/test_mcp_server.py -q; Ruff changed MCP files; mypy src/antness/mcp",
+          "result": "passed",
+          "at": "2026-12-10T02:14:55+00:00"
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "title": "Wire the MCP command to the SDK-managed stdio transport",
+      "acceptance": "antness mcp serve validates the selected project first, lazily imports optional MCP support, keeps stdout protocol-only, and returns a clear stderr error when the extra is absent.",
+      "stage": "ready",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-10T02:14:55+00:00",
+          "evidence": "Acceptance criteria recorded."
+        }
+      ]
+    }
+  ]
+}
