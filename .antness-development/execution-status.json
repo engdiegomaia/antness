@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "current_phase": "08",
-  "current_task": "REL-07",
-  "status": "READY",
+  "current_phase": "01",
+  "current_task": "FND-06",
+  "status": "IN_PROGRESS",
   "completed_tasks": [
     "AGT-01",
     "AGT-02",
@@ -77,6 +77,7 @@
     "REL-04",
     "REL-05",
     "REL-06",
+    "REL-07",
     "WF-01",
     "WF-02",
     "WF-03",
@@ -88,29 +89,27 @@
     "WF-09",
     "WF-10",
     "WF-11",
-    "WF-12"
-  ],
-  "pending_tasks": [
-    "FND-06",
-    "REL-07",
+    "WF-12",
     "REL-08",
     "REL-09",
     "REL-10"
   ],
+  "pending_tasks": [
+    "FND-06"
+  ],
   "blocked_tasks": [],
   "awaiting_approval_tasks": [],
   "branch": "feat/antness-branding",
-  "commit": "0825fd1",
-  "working_tree": "REL-06 supply-chain inventory and scan evidence is complete in local commit 0825fd1. REL-07 source/wheel distributions is dependency-ready. No remote push or hardware operation occurred.",
-  "last_successful_validation": "REL-06 host Linux / CPython 3.12: 986 pytest passed plus 61 subtests; focused supply-chain contract 2 passed; scripts/validate.sh, Ruff, format, uv lock --check, development manifest validation, and diff checks passed. Trivy 0.76.1 offline scan analyzed uv.lock with a stale database and reported zero vulnerability/secret/license entries; this is advisory only. Independent Python review approved. No target, simulator, or physical hardware was used.",
-  "last_failed_validation": "An initial scripts/validate.sh attempt could not create a temporary file under the read-only default uv cache. Re-running with UV_CACHE_DIR=/tmp/antness-uv-cache passed.",
+  "commit": "9b9ac10",
+  "working_tree": "REL-08, REL-09, and REL-10 implementation milestones are complete in local commits; this separate commit records manifests and checkpoint. No push, remote workflow, or package publication occurred.",
+  "last_successful_validation": "Linux / CPython 3.12.3: full pytest 1,031 passed plus 61 subtests; refreshed supply-chain contract 2 passed; scripts/validate.sh passed with stale generated-pointer warnings; mypy passed on 91 source files; Ruff src/tests passed; uv lock --offline --check, development_manager validate, and git diff --check passed. Trivy 0.76.1 refreshed DB scan of uv.lock reported 0 vulnerability, secret, and license entries; database UpdatedAt 2026-12-10T13:11:34Z, NextUpdate 2026-12-11T13:11:34Z. No simulator or hardware validation.",
+  "last_failed_validation": "Broader ruff check src tests scripts still reports findings in unmodified scripts/implementation_gate.py and scripts/lib/gen_project_config.py; repository-wide ruff format --check reports 98 files needing formatting. Scoped Ruff lint for src/tests passes. The earlier MCP test hang was fixed with bounded client read timeouts; the full suite now passes.",
   "decisions": [
     "Core dependencies remain empty so local operation remains offline; optional extras follow once integrations and supported versions are verified.",
     "Package legacy MCU tools and shared runtime with the SDK wheel.",
     "Installer treats all unmanaged files as conflicts and preserves user edits.",
     "Linux link mode validated; use copy mode on native Windows until tested.",
     "No remote publishing or physical hardware operation performed.",
-    "Pinned setuptools build backend at the locally validated 68.1.2; CI smoke checks use pinned setup-uv and uv 0.13.6.",
     "Locked dev tools after network escalation; keep unimplemented integration extras tied to their concrete adapter modules, as required by dependency isolation.",
     "Decoupled CORE-01 contract implementation from native Windows/WSL installer validation; those checks remain a Phase 01/release gate blocker (ADR 0011).",
     "Safe project initialization requires descriptor-relative no-follow creation; unsupported platforms return a structured conflict. Native Windows init --apply remains pending a safe platform-specific writer.",
@@ -174,26 +173,33 @@
     "REL-02 treats Linux / CPython 3.12 as the only validated host. Host USB, toolchain, and provider tests used fakes or contract checks; native Windows, WSL, macOS, physical devices, external toolchains, and live providers remain unvalidated.",
     "Package metadata names POSIX/Linux and no longer advertises OS Independent until broader host evidence exists.",
     "REL-06 committed an SPDX 2.3 SBOM for locked runtime and optional dependencies; regenerate it when uv.lock or the package version changes.",
-    "Trivy vulnerability database freshness is required to claim a current scan; the 2026-11-10 cached database used for REL-06 is stale.",
-    "Dependency license attribution is unresolved while SPDX package fields remain NOASSERTION; verify upstream metadata and policy before release."
+    "REL-06’s 2026-11-10 stale Trivy database finding was resolved by a refreshed 2026-12-10 scan; license attribution remains unresolved.",
+    "Dependency license attribution is unresolved while SPDX package fields remain NOASSERTION; verify upstream metadata and policy before release.",
+    "REL-07 pins setuptools 68.2.2 because the fresh sdist PKG-INFO from 68.1.2 omitted Requires-Dist; sdist/wheel metadata now match.",
+    "uv.lock was reconciled to the existing pyproject MCP 2.3.0 pin; this restores locked execution consistency and does not change the declared runtime version.",
+    "REL-07 distributions were built and checked locally only; no package publication or remote workflow dispatch occurred.",
+    "REL-08 prepared a manual protected-environment PyPI workflow; it has not run. REL-09 recorded full host regression results. REL-10 recorded a limited 0.1.0 candidate status; no package was published."
   ],
-  "next_eligible_task": "REL-07 — source and wheel distributions.",
-  "updated_at": "2026-12-09T03:46:29Z",
+  "next_eligible_task": "None currently. FND-06 awaits native Windows/WSL validation; remaining release blockers are license policy approval, supported-platform evidence, protected GitHub/PyPI workflow execution, and expanded scan scope.",
+  "updated_at": "2026-12-10T19:14:18Z",
   "remaining_acceptance_criteria": [
-    "REL-07: build and verify source and wheel distributions.",
-    "REL-08: prepare publication workflows without publishing absent authorization.",
-    "REL-09: run applicable regression suites and document factual readiness.",
-    "REL-10: final release-readiness checks.",
-    "Resolve stale Trivy database and NOASSERTION license findings before security clearance."
+    "FND-06: validate installer symlink/copy behavior on native Windows and WSL.",
+    "Verify upstream dependency license metadata and obtain policy approval; SPDX currently contains NOASSERTION.",
+    "Validate native Windows, WSL, macOS, and Python 3.9 runtime support.",
+    "Configure and exercise the protected GitHub Actions / PyPI trusted-publisher workflow.",
+    "Extend security scanning to release artifacts and other inputs excluded from the locked Python dependency scan."
   ],
-  "current_commit": "0825fd1",
-  "recovery_instructions": "Read docs/roadmap/STATUS.md and the latest checkpoint. REL-06 is complete in local commit 0825fd1. Resume at REL-07 source and wheel distributions. Before release security clearance, refresh the Trivy database and resolve NOASSERTION license metadata.",
+  "current_commit": "9b9ac10",
+  "recovery_instructions": "Read docs/roadmap/STATUS.md, docs/release-readiness.md, and the latest checkpoint. REL-08/09/10 are completed locally; do not push or publish without authorization. Resume FND-06 when native Windows/WSL environments are available. Release remains limited until license metadata/policy, platform coverage, protected workflow evidence, and expanded supply-chain coverage are complete.",
   "limitations": [
     "HIL-03 validates only a halted Cortex-M4 core-model smoke scenario; no firmware, board peripherals, target behavior, timing fidelity, or physical hardware was exercised.",
     "HIL-04 validates Twister report parsing with host fixtures only; no Zephyr Twister command, Zephyr build, device test, simulator, or physical hardware was run.",
     "HIL-05 through HIL-10 received host validation only except the earlier bounded QEMU and Renode evidence already recorded; no live lab coordinator, instrument, or physical hardware was accessed.",
     "HIL-09 has no fault execution backend; HIL-10 reports record evidence metadata and do not verify artifact production.",
-    "REL-02 did not validate native Windows, WSL, macOS, Python 3.9 runtime, physical USB/probes, vendor toolchains, or live agent providers."
+    "REL-02 did not validate native Windows, WSL, macOS, Python 3.9 runtime, physical USB/probes, vendor toolchains, or live agent providers.",
+    "REL-06 fresh Trivy scan covers uv.lock runtime/optional dependencies only; SPDX license entries remain NOASSERTION and require upstream verification/policy approval.",
+    "REL-08 guarded GitHub Actions workflow has not been run, and GitHub environment/trusted-publisher settings have not been verified live.",
+    "REL-09 host validation does not substitute for native Windows/WSL/macOS, Python 3.9, CI-hosted, target-image, or hardware validation."
   ],
-  "checkpointed_at": "2026-12-09T03:46:29Z"
+  "checkpointed_at": "2026-12-10T19:14:18Z"
 }

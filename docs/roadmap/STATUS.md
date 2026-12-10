@@ -6,7 +6,7 @@ Target release: v0.9.0–v1.0.0 (implementation in progress; release gates remai
 
 Branch: `feat/antness-branding`
 
-Latest implementation commit: `0825fd1` (REL-06 dependency SBOM and scan evidence).
+Latest implementation commit: `9b9ac10` (REL-10 limited candidate status).
 
 ## Completed tasks
 
@@ -160,8 +160,14 @@ Latest implementation commit: `0825fd1` (REL-06 dependency SBOM and scan evidenc
 
 - REL-02 focused host matrix: 170 tests and 41 subtests passed across core/config, CLI, toolchain selection, USB/serial/probe contracts, and provider mocks. Full pytest 970 passed and 61 subtests; repository validation, Ruff, mypy, lock check, offline sdist/wheel build, and wheel classifier inspection passed. Independent Python review approved. Linux / CPython 3.12 only; live integrations and other hosts remain unvalidated. Implementation commit: `8267228`.
 
-- REL-06 generated an SPDX 2.3 inventory for 34 locked runtime/optional packages and recorded Trivy vulnerability, secret, and license scans. Host Linux / CPython 3.12 validation: 986 tests and 61 subtests; independent Python review approved. The Trivy database was stale (updated 2026-11-10; next update 2026-11-11), so zero reported findings are advisory only. SPDX license attribution remains `NOASSERTION`. Implementation commit: `0825fd1`; no target, simulator, or physical hardware was used.
+- REL-06 generated an SPDX 2.3 inventory for 34 locked runtime/optional packages and recorded Trivy vulnerability, secret, and license scans. The stale 2026-11-10 database finding was resolved with a fresh 2026-12-10 database (`UpdatedAt=2026-12-10T13:11:34Z`, `NextUpdate=2026-12-11T13:11:34Z`); the refreshed `uv.lock` scan reported zero vulnerability, secret, and license entries. SPDX license attribution remains `NOASSERTION`, so license compliance is not established. Implementation commit: `0825fd1`; no target, simulator, or physical hardware was used.
+
+- REL-07 completed in local commit `81cb9f9`: offline sdist and wheel builds passed, the wheel rebuilt successfully from the sdist, and metadata, required modules/resources, and SHA-256 hashes were verified. Focused host tests passed (42). Full pytest did not complete because an in-memory MCP client test hangs without an explicit read timeout; no full-suite pass is claimed. Host Linux / CPython 3.12 only; no artifact was published and no target, simulator, or physical hardware was used.
+
+- REL-08 completed in local commit `13d0780`: added a manual, protected-environment PyPI workflow with opt-in publishing and pinned actions. The workflow was not dispatched and GitHub environment/trusted-publisher settings have not been live-verified.
+- REL-09 completed in local commit `b88d6ed`: Linux / CPython 3.12.3 full pytest passed (1,031 tests and 61 subtests); `scripts/validate.sh`, mypy on 91 source files, Ruff for `src`/`tests`, lock validation, development manifest validation, refreshed supply-chain contract tests, and diff checks passed. The refreshed Trivy scan found zero vulnerability, secret, and license entries for locked dependencies; license attribution remains unresolved. See [release readiness](../release-readiness.md). No simulator, hardware, remote host, or GitHub workflow was used.
+- REL-10 completed in local commit `9b9ac10` with a limited candidate status for the current package version 0.1.0. This is not an SDK 1.0 release candidate: native Windows/WSL/macOS and Python 3.9 validation, license approval, live protected workflow evidence, and broader supply-chain scanning remain outstanding. No package was uploaded.
 
 ## Next eligible implementation batch
 
-REL-07 — source and wheel distributions is now dependency-ready. REL-06 is complete in local commit `0825fd1`; its stale vulnerability database and unresolved license metadata remain release findings to resolve before security clearance. REL-02 host limitations are documented in [PLATFORM_SUPPORT.md](../reference/PLATFORM_SUPPORT.md). Native Windows/WSL/macOS, Python 3.9 runtime, and GitHub-hosted CI validation remain pending. No remote push occurred.
+There are no dependency-ready tasks. FND-06 awaits native Windows/WSL validation. Release readiness remains limited until upstream license metadata is verified and policy is approved, supported platforms are validated, the protected GitHub Actions / PyPI workflow is exercised, and scanning covers release artifacts and other excluded inputs. REL-02 host limitations are documented in [PLATFORM_SUPPORT.md](../reference/PLATFORM_SUPPORT.md). No remote workflow was dispatched and no package was published.

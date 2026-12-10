@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "task": "REL-08",
+  "created_at": "2026-12-10T18:41:01+00:00",
+  "steps": [
+    {
+      "number": 1,
+      "title": "Prepare guarded package release workflow",
+      "acceptance": "A manually dispatched workflow builds and validates version-tagged sdist/wheel artifacts, requires the protected PyPI environment before publication, uses trusted publishing, and is never triggered or publishes artifacts during this task.",
+      "stage": "reviewed",
+      "history": [
+        {
+          "stage": "ready",
+          "at": "2026-12-10T18:41:01+00:00",
+          "evidence": "Acceptance criteria recorded."
+        },
+        {
+          "stage": "implemented",
+          "at": "2026-12-10T19:00:42+00:00",
+          "evidence": "Added a manual, explicit-opt-in PyPI workflow with version-tag verification, pinned build/publish actions, metadata validation, SHA-256 transfer checks, and a fail-closed environment reviewer/tag-policy preflight."
+        },
+        {
+          "stage": "verified",
+          "at": "2026-12-10T19:01:01+00:00",
+          "evidence": "Check passed: Workflow YAML contract checks; matching-tag acceptance/mismatch rejection; release metadata validation against pyproject.toml; environment guard protected/missing-reviewer/wrong-policy cases; checksum transfer and tamper rejection; 7 MCP server contract tests passed"
+        },
+        {
+          "stage": "reviewed",
+          "at": "2026-12-10T19:01:01+00:00",
+          "evidence": "Independent Python review found no actionable workflow security findings after SHA-pinning actions, exact environment checks, and publish-time checksum verification; MCP test timeout adjustment approved."
+        }
+      ],
+      "checks": [
+        {
+          "command": "Workflow YAML contract checks; matching-tag acceptance/mismatch rejection; release metadata validation against pyproject.toml; environment guard protected/missing-reviewer/wrong-policy cases; checksum transfer and tamper rejection; 7 MCP server contract tests passed",
+          "result": "passed",
+          "at": "2026-12-10T19:01:01+00:00"
+        }
+      ]
+    }
+  ]
+}
