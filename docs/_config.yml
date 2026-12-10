@@ -1,7 +1,7 @@
 title: Antness SDK Documentation
 description: User guide, architecture, qualification plan, and release evidence for Antness.
-url: https://engdiegomaia.github.io
-baseurl: /antness
+url: https://antness.engdiegomaia.com.br
+baseurl: ""
 theme: minima
 markdown: kramdown
 header_pages:

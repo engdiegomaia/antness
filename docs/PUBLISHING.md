@@ -8,11 +8,34 @@ The repository contains two documentation formats:
 
 ## GitHub Pages
 
-The workflow `.github/workflows/docs-pages.yml` builds on pushes to `main`. To activate
-deployment, open repository **Settings → Pages**, select **GitHub Actions** as the build
-and deployment source, then merge the documentation change to `main`. The expected project
-site URL is `https://engdiegomaia.github.io/antness/`; the first deployment is not claimed
-until the workflow completes successfully.
+The workflow `.github/workflows/docs-pages.yml` builds on pull requests and deploys on
+pushes to `main`. The site is configured to use `https://antness.engdiegomaia.com.br/` as its
+canonical URL, with no project-site path prefix.
+
+To activate the custom domain:
+
+1. In the repository, open **Settings → Pages** and select **GitHub Actions** as the
+   build and deployment source.
+2. Under **Custom domain**, enter `antness.engdiegomaia.com.br` and save it. GitHub requires this
+   repository setting even though the site is published by Actions.
+3. At the DNS provider for `engdiegomaia.com.br`, create this DNS record:
+
+   | Type | Name | Value |
+   |------|------|-------|
+   | CNAME | `antness` | `engdiegomaia.github.io` |
+
+   Remove conflicting DNS records for `antness` if any exist. The CNAME target is the
+   repository owner's GitHub Pages hostname; do not point it at the repository URL or
+   include `/antness`.
+4. Push or merge the documentation change to `main` and confirm that the **Build Antness
+   documentation** workflow completes successfully.
+5. In **Settings → Pages**, wait for the custom domain's DNS check to pass, then enable
+   **Enforce HTTPS** when GitHub makes it available.
+
+GitHub recommends verifying ownership of a custom domain in the account or organization
+settings before adding it to a Pages site. DNS propagation and certificate issuance can
+take time. The initial deployment and HTTPS availability should only be considered
+complete after the workflow succeeds and the Pages settings show the domain as configured.
 
 The build uses GitHub's Jekyll Pages action. Action references are pinned to verified
 commit SHAs. Pull requests do not deploy. Page publication is a GitHub-side effect of a
