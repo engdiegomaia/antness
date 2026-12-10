@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Antness SDK",
-  "objective": "Evolve Antness into a local-first hardware-aware agent-native SDK.",
+  "objective": "Complete operator-led system qualification and field validation before general SDK release.",
   "phases": [
     {
       "id": "01",
@@ -135,7 +135,7 @@
     {
       "id": "08",
       "name": "Production Readiness",
-      "target_release": "v0.9.0\u2013v1.0.0",
+      "target_release": "v0.9.0–v1.0.0",
       "task_ids": [
         "REL-01",
         "REL-02",
@@ -147,6 +147,40 @@
         "REL-08",
         "REL-09",
         "REL-10"
+      ]
+    },
+    {
+      "id": "09",
+      "name": "System Qualification and Field Validation",
+      "target_release": "v0.2.0–v1.0.0",
+      "task_ids": [
+        "QAL-01-01",
+        "QAL-01-02",
+        "QAL-01-03",
+        "QAL-01-04",
+        "QAL-02-01",
+        "QAL-02-02",
+        "QAL-02-03",
+        "QAL-02-04",
+        "QAL-02-05",
+        "QAL-03-01",
+        "QAL-03-02",
+        "QAL-03-03",
+        "QAL-03-04",
+        "QAL-03-05",
+        "QAL-04-01",
+        "QAL-04-02",
+        "QAL-04-03",
+        "QAL-04-04",
+        "QAL-04-05",
+        "QAL-05-01",
+        "QAL-05-02",
+        "QAL-05-03",
+        "QAL-05-04",
+        "QAL-06-01",
+        "QAL-06-02",
+        "QAL-06-03",
+        "QAL-06-04"
       ]
     }
   ]

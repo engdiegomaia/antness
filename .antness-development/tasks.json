@@ -12145,6 +12145,1207 @@
           "evidence": "Follow-up acceptance satisfied."
         }
       ]
+    },
+    {
+      "schema_version": 1,
+      "id": "QAL-01-01",
+      "phase": "09",
+      "phase_name": "System Qualification and Field Validation",
+      "target_release": "v0.2.0–v1.0.0",
+      "title": "Audit implementation against the original 89-activity roadmap",
+      "priority": "P0",
+      "status": "READY",
+      "dependencies": [
+        "REL-10"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "embedded-qa-engineer",
+      "estimated_complexity": "medium",
+      "risk": "R0",
+      "deliverables": [
+        "QAL-01-01 evidence record and qualification result"
+      ],
+      "acceptance": [
+        "Operator records exact product, version, environment, steps/commands, outcome, and evidence location.",
+        "Failures, partial support, mocks, and unavailable paths remain explicit; no passing status is inferred."
+      ],
+      "validation": {
+        "required": [
+          "user-run",
+          "evidence-review"
+        ],
+        "environment": "operator-reported"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Awaiting operator-run qualification and user report; no QAL result has been recorded.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-10T19:32:58Z",
+      "updated_at": "2026-12-10T19:32:58Z",
+      "status_history": [
+        {
+          "status": "BACKLOG",
+          "at": "2026-12-10T19:32:58Z",
+          "evidence": "Phase 09 plan created from operator-provided qualification checklist."
+        },
+        {
+          "status": "READY",
+          "at": "2026-12-10T19:32:58Z",
+          "evidence": "REL-10 is completed; independent implementation audit is the first qualification step."
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": "QAL-01-02",
+      "phase": "09",
+      "phase_name": "System Qualification and Field Validation",
+      "target_release": "v0.2.0–v1.0.0",
+      "title": "Inventory operational, partial, mocked, placeholder, and unavailable capabilities",
+      "priority": "P0",
+      "status": "BACKLOG",
+      "dependencies": [
+        "QAL-01-01"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "embedded-qa-engineer",
+      "estimated_complexity": "medium",
+      "risk": "R0",
+      "deliverables": [
+        "QAL-01-02 evidence record and qualification result"
+      ],
+      "acceptance": [
+        "Operator records exact product, version, environment, steps/commands, outcome, and evidence location.",
+        "Failures, partial support, mocks, and unavailable paths remain explicit; no passing status is inferred."
+      ],
+      "validation": {
+        "required": [
+          "user-run",
+          "evidence-review"
+        ],
+        "environment": "operator-reported"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Awaiting operator-run qualification and user report; no QAL result has been recorded.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-10T19:32:58Z",
+      "updated_at": "2026-12-10T19:32:58Z"
+    },
+    {
+      "schema_version": 1,
+      "id": "QAL-01-03",
+      "phase": "09",
+      "phase_name": "System Qualification and Field Validation",
+      "target_release": "v0.2.0–v1.0.0",
+      "title": "Trace original acceptance criteria to implementation, tests, and evidence",
+      "priority": "P0",
+      "status": "BACKLOG",
+      "dependencies": [
+        "QAL-01-02"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "embedded-qa-engineer",
+      "estimated_complexity": "medium",
+      "risk": "R0",
+      "deliverables": [
+        "QAL-01-03 evidence record and qualification result"
+      ],
+      "acceptance": [
+        "Operator records exact product, version, environment, steps/commands, outcome, and evidence location.",
+        "Failures, partial support, mocks, and unavailable paths remain explicit; no passing status is inferred."
+      ],
+      "validation": {
+        "required": [
+          "user-run",
+          "evidence-review"
+        ],
+        "environment": "operator-reported"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Awaiting operator-run qualification and user report; no QAL result has been recorded.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-10T19:32:58Z",
+      "updated_at": "2026-12-10T19:32:58Z"
+    },
+    {
+      "schema_version": 1,
+      "id": "QAL-01-04",
+      "phase": "09",
+      "phase_name": "System Qualification and Field Validation",
+      "target_release": "v0.2.0–v1.0.0",
+      "title": "Review architecture and security boundaries independently; record severity and evidence for each finding",
+      "priority": "P0",
+      "status": "BACKLOG",
+      "dependencies": [
+        "QAL-01-03"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "embedded-qa-engineer",
+      "estimated_complexity": "medium",
+      "risk": "R0",
+      "deliverables": [
+        "QAL-01-04 evidence record and qualification result"
+      ],
+      "acceptance": [
+        "Operator records exact product, version, environment, steps/commands, outcome, and evidence location.",
+        "Failures, partial support, mocks, and unavailable paths remain explicit; no passing status is inferred."
+      ],
+      "validation": {
+        "required": [
+          "user-run",
+          "evidence-review"
+        ],
+        "environment": "operator-reported"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Awaiting operator-run qualification and user report; no QAL result has been recorded.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-10T19:32:58Z",
+      "updated_at": "2026-12-10T19:32:58Z"
+    },
+    {
+      "schema_version": 1,
+      "id": "QAL-02-01",
+      "phase": "09",
+      "phase_name": "System Qualification and Field Validation",
+      "target_release": "v0.2.0–v1.0.0",
+      "title": "Qualify installation and SDK use on native Linux",
+      "priority": "P0",
+      "status": "BACKLOG",
+      "dependencies": [
+        "QAL-01-04"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "embedded-qa-engineer",
+      "estimated_complexity": "medium",
+      "risk": "R0",
+      "deliverables": [
+        "QAL-02-01 evidence record and qualification result"
+      ],
+      "acceptance": [
+        "Operator records exact product, version, environment, steps/commands, outcome, and evidence location.",
+        "Failures, partial support, mocks, and unavailable paths remain explicit; no passing status is inferred."
+      ],
+      "validation": {
+        "required": [
+          "user-run",
+          "evidence-review"
+        ],
+        "environment": "operator-reported"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Awaiting operator-run qualification and user report; no QAL result has been recorded.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-10T19:32:58Z",
+      "updated_at": "2026-12-10T19:32:58Z"
+    },
+    {
+      "schema_version": 1,
+      "id": "QAL-02-02",
+      "phase": "09",
+      "phase_name": "System Qualification and Field Validation",
+      "target_release": "v0.2.0–v1.0.0",
+      "title": "Qualify installation and SDK use on native Windows",
+      "priority": "P0",
+      "status": "BACKLOG",
+      "dependencies": [
+        "QAL-02-01",
+        "FND-06"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "embedded-qa-engineer",
+      "estimated_complexity": "medium",
+      "risk": "R0",
+      "deliverables": [
+        "QAL-02-02 evidence record and qualification result"
+      ],
+      "acceptance": [
+        "Operator records exact product, version, environment, steps/commands, outcome, and evidence location.",
+        "Failures, partial support, mocks, and unavailable paths remain explicit; no passing status is inferred."
+      ],
+      "validation": {
+        "required": [
+          "user-run",
+          "evidence-review"
+        ],
+        "environment": "operator-reported"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Awaiting operator-run qualification and user report; no QAL result has been recorded.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-10T19:32:58Z",
+      "updated_at": "2026-12-10T19:32:58Z"
+    },
+    {
+      "schema_version": 1,
+      "id": "QAL-02-03",
+      "phase": "09",
+      "phase_name": "System Qualification and Field Validation",
+      "target_release": "v0.2.0–v1.0.0",
+      "title": "Qualify installation and SDK use on WSL2",
+      "priority": "P0",
+      "status": "BACKLOG",
+      "dependencies": [
+        "QAL-02-02"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "embedded-qa-engineer",
+      "estimated_complexity": "medium",
+      "risk": "R0",
+      "deliverables": [
+        "QAL-02-03 evidence record and qualification result"
+      ],
+      "acceptance": [
+        "Operator records exact product, version, environment, steps/commands, outcome, and evidence location.",
+        "Failures, partial support, mocks, and unavailable paths remain explicit; no passing status is inferred."
+      ],
+      "validation": {
+        "required": [
+          "user-run",
+          "evidence-review"
+        ],
+        "environment": "operator-reported"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Awaiting operator-run qualification and user report; no QAL result has been recorded.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-10T19:32:58Z",
+      "updated_at": "2026-12-10T19:32:58Z"
+    },
+    {
+      "schema_version": 1,
+      "id": "QAL-02-04",
+      "phase": "09",
+      "phase_name": "System Qualification and Field Validation",
+      "target_release": "v0.2.0–v1.0.0",
+      "title": "Qualify installation and SDK use on macOS",
+      "priority": "P0",
+      "status": "BACKLOG",
+      "dependencies": [
+        "QAL-02-03"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "embedded-qa-engineer",
+      "estimated_complexity": "medium",
+      "risk": "R0",
+      "deliverables": [
+        "QAL-02-04 evidence record and qualification result"
+      ],
+      "acceptance": [
+        "Operator records exact product, version, environment, steps/commands, outcome, and evidence location.",
+        "Failures, partial support, mocks, and unavailable paths remain explicit; no passing status is inferred."
+      ],
+      "validation": {
+        "required": [
+          "user-run",
+          "evidence-review"
+        ],
+        "environment": "operator-reported"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Awaiting operator-run qualification and user report; no QAL result has been recorded.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-10T19:32:58Z",
+      "updated_at": "2026-12-10T19:32:58Z"
+    },
+    {
+      "schema_version": 1,
+      "id": "QAL-02-05",
+      "phase": "09",
+      "phase_name": "System Qualification and Field Validation",
+      "target_release": "v0.2.0–v1.0.0",
+      "title": "Verify the declared Python compatibility matrix, including legacy Python 3.9 where supported",
+      "priority": "P0",
+      "status": "BACKLOG",
+      "dependencies": [
+        "QAL-02-04"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "embedded-qa-engineer",
+      "estimated_complexity": "medium",
+      "risk": "R0",
+      "deliverables": [
+        "QAL-02-05 evidence record and qualification result"
+      ],
+      "acceptance": [
+        "Operator records exact product, version, environment, steps/commands, outcome, and evidence location.",
+        "Failures, partial support, mocks, and unavailable paths remain explicit; no passing status is inferred."
+      ],
+      "validation": {
+        "required": [
+          "user-run",
+          "evidence-review"
+        ],
+        "environment": "operator-reported"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Awaiting operator-run qualification and user report; no QAL result has been recorded.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-10T19:32:58Z",
+      "updated_at": "2026-12-10T19:32:58Z"
+    },
+    {
+      "schema_version": 1,
+      "id": "QAL-03-01",
+      "phase": "09",
+      "phase_name": "System Qualification and Field Validation",
+      "target_release": "v0.2.0–v1.0.0",
+      "title": "Run a real Codex end-to-end integration",
+      "priority": "P0",
+      "status": "BACKLOG",
+      "dependencies": [
+        "QAL-02-05"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "embedded-qa-engineer",
+      "estimated_complexity": "medium",
+      "risk": "R0",
+      "deliverables": [
+        "QAL-03-01 evidence record and qualification result"
+      ],
+      "acceptance": [
+        "Operator records exact product, version, environment, steps/commands, outcome, and evidence location.",
+        "Failures, partial support, mocks, and unavailable paths remain explicit; no passing status is inferred."
+      ],
+      "validation": {
+        "required": [
+          "user-run",
+          "evidence-review"
+        ],
+        "environment": "operator-reported"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Awaiting operator-run qualification and user report; no QAL result has been recorded.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-10T19:32:58Z",
+      "updated_at": "2026-12-10T19:32:58Z"
+    },
+    {
+      "schema_version": 1,
+      "id": "QAL-03-02",
+      "phase": "09",
+      "phase_name": "System Qualification and Field Validation",
+      "target_release": "v0.2.0–v1.0.0",
+      "title": "Run a real Claude Code end-to-end integration",
+      "priority": "P0",
+      "status": "BACKLOG",
+      "dependencies": [
+        "QAL-03-01"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "embedded-qa-engineer",
+      "estimated_complexity": "medium",
+      "risk": "R0",
+      "deliverables": [
+        "QAL-03-02 evidence record and qualification result"
+      ],
+      "acceptance": [
+        "Operator records exact product, version, environment, steps/commands, outcome, and evidence location.",
+        "Failures, partial support, mocks, and unavailable paths remain explicit; no passing status is inferred."
+      ],
+      "validation": {
+        "required": [
+          "user-run",
+          "evidence-review"
+        ],
+        "environment": "operator-reported"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Awaiting operator-run qualification and user report; no QAL result has been recorded.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-10T19:32:58Z",
+      "updated_at": "2026-12-10T19:32:58Z"
+    },
+    {
+      "schema_version": 1,
+      "id": "QAL-03-03",
+      "phase": "09",
+      "phase_name": "System Qualification and Field Validation",
+      "target_release": "v0.2.0–v1.0.0",
+      "title": "Run the MCP integration end-to-end with the real SDK server and client flow",
+      "priority": "P0",
+      "status": "BACKLOG",
+      "dependencies": [
+        "QAL-03-02"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "embedded-qa-engineer",
+      "estimated_complexity": "medium",
+      "risk": "R0",
+      "deliverables": [
+        "QAL-03-03 evidence record and qualification result"
+      ],
+      "acceptance": [
+        "Operator records exact product, version, environment, steps/commands, outcome, and evidence location.",
+        "Failures, partial support, mocks, and unavailable paths remain explicit; no passing status is inferred."
+      ],
+      "validation": {
+        "required": [
+          "user-run",
+          "evidence-review"
+        ],
+        "environment": "operator-reported"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Awaiting operator-run qualification and user report; no QAL result has been recorded.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-10T19:32:58Z",
+      "updated_at": "2026-12-10T19:32:58Z"
+    },
+    {
+      "schema_version": 1,
+      "id": "QAL-03-04",
+      "phase": "09",
+      "phase_name": "System Qualification and Field Validation",
+      "target_release": "v0.2.0–v1.0.0",
+      "title": "Run the ACP integration end-to-end with a real compatible peer",
+      "priority": "P0",
+      "status": "BACKLOG",
+      "dependencies": [
+        "QAL-03-03"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "embedded-qa-engineer",
+      "estimated_complexity": "medium",
+      "risk": "R0",
+      "deliverables": [
+        "QAL-03-04 evidence record and qualification result"
+      ],
+      "acceptance": [
+        "Operator records exact product, version, environment, steps/commands, outcome, and evidence location.",
+        "Failures, partial support, mocks, and unavailable paths remain explicit; no passing status is inferred."
+      ],
+      "validation": {
+        "required": [
+          "user-run",
+          "evidence-review"
+        ],
+        "environment": "operator-reported"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Awaiting operator-run qualification and user report; no QAL result has been recorded.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-10T19:32:58Z",
+      "updated_at": "2026-12-10T19:32:58Z"
+    },
+    {
+      "schema_version": 1,
+      "id": "QAL-03-05",
+      "phase": "09",
+      "phase_name": "System Qualification and Field Validation",
+      "target_release": "v0.2.0–v1.0.0",
+      "title": "Use Antness for a multi-agent workflow in the SoftPLC project",
+      "priority": "P0",
+      "status": "BACKLOG",
+      "dependencies": [
+        "QAL-03-04"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "embedded-qa-engineer",
+      "estimated_complexity": "medium",
+      "risk": "R0",
+      "deliverables": [
+        "QAL-03-05 evidence record and qualification result"
+      ],
+      "acceptance": [
+        "Operator records exact product, version, environment, steps/commands, outcome, and evidence location.",
+        "Failures, partial support, mocks, and unavailable paths remain explicit; no passing status is inferred."
+      ],
+      "validation": {
+        "required": [
+          "user-run",
+          "evidence-review"
+        ],
+        "environment": "operator-reported"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Awaiting operator-run qualification and user report; no QAL result has been recorded.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-10T19:32:58Z",
+      "updated_at": "2026-12-10T19:48:40Z"
+    },
+    {
+      "schema_version": 1,
+      "id": "QAL-04-01",
+      "phase": "09",
+      "phase_name": "System Qualification and Field Validation",
+      "target_release": "v0.2.0–v1.0.0",
+      "title": "Qualify the Verdin i.MX95 with Dahlia carrier-board workflow",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "QAL-03-05"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "embedded-qa-engineer",
+      "estimated_complexity": "medium",
+      "risk": "R0",
+      "deliverables": [
+        "QAL-04-01 evidence record and qualification result"
+      ],
+      "acceptance": [
+        "Operator records exact product, version, environment, steps/commands, outcome, and evidence location.",
+        "Failures, partial support, mocks, and unavailable paths remain explicit; no passing status is inferred."
+      ],
+      "validation": {
+        "required": [
+          "user-run",
+          "evidence-review"
+        ],
+        "environment": "operator-reported"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Awaiting operator-run qualification and user report; no QAL result has been recorded.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-10T19:32:58Z",
+      "updated_at": "2026-12-10T19:32:58Z"
+    },
+    {
+      "schema_version": 1,
+      "id": "QAL-04-02",
+      "phase": "09",
+      "phase_name": "System Qualification and Field Validation",
+      "target_release": "v0.2.0–v1.0.0",
+      "title": "Qualify ESP32 with ESP-IDF workflow",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "QAL-04-01"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "embedded-qa-engineer",
+      "estimated_complexity": "medium",
+      "risk": "R0",
+      "deliverables": [
+        "QAL-04-02 evidence record and qualification result"
+      ],
+      "acceptance": [
+        "Operator records exact product, version, environment, steps/commands, outcome, and evidence location.",
+        "Failures, partial support, mocks, and unavailable paths remain explicit; no passing status is inferred."
+      ],
+      "validation": {
+        "required": [
+          "user-run",
+          "evidence-review"
+        ],
+        "environment": "operator-reported"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Awaiting operator-run qualification and user report; no QAL result has been recorded.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-10T19:32:58Z",
+      "updated_at": "2026-12-10T19:32:58Z"
+    },
+    {
+      "schema_version": 1,
+      "id": "QAL-04-03",
+      "phase": "09",
+      "phase_name": "System Qualification and Field Validation",
+      "target_release": "v0.2.0–v1.0.0",
+      "title": "Execute the supported QEMU scenarios and retain machine/scenario evidence",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "QAL-04-02"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "embedded-qa-engineer",
+      "estimated_complexity": "medium",
+      "risk": "R0",
+      "deliverables": [
+        "QAL-04-03 evidence record and qualification result"
+      ],
+      "acceptance": [
+        "Operator records exact product, version, environment, steps/commands, outcome, and evidence location.",
+        "Failures, partial support, mocks, and unavailable paths remain explicit; no passing status is inferred."
+      ],
+      "validation": {
+        "required": [
+          "user-run",
+          "evidence-review"
+        ],
+        "environment": "operator-reported"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Awaiting operator-run qualification and user report; no QAL result has been recorded.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-10T19:32:58Z",
+      "updated_at": "2026-12-10T19:32:58Z"
+    },
+    {
+      "schema_version": 1,
+      "id": "QAL-04-04",
+      "phase": "09",
+      "phase_name": "System Qualification and Field Validation",
+      "target_release": "v0.2.0–v1.0.0",
+      "title": "Execute the supported Renode scenarios and retain model/scenario evidence",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "QAL-04-03"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "embedded-qa-engineer",
+      "estimated_complexity": "medium",
+      "risk": "R0",
+      "deliverables": [
+        "QAL-04-04 evidence record and qualification result"
+      ],
+      "acceptance": [
+        "Operator records exact product, version, environment, steps/commands, outcome, and evidence location.",
+        "Failures, partial support, mocks, and unavailable paths remain explicit; no passing status is inferred."
+      ],
+      "validation": {
+        "required": [
+          "user-run",
+          "evidence-review"
+        ],
+        "environment": "operator-reported"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Awaiting operator-run qualification and user report; no QAL result has been recorded.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-10T19:32:58Z",
+      "updated_at": "2026-12-10T19:32:58Z"
+    },
+    {
+      "schema_version": 1,
+      "id": "QAL-04-05",
+      "phase": "09",
+      "phase_name": "System Qualification and Field Validation",
+      "target_release": "v0.2.0–v1.0.0",
+      "title": "Run HIL scenarios with SoftPLC and record bench identity and observations",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "QAL-04-04"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "embedded-qa-engineer",
+      "estimated_complexity": "medium",
+      "risk": "R0",
+      "deliverables": [
+        "QAL-04-05 evidence record and qualification result"
+      ],
+      "acceptance": [
+        "Operator records exact product, version, environment, steps/commands, outcome, and evidence location.",
+        "Failures, partial support, mocks, and unavailable paths remain explicit; no passing status is inferred."
+      ],
+      "validation": {
+        "required": [
+          "user-run",
+          "evidence-review"
+        ],
+        "environment": "operator-reported"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Awaiting operator-run qualification and user report; no QAL result has been recorded.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-10T19:32:58Z",
+      "updated_at": "2026-12-10T19:32:58Z"
+    },
+    {
+      "schema_version": 1,
+      "id": "QAL-05-01",
+      "phase": "09",
+      "phase_name": "System Qualification and Field Validation",
+      "target_release": "v0.2.0–v1.0.0",
+      "title": "Verify upstream dependency licenses and record approved license policy",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "QAL-04-05"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "embedded-security-engineer",
+      "estimated_complexity": "medium",
+      "risk": "R0",
+      "deliverables": [
+        "QAL-05-01 evidence record and qualification result"
+      ],
+      "acceptance": [
+        "Operator records exact product, version, environment, steps/commands, outcome, and evidence location.",
+        "Failures, partial support, mocks, and unavailable paths remain explicit; no passing status is inferred."
+      ],
+      "validation": {
+        "required": [
+          "user-run",
+          "evidence-review"
+        ],
+        "environment": "operator-reported"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Awaiting operator-run qualification and user report; no QAL result has been recorded.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-10T19:32:58Z",
+      "updated_at": "2026-12-10T19:32:58Z"
+    },
+    {
+      "schema_version": 1,
+      "id": "QAL-05-02",
+      "phase": "09",
+      "phase_name": "System Qualification and Field Validation",
+      "target_release": "v0.2.0–v1.0.0",
+      "title": "Scan source and release distribution artifacts; retain sanitized findings and scanner freshness",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "QAL-05-01"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "embedded-security-engineer",
+      "estimated_complexity": "medium",
+      "risk": "R0",
+      "deliverables": [
+        "QAL-05-02 evidence record and qualification result"
+      ],
+      "acceptance": [
+        "Operator records exact product, version, environment, steps/commands, outcome, and evidence location.",
+        "Failures, partial support, mocks, and unavailable paths remain explicit; no passing status is inferred."
+      ],
+      "validation": {
+        "required": [
+          "user-run",
+          "evidence-review"
+        ],
+        "environment": "operator-reported"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Awaiting operator-run qualification and user report; no QAL result has been recorded.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-10T19:32:58Z",
+      "updated_at": "2026-12-10T19:32:58Z"
+    },
+    {
+      "schema_version": 1,
+      "id": "QAL-05-03",
+      "phase": "09",
+      "phase_name": "System Qualification and Field Validation",
+      "target_release": "v0.2.0–v1.0.0",
+      "title": "Run adversarial policy-engine tests and document tested bypass classes",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "QAL-05-02"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "embedded-security-engineer",
+      "estimated_complexity": "medium",
+      "risk": "R0",
+      "deliverables": [
+        "QAL-05-03 evidence record and qualification result"
+      ],
+      "acceptance": [
+        "Operator records exact product, version, environment, steps/commands, outcome, and evidence location.",
+        "Failures, partial support, mocks, and unavailable paths remain explicit; no passing status is inferred."
+      ],
+      "validation": {
+        "required": [
+          "user-run",
+          "evidence-review"
+        ],
+        "environment": "operator-reported"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Awaiting operator-run qualification and user report; no QAL result has been recorded.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-10T19:32:58Z",
+      "updated_at": "2026-12-10T19:32:58Z"
+    },
+    {
+      "schema_version": 1,
+      "id": "QAL-05-04",
+      "phase": "09",
+      "phase_name": "System Qualification and Field Validation",
+      "target_release": "v0.2.0–v1.0.0",
+      "title": "Verify agent isolation boundaries with adversarial filesystem/process/network cases",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "QAL-05-03"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "embedded-security-engineer",
+      "estimated_complexity": "medium",
+      "risk": "R0",
+      "deliverables": [
+        "QAL-05-04 evidence record and qualification result"
+      ],
+      "acceptance": [
+        "Operator records exact product, version, environment, steps/commands, outcome, and evidence location.",
+        "Failures, partial support, mocks, and unavailable paths remain explicit; no passing status is inferred."
+      ],
+      "validation": {
+        "required": [
+          "user-run",
+          "evidence-review"
+        ],
+        "environment": "operator-reported"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Awaiting operator-run qualification and user report; no QAL result has been recorded.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-10T19:32:58Z",
+      "updated_at": "2026-12-10T19:32:58Z"
+    },
+    {
+      "schema_version": 1,
+      "id": "QAL-06-01",
+      "phase": "09",
+      "phase_name": "System Qualification and Field Validation",
+      "target_release": "v0.2.0–v1.0.0",
+      "title": "Install and exercise the candidate in a clean environment using only published instructions",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "QAL-05-04"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "release-engineer",
+      "estimated_complexity": "medium",
+      "risk": "R0",
+      "deliverables": [
+        "QAL-06-01 evidence record and qualification result"
+      ],
+      "acceptance": [
+        "Operator records exact product, version, environment, steps/commands, outcome, and evidence location.",
+        "Failures, partial support, mocks, and unavailable paths remain explicit; no passing status is inferred."
+      ],
+      "validation": {
+        "required": [
+          "user-run",
+          "evidence-review"
+        ],
+        "environment": "operator-reported"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Awaiting operator-run qualification and user report; no QAL result has been recorded.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-10T19:32:58Z",
+      "updated_at": "2026-12-10T19:32:58Z"
+    },
+    {
+      "schema_version": 1,
+      "id": "QAL-06-02",
+      "phase": "09",
+      "phase_name": "System Qualification and Field Validation",
+      "target_release": "v0.2.0–v1.0.0",
+      "title": "Run and review the remote CI workflow on the release candidate commit",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "QAL-06-01"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "release-engineer",
+      "estimated_complexity": "medium",
+      "risk": "R0",
+      "deliverables": [
+        "QAL-06-02 evidence record and qualification result"
+      ],
+      "acceptance": [
+        "Operator records exact product, version, environment, steps/commands, outcome, and evidence location.",
+        "Failures, partial support, mocks, and unavailable paths remain explicit; no passing status is inferred."
+      ],
+      "validation": {
+        "required": [
+          "user-run",
+          "evidence-review"
+        ],
+        "environment": "operator-reported"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Awaiting operator-run qualification and user report; no QAL result has been recorded.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-10T19:32:58Z",
+      "updated_at": "2026-12-10T19:32:58Z"
+    },
+    {
+      "schema_version": 1,
+      "id": "QAL-06-03",
+      "phase": "09",
+      "phase_name": "System Qualification and Field Validation",
+      "target_release": "v0.2.0–v1.0.0",
+      "title": "Verify protected publication configuration, artifact signing, and provenance checks without publishing",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "QAL-06-02"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "release-engineer",
+      "estimated_complexity": "medium",
+      "risk": "R0",
+      "deliverables": [
+        "QAL-06-03 evidence record and qualification result"
+      ],
+      "acceptance": [
+        "Operator records exact product, version, environment, steps/commands, outcome, and evidence location.",
+        "Failures, partial support, mocks, and unavailable paths remain explicit; no passing status is inferred."
+      ],
+      "validation": {
+        "required": [
+          "user-run",
+          "evidence-review"
+        ],
+        "environment": "operator-reported"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Awaiting operator-run qualification and user report; no QAL result has been recorded.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-10T19:32:58Z",
+      "updated_at": "2026-12-10T19:32:58Z"
+    },
+    {
+      "schema_version": 1,
+      "id": "QAL-06-04",
+      "phase": "09",
+      "phase_name": "System Qualification and Field Validation",
+      "target_release": "v0.2.0–v1.0.0",
+      "title": "Publish the initial authorized version after explicit release approval and all prior gates pass",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "dependencies": [
+        "QAL-06-03"
+      ],
+      "scope": {
+        "allowed_modules": []
+      },
+      "owner_role": "release-engineer",
+      "estimated_complexity": "medium",
+      "risk": "R0",
+      "deliverables": [
+        "QAL-06-04 evidence record and qualification result"
+      ],
+      "acceptance": [
+        "Operator records exact product, version, environment, steps/commands, outcome, and evidence location.",
+        "Failures, partial support, mocks, and unavailable paths remain explicit; no passing status is inferred."
+      ],
+      "validation": {
+        "required": [
+          "user-run",
+          "evidence-review"
+        ],
+        "environment": "operator-reported"
+      },
+      "evidence": [],
+      "blockers": [],
+      "attempts": 0,
+      "implementation_notes": "Awaiting operator-run qualification and user report; no QAL result has been recorded.",
+      "related_adrs": [],
+      "files_modified": [],
+      "commit_reference": null,
+      "validation_commands": [],
+      "validation_results": [],
+      "created_at": "2026-12-10T19:32:58Z",
+      "updated_at": "2026-12-10T19:32:58Z"
     }
   ]
 }

@@ -1,12 +1,40 @@
 # ANTNESS SDK — Implementation Status
 
-Current phase: 08 — Production Readiness
+Current phase: 09 — System Qualification and Field Validation
 
-Target release: v0.9.0–v1.0.0 (implementation in progress; release gates remain open)
+Current package: `0.1.0` — limited Implementation Preview. Qualification progress: **0/27**.
+
+Latest reported regression evidence: **1,031 tests + 61 subtests** on Linux / CPython
+3.12.3, up 59.6% from the 646-test checkpoint. These are host regression results; they do
+not count toward live-agent, native-platform, simulator, HIL, or physical-hardware QAL
+checks.
+
+Initial implementation phases 01–08 are reported complete except for the separately
+pending FND-06 native Windows/WSL installer validation. Passing implementation tests does
+not establish real-agent, cross-platform, hardware, simulator, HIL, or release qualification.
 
 Branch: `feat/antness-branding`
 
-Latest implementation commit: `9b9ac10` (REL-10 limited candidate status).
+Latest implementation commit: `ddcb1e5` (Phase 09 qualification plan, user documentation,
+GitHub Wiki source, and Pages workflow). The Pages deployment still requires GitHub Pages
+to be enabled for GitHub Actions and a merge to `main`; the separate Wiki repository must
+be enabled before its prepared pages can be imported.
+
+## Initial roadmap status
+
+| Phase | Workstream | Reported implementation status | Qualification focus |
+|---|---|---|---|
+| 01 | Foundation and Developer Experience | Implemented; FND-06 remains reviewed with Windows/WSL validation pending | Native installer and compatibility |
+| 02 | Core Runtime and Policy Engine | Implementation complete | Independent architecture/security and adversarial policy review |
+| 03 | MCU and Embedded Linux Engines | Implementation complete | Real target behavior and recovery evidence |
+| 04 | Agent Integration | Contracts/adapters implemented | Live Codex, Claude Code, MCP, ACP, and multi-agent runs |
+| 05 | Hardware Knowledge and Context | Implementation complete | Independent acceptance and provenance review |
+| 06 | Agentic Workflows | Implementation complete | Real multi-agent workflow and recovery evidence |
+| 07 | Simulation and HIL | Contracts/adapters implemented | Practical QEMU, Renode, board, and SoftPLC runs |
+| 08 | Production Readiness | Implementation complete; package remains 0.1.0 | Licenses, support matrix, artifact scans, remote CI, signing, publication |
+
+This is a report-based summary, not a fresh code audit. QAL-01 performs the independent
+review and may update dispositions based on code and acceptance evidence.
 
 ## Completed tasks
 
@@ -168,6 +196,24 @@ Latest implementation commit: `9b9ac10` (REL-10 limited candidate status).
 - REL-09 completed in local commit `b88d6ed`: Linux / CPython 3.12.3 full pytest passed (1,031 tests and 61 subtests); `scripts/validate.sh`, mypy on 91 source files, Ruff for `src`/`tests`, lock validation, development manifest validation, refreshed supply-chain contract tests, and diff checks passed. The refreshed Trivy scan found zero vulnerability, secret, and license entries for locked dependencies; license attribution remains unresolved. See [release readiness](../release-readiness.md). No simulator, hardware, remote host, or GitHub workflow was used.
 - REL-10 completed in local commit `9b9ac10` with a limited candidate status for the current package version 0.1.0. This is not an SDK 1.0 release candidate: native Windows/WSL/macOS and Python 3.9 validation, license approval, live protected workflow evidence, and broader supply-chain scanning remain outstanding. No package was uploaded.
 
-## Next eligible implementation batch
+## Current qualification batch
 
-There are no dependency-ready tasks. FND-06 awaits native Windows/WSL validation. Release readiness remains limited until upstream license metadata is verified and policy is approved, supported platforms are validated, the protected GitHub Actions / PyPI workflow is exercised, and scanning covers release artifacts and other excluded inputs. REL-02 host limitations are documented in [PLATFORM_SUPPORT.md](../reference/PLATFORM_SUPPORT.md). No remote workflow was dispatched and no package was published.
+**QAL-01-01 is ready:** audit the implementation against the original 89-activity roadmap.
+The operator runs the qualification checks and reports each result with its QAL task ID,
+environment, exact steps/commands, outcome, and evidence location. No QAL results are
+recorded yet. See the [Phase 09 qualification plan](../qualification/QUALIFICATION_PLAN.md)
+and [reporting guide](../qualification/REPORTING_GUIDE.md).
+
+The 27 checks run in dependency order across independent technical review, compatibility,
+real-agent integration, hardware/simulation/HIL, security/licenses, and release. Version
+targets are proposals: `0.2.0` Qualified Alpha, `0.3.0` Hardware-Validated Alpha, `0.5.0`
+Public Beta, `0.9.0` Release Candidate, and `1.0.0` Stable Release. Package metadata is
+still `0.1.0`; no version was changed.
+
+Remaining independent gates include FND-06 Windows/WSL installer validation, license
+verification and policy approval, native Windows/WSL/macOS and Python 3.9 evidence, live
+agent integrations, physical/simulator/HIL evidence, adversarial security checks, remote
+CI, artifact signing/provenance, and explicitly authorized publication. Existing release
+limitations are in [release readiness](../release-readiness.md) and
+[platform support](../reference/PLATFORM_SUPPORT.md). No remote release workflow ran and
+no package was published.
