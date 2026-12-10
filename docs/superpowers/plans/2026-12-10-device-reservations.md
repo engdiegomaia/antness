@@ -48,7 +48,6 @@
 **Files:**
 - Create: `src/antness/application/reservations.py`
 - Create: `tests/test_reserved_backend_dispatch.py`
-- Modify: `src/antness/application/__init__.py`
 
 **Interfaces:**
 - Consumes: `EvidenceStore` lease methods and existing `dispatch_backend(backend, request, cancellation=...)`.

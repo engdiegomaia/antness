@@ -135,7 +135,14 @@
       "result": "EMB-11: 579 pytest passed + 61 subtests, 108 unittest passed, 17 offline evaluations passed; Ruff and mypy clean. Synthetic fake executor only. No target, simulator, or hardware validation.",
       "environment": "host Linux CPython 3.14.10; focused SSH/policy tests also on CPython 3.12.12",
       "recorded_at": "2026-12-10T00:39:03+00:00"
+    },
+    "device_reservations": {
+      "status": "passed",
+      "command": "uv run --locked pytest -q; uv run --locked python -m unittest discover -s tests; changed-file Ruff; uv run --locked mypy src/antness; bash scripts/validate.sh; python scripts/development_manager.py validate; git diff --check",
+      "result": "EMB-12 host Linux CPython 3.14.10: pytest 590 passed + 61 subtests; unittest 108 passed; changed-file Ruff and strict mypy passed; repository validator passed with stale Copilot pointer warning; offline evaluations 17 passed. Independent architecture review approved. Synthetic SQLite targets/backends only; no simulator or hardware.",
+      "environment": "host Linux CPython 3.14.10",
+      "recorded_at": "2026-12-10T01:05:00+00:00"
     }
   },
-  "updated_at": "2026-12-10T00:39:03+00:00"
+  "updated_at": "2026-12-10T01:05:00+00:00"
 }

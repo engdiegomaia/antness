@@ -6,7 +6,7 @@ Target release: v0.4.0 (implementation in progress; release gates remain open)
 
 Branch: `main`
 
-Latest implementation commit: `d5d611a` (EMB-11 bounded Linux diagnostics).
+Latest implementation commit: `f05e141` (EMB-12 device reservation leases).
 
 ## Completed tasks
 
@@ -23,10 +23,11 @@ Latest implementation commit: `d5d611a` (EMB-11 bounded Linux diagnostics).
 - EMB-09 bounded, read-only Yocto/OpenEmbedded discovery and inspection: paired build markers, explicit ambiguity resolution, static configuration hints, layer/recipe/machine/KAS metadata, explicit artifact inventory, PATH-only BitBake discovery, and host contract tests. Build, clean, deploy, BitBake execution, and environment sourcing remain unavailable.
 - EMB-10 bounded, read-only Torizon Compose and TorizonCore Builder inspection: selected service/resource/device/volume/health declarations, bounded YAML parsing before object construction, descriptor-relative no-follow workspace reads, URI credential redaction, cancellation, path checks, PATH-only diagnostics, and explicit artifact inventory. Compose validation is partial and not a schema, security, runtime, or secret audit. Build and deployment remain unavailable.
 - EMB-11 fixed, target-bound R2 SSH diagnostics for OS/kernel, USB/IIO/I2C/SPI sysfs devices, network interface addresses, and video/sound sysfs devices. Commands remain bounded by existing timeout and output controls; target image availability and physical-device correlation are not validated.
+- EMB-12 schema-v2 target-exclusive expiring leases with auditable reservation history, owner-bound renew/release, transactional expiry, and application dispatch serialization. Coordination applies to processes sharing the same SQLite database; uncertain dispatch outcomes retain the lease until expiry.
 
 ## Pending work
 
-- EMB-12 device reservations is next. EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing. Zephyr/ESP-IDF and Yocto real build validation remain pending because `west`, `idf.py`, and a Yocto workspace/BitBake were unavailable.
+- EMB-13 reference projects is next. EMB-06 OpenOCD target actions remain unavailable pending safe trusted configuration or sandboxing. Zephyr/ESP-IDF and Yocto real build validation remain pending because `west`, `idf.py`, and a Yocto workspace/BitBake were unavailable.
 - Remaining MCU and Linux backends, agent integrations, context, workflows, simulation, HIL, and production readiness.
 - FND-06 native Windows and WSL installer validation; Phase 01 release gate remains pending.
 - GitHub-hosted CI, native Python 3.9 runtime validation of standalone legacy tools, native Windows ACL validation, and physical hardware validation.
@@ -39,6 +40,7 @@ Latest implementation commit: `d5d611a` (EMB-11 bounded Linux diagnostics).
 - Deterministic risk policy; approvals bind operation, requester, parameters digest, target, backend, artifact hash, policy, timeout, expiry, and nonce.
 - Confined artifact registration and sealed verified snapshots for artifact-bound approval consumption.
 - Local SQLite evidence schema for operations, events, artifacts, approvals, reservations, workflows, sessions, and validation records.
+- Schema-v2 expiring device leases guard concurrent targeted backend dispatch when callers use `dispatch_reserved_backend`; leases do not authorize operations and do not coordinate separate databases.
 - MCU backend delegates only through `ProcessExecutor`; caller-provided executable paths and legacy confirmation tokens are rejected. Pre-cancelled work is not launched. Unavailable deployment operations are not advertised.
 - Yocto backend reports static configuration as hints, rejects ambiguous build selection and workspace escapes, bounds metadata scans, and does not run BitBake or kas.
 - Torizon backend reports bounded configuration declarations only, redacts credential-bearing URI data, and does not invoke Docker, TorizonCore Builder, SSH, deployment, or hardware actions.
@@ -53,6 +55,7 @@ Latest implementation commit: `d5d611a` (EMB-11 bounded Linux diagnostics).
 - EMB-09 host validation: pytest 543 passed and 61 subtests; unittest 108; offline evals 17; Ruff clean for `src`/`tests`; mypy clean across 45 SDK files; `scripts/validate.sh`, development manifest validation, and `git diff --check` passed. Ten Yocto backend tests use synthetic workspaces. No BitBake/kas command, Yocto build, remote target, simulator, or hardware was accessed.
 - EMB-10 host validation: pytest 565 passed and 61 subtests; unittest 108; offline evals 17; Ruff clean for `src`/`tests`; changed-file Ruff format check passed; mypy clean across 46 SDK files; `scripts/validate.sh`, locked dependency check, offline source/wheel build, and `git diff --check` passed. Twenty-two Torizon backend tests use synthetic fixtures only. No Docker, TorizonCore Builder, remote target, simulator, or hardware was accessed.
 - EMB-11 host validation: pytest 579 passed and 61 subtests under locked CPython 3.14.10; unittest 108; offline evaluations 17; Ruff and mypy clean; `scripts/validate.sh`, task-manifest validation, and `git diff --check` passed. Focused SSH/policy tests also passed under CPython 3.12.12. All SSH calls used a fake executor; no remote host, simulator, or hardware was accessed. Full pytest under the uv-selected CPython 3.12.12 build hit one unrelated artifact-approval environment failure because that interpreter lacks `os.memfd_create`; the full suite passed under system CPython 3.14.10.
+- EMB-12 host validation: pytest 590 passed and 61 subtests, unittest 108 passed, changed-file Ruff and strict mypy passed, `scripts/validate.sh`, development-manifest validation, and `git diff --check` passed. SQLite concurrency and backend dispatch tests used synthetic targets/backends only. Independent architecture review approved after removing caller-controlled lease timestamps. No simulator or physical hardware was accessed.
 - No `west` or `idf.py` executable was installed. No Zephyr/ESP-IDF firmware build, simulator run, or physical hardware validation was performed.
 - Independent Python review approved EMB-02 after executable path, pre-cancellation, workspace confinement, and capability advertisement findings were fixed.
 - Host Linux, CPython 3.12.3 only. No simulator, physical hardware, vendor toolchain, remote CI, native Windows/WSL validation, or live agent provider was exercised.
@@ -67,9 +70,9 @@ Latest implementation commit: `d5d611a` (EMB-11 bounded Linux diagnostics).
 - The MCU backend does not have a trusted human approval channel configured by default; target-interacting operations fail closed.
 - SDK OpenOCD target actions are unavailable because project-controlled Tcl may access the target before safe identity binding; see ADR-0023.
 - Flash, deploy, build-flash, and verify are unavailable until the backend consumes the exact sealed artifact bytes bound to approval.
-- EvidenceStore is not yet wired to runtime operations or approval lifecycle.
+- Existing runtime operation persistence and approval lifecycle are still not wired to EvidenceStore. Targeted SDK backend calls must use `dispatch_reserved_backend` to receive lease protection; direct low-level dispatch does not acquire a lease.
 - Windows ACL and network-filesystem behavior are unverified. Configured project builds execute project-controlled code; ProcessExecutor is not an OS sandbox.
 
 ## Next eligible implementation batch
 
-EMB-12 — Device reservations. EMB-11 implementation is committed locally as `d5d611a`; host validation passed under CPython 3.14.10 and independent review returned Ready to merge with no findings. No remote target, simulator, or physical hardware was accessed. OpenOCD SDK target actions remain unavailable; actual Zephyr/ESP-IDF/Yocto toolchain builds and hardware validation remain pending.
+EMB-13 — Reference projects. EMB-12 implementation is committed locally as `f05e141`; host validation passed under locked CPython 3.14.10 and independent architecture review approved. No simulator or physical hardware was accessed. OpenOCD SDK target actions remain unavailable; actual Zephyr/ESP-IDF/Yocto toolchain builds and hardware validation remain pending.

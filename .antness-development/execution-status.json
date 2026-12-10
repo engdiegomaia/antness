@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "current_phase": "03",
-  "current_task": "EMB-12",
+  "current_task": "EMB-13",
   "status": "READY",
   "completed_tasks": [
     "FND-01",
@@ -36,11 +36,11 @@
     "EMB-08",
     "EMB-09",
     "EMB-10",
-    "EMB-11"
+    "EMB-11",
+    "EMB-12"
   ],
   "pending_tasks": [
     "FND-06",
-    "EMB-12",
     "EMB-13",
     "AGT-01",
     "AGT-02",
@@ -100,10 +100,10 @@
   "blocked_tasks": [],
   "awaiting_approval_tasks": [],
   "branch": "main",
-  "commit": "d5d611a",
-  "working_tree": "EMB-11 implementation and task bookkeeping are committed locally; no push occurred.",
-  "last_successful_validation": "Host Linux CPython 3.14.10 locked environment: pytest 579 passed + 61 subtests; unittest 108 passed; offline evaluations 17 passed; Ruff src/tests and mypy 46 source files passed. scripts/validate.sh, development_manager.py validate, and git diff --check passed. Focused SSH/policy tests also passed on CPython 3.12.12. All remote execution used fake executors; no target, simulator, or hardware accessed.",
-  "last_failed_validation": "Full pytest under uv-selected CPython 3.12.12 had one unrelated artifact-approval failure because that interpreter build lacks os.memfd_create. The same full locked suite passed under installed system CPython 3.14.10, where the API is available. No product behavior or fail-closed security path was changed to mask the environment difference.",
+  "commit": "f05e141",
+  "working_tree": "EMB-12 implementation commit f05e141 and separate completion bookkeeping are committed locally; no push occurred.",
+  "last_successful_validation": "EMB-12 host Linux CPython 3.14.10 locked environment: pytest 590 passed + 61 subtests; unittest 108 passed; changed-file Ruff and strict mypy passed; scripts/validate.sh passed with the existing stale Copilot pointer warning; 17 offline evaluations passed; development_manager.py validate and git diff --check passed. Independent architecture review approved. Synthetic targets/backends only; no simulator or hardware accessed.",
+  "last_failed_validation": "The full locked suite under CPython 3.12.12 has one unrelated artifact-approval failure because that interpreter build lacks os.memfd_create; the full suite passes under locked CPython 3.14.10. A repository-wide ruff check reports pre-existing findings in untouched files; every EMB-12 changed source and test file passes Ruff.",
   "decisions": [
     "Core dependencies remain empty so local operation remains offline; optional extras follow once integrations and supported versions are verified.",
     "Package legacy MCU tools and shared runtime with the SDK wheel.",
@@ -143,14 +143,19 @@
     "Torizon validation is partial static YAML/path inspection, not full schema, runtime, security, or secret auditing. Deployment/build/device actions remain unavailable.",
     "EMB-10 implementation and bookkeeping are separate local commits; neither is pushed. No Torizon tool, remote target, simulator, or hardware was used.",
     "Ruling: Keep target image utility and optional sysfs path availability unverified for now and expose individual structured command failures. No representative Linux image was provided, so image-specific fallbacks would be speculative. Cost if wrong: diagnostics may report unavailable on images missing iproute2 or a sysfs class/bus path.",
-    "Ruling: Treat sysfs and network output as target-reported observations only; do not infer physical wiring, health, or reachability without a named target and hardware evidence. Cost if wrong: users may otherwise mistake software-visible declarations for confirmed physical behavior."
+    "Ruling: Treat sysfs and network output as target-reported observations only; do not infer physical wiring, health, or reachability without a named target and hardware evidence. Cost if wrong: users may otherwise mistake software-visible declarations for confirmed physical behavior.",
+    "EMB-12 uses schema-v2 SQLite target-exclusive expiring leases with auditable transitions; callers cannot supply lease timestamps.",
+    "The reservation wrapper protects targeted dispatches that use it; local leases coordinate only processes sharing one database and do not replace authorization or hardware confirmation.",
+    "Uncertain backend outcomes and exceptions retain leases until expiry. No target, simulator, or physical hardware was accessed.",
+    "Implementation and completion bookkeeping are separate local commits; EMB-12 implementation commit f05e141 is not pushed."
   ],
-  "next_eligible_task": "EMB-12 — Device reservations",
-  "updated_at": "2026-12-10T00:41:35+00:00",
+  "next_eligible_task": "EMB-13 — Reference projects",
+  "updated_at": "2026-12-10T01:05:00+00:00",
   "remaining_acceptance_criteria": [
-    "EMB-12 device reservations, EMB-13 reference projects, remaining agent integrations, context, workflows, simulation, HIL, and production-readiness tasks remain pending.",
+    "EMB-13 reference projects, remaining agent integrations, context, workflows, simulation, HIL, and production-readiness tasks remain pending.",
     "EMB-06 OpenOCD SDK target actions remain unavailable pending safe trusted configuration or sandboxing.",
     "Zephyr, ESP-IDF, Yocto, and Torizon real builds; physical hardware; native Windows/WSL; and GitHub-hosted CI remain unvalidated."
   ],
-  "current_commit": "d5d611a"
+  "current_commit": "f05e141",
+  "recovery_instructions": "Check git status and HEAD. EMB-12 implementation is committed locally as f05e141. Completion bookkeeping is in the separate current change; no push occurred. EMB-13 Reference projects is the next eligible task. Preserve the git-ignored .antness/implementation.json runtime gate. Do not access hardware without explicit authorization."
 }
