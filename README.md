@@ -218,6 +218,13 @@ Availability describes implementation only. It is not a qualification claim; see
 | `antness monitor` | not_implemented | — |
 | `antness debug` | not_implemented | — |
 | `antness report` | available | presentation-only |
+| `antness case create` | available | presentation-only |
+| `antness case list` | available | presentation-only |
+| `antness case status` | available | presentation-only |
+| `antness case observe` | available | presentation-only |
+| `antness case hypothesis` | available | presentation-only |
+| `antness case finding` | available | presentation-only |
+| `antness case report` | available | presentation-only |
 | `antness workflow list` | available | `workflow.list` |
 | `antness workflow plan` | available | `workflow.plan` |
 | `antness workflow run` | available | `workflow.plan` |

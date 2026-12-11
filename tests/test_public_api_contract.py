@@ -172,6 +172,7 @@ def test_cli_command_inventory_matches_the_documented_surface() -> None:
         "agent",
         "build",
         "capabilities",
+        "case",
         "clean",
         "container",
         "context",

@@ -115,6 +115,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         from antness.cli.diagnose_command import run_container_inspect
 
         return run_container_inspect(args)
+    if command_name == "case":
+        from antness.cli.case_command import run_case
+
+        return run_case(args)
     if command_name == "yocto":
         from antness.cli.yocto_command import run_yocto
 
@@ -352,6 +356,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         show_banner(args)
         emit_output(data, args.format, text=f"Antness {VERSION}: {args.command} - {root}\n{json.dumps(data, indent=2)}")
         return int(ExitCode.SUCCESS if args.command != "doctor" or data["status"] == "ok" else ExitCode.UNAVAILABLE)
+    if args.command == "report" and args.engineering:
+        from antness.cli.case_command import run_engineering_report
+
+        return run_engineering_report(args)
     if args.command == "report":
         report, error = load_latest_report(root)
         if error:

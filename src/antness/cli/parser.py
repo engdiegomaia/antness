@@ -177,7 +177,46 @@ def build_parser() -> argparse.ArgumentParser:
         )
     for command in ("clean", "flash", "monitor", "debug"):
         _leaf(commands, command, f"{command.capitalize()} a configured target")
-    _leaf(commands, "report", "show latest operation evidence")
+    report = _leaf(commands, "report", "show latest operation evidence")
+    report.add_argument("--engineering", action="store_true",
+                        help="write a Markdown+JSON engineering report from recorded evidence")
+    report.add_argument("--sanitize", action="store_true",
+                        help="with --engineering: mask addresses, e-mails, home paths and --redact terms")
+    report.add_argument("--redact", action="append", default=[], metavar="TERM",
+                        help="extra term to mask in a sanitized report (repeatable)")
+    case = _leaf(commands, "case", "organize an engineering investigation")
+    case_actions = case.add_subparsers(dest="subcommand", required=True)
+    case_create = _leaf(case_actions, "create", "create a case workspace", parent="case")
+    case_create.add_argument("case_id")
+    case_create.add_argument("--title", required=True)
+    for name in ("problem", "expected", "observed"):
+        case_create.add_argument(f"--{name}")
+    _leaf(case_actions, "list", "list cases here and in subdirectories", parent="case")
+    case_status = _leaf(case_actions, "status", "show or set the case status", parent="case")
+    case_status.add_argument("--set", dest="set_status",
+                             choices=("open", "investigating", "resolved", "abandoned"))
+    case_status.add_argument("--summary")
+    case_observe = _leaf(case_actions, "observe", "record a note or attach evidence", parent="case")
+    observe_kind = case_observe.add_mutually_exclusive_group(required=True)
+    observe_kind.add_argument("--note")
+    observe_kind.add_argument("--result", help="evidence file inside the case (e.g. a report.json)")
+    case_observe.add_argument("--summary")
+    case_hyp = _leaf(case_actions, "hypothesis", "add or update a hypothesis", parent="case")
+    case_hyp.add_argument("hyp_action", choices=("add", "update"))
+    case_hyp.add_argument("value", help="hypothesis text (add) or id such as H-1 (update)")
+    case_hyp.add_argument("--state", choices=("proposed", "under_investigation", "supported",
+                                              "rejected", "inconclusive"))
+    case_hyp.add_argument("--evidence", action="append", default=[], metavar="OBSERVATION_ID")
+    case_hyp.add_argument("--reviewer", help="person who reviewed the evidence")
+    case_hyp.add_argument("--note")
+    case_finding = _leaf(case_actions, "finding", "record a reviewed finding", parent="case")
+    case_finding.add_argument("text")
+    case_finding.add_argument("--evidence", action="append", default=[], metavar="OBSERVATION_ID",
+                              required=True)
+    case_finding.add_argument("--reviewer", required=True)
+    case_report = _leaf(case_actions, "report", "write the case report", parent="case")
+    case_report.add_argument("--sanitize", action="store_true")
+    case_report.add_argument("--redact", action="append", default=[], metavar="TERM")
 
     workflow = _leaf(commands, "workflow", "inspect and run configured workflows")
     workflow_actions = workflow.add_subparsers(dest="subcommand", required=True)
