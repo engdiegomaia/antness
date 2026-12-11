@@ -64,9 +64,11 @@ Raw Trivy reports were not committed, because secret results can contain matched
    on a clean OS image.
 5. **Remote CI:** the new CI steps have not run on GitHub, because the branch is not
    pushed.
-6. **Not implemented:** DEX-39/40 (blocked) and DEX-41/42 (site platform and navigation).
-   DEX-46 tutorials have not been written or executed. Partial: Renode (DEX-38) and
-   doctor consuming profiles (DEX-09).
+6. **Incomplete scope:** DEX-39/40 are blocked, and DEX-42 (navigation and search)
+   depends on the site migration proposed in ADR 0029 (DEX-41), which has not started.
+   DEX-46: 6 of the 15 tutorials were executed on the host; 7 are awaiting hardware,
+   toolchains or live agents. Renode is partial (DEX-38). Doctor's use of profiles
+   (DEX-09) was completed after this assessment.
 
 An *Engineering Alpha* label is appropriate once gates 3–5 pass. Gates 1–2 can then be
 listed as known limitations, and `0.2.0a1` (or `0.2.0`) assigned by the maintainer.

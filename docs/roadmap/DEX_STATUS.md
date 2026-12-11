@@ -14,8 +14,8 @@ claim.
 |---|---:|
 | DEX tasks registered | 50 |
 | Implementation completed (host-validated) | 42 |
-| Implementation partial (DEX-38, DEX-41, DEX-50) | 3 |
-| Not started | 4 |
+| Implementation partial (DEX-38, DEX-41, DEX-46, DEX-50) | 4 |
+| Not started | 3 |
 | Pending operator (hardware) | 1 |
 | Qualified | 0 |
 | Blocked | see [DEX_BLOCKERS.md](DEX_BLOCKERS.md) |
@@ -69,6 +69,7 @@ No DEX task has been qualified. Qualification is tracked independently under the
 | DEX-43 | `scripts/generate_cli_reference.py` writes docs/reference/CLI.md from the argparse tree, availability model, risk registry and exit codes; `--check` and a pytest drift test; CI step added | completed | not qualified | host |
 | DEX-44 | `scripts/generate_mcp_reference.py` writes docs/reference/MCP_TOOLS.md from the registry and the canonical server's `list_tools()` (input/output schemas, risk, scope, evidence, exclusions, client config); registry/server mismatch fails; drift test + CI step; registration distinguished from live qualification | completed | not qualified | host |
 | DEX-45 | `scripts/generate_config_reference.py` writes docs/reference/CONFIGURATION_REFERENCE.md (ownership table: versioned/local/runtime/managed/secret references; field tables with types, required, defaults, constraints from the Pydantic models) and JSON Schemas in schemas/config/ (project, local, state, workflow definition); examples validated during generation; repository example projects validated by test; drift test + CI | completed | not qualified | host |
+| DEX-46 | [Tutorial index](../tutorials/README.md) for all 15; new [host engineering loop](../tutorials/host-engineering-loop.md) (build/test, workflow, case, evidence export) with every required section, replayed by `tests/test_host_tutorial.py`; 6 executed (1, 5, 12, 13, 14, 15), 2 guides not replayed (2, 9), 7 awaiting qualification (3, 4, 6, 7, 8, 10, 11: hardware, Yocto, ESP-IDF, live agents) | partial | not qualified | host |
 | DEX-47 | `scripts/check_docs.py`: internal links, anchors (GitHub slugs), images, site-excluded pages, unterminated/empty fences, JSON (fragments accepted) and YAML snippets, capability names, every `antness ...` line parsed by the real CLI parser (no execution); snippets classified executable_safe/manual/hardware_required/external_service_required/illustrative; only an allowlist of read-only commands runs in a temp project; CI step. Fixed a wrong `targets` placement in the datasheets guide and the home page link to the site-excluded `README.html` (Liquid `relative_url` links are now checked). Jekyll site build is checked only by the existing Pages workflow (no local Ruby toolchain) | completed | not qualified | host |
 | DEX-48 | `scripts/generate_feature_matrix.py` writes docs/reference/FEATURE_MATRIX.md from the CLI availability model, MCP registry and risk registry (states: Operational, Operational with restrictions, Experimental, Plan only, Not implemented, Library only); one curated overlay for limitations; qualification only from reviewed records in docs/qualification/qualification-records.json (empty: 0 qualified); unknown-feature records fail; drift test + CI | completed | not qualified | host |
 | DEX-49 | CHANGELOG.md (Keep a Changelog: Added/Changed/Deprecated/Fixed/Security/Known limitations/Upgrade notes) with an Unreleased 0.2.0 candidate section; version unchanged (0.1.0) | completed | not qualified | host |

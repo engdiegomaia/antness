@@ -35,6 +35,7 @@ capability overview.
   files created by an installed SDK without source-checkout dependencies.
 - [Dependency rules](architecture/DEPENDENCY_RULES.md), [data model](architecture/DATA_MODEL.md),
   and [configuration layers](architecture/CONFIGURATION.md).
+- [Tutorials](tutorials/README.md): status of each end-to-end tutorial, and which were executed
 - [Feature and support matrix](reference/FEATURE_MATRIX.md) (generated)
 - [CLI reference](reference/CLI.md) and [MCP tool reference](reference/MCP_TOOLS.md) and [configuration reference](reference/CONFIGURATION_REFERENCE.md) (generated), [Public API and compatibility](reference/PUBLIC_API.md), [engineering profiles](reference/PROFILES.md) and
   [platform support evidence](reference/PLATFORM_SUPPORT.md).
