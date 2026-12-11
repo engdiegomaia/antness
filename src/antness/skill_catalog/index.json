@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "skills": {
+    "cpu-architecture-riscv-dsp": {
+      "scope": "shared",
+      "load_when": "CPU pipeline/cache architecture, RISC-V ISA/extensions, DSP datapaths, or memory ordering"
+    },
+    "cross-compilation": {
+      "scope": "shared",
+      "load_when": "Toolchain, sysroot, CMake toolchain file, ABI mismatch, host contamination"
+    },
+    "fpga-soc-design": {
+      "scope": "shared",
+      "load_when": "FPGA-based SoC partitioning, RTL implementation tradeoffs, AXI/DMA/coherency, or hardware acceleration architecture"
+    },
+    "hardware-board-bringup": {
+      "scope": "shared",
+      "load_when": "Designing or bringing up a board: architecture choices, sensors and ADC paths, KiCad schematic/PCB review, first power-on, rework, Linux add-on board prototyping"
+    },
+    "hardware-lab-safety": {
+      "scope": "shared",
+      "load_when": "**Before instructing any physical procedure** — power, probing, irreversible ops"
+    },
+    "requirements-traceability": {
+      "scope": "shared",
+      "load_when": "The product is in a regulated scope (safety, medical, automotive, CRA, 62443)"
+    },
+    "serial-console-debug": {
+      "scope": "shared",
+      "load_when": "No console output, garbage output, setting up a new board's console"
+    },
+    "arm-debugging": {
+      "scope": "mcu",
+      "load_when": "Cortex-M debugging in depth: JTAG/SWD probes, GDB, breakpoints/watchpoints, SWO/RTT/ITM/ETM trace, semihosting, fault decoding, watchdog or memory-defect hunts"
+    },
+    "autosar": {
+      "scope": "mcu",
+      "load_when": "AUTOSAR Classic/Adaptive architecture, ARXML, SWC/RTE, BSW, COM, NvM, or OS configuration"
+    },
+    "bare-metal-cortex-m": {
+      "scope": "mcu",
+      "load_when": "Cortex-M firmware has no RTOS and directly owns startup, linker layout, CMSIS/register peripherals, or fault handlers"
+    },
+    "embedded-cpp": {
+      "scope": "mcu",
+      "load_when": "Embedded C++ design choices: templates, type safety, constexpr, C interop, or bare-metal patterns"
+    },
+    "esp-idf-development": {
+      "scope": "mcu",
+      "load_when": "`sdkconfig`, `idf_component.yml` present"
+    },
+    "freertos": {
+      "scope": "mcu",
+      "load_when": "FreeRTOS kernel design on any vendor SDK: tasks and scheduling, queues, semaphores/mutexes, heap schemes, ISR-deferred drivers, SMP, stack overflow or priority inversion"
+    },
+    "freertos-mcuxpresso": {
+      "scope": "mcu",
+      "load_when": "`FreeRTOSConfig.h`, MCUXpresso SDK tree present"
+    },
+    "mcu-debug-trace": {
+      "scope": "mcu",
+      "load_when": "Hard fault, hang, corruption, intermittent failure, latency measurement"
+    },
+    "mcu-edge-ai": {
+      "scope": "mcu",
+      "load_when": "TFLite Micro, CMSIS-NN, eIQ, ESP-DL, Ethos-U, any on-MCU model"
+    },
+    "mcu-testing": {
+      "scope": "mcu",
+      "load_when": "Writing or fixing firmware tests; setting up CI or a board farm"
+    },
+    "nuttx-development": {
+      "scope": "mcu",
+      "load_when": "`nuttx/` + `apps/`, NuttX `defconfig` present"
+    },
+    "stm32-hal-development": {
+      "scope": "mcu",
+      "load_when": "`*.ioc`, `stm32*_hal_conf.h` present"
+    },
+    "zephyr-development": {
+      "scope": "mcu",
+      "load_when": "`west.yml`, `prj.conf`, `*.overlay` present"
+    },
+    "zephyr-rtos": {
+      "scope": "mcu",
+      "load_when": "Zephyr in depth beyond `zephyr-development`: DT macros and bindings, driver model, SYS_INIT, kernel services, subsystems, user mode, sysbuild/MCUboot, board porting"
+    },
+    "android-aosp": {
+      "scope": "linux-embedded",
+      "load_when": "`Android.bp`, `device/<vendor>/` present"
+    },
+    "armv8-reverse-engineering": {
+      "scope": "linux-embedded",
+      "load_when": "Inspecting AArch64 ELF binaries, disassembly, calling conventions, exception levels or dynamic analysis"
+    },
+    "board-bringup": {
+      "scope": "linux-embedded",
+      "load_when": "New board or new SoM, first boot, no console, DDR issues"
+    },
+    "buildroot-development": {
+      "scope": "linux-embedded",
+      "load_when": "`configs/*_defconfig`, `package/*/Config.in` present"
+    },
+    "device-tree": {
+      "scope": "linux-embedded",
+      "load_when": "Any `*.dts`, `*.dtsi`, `*.dtso` change; a peripheral that will not enumerate"
+    },
+    "embedded-linux-applications": {
+      "scope": "linux-embedded",
+      "load_when": "Building/deploying Linux user-space Python, Qt or Rust apps, process/IPC design, container delivery or networked services"
+    },
+    "embedded-linux-bsp": {
+      "scope": "linux-embedded",
+      "load_when": "Building a BSP from source: toolchain, U-Boot, kernel and DT boot, rootfs/initramfs, flash filesystems, init systems, image customization, OTA, power management"
+    },
+    "embedded-linux-perf-debug": {
+      "scope": "linux-embedded",
+      "load_when": "Performance, latency, crash or hang on a Linux target: GDB/gdbserver, perf, ftrace, LTTng, eBPF, PREEMPT_RT latency, Valgrind/sanitizers, core dumps"
+    },
+    "embedded-linux-security": {
+      "scope": "linux-embedded",
+      "load_when": "Product security design or review: threat model, secure boot chain, dm-verity, LUKS/dm-crypt, TPM2, update integrity, debug/USB/CAN exposure, build hardening"
+    },
+    "kernel-driver-development": {
+      "scope": "linux-embedded",
+      "load_when": "Kernel source, out-of-tree module, `obj-m`"
+    },
+    "linux-device-drivers": {
+      "scope": "linux-embedded",
+      "load_when": "Kernel driver work in depth: device model, platform/I2C/SPI clients, regmap/MFD, IRQ, DMA, GPIO/pinctrl, IIO, input, CCF, ASoC, V4L2, PCI, nvmem/watchdog, runtime PM"
+    },
+    "linux-edge-ai": {
+      "scope": "linux-embedded",
+      "load_when": "ONNX Runtime, TFLite delegate, NPU/GPU/VPU inference on the target"
+    },
+    "linux-testing": {
+      "scope": "linux-embedded",
+      "load_when": "`testimage`, ptest, kselftest, Labgrid, boot-time or soak testing"
+    },
+    "torizon-os": {
+      "scope": "linux-embedded",
+      "load_when": "Toradex module with containers, `tcbuild.yaml`, TorizonCore Builder"
+    },
+    "yocto-openembedded": {
+      "scope": "linux-embedded",
+      "load_when": "`bblayers.conf`, `*.bb`, `*.bbappend`, `kas*.yml` present"
+    }
+  }
+}

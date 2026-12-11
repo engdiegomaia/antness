@@ -8,7 +8,7 @@ it makes that starting point better.
 
 | Contribution | Where |
 |--------------|-------|
-| New ecosystem support (a new RTOS, a new build system) | a new skill in `.ai/skills/mcu/` or `.ai/skills/linux-embedded/` |
+| New ecosystem support (a new RTOS, a new build system) | a new skill in `src/antness/skill_catalog/mcu/` or `src/antness/skill_catalog/linux-embedded/` |
 | Hard-won knowledge about an existing ecosystem | the existing `SKILL.md` — especially the "common failure modes" table |
 | A review discipline that catches real bugs | an agent in `.ai/agents/<track>/` |
 | A universal constraint | `.ai/rules/shared/` |
@@ -67,16 +67,22 @@ Scope: the skill, agent, rule, or track touched (`zephyr`, `yocto`, `mcu-rules`,
 ## Adding a skill
 
 ```bash
-mkdir -p .ai/skills/mcu/my-rtos
-cat > .ai/skills/mcu/my-rtos/SKILL.md <<'SKILL'
+mkdir -p src/antness/skill_catalog/mcu/my-rtos
+cat > src/antness/skill_catalog/mcu/my-rtos/SKILL.md <<'SKILL'
 ---
-name: my-rtos              # MUST match the directory name — validate.sh enforces this
+name: my-rtos              # MUST match the directory name — the validator enforces this
 description: <one line saying when an agent should load this>
 track: mcu
 ---
 SKILL
 ```
-Then add the routing entry to `.ai/tracks/mcu/AGENTS.md` and the row to `docs/skill-index.md`.
+Then add the routing entry (`scope`, `load_when`) to `src/antness/skill_catalog/index.json`
+and the row to `docs/skill-index.md`. `antness init` installs it into projects on the
+selected track; `tests/test_skill_catalog_contract.py` fails if the three disagree.
+
+Skills from the embedded-skills library are not edited here: change them upstream, then run
+`python3 scripts/import_embedded_skills.py --source <checkout>/skills` and commit the result
+with the updated source commit in `scripts/embedded-skills.json`.
 
 ## Adding an agent
 

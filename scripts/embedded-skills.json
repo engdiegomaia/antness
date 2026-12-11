@@ -1,0 +1,64 @@
+{
+  "source": {
+    "repository": "embedded-skills",
+    "path": "skills",
+    "commit": "f2ba1a1a5ee0752327283e15aa68137b2261eb2b"
+  },
+  "skills": {
+    "arm-debugging": {
+      "scope": "mcu"
+    },
+    "armv8-reverse-engineering": {
+      "scope": "linux-embedded"
+    },
+    "autosar": {
+      "scope": "mcu"
+    },
+    "bare-metal-cortex-m": {
+      "scope": "mcu",
+      "description_override": [
+        "Bare-metal firmware engineering on ARM Cortex-M microcontrollers without an RTOS or Linux.",
+        "Use for register-level GPIO, timers, UART, SPI, I2C, ADC, DMA, CMSIS/device headers,",
+        "linker and startup code, GNU Arm tools, OpenOCD/GDB, clock/PLL bring-up, flash timing,",
+        "low-power modes, MPU/TrustZone-M, caches, and firmware CI. Trigger on STM32, NUCLEO, LPC,",
+        "nRF, RP2040 or SAM; \"HAL vs LL vs registers\"; HardFault, MemManage, BusFault or UsageFault;",
+        "_sbrk or FLASH/RAM linker overflows; register writes that fail; ISRs that do not fire; cache",
+        "hangs; volatile read-modify-write races; or .ld, startup_*.s, system_*.c, *_hal_conf.h or",
+        "CMSIS files."
+      ]
+    },
+    "cpu-architecture-riscv-dsp": {
+      "scope": "shared"
+    },
+    "embedded-cpp": {
+      "scope": "mcu"
+    },
+    "embedded-linux-applications": {
+      "scope": "linux-embedded"
+    },
+    "embedded-linux-bsp": {
+      "scope": "linux-embedded"
+    },
+    "embedded-linux-perf-debug": {
+      "scope": "linux-embedded"
+    },
+    "embedded-linux-security": {
+      "scope": "linux-embedded"
+    },
+    "fpga-soc-design": {
+      "scope": "shared"
+    },
+    "freertos": {
+      "scope": "mcu"
+    },
+    "hardware-board-bringup": {
+      "scope": "shared"
+    },
+    "linux-device-drivers": {
+      "scope": "linux-embedded"
+    },
+    "zephyr-rtos": {
+      "scope": "mcu"
+    }
+  }
+}

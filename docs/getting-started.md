@@ -123,9 +123,10 @@ command's separate `--action uninstall` flow.
 
 The generated project guidance is built into the SDK and includes the selected track's
 hardware safety requirements. Complete hardware and recovery placeholders from project
-files and vendor documentation; the installer does not guess board details. Global rules,
-skills, agent definitions, and development hooks from the SDK checkout are not copied into
-the project.
+files and vendor documentation; the installer does not guess board details. The SDK's
+bundled Agent Skills for the shared scope and the selected track are installed into
+`.ai/skills/`, with a routing table in `.ai/skills/README.md`. Global rules, agent
+definitions, and development hooks from the SDK checkout are not copied into the project.
 
 ## Install the SDK command and initialize a project directly
 
@@ -239,11 +240,18 @@ git restore --source=HEAD --staged --worktree -- <reviewed-paths>
 ## Extending
 
 ```bash
+# Project-only skill: lives in the project, never overwritten by Antness
 mkdir -p .ai/skills/mcu/my-rtos
-$EDITOR .ai/skills/mcu/my-rtos/SKILL.md     # frontmatter: name (= directory), description
-$EDITOR .ai/tracks/mcu/AGENTS.md docs/skill-index.md   # add the routing entry
-./scripts/sync-agent-configs.sh && ./scripts/validate.sh
+$EDITOR .ai/skills/mcu/my-rtos/SKILL.md     # frontmatter: name (= directory), description, track
+$EDITOR .ai/skills/README.md                 # add the routing row
+antness --project . skill validate
 ```
+
+To ship a skill with the SDK instead, add it under `src/antness/skill_catalog/<scope>/`,
+add its routing entry to `src/antness/skill_catalog/index.json`, and add the row to
+`docs/skill-index.md`; `tests/test_skill_catalog_contract.py` checks that the three agree.
+Skills imported from the embedded-skills library are refreshed with
+`scripts/import_embedded_skills.py` (see [Skill index](skill-index.md#imported-skills)).
 
 Agents are Markdown files in `.ai/agents/<track>/` with `name`, `description`, `tools` and
 `model` frontmatter. Rules go in `.ai/rules/shared/` or `.ai/rules/<track>/`, referenced from
