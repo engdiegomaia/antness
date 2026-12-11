@@ -303,7 +303,7 @@ class InstallerTests(unittest.TestCase):
             with self.assertRaisesRegex(install_environment.InstallError, "unsafe managed path"):
                 install_environment.uninstall_plan(target, manifest_path)
 
-    def test_uninstall_user_removes_only_entries_from_its_own_manifest(self):
+    def test_user_option_does_not_copy_checkout_only_harness_files(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             target = root / "project"
@@ -317,8 +317,8 @@ class InstallerTests(unittest.TestCase):
                 env=environment,
             )
             self.assertEqual(installed.returncode, 0, installed.stderr)
-            managed_user_file = user_root / "roles/firmware-engineer.md"
-            self.assertTrue(managed_user_file.is_file())
+            self.assertIn("Global harness files are no longer bundled", installed.stdout)
+            self.assertFalse(user_root.exists())
 
             removed = subprocess.run(
                 [str(INSTALLER), str(target), "--uninstall", "--user"],
@@ -328,11 +328,7 @@ class InstallerTests(unittest.TestCase):
                 env=environment,
             )
             self.assertEqual(removed.returncode, 0, removed.stderr)
-            self.assertFalse(managed_user_file.exists())
-            user_manifest = json.loads(
-                (user_root / install_environment.MANIFEST_NAME).read_text(encoding="utf-8")
-            )
-            self.assertEqual(user_manifest["files"], {})
+            self.assertFalse(user_root.exists())
 
     def test_manifest_schema_version_must_be_an_integer(self):
         with tempfile.TemporaryDirectory() as temporary:

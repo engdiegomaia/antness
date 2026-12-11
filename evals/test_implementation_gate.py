@@ -5,11 +5,14 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from datetime import UTC, datetime
 
+from antness.core.models import OperationRequest, RiskLevel
+from antness.core.registry import UnknownCapabilityError
+from antness.policy.defaults import build_default_risk_engine
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CLI = ROOT / "scripts" / "implementation_gate.py"
-HARDWARE_GUARD = ROOT / ".ai" / "hooks" / "guard-destructive-hardware.sh"
 
 
 class ImplementationGateEvals(unittest.TestCase):
@@ -94,35 +97,40 @@ class ImplementationGateEvals(unittest.TestCase):
         self.assertEqual(state["steps"][1]["stage"], "ready")
 
 
-class HardwareGuardEvals(unittest.TestCase):
-    def evaluate(self, command):
-        return subprocess.run(
-            [str(HARDWARE_GUARD), command],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
+class HardwarePolicyEvals(unittest.TestCase):
+    def setUp(self):
+        self.policy = build_default_risk_engine()
 
-    def test_irreversible_flash_fuse_and_block_device_writes_are_blocked(self):
-        commands = (
-            "espefuse.py burn_efuse SECURE_BOOT_EN",
-            "dd if=core-image.wic of=/dev/mmcblk0",
-            "nrfjprog --eraseall",
-            "fw_setenv bootcmd 'run mmcboot'",
+    def classify(self, operation, parameters=None):
+        request = OperationRequest(
+            operation_id="eval_operation",
+            operation=operation,
+            parameters=parameters or {},
+            requesting_principal="eval:test",
+            correlation_id="eval_correlation",
+            created_at=datetime.now(UTC),
         )
-        for command in commands:
-            with self.subTest(command=command):
-                self.assertEqual(self.evaluate(command).returncode, 2)
+        return self.policy.classify(request)
 
-    def test_build_and_read_only_commands_remain_allowed(self):
-        commands = (
-            "west build -b nucleo_h743zi app",
-            "bitbake core-image-minimal",
-            "git status",
+    def test_irreversible_hardware_operations_are_not_registered(self):
+        operations = (
+            "hardware.flash",
+            "hardware.fuse.burn",
+            "hardware.block_device.write",
+            "hardware.bootloader.environment.write",
         )
-        for command in commands:
-            with self.subTest(command=command):
-                self.assertEqual(self.evaluate(command).returncode, 0)
+        for operation in operations:
+            with self.subTest(operation=operation), self.assertRaises(UnknownCapabilityError):
+                self.classify(operation)
+
+    def test_registered_host_build_and_test_operations_remain_available(self):
+        for operation in ("build", "test"):
+            with self.subTest(operation=operation):
+                result = self.classify(
+                    operation,
+                    {"track": "mcu", "command": "west build -b nucleo_h743zi app"},
+                )
+                self.assertIn(result.risk, (RiskLevel.R0, RiskLevel.R1))
 
 
 if __name__ == "__main__":

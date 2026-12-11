@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from antness.application.guidance import build_guidance_files
 from antness.application.skills import SkillCatalogError, validate_skill_catalog
 from antness.cli.app import main
 
@@ -32,12 +33,17 @@ def write_skill(
     return skill_dir
 
 
-def test_validates_repository_catalog_without_executing_scripts() -> None:
-    root = Path(__file__).resolve().parents[1]
+def test_validates_generated_project_catalog_without_checkout_assets(tmp_path: Path) -> None:
+    for relative, content in build_guidance_files("qualification-fixture", ["mcu"], []).items():
+        path = tmp_path / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(content)
+
+    root = tmp_path
     result = validate_skill_catalog(root)
 
     assert result["valid"] is True
-    assert result["skill_count"] == 32
+    assert result["skill_count"] == 0
     assert result["script_execution"] == "not-performed"
     assert all(not skill["scripts"] for skill in result["skills"])
 

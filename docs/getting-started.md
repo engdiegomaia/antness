@@ -91,7 +91,6 @@ git clone https://github.com/engdiegomaia/antness ~/tools/antness
 |------|-----------|
 | `--mode link` (default) | symlinks into the template clone — improvements propagate to every project |
 | `--mode copy` | self-contained copy — for handing a project to someone without the template |
-| `--user` | also installs shared and selected track harness sources into `~/.ai` for use across all projects |
 
 The installer plans all file operations before writing. Unmanaged conflicts stop the
 install without partial changes. `.antness/install-manifest.json` records installed file
@@ -117,14 +116,16 @@ manifest. Preview first, then apply:
 Changed managed files cause the uninstall to stop without removing other files. Missing
 files are dropped from the ownership manifest; removed files and the previous manifest are
 backed up under `.antness/backups/` for recovery. Empty directories and `.antness/` are
-left in place. Pass `--user` to include entries installed under `AI_CONFIG_DIR` (or
-`~/.ai`). Generated Gemini/Copilot pointers managed by `antness harness install` use that
+left in place. Pass `--user` to include legacy entries installed under `AI_CONFIG_DIR` (or
+`~/.ai`) by older Antness releases. The current SDK no longer installs global harness
+sources. Generated Gemini/Copilot pointers managed by `antness harness install` use that
 command's separate `--action uninstall` flow.
 
-The generated `AGENTS.md` includes a hardware, software, command, and recovery template
-for each selected track. Complete every placeholder from project files and vendor
-documentation; the installer does not guess board details. The source templates are in
-`templates/mcu-project/` and `templates/linux-project/`.
+The generated project guidance is built into the SDK and includes the selected track's
+hardware safety requirements. Complete hardware and recovery placeholders from project
+files and vendor documentation; the installer does not guess board details. Global rules,
+skills, agent definitions, and development hooks from the SDK checkout are not copied into
+the project.
 
 ## Install the SDK command and initialize a project directly
 
