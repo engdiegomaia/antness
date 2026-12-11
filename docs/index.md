@@ -38,6 +38,61 @@ title: Antness SDK Documentation
   </a>
 </div>
 
+## Daily engineering
+
+<div class="antness-link-grid">
+  <a class="antness-link-card" href="{{ '/tutorials/' | relative_url }}">
+    Tutorials<span>End-to-end walkthroughs, each marked executed or awaiting qualification.</span>
+  </a>
+  <a class="antness-link-card" href="{{ '/guides/workflow-runs.html' | relative_url }}">
+    Workflow runs<span>Run, cancel, resume, and reconcile engineering workflows.</span>
+  </a>
+  <a class="antness-link-card" href="{{ '/guides/evidence.html' | relative_url }}">
+    Evidence<span>Query results by origin and export JSON, Markdown, JUnit, or bundles.</span>
+  </a>
+  <a class="antness-link-card" href="{{ '/guides/engineering-cases.html' | relative_url }}">
+    Engineering cases<span>Track observations, hypotheses, and reviewed findings for one investigation.</span>
+  </a>
+  <a class="antness-link-card" href="{{ '/guides/linux-diagnostics.html' | relative_url }}">
+    Linux diagnostics<span>Read-only SSH, camera, container, and diagnostic workflows.</span>
+  </a>
+  <a class="antness-link-card" href="{{ '/guides/device-tree.html' | relative_url }}">
+    Device Tree<span>Inspect, validate, and compare sources and blobs offline.</span>
+  </a>
+  <a class="antness-link-card" href="{{ '/guides/yocto-kas.html' | relative_url }}">
+    Yocto with kas<span>Inspect workspaces, preflight the host, and run gated builds.</span>
+  </a>
+  <a class="antness-link-card" href="{{ '/guides/mcu-operations.html' | relative_url }}">
+    MCU monitor and debug<span>Serial capture and probe reads behind target-bound approvals.</span>
+  </a>
+  <a class="antness-link-card" href="{{ '/guides/artifacts.html' | relative_url }}">
+    Artifacts<span>Inspect ELF, HEX, MAP, and DTB files without executing them.</span>
+  </a>
+  <a class="antness-link-card" href="{{ '/guides/simulation.html' | relative_url }}">
+    Simulation scenarios<span>Managed QEMU and native_sim runs recorded as simulator evidence.</span>
+  </a>
+  <a class="antness-link-card" href="{{ '/guides/datasheets-and-hardware-docs.html' | relative_url }}">
+    Knowledge base<span>Index datasheets and search them per target with provenance.</span>
+  </a>
+</div>
+
+## Reference
+
+<div class="antness-link-grid">
+  <a class="antness-link-card" href="{{ '/reference/CLI.html' | relative_url }}">
+    CLI reference<span>Every command, generated from the parser and capability registry.</span>
+  </a>
+  <a class="antness-link-card" href="{{ '/reference/MCP_TOOLS.html' | relative_url }}">
+    MCP tools<span>Tools the canonical server registers, with schemas and risk.</span>
+  </a>
+  <a class="antness-link-card" href="{{ '/reference/CONFIGURATION_REFERENCE.html' | relative_url }}">
+    Configuration<span>Fields, defaults, and ownership of project, local, and state files.</span>
+  </a>
+  <a class="antness-link-card" href="{{ '/reference/FEATURE_MATRIX.html' | relative_url }}">
+    Feature matrix<span>What is operational, restricted, experimental, or not implemented.</span>
+  </a>
+</div>
+
 ## Explore the SDK
 
 <div class="antness-link-grid">
@@ -67,8 +122,14 @@ title: Antness SDK Documentation
   <a class="antness-link-card" href="{{ '/qualification/REPORTING_GUIDE.html' | relative_url }}">
     Report test results<span>Submit reproducible evidence for the next qualification step.</span>
   </a>
-  <a class="antness-link-card" href="{{ '/release-readiness.html' | relative_url }}">
-    Release readiness<span>Follow current blockers, release gates, and version progression.</span>
+  <a class="antness-link-card" href="{{ '/roadmap/DEX_STATUS.html' | relative_url }}">
+    DEX status<span>Daily Engineering Experience tasks, validation layer, and blockers.</span>
+  </a>
+  <a class="antness-link-card" href="{{ '/roadmap/RELEASE_READINESS.html' | relative_url }}">
+    Release readiness<span>The 0.2.0 candidate assessment, open gates, and known limitations.</span>
+  </a>
+  <a class="antness-link-card" href="https://github.com/engdiegomaia/antness/blob/main/CHANGELOG.md">
+    Changelog<span>User-visible changes since 0.1.0 and upgrade notes.</span>
   </a>
 </div>
 

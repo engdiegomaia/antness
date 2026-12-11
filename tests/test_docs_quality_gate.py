@@ -84,3 +84,15 @@ def test_quoted_shell_punctuation_does_not_hide_a_command_from_the_parser() -> N
         ["case", "finding", "a; b", "--evidence", "O-1", "--reviewer", "R"]]
     assert checker.antness_commands("antness build | tee log") == []
     assert checker.antness_commands("antness context add $M") == []
+
+
+def test_user_facing_pages_must_be_reachable_from_the_site() -> None:
+    checker = _checker()
+    assert checker.check_reachability() == []
+    orphan = ROOT / "docs" / "guides" / "_orphan_probe.md"
+    try:
+        orphan.write_text("# Orphan\n")
+        messages = [str(f) for f in checker.check_reachability()]
+    finally:
+        orphan.unlink()
+    assert messages == ["docs/guides/_orphan_probe.md:1: not reachable from the site home page or menu"]
