@@ -359,7 +359,46 @@ def _hardware_configuration(root: Path) -> Iterator[Check]:
     )
 
 
-def diagnose(root: Path) -> dict[str, Any]:
+def _declared_profiles(configuration: object) -> list[str]:
+    facts = configuration.get("target_facts") if isinstance(configuration, dict) else None
+    if not isinstance(facts, dict):
+        return []
+    found = [p for fact in facts.values() if isinstance(fact, dict) for p in fact.get("profiles", [])]
+    return list(dict.fromkeys(str(p) for p in found))
+
+
+def _profile_checks(requested: list[str] | None, configuration: object) -> Iterator[Check]:
+    """Tools an engineering profile expects, from --profile or the declared target facts."""
+    from antness.application.profiles import ProfileError, resolve_profiles
+
+    ids, provenance = (requested, "--profile") if requested else (_declared_profiles(configuration), "target_facts")
+    if not ids:
+        return
+    try:
+        resolved = resolve_profiles(ids)
+    except ProfileError as error:
+        yield Check(DIAGNOSTIC_SECTIONS[2], "profiles", Severity.ERROR, "engineering profiles resolve",
+                    str(error), remediation="Run `antness profile list` and use a listed profile.",
+                    provenance=provenance)
+        return
+    label = " -> ".join(resolved["profiles"])
+    yield _ok(DIAGNOSTIC_SECTIONS[2], "profiles", "engineering profiles resolve", label, provenance)
+    known = {name for name, _tracks, _fix in TOOLCHAINS}
+    for tool in resolved["optional_tools"]:
+        if tool in known:
+            continue  # already reported by the toolchain section
+        path = which(tool)
+        if path:
+            yield _ok(DIAGNOSTIC_SECTIONS[4], tool, f"{tool} on PATH (profile {label})", "found", path)
+        else:
+            yield Check(DIAGNOSTIC_SECTIONS[4], tool, Severity.WARNING, f"{tool} on PATH (profile {label})",
+                        "not found", impact=f"Profile workflows that use {tool} cannot run on this host.",
+                        remediation=f"Install {tool}; `antness setup --profile {resolved['profiles'][-1]}` "
+                                    "lists what the profile expects.",
+                        documentation=DOCS["platforms"], provenance=provenance)
+
+
+def diagnose(root: Path, profiles: list[str] | None = None) -> dict[str, Any]:
     """Produce the full sectioned diagnostic report for one project directory."""
     inspection = diagnose_project(root)
     # Tracks come from detected markers and from the configuration, so a configured
@@ -375,6 +414,7 @@ def diagnose(root: Path) -> dict[str, Any]:
         *_project_configuration(root, inspection),
         *_framework_detection(inspection),
         *_toolchains(tracks),
+        *_profile_checks(profiles, configuration),
         *_agent_integration(root),
         *_optional_dependencies(),
         *_knowledge_engine(root),

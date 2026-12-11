@@ -114,7 +114,11 @@ def build_parser() -> argparse.ArgumentParser:
     setup_mode.add_argument(
         "--apply", action="store_true", help="create a missing .antness/project.json"
     )
-    _leaf(commands, "doctor", "diagnose project tools and setup")
+    doctor = _leaf(commands, "doctor", "diagnose project tools and setup")
+    doctor.add_argument(
+        "--profile", action="append",
+        help="check tools for this engineering profile (repeatable; default: profiles in target_facts)",
+    )
     diagnose = _leaf(commands, "diagnose", "run registered read-only target diagnostics")
     diagnose_actions = diagnose.add_subparsers(dest="subcommand", required=True)
     _leaf(diagnose_actions, "list", "list registered diagnostics", parent="diagnose")

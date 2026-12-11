@@ -350,7 +350,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "doctor":
             from antness.application.doctor import diagnose, render_report
 
-            data = diagnose(root)
+            data = diagnose(root, getattr(args, "profile", None))
             show_banner(args)
             emit_output(data, args.format, text=render_report(data))
             return int(ExitCode.SUCCESS if data["status"] == "ok" else ExitCode.UNAVAILABLE)

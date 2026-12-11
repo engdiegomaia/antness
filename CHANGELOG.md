@@ -20,7 +20,7 @@ passes.
 - **Adoption and setup:** `antness adopt` (ownership-aware adoption of an existing project),
   `antness setup` (non-destructive environment planning), and composable engineering
   profiles (`antness profile`), including a Verdin profile with declared target facts.
-- **Diagnostics:** a sectioned `antness doctor`, and `antness capabilities` with one
+- **Diagnostics:** a sectioned `antness doctor` that also checks the tools of the selected or declared engineering profiles (`--profile`), and `antness capabilities` with one
   authoritative CLI availability model.
 - **Agent integration:** `antness harness configure|validate` for project-scoped MCP
   entries in Claude Code (`.mcp.json`) and Codex (`.codex/config.toml`). Registration was

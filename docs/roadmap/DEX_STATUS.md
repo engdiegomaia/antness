@@ -13,8 +13,8 @@ claim.
 | | Count |
 |---|---:|
 | DEX tasks registered | 50 |
-| Implementation completed (host-validated) | 41 |
-| Implementation partial (DEX-09, DEX-38, DEX-50) | 3 |
+| Implementation completed (host-validated) | 42 |
+| Implementation partial (DEX-38, DEX-50) | 2 |
 | Not started | 5 |
 | Pending operator (hardware) | 1 |
 | Qualified | 0 |
@@ -34,7 +34,7 @@ No DEX task has been qualified. Qualification is tracked independently under the
 | DEX-06 | Improve doctor | completed | not qualified | host |
 | DEX-07 | Safe adoption of existing projects (`antness adopt`) | completed | not qualified | host |
 | DEX-08 | Versioned skills catalog (`antness skill list/search/inspect/install/update`) | completed | not qualified | host |
-| DEX-09 | Engineering profiles (`antness profile`, `init/adopt --profile`) | partial: doctor profile selection pending | not qualified | host |
+| DEX-09 | Engineering profiles (`antness profile`, `init/adopt --profile`) | completed (`doctor --profile`, or profiles declared in `target_facts`, reports each profile tool) | not qualified | host |
 | DEX-05 | Operational setup (`antness setup [--profile] [--dry-run|--apply]`) | completed | not qualified | host |
 | DEX-10 | Claude Code and Codex MCP configure/validate | completed (live agent session: operator-pending) | not qualified | host |
 | DEX-11 | Installation acceptance suite (`scripts/installation_acceptance.py`) | completed; wheel no longer ships stale bytecode | not qualified | host (fresh venvs, Linux x86_64, Python 3.12) |

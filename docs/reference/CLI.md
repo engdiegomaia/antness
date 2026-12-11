@@ -673,8 +673,12 @@ diagnose project tools and setup.
 - **Capability / risk:** R0 (`antness.doctor` 1.0)
 
 ```text
-antness doctor [-h] [--project PROJECT] [--track {mcu,linux}] [--target TARGET] [--format {text,json}] [--verbose] [--no-color] [--no-banner]
+antness doctor [-h] [--project PROJECT] [--track {mcu,linux}] [--target TARGET] [--format {text,json}] [--verbose] [--no-color] [--no-banner] [--profile PROFILE]
 ```
+
+| Argument | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--profile` | PROFILE |  |  | check tools for this engineering profile (repeatable; default: profiles in target_facts) |
 
 ## `antness dt compare`
 
