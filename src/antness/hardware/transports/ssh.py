@@ -64,6 +64,15 @@ class SSHRemoteDiagnostic(StrEnum):
     NETWORK_INTERFACES = "network_interfaces"
     MEDIA_VIDEO = "media_video"
     MEDIA_SOUND = "media_sound"
+    ARCHITECTURE = "architecture"
+    KERNEL_CMDLINE = "kernel_cmdline"
+    BLOCK_DEVICES = "block_devices"
+    MOUNTS = "mounts"
+    MODULES = "modules"
+    INTERRUPTS = "interrupts"
+    KERNEL_LOG = "kernel_log"
+    SYSTEM_LOG = "system_log"
+    SERVICES_FAILED = "services_failed"
 
 
 _REMOTE_COMMANDS = MappingProxyType(
@@ -80,6 +89,15 @@ _REMOTE_COMMANDS = MappingProxyType(
         SSHRemoteDiagnostic.NETWORK_INTERFACES: ("ip", "-brief", "address"),
         SSHRemoteDiagnostic.MEDIA_VIDEO: ("ls", "-1", "/sys/class/video4linux"),
         SSHRemoteDiagnostic.MEDIA_SOUND: ("ls", "-1", "/sys/class/sound"),
+        SSHRemoteDiagnostic.ARCHITECTURE: ("uname", "-m"),
+        SSHRemoteDiagnostic.KERNEL_CMDLINE: ("cat", "/proc/cmdline"),
+        SSHRemoteDiagnostic.BLOCK_DEVICES: ("cat", "/proc/partitions"),
+        SSHRemoteDiagnostic.MOUNTS: ("cat", "/proc/mounts"),
+        SSHRemoteDiagnostic.MODULES: ("cat", "/proc/modules"),
+        SSHRemoteDiagnostic.INTERRUPTS: ("cat", "/proc/interrupts"),
+        SSHRemoteDiagnostic.KERNEL_LOG: ("dmesg",),
+        SSHRemoteDiagnostic.SYSTEM_LOG: ("journalctl", "--no-pager", "-n", "200", "-p", "warning"),
+        SSHRemoteDiagnostic.SERVICES_FAILED: ("systemctl", "--no-pager", "--plain", "--failed"),
     }
 )
 

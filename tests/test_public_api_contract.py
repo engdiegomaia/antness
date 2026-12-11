@@ -176,6 +176,7 @@ def test_cli_command_inventory_matches_the_documented_surface() -> None:
         "context",
         "debug",
         "device",
+        "diagnose",
         "doctor",
         "evidence",
         "flash",

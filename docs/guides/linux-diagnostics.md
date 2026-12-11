@@ -1,0 +1,77 @@
+# Diagnosing an Embedded Linux target over SSH
+
+`antness diagnose linux` runs a fixed set of read-only commands on a configured
+target over OpenSSH. It does not accept arbitrary commands, does not open a shell,
+does not use `sudo`, and is not exposed as an MCP tool.
+
+## 1. Declare the target (versioned)
+
+`.antness/project.json`:
+
+```json
+"targets": [{"target_id": "verdin-1", "kind": "board", "vendor": "Toradex", "model": "Verdin iMX8M Plus"}]
+```
+
+## 2. Configure reachability (machine-local, never committed)
+
+`.antness/local.json`:
+
+```json
+{
+  "schema_version": 1,
+  "ssh_targets": {
+    "verdin-1": {
+      "hostname": "192.168.1.50",
+      "username": "torizon",
+      "known_hosts": "~/.ssh/known_hosts.lab",
+      "identity_file": "~/.ssh/id_ed25519_lab"
+    }
+  }
+}
+```
+
+Optional keys: `port` (22), `connect_timeout_seconds` (10, max 30),
+`operation_timeout_seconds` (60, max 300), `max_output_bytes` (128000 per stream).
+
+The host key must already be in `known_hosts`. Antness never accepts an unknown key.
+To record it, verify the fingerprint out of band (for example on the serial console:
+`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`), then add the matching line yourself.
+The identity file must be owned by you with mode `0600`. Password, keyboard-interactive,
+agent, proxy and forwarding options are all disabled.
+
+## 3. Inspect, plan, run
+
+```bash
+antness device inspect verdin-1            # local view only; nothing is contacted
+antness diagnose list                      # registered diagnostics, commands, privileges
+antness diagnose linux verdin-1 --dry-run  # the exact plan; no connection
+antness diagnose linux verdin-1            # prints the plan and a confirmation token
+antness diagnose linux verdin-1 --confirm <token>
+```
+
+The token is bound to the target, host, port, user, `known_hosts` digest, key digest
+and the selected diagnostics. Change any of them and you get a new token. Select a
+subset with repeated `--diagnostic NAME`.
+
+If someone else holds a reservation (`antness device reserve`) on the target, the run is
+refused. Your own reservation is honoured; otherwise a lease is held for each command.
+
+## 4. Read the result
+
+Each diagnostic reports one status:
+
+| Status | Meaning |
+|---|---|
+| `ok` | Ran; a structured `observation` is included when the output parses |
+| `missing_command` | The command is not installed on the target (exit 127) |
+| `privilege_required` | The command ran but was refused (for example `dmesg` with `dmesg_restrict=1`) |
+| `failed` | Other non-zero exit |
+| `host_key_rejected`, `authentication_failed`, `communication_failure`, `timed_out` | Connection problem; the remaining diagnostics are `not_run` |
+
+Partial results are kept. Raw, bounded and redacted output for each command is stored in
+`.antness/results/diagnostics/<timestamp>-<target>/`, along with a `report.json`. Values of
+`key=value` pairs whose key looks like a secret (`password`, `token`, `key`, ...) are
+masked, for example in `/proc/cmdline`.
+
+`validated_on` is `hardware` only when at least one command actually ran on a `board`
+target.

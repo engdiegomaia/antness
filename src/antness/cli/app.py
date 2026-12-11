@@ -111,6 +111,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         from antness.cli.harness_config_command import run_harness_config
 
         return run_harness_config(args)
+    if command_name == "diagnose" or (command_name == "device" and subcommand == "inspect"):
+        from antness.cli.diagnose_command import run_diagnose
+
+        return run_diagnose(args)
     if command_name == "context":
         from antness.cli.context_command import run_context
 

@@ -125,6 +125,18 @@ def build_default_risk_engine() -> RiskEngine:
             parameter_types={"dry_run": bool},
             risk_conditions=(RiskCondition("dry_run", False, RiskLevel.R1),),
         ),
+        OperationDefinition(
+            capability=Capability(
+                name="antness.linux.diagnose",
+                version="1.0",
+                operations=("linux.diagnose",),
+                risk=RiskLevel.R2,
+                description="Run registered read-only SSH diagnostics on a configured target.",
+            ),
+            allowed_parameters=frozenset({"dry_run"}),
+            parameter_types={"dry_run": bool},
+            risk_conditions=(RiskCondition("dry_run", True, RiskLevel.R0),),
+        ),
         _host_operation("build", "Build a configured MCU or embedded Linux project."),
         _host_operation("test", "Run configured host or simulator project tests."),
         OperationDefinition(

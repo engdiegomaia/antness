@@ -114,6 +114,18 @@ def build_parser() -> argparse.ArgumentParser:
         "--apply", action="store_true", help="create a missing .antness/project.json"
     )
     _leaf(commands, "doctor", "diagnose project tools and setup")
+    diagnose = _leaf(commands, "diagnose", "run registered read-only target diagnostics")
+    diagnose_actions = diagnose.add_subparsers(dest="subcommand", required=True)
+    _leaf(diagnose_actions, "list", "list registered diagnostics", parent="diagnose")
+    linux = _leaf(
+        diagnose_actions, "linux", "SSH diagnostics for a configured target", parent="diagnose"
+    )
+    linux.add_argument("target_id")
+    linux.add_argument("--dry-run", action="store_true", help="show the plan; no connection")
+    linux.add_argument(
+        "--diagnostic", action="append", help="registered diagnostic to run (repeatable)"
+    )
+    linux.add_argument("--confirm", metavar="TOKEN", help="token printed for the reviewed plan")
     capabilities = _leaf(
         commands,
         "capabilities",

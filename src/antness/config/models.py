@@ -115,11 +115,25 @@ class ProjectConfiguration(ConfigurationModel):
         return self
 
 
+class SSHTargetSettings(ConfigurationModel):
+    """Machine-local SSH reachability for one configured target (never versioned)."""
+
+    hostname: str = Field(min_length=1, max_length=253)
+    username: str = Field(min_length=1, max_length=64)
+    known_hosts: str = Field(min_length=1, max_length=4096)
+    identity_file: str = Field(min_length=1, max_length=4096)
+    port: int = Field(default=22, ge=1, le=65535)
+    connect_timeout_seconds: int = Field(default=10, ge=1, le=30)
+    operation_timeout_seconds: int = Field(default=60, ge=1, le=300)
+    max_output_bytes: int = Field(default=128_000, ge=1, le=500_000)
+
+
 class LocalConfiguration(ConfigurationModel):
     """Machine-local settings; absent version identifies an accepted legacy document."""
 
     schema_version: Literal[1] | None = None
     device_mappings: dict[str, dict[str, str]] | None = Field(default=None, max_length=256)
+    ssh_targets: dict[str, SSHTargetSettings] | None = Field(default=None, max_length=256)
 
     @model_validator(mode="before")
     @classmethod
