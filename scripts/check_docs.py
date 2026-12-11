@@ -40,6 +40,7 @@ from antness.cli.parser import build_parser
 from antness.policy.defaults import DEFAULT_RISK_ENGINE
 
 FENCE = re.compile(r"^(\s*)(```+|~~~+)\s*([\w+-]*)")
+LIQUID_URL = re.compile(r"""\{\{\s*'(/[^']*)'\s*\|\s*relative_url\s*\}\}""")
 LINK = re.compile(r"(!?)\[(?:[^\]\[]|\[[^\]]*\])*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
 CAPABILITY = re.compile(r"`(antness\.[a-z_]+(?:\.[a-z_]+)+)`")
@@ -130,7 +131,10 @@ def check_links(path: Path, cache: dict[Path, set[str]]) -> list[Finding]:
             in_fence = not in_fence
         if in_fence:
             continue
-        for bang, target in LINK.findall(re.sub(r"`[^`]*`", "", line)):
+        # Jekyll `{{ '/page.html' | relative_url }}` links resolve to docs/page.md
+        liquid = [("", "/" + m.lstrip("/").removesuffix(".html") + ".md") for m in LIQUID_URL.findall(line)
+                  if m.endswith(".html")]
+        for bang, target in [*LINK.findall(re.sub(r"`[^`]*`", "", line)), *liquid]:
             if re.match(r"^[a-z][a-z0-9+.-]*:", target) or target.startswith("{{"):
                 continue
             file_part, _, anchor = target.partition("#")

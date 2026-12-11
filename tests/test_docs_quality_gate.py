@@ -62,3 +62,17 @@ def test_only_allowlisted_snippets_execute(tmp_path: Path) -> None:
     page = tmp_path / "safe.md"
     page.write_text("```bash\nantness simulate list\n```\n```bash\nantness build\n```\n")
     assert checker.execute_safe([page]) == []
+
+
+def test_jekyll_relative_url_links_are_resolved_and_excluded_pages_flagged() -> None:
+    checker = _checker()
+    page = ROOT / "docs" / "index.md"
+    findings = checker.check_links(page, {})
+    assert findings == []
+    fake = ROOT / "docs" / "_liquid_probe.md"
+    try:
+        fake.write_text("[a]({{ '/README.html' | relative_url }})\n[b]({{ '/nope.html' | relative_url }})\n")
+        messages = [f.message for f in checker.check_links(fake, {})]
+    finally:
+        fake.unlink()
+    assert any("excludes" in m for m in messages) and any("missing: /nope.md" in m for m in messages)
