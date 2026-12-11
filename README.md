@@ -226,6 +226,9 @@ Availability describes implementation only. It is not a qualification claim; see
 | `antness workflow cancel` | not_implemented | — |
 | `antness device list` | available | presentation-only |
 | `antness device inspect` | available | presentation-only |
+| `antness dt inspect` | available | presentation-only |
+| `antness dt validate` | available | presentation-only |
+| `antness dt compare` | available | presentation-only |
 | `antness diagnose list` | available | presentation-only |
 | `antness diagnose linux` | available | `linux.diagnose` |
 | `antness device reserve` | available | presentation-only |

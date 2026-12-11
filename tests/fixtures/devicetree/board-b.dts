@@ -1,0 +1,27 @@
+/dts-v1/;
+#include <dt-bindings/gpio.h>
+/ {
+	model = "Example Board";
+	compatible = "example,board", "example,soc";
+	#address-cells = <1>;
+	#size-cells = <1>;
+	aliases { i2c0 = &i2c1; };
+	gic: interrupt-controller@100 { compatible = "arm,gic-v3"; reg = <0x100 0x10>; interrupt-controller; #interrupt-cells = <3>; };
+	clk: clock-controller@200 { compatible = "example,ccm"; reg = <0x200 0x10>; #clock-cells = <1>; };
+	gpio1: gpio@300 { compatible = "example,gpio"; reg = <0x300 0x10>; gpio-controller; #gpio-cells = <2>; };
+	reg_3v3: regulator-3v3 { compatible = "regulator-fixed"; regulator-name = "3V3"; };
+	pinctrl: pinctrl@400 { compatible = "example,iomuxc"; reg = <0x400 0x10>; pinctrl_i2c1: i2c1grp { pins = <1 2>; }; };
+	soc {
+		compatible = "simple-bus"; #address-cells = <1>; #size-cells = <1>; ranges;
+		interrupt-parent = <&gic>;
+		i2c1: i2c@1000 {
+			compatible = "example,i2c"; reg = <0x1000 0x100>; #address-cells = <1>; #size-cells = <0>;
+			interrupts = <0 35 4>; clocks = <&clk 7>; pinctrl-names = "default"; pinctrl-0 = <&pinctrl_i2c1>;
+			sensor@36 { compatible = "example,cam-sensor"; reg = <0x36>; vdd-supply = <&reg_3v3>;
+				reset-gpios = <&gpio1 5 GPIO_ACTIVE_LOW>;
+				port { cam_out: endpoint { remote-endpoint = <&csi_in>; }; }; };
+		};
+		csi@2000 { compatible = "example,csi2"; reg = <0x2000 0x100>; status = "okay";
+			port { csi_in: endpoint { remote-endpoint = <&cam_out>; }; }; };
+	};
+};

@@ -13,9 +13,9 @@ claim.
 | | Count |
 |---|---:|
 | DEX tasks registered | 50 |
-| Implementation completed (host-validated) | 22 |
+| Implementation completed (host-validated) | 23 |
 | Implementation partial | 1 |
-| Not started | 27 |
+| Not started | 26 |
 | Qualified | 0 |
 | Blocked | see [DEX_BLOCKERS.md](DEX_BLOCKERS.md) |
 
@@ -49,6 +49,7 @@ No DEX task has been qualified. Qualification is tracked independently under the
 | DEX-21 | `antness device inspect`, `antness diagnose list/linux`: registered read-only SSH diagnostics, plan-bound confirmation token, strict host keys, reservation-aware; CLI only (no MCP exposure) | completed | not qualified | host (fake executor + real OpenSSH against a closed local port); target pending DEX-30 |
 | DEX-22 | `verdin` profile; profile `diagnostics` field (validated against the registry); `diagnose linux --profile`; `target_facts` (user-declared/example, never verified); example for Verdin iMX95 and iMX8M Plus | completed | not qualified | host |
 | DEX-23 | 15 bounded kernel/system diagnostics with declared executable, privileges, risk; structured observations; secret-key redaction; partial results and raw artifacts | completed | not qualified | host; target pending DEX-30 |
+| DEX-24 | `antness dt inspect/validate/compare` for DTS/DTSI/DTSO/DTB/DTBO; dtc (+cpp) compilation with lexical fallback; specifier-aware reference resolution; overlay fragments/fixups; validation levels kept separate (binding only via dt-validate) | completed | not qualified | host (real dtc 1.7.0) |
 
 DEX-12 is partial by design in this wave: only the corrections that the Wave 1 changes
 made necessary were applied. The full Getting Started restructure is Wave 2 work, after

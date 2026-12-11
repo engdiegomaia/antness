@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 from collections.abc import Sequence
+from pathlib import Path
 
 from antness import __version__
 from antness.cli.availability import is_available
@@ -172,6 +173,26 @@ def build_parser() -> argparse.ArgumentParser:
         leaf.add_argument("name")
         if action == "run":
             leaf.add_argument("--dry-run", action="store_true", help="show planned steps without executing")
+
+    dt = _leaf(commands, "dt", "inspect, validate and compare Device Tree files offline")
+    dt_actions = dt.add_subparsers(dest="subcommand", required=True)
+    for action, summary in (
+        ("inspect", "show declared nodes, references, status and overlays"),
+        ("validate", "structural check with dtc; binding check with dt-validate when available"),
+        ("compare", "report node and property differences between two trees"),
+    ):
+        leaf = _leaf(dt_actions, action, summary, parent="dt")
+        leaf.add_argument("path", type=Path)
+        if action == "compare":
+            leaf.add_argument("other", type=Path)
+        leaf.add_argument("-I", "--include", action="append", type=Path, default=[],
+                          help="include directory for #include and /include/ (repeatable)")
+        if action == "inspect":
+            leaf.add_argument("--node", help="show one node's decoded properties")
+            leaf.add_argument("--origin", choices=("file", "build-output", "running-capture"),
+                              default="file", help="where the file came from (recorded, not verified)")
+        if action == "validate":
+            leaf.add_argument("--schema", type=Path, help="processed dtschema file for dt-validate")
 
     command_groups = {
         "device": ("list", "inspect", "reserve", "release"),
