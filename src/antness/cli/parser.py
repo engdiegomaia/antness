@@ -54,6 +54,18 @@ def build_parser() -> argparse.ArgumentParser:
         "init",
         "preview or create Antness configuration and project agent guidance",
     ).add_argument("--apply", action="store_true", help="write the displayed files")
+    adopt = _leaf(
+        commands,
+        "adopt",
+        "preview, apply, or remove Antness guidance in an existing project",
+    )
+    adopt_mode = adopt.add_mutually_exclusive_group()
+    adopt_mode.add_argument("--dry-run", action="store_true", help="preview only (default)")
+    adopt_mode.add_argument("--diff", action="store_true", help="preview with unified diffs")
+    adopt_mode.add_argument("--apply", action="store_true", help="write the planned changes")
+    adopt_mode.add_argument(
+        "--uninstall", action="store_true", help="remove unmodified Antness-managed files"
+    )
     _leaf(commands, "setup", "inspect or prepare the local Antness environment")
     _leaf(commands, "doctor", "diagnose project tools and setup")
     capabilities = _leaf(

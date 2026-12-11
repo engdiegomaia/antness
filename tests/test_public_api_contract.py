@@ -168,6 +168,7 @@ def test_documented_package_surfaces_export_resolvable_names() -> None:
 
 def test_cli_command_inventory_matches_the_documented_surface() -> None:
     expected = {
+        "adopt",
         "agent",
         "build",
         "capabilities",

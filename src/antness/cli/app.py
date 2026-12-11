@@ -107,6 +107,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
     command_name = args.command
     subcommand = getattr(args, "subcommand", None)
+    if command_name == "adopt":
+        from antness.cli.adopt_command import run_adopt
+
+        return run_adopt(args)
     if command_name == "skill" and subcommand == "validate":
         from antness.application.skills import SkillCatalogError, validate_skill_catalog
 

@@ -23,6 +23,21 @@ def build_default_risk_engine() -> RiskEngine:
         ),
         OperationDefinition(
             capability=Capability(
+                name="antness.project.adopt",
+                version="1.0",
+                operations=("project.adopt",),
+                risk=RiskLevel.R0,
+                description="Preview, apply, or remove Antness-managed guidance in a project.",
+            ),
+            allowed_parameters=frozenset({"action"}),
+            parameter_types={"action": str},
+            risk_conditions=(
+                RiskCondition("action", "apply", RiskLevel.R1),
+                RiskCondition("action", "uninstall", RiskLevel.R1),
+            ),
+        ),
+        OperationDefinition(
+            capability=Capability(
                 name="antness.project.inspect",
                 version="1.0",
                 operations=("project.inspect",),

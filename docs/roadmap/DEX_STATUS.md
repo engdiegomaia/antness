@@ -13,9 +13,9 @@ claim.
 | | Count |
 |---|---:|
 | DEX tasks registered | 50 |
-| Implementation completed (host-validated) | 5 |
+| Implementation completed (host-validated) | 6 |
 | Implementation partial | 1 |
-| Not started | 44 |
+| Not started | 43 |
 | Qualified | 0 |
 | Blocked | see [DEX_BLOCKERS.md](DEX_BLOCKERS.md) |
 
@@ -31,6 +31,7 @@ No DEX task has been qualified. Qualification is tracked independently under the
 | DEX-03 | Synchronize CLI parser, dispatcher, and documentation | completed | not qualified | host |
 | DEX-04 | Implement capability discovery | completed | not qualified | host |
 | DEX-06 | Improve doctor | completed | not qualified | host |
+| DEX-07 | Safe adoption of existing projects (`antness adopt`) | completed | not qualified | host |
 | DEX-12 | Rewrite Getting Started (initial corrections) | partial | not qualified | host |
 
 DEX-12 is partial by design in this wave: only the corrections that the Wave 1 changes

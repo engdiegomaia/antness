@@ -81,6 +81,21 @@ git push
 
 ## B. Add to an existing project
 
+With the installed SDK, `antness adopt` is the supported path. It never rewrites a
+user-owned `AGENTS.md`, harness pointer, `.antness/project.json`, or a skill you edited:
+
+```bash
+antness --project ~/work/existing adopt --track linux          # preview (default), writes nothing
+antness --project ~/work/existing adopt --track linux --diff   # preview with diffs
+antness --project ~/work/existing adopt --track linux --apply  # write and record ownership
+antness --project ~/work/existing adopt --uninstall            # remove unmodified managed files
+```
+
+If `AGENTS.md` already exists, the generated guidance goes to `.ai/ANTNESS.md` and the
+command prints the one line to add to your `AGENTS.md`. Ownership is recorded in
+`.antness/install-manifest.json`; a managed file you edited blocks `--apply` until you
+resolve it, and `--uninstall` keeps it. The template-based steps below are the legacy path.
+
 ```bash
 git clone https://github.com/engdiegomaia/antness ~/tools/antness
 ~/tools/antness/install.sh ~/work/my-bsp --track linux --dry-run
