@@ -10,6 +10,9 @@
   --antness-line: #d7e3df;
   --antness-paper: #ffffff;
   --antness-canvas: #eef3f1;
+  --antness-code-bg: #e4f4e9;
+  --antness-code-ink: #173d2b;
+  --antness-code-line: #91cba3;
 }
 
 html {
@@ -134,9 +137,9 @@ code {
 pre {
   padding: 1.15rem 1.3rem;
   overflow-x: auto;
-  color: #e4f1ed;
-  background: #111c1e;
-  border: 1px solid #293b3c;
+  color: var(--antness-code-ink);
+  background: var(--antness-code-bg);
+  border: 1px solid var(--antness-code-line);
   border-radius: 9px;
   line-height: 1.55;
 }
@@ -147,6 +150,27 @@ pre code {
   background: transparent;
   border: 0;
   font-size: 0.88rem;
+}
+
+.highlight,
+.highlighter-rouge .highlight {
+  color: var(--antness-code-ink);
+  background: var(--antness-code-bg);
+  border: 1px solid var(--antness-code-line);
+  border-radius: 9px;
+}
+
+.highlight pre,
+.highlighter-rouge .highlight pre {
+  color: var(--antness-code-ink);
+  background: transparent;
+  border: 0;
+}
+
+.highlight *,
+.highlighter-rouge .highlight * {
+  color: var(--antness-code-ink) !important;
+  background-color: transparent !important;
 }
 
 blockquote {
