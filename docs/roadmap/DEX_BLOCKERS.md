@@ -15,6 +15,7 @@ are merely "not started yet" are not blockers; see
 | DEXB-04 | DEX-10 (qualification only) | A live Claude Code and Codex integration cannot be qualified from host unit tests. Implementation can proceed; qualification cannot. | A real agent session, recorded under `QAL-03-01` / `QAL-03-02`. |
 | DEXB-05 | DEX-41, DEX-42 (qualification only) | Published-documentation behavior depends on GitHub Pages being enabled and the branch merged. | Pages enabled for Actions and a merge to the default branch. |
 | DEXB-06 | Lifecycle closure of DEX-01–DEX-12 | Implementation and host validation are complete, but tasks cannot be marked REVIEWED or COMPLETED without an independent reviewer. Self-review is not recorded as independent review. A task whose dependency is not COMPLETED cannot be moved to READY in the maintainer task manager. | An independent review of the Wave 1–2 commits, recorded with the reviewer identity. |
+| DEXB-07 | DEX-41 migration, DEX-42 | The proposed MkDocs Material migration ([ADR 0029](../adr/0029-documentation-platform.md)) needs `mkdocs-material` added to the lock and a local `mkdocs build --strict`. The package was not in the offline cache, and DEX-42 navigation and search depend on that platform. | Maintainer acceptance of ADR 0029 and permission to add a locked `docs` dependency group (network access to fetch it). |
 
 ## Resolved
 
