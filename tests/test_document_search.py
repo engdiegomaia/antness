@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import os
 import sqlite3
 import stat
 from pathlib import Path
@@ -150,7 +151,11 @@ def test_search_database_rejects_symlink_and_in_memory_database(tmp_path: Path) 
         SQLiteDocumentSearch(hard_link)
 
 
-def test_search_database_rechecks_symlink_and_rejects_writable_parent(tmp_path: Path) -> None:
+def test_search_database_rechecks_symlink_and_rejects_writable_parent(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Simulate a shared group; a user-private group is covered separately below.
+    monkeypatch.setattr("antness.context.search._is_private_group", lambda _gid: False)
     database = tmp_path / "search.sqlite3"
     search = SQLiteDocumentSearch(database)
     replacement = tmp_path / "replacement.sqlite3"
@@ -182,6 +187,28 @@ def test_search_database_rechecks_symlink_and_rejects_writable_parent(tmp_path: 
             SQLiteDocumentSearch(nested / "search.sqlite3")
     finally:
         unsafe_ancestor.chmod(ancestor_mode)
+
+
+def test_search_database_accepts_group_writable_user_private_group(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("antness.context.search._is_private_group", lambda _gid: True)
+    parent = tmp_path / "umask-002"
+    parent.mkdir(mode=0o700)
+    parent.chmod(0o770)
+
+    SQLiteDocumentSearch(parent / "search.sqlite3")
+
+    parent.chmod(0o777)
+    with pytest.raises(DocumentSearchError, match="group/world writable"):
+        SQLiteDocumentSearch(parent / "other.sqlite3")
+    parent.chmod(0o700)
+
+
+def test_private_group_requires_the_callers_own_group() -> None:
+    from antness.context.search import _is_private_group
+
+    assert _is_private_group(os.getegid() + 12345) is False
 
 
 def test_search_database_rejects_newer_or_incomplete_schema(tmp_path: Path) -> None:

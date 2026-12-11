@@ -33,6 +33,29 @@ _SHA256_PATTERN = r"^[a-f0-9]{64}$"
 _TARGET_ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$")
 
 
+def _is_private_group(gid: int) -> bool:
+    """Return True when ``gid`` is the caller's own group and nobody else belongs to it.
+
+    On systems with user-private groups the default umask is 002, so every directory a
+    user creates is group-writable. That grants nothing to anyone else only when the group
+    is the caller's effective group, has no supplementary members, and is no other
+    account's primary group.
+    """
+    if gid != os.getegid():
+        return False
+    try:
+        import grp
+        import pwd
+
+        if grp.getgrgid(gid).gr_mem:
+            return False
+        return not any(
+            entry.pw_gid == gid and entry.pw_uid != os.geteuid() for entry in pwd.getpwall()
+        )
+    except (ImportError, KeyError, OSError):
+        return False
+
+
 class DocumentSearchError(RuntimeError):
     """Persistent document search could not safely complete."""
 
@@ -267,14 +290,19 @@ class SQLiteDocumentSearch:
         *,
         target_ids: Sequence[str] = (),
         limit: int = DEFAULT_MAX_RESULTS,
+        revisions: Sequence[str] = (),
+        document_ids: Sequence[str] = (),
     ) -> tuple[SearchResult, ...]:
         """Search literal terms, optionally requiring an exact linked target ID.
 
         Terms are ANDed after quoting, so caller text cannot inject FTS operators
-        or SQL. Target filters match any exact stable ID in the supplied sequence.
+        or SQL. Target filters match any exact stable ID in the supplied sequence;
+        revision and document filters match exact declared values.
         """
         expression = self._query_expression(query)
         normalized_targets = self._validate_targets(target_ids)
+        revision_filter = self._validate_exact_values(revisions, r"^[A-Za-z0-9][A-Za-z0-9._:+/-]{0,127}$")
+        document_filter = self._validate_exact_values(document_ids, _SHA256_PATTERN)
         if type(limit) is not int or not 1 <= limit <= MAX_RESULTS:
             raise DocumentSearchValidationError(f"limit must be between 1 and {MAX_RESULTS}")
         where = "document_search_fts MATCH ?"
@@ -288,6 +316,10 @@ class SQLiteDocumentSearch:
                 + "))"
             )
             parameters.extend(normalized_targets)
+        for column, values in (("d.revision", revision_filter), ("d.document_id", document_filter)):
+            if values:
+                where += f" AND {column} IN (" + ", ".join("?" for _ in values) + ")"
+                parameters.extend(values)
         parameters.append(limit)
         statement = f"""SELECT
                 d.document_id, d.relative_path, d.content_sha256, d.text_sha256,
@@ -337,6 +369,39 @@ class SQLiteDocumentSearch:
             )
             for row in rows
         )
+
+    def document_text(self, document_id: str) -> str | None:
+        """Return the stored parsed text of one document, or None when absent."""
+        if not isinstance(document_id, str) or re.fullmatch(_SHA256_PATTERN, document_id) is None:
+            raise DocumentSearchValidationError("document_id must be a SHA-256 identity")
+        with closing(self._connect()) as connection:
+            try:
+                row = connection.execute(
+                    "SELECT text FROM document_search_fts WHERE document_id = ?", (document_id,)
+                ).fetchone()
+            except sqlite3.DatabaseError as error:
+                raise DocumentSearchError(f"document text could not be read: {error}") from error
+        return None if row is None else str(row["text"])
+
+    def list_document_ids(self) -> tuple[str, ...]:
+        """Return every stored document identity in deterministic order."""
+        with closing(self._connect()) as connection:
+            try:
+                rows = connection.execute(
+                    "SELECT document_id FROM documents ORDER BY document_id"
+                ).fetchall()
+            except sqlite3.DatabaseError as error:
+                raise DocumentSearchError(f"document identities could not be listed: {error}") from error
+        return tuple(str(row["document_id"]) for row in rows)
+
+    @staticmethod
+    def _validate_exact_values(values: Sequence[str], pattern: str) -> tuple[str, ...]:
+        if isinstance(values, (str, bytes)) or len(values) > 32:
+            raise DocumentSearchValidationError("filters must be a sequence of at most 32 values")
+        for value in values:
+            if not isinstance(value, str) or re.fullmatch(pattern, value) is None:
+                raise DocumentSearchValidationError("filter value is not a valid exact identifier")
+        return tuple(dict.fromkeys(values))
 
     @staticmethod
     def _query_expression(query: str) -> str:
@@ -433,7 +498,14 @@ class SQLiteDocumentSearch:
                 raise DocumentSearchError(f"cannot inspect search database directory: {error}") from error
             if stat.S_ISLNK(metadata.st_mode) or not stat.S_ISDIR(metadata.st_mode):
                 raise DocumentSearchError("search database directory chain must contain real directories")
-            if metadata.st_mode & (stat.S_IWGRP | stat.S_IWOTH):
+            if (
+                metadata.st_mode & stat.S_IWGRP
+                and not metadata.st_mode & stat.S_IWOTH
+                and metadata.st_uid == os.geteuid()
+                and _is_private_group(metadata.st_gid)
+            ):
+                pass  # user-private group (umask 002): group write grants no one else access
+            elif metadata.st_mode & (stat.S_IWGRP | stat.S_IWOTH):
                 if not metadata.st_mode & stat.S_ISVTX:
                     raise DocumentSearchError(
                         "search database directory chain must not contain group/world writable directories"

@@ -239,9 +239,13 @@ Availability describes implementation only. It is not a qualification claim; see
 | `antness skill install` | available | presentation-only |
 | `antness skill update` | available | presentation-only |
 | `antness skill validate` | available | presentation-only |
-| `antness context index` | not_implemented | — |
-| `antness context search` | not_implemented | — |
-| `antness context inspect` | not_implemented | — |
+| `antness context add` | available | presentation-only |
+| `antness context index` | available | `context.index` |
+| `antness context search` | available | presentation-only |
+| `antness context list` | available | presentation-only |
+| `antness context inspect` | available | presentation-only |
+| `antness context remove` | available | presentation-only |
+| `antness context status` | available | presentation-only |
 | `antness harness detect` | available | presentation-only |
 | `antness harness install` | available | presentation-only |
 | `antness harness configure` | available | presentation-only |

@@ -13,9 +13,9 @@ claim.
 | | Count |
 |---|---:|
 | DEX tasks registered | 50 |
-| Implementation completed (host-validated) | 11 |
+| Implementation completed (host-validated) | 16 |
 | Implementation partial | 1 |
-| Not started | 38 |
+| Not started | 33 |
 | Qualified | 0 |
 | Blocked | see [DEX_BLOCKERS.md](DEX_BLOCKERS.md) |
 
@@ -38,6 +38,11 @@ No DEX task has been qualified. Qualification is tracked independently under the
 | DEX-10 | Claude Code and Codex MCP configure/validate | completed (live agent session: operator-pending) | not qualified | host |
 | DEX-11 | Installation acceptance suite (`scripts/installation_acceptance.py`) | completed; wheel no longer ships stale bytecode | not qualified | host (fresh venvs, Linux x86_64, Python 3.12) |
 | DEX-12 | Rewrite Getting Started around the installed SDK; template workflow moved to docs/guides/template-workflow.md | completed | not qualified | host (examples checked against the CLI) |
+| DEX-13 | `antness context add/index [--dry-run]` over DocumentIndex/DocumentParser/FTS5 | completed | not qualified | host |
+| DEX-14 | `antness context search` with --target/--revision/--document/--limit | completed | not qualified | host |
+| DEX-15 | Catalog: `.antness/context.json` sources, `context list/inspect/remove` (files kept) | completed | not qualified | host |
+| DEX-16 | Incremental indexing, `--rebuild`, `context status` (integrity, orphans), run lock | completed | not qualified | host |
+| DEX-17 | Derived locations: source line, Markdown/RST section, PDF page from real page breaks; explicit unavailable | completed | not qualified | host (Poppler 24.02.0) |
 
 DEX-12 is partial by design in this wave: only the corrections that the Wave 1 changes
 made necessary were applied. The full Getting Started restructure is Wave 2 work, after

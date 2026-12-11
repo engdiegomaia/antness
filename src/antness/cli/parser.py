@@ -18,6 +18,35 @@ def _add_common_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--no-banner", action="store_true", default=argparse.SUPPRESS)
 
 
+def _context_arguments(leaf: argparse.ArgumentParser, action: str) -> None:
+    """Arguments for the local knowledge-base commands (DEX-13..16)."""
+    if action == "add":
+        leaf.add_argument("path", help="file or directory inside the project")
+        leaf.add_argument("--title")
+        for name in ("revision", "vendor", "provenance", "license"):
+            leaf.add_argument(f"--{name}", help=f"declared {name} (default: unknown)")
+        leaf.add_argument(
+            "--confidentiality", choices=("local-only", "shareable"), default="local-only"
+        )
+        leaf.add_argument(
+            "--applies-to", action="append", metavar="TARGET_ID", help="target ID (repeatable)"
+        )
+    elif action == "index":
+        leaf.add_argument("--dry-run", action="store_true", help="report the inventory only")
+        mode = leaf.add_mutually_exclusive_group()
+        mode.add_argument("--incremental", action="store_true", help="default behaviour")
+        mode.add_argument("--rebuild", action="store_true", help="re-index every document")
+        leaf.add_argument("--pdftotext", help="path to a trusted Poppler pdftotext")
+        leaf.add_argument("--pdftotext-version", help="exact expected pdftotext version")
+    elif action == "search":
+        leaf.add_argument("query")
+        leaf.add_argument("--revision")
+        leaf.add_argument("--document", metavar="DOCUMENT_ID")
+        leaf.add_argument("--limit", type=int, default=10)
+    elif action in ("inspect", "remove"):
+        leaf.add_argument("document_id")
+
+
 def _leaf(
     group: argparse._SubParsersAction[argparse.ArgumentParser],
     name: str,
@@ -131,7 +160,7 @@ def build_parser() -> argparse.ArgumentParser:
         "device": ("list", "inspect", "reserve", "release"),
         "agent": ("list", "run", "resume", "status", "cancel"),
         "skill": ("list", "search", "inspect", "install", "update", "validate"),
-        "context": ("index", "search", "inspect"),
+        "context": ("add", "index", "search", "list", "inspect", "remove", "status"),
         "harness": ("detect", "install", "configure", "validate"),
         "evidence": ("list", "inspect", "export"),
     }
@@ -165,8 +194,8 @@ def build_parser() -> argparse.ArgumentParser:
                 leaf.add_argument("query")
             elif group_name == "skill" and action == "update":
                 leaf.add_argument("--dry-run", action="store_true")
-            elif group_name == "context" and action == "search":
-                leaf.add_argument("query")
+            elif group_name == "context":
+                _context_arguments(leaf, action)
             elif group_name == "device" and action in ("inspect", "reserve"):
                 leaf.add_argument("target_id")
                 if action == "reserve":

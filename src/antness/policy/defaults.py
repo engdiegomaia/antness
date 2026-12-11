@@ -89,6 +89,18 @@ def build_default_risk_engine() -> RiskEngine:
             allowed_parameters=frozenset({"query", "target_id", "limit"}),
             parameter_types={"query": str, "target_id": str, "limit": int},
         ),
+        OperationDefinition(
+            capability=Capability(
+                name="antness.context.index",
+                version="1.0",
+                operations=("context.index",),
+                risk=RiskLevel.R0,
+                description="Index declared local documents into the project search database.",
+            ),
+            allowed_parameters=frozenset({"dry_run"}),
+            parameter_types={"dry_run": bool},
+            risk_conditions=(RiskCondition("dry_run", False, RiskLevel.R1),),
+        ),
         _host_operation("build", "Build a configured MCU or embedded Linux project."),
         _host_operation("test", "Run configured host or simulator project tests."),
         OperationDefinition(

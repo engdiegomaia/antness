@@ -111,6 +111,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         from antness.cli.harness_config_command import run_harness_config
 
         return run_harness_config(args)
+    if command_name == "context":
+        from antness.cli.context_command import run_context
+
+        return run_context(args)
     if command_name == "setup":
         from antness.cli.setup_command import run_setup
 
