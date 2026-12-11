@@ -82,3 +82,20 @@ activity under the project's safety rules.
 
 See the [migration plan](roadmap/MIGRATION_PLAN.md) for the long-term compatibility policy
 and the [public API reference](reference/PUBLIC_API.md) for SDK compatibility surfaces.
+
+## 6. Upgrading from 0.1.0 to the 0.2.0 candidate
+
+The 0.2.0 Engineering Alpha candidate is not released
+([readiness report](roadmap/RELEASE_READINESS.md)). The changes are listed in the
+[changelog](../CHANGELOG.md).
+
+- **Configuration:** no migration. `project.json` keeps schema version 1. The new fields
+  (`target_facts`, `tracks.<track>.yocto`, and in `local.json` `ssh_targets` and
+  `yocto_build_trusted`) are optional. See the
+  [configuration reference](reference/CONFIGURATION_REFERENCE.md).
+- **Python imports:** replace `antness.mcp_server` with `antness.mcp.server`. The old
+  module still works and emits a `DeprecationWarning`.
+- **CLI:** `workflow resume` and `workflow cancel` take a `RUN_ID` from `workflow status`.
+  Parse `doctor` with `--format json`, not its text output.
+- **Agents:** rerun `antness harness configure claude|codex` (preview first, then `--apply`)
+  to register the MCP server for the project.
