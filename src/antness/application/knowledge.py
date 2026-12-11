@@ -242,7 +242,8 @@ def _row(path: str, doc: dict[str, Any]) -> dict[str, Any]:
     return {
         "document_id": doc.get("document_id"),
         "path": path,
-        "title": source.get("title"),
+        # A declared title names one file; it is not applied to a whole directory.
+        "title": source.get("title") if source.get("path") == path else None,
         "revision": source.get("revision", "unknown"),
         "vendor": source.get("vendor", "unknown"),
         "provenance": source.get("provenance", "unknown"),
@@ -323,15 +324,16 @@ def locate(text: str, terms: list[str], media_type: str, suffix: str) -> dict[st
     lowered = text.lower()
     lines = lowered.split("\n")
     wanted = [t.lower() for t in terms]
-    index = next((i for i, line in enumerate(lines) if all(t in line for t in wanted)), None)
-    if index is None:
-        index = next((i for i, line in enumerate(lines) if wanted and wanted[0] in line), None)
-    if index is None:
+    scores = [sum(1 for t in set(wanted) if t in line) for line in lines]
+    best = max(scores, default=0)
+    if best == 0:
         return {"page": None, "line": None, "section": None, "basis": "no matching line"}
+    index = scores.index(best)
+    partial = best < len(set(wanted))
     offset = sum(len(line) + 1 for line in lines[:index])
     original = text.split("\n")
     is_pdf = "\f" in text or suffix == ".pdf"
-    column = max(lines[index].find(wanted[0]), 0) if wanted else 0
+    column = min((lines[index].find(t) for t in wanted if t in lines[index]), default=0)
     page = text[: offset + column].count("\f") + 1 if is_pdf else None
     line = None if is_pdf or media_type == "application/xml" else index + 1
     section = None
@@ -345,6 +347,8 @@ def locate(text: str, terms: list[str], media_type: str, suffix: str) -> dict[st
                 section = original[i - 1].strip()
                 break
     basis = "pdf page break" if is_pdf else "parsed XML text" if line is None else "source line"
+    if partial:
+        basis += f"; partial match ({best} of {len(set(wanted))} terms on this line)"
     return {"page": page, "line": line, "section": section, "basis": basis}
 
 
@@ -358,6 +362,8 @@ def _citation(row: dict[str, Any], location: dict[str, Any]) -> str:
         parts.append(f"section {location['section']}")
     if not (location["page"] or location["line"]):
         parts.append("location unavailable")
+    elif "partial" in location["basis"]:
+        parts.append("partial match")
     return ", ".join(parts) + f"; source SHA-256 {row['content_sha256']}"
 
 

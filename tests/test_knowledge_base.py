@@ -272,3 +272,27 @@ def test_pdf_without_configured_parser_is_reported_not_guessed(tmp_path: Path) -
     report = index_sources(tmp_path, dry_run=True)
 
     assert report["skipped"] == [{"path": "manuals/rm.pdf", "reason": "pdf parser not configured"}]
+
+
+def test_location_prefers_most_terms_and_flags_partial_matches() -> None:
+    from antness.application.knowledge import locate
+
+    text = "# Watchdog (WDOG)\n\nWDOG_CTRL enables it.\nRELOAD sets the period of WDOG.\n"
+
+    location = locate(text, ["WDOG", "RELOAD"], "text/plain", ".md")
+    partial = locate("WDOG here\n\nRELOAD there\n", ["WDOG", "RELOAD"], "text/plain", ".md")
+
+    assert location["line"] == 4
+    assert "partial" not in location["basis"]
+    assert partial["line"] == 1
+    assert "partial match (1 of 2 terms" in partial["basis"]
+
+
+def test_directory_title_is_not_applied_to_every_file(tmp_path: Path) -> None:
+    root = _project(tmp_path)
+    add_source(root, "docs/manuals", title="DMA manual")
+    index_sources(root)
+
+    rows = list_documents(root)["documents"]
+
+    assert all(row["title"] is None for row in rows)

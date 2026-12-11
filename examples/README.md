@@ -10,6 +10,7 @@ physical target.
 | [Linux host app](linux/host-app/) | Python 3.12.3; standard library only | `python3 -m unittest discover -s tests -v` |
 | [Yocto layer](linux/yocto/) | Poky 6.0.4 (`yocto-6.0.4`) | `kas build kas.yml` on a supported Linux build host |
 | [Torizon Compose](linux/torizon-compose/) | Torizon Debian 4.19.0 arm64 image digest | `docker compose config`; no deployment command is included |
+| [Knowledge base](knowledge-base/) | Synthetic ACME K1 documents (invented device) | `antness context add/index/search`; see the [datasheet tutorial](../docs/guides/datasheets-and-hardware-docs.md) |
 
 ## SDK contract examples
 

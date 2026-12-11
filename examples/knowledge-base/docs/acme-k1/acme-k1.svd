@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<device schemaVersion="1.3">
+  <name>ACME_K1_SYNTHETIC</name>
+  <description>Synthetic device for the Antness tutorial; not a real product</description>
+  <peripherals>
+    <peripheral>
+      <name>WDOG</name>
+      <baseAddress>0x40003000</baseAddress>
+      <registers>
+        <register>
+          <name>WDOG_CTRL</name>
+          <description>Watchdog control register</description>
+          <addressOffset>0x00</addressOffset>
+          <resetValue>0x00000000</resetValue>
+        </register>
+        <register>
+          <name>WDOG_RELOAD</name>
+          <description>Watchdog reload value</description>
+          <addressOffset>0x04</addressOffset>
+          <resetValue>0x00000FFF</resetValue>
+        </register>
+      </registers>
+    </peripheral>
+  </peripherals>
+</device>

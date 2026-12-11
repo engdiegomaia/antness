@@ -296,6 +296,8 @@ Project files and evidence remain in place after uninstalling the package.
 
 - [AI-assisted implementation workflow](ai-assisted-workflow.md) for gated, evidence-backed
   agent changes.
+- [Working with datasheets and hardware documentation](guides/datasheets-and-hardware-docs.md):
+  index your manuals, SVD and device-tree files and search them from the CLI or an agent.
 - [Skill index](skill-index.md), including how to add project-only skills.
 - [Migration guide](MIGRATION.md) for projects set up with older Antness releases.
 

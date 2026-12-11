@@ -1,0 +1,9 @@
+/* Synthetic device-tree fragment for the Antness tutorial. */
+/ {
+	watchdog@40003000 {
+		compatible = "acme,k1-wdog";
+		reg = <0x40003000 0x100>;
+		timeout-sec = <30>;
+		status = "okay";
+	};
+};

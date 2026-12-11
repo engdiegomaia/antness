@@ -10,6 +10,8 @@ capability overview.
   package with `uv`, or use the legacy-compatible `python3 antness.py` entry point.
 - [Getting Started](getting-started.md) — install the SDK, initialize or adopt a project,
   pick a profile, run doctor, connect Claude Code or Codex, and run a first task.
+- [Working with datasheets and hardware documentation](guides/datasheets-and-hardware-docs.md)
+  — build a local knowledge base, search it from the CLI and MCP, and verify sources.
 - [Template-based workflow (legacy)](guides/template-workflow.md) — the repository
   template and `install.sh` installer.
 - [Reference projects and SDK contract examples](https://github.com/engdiegomaia/antness/blob/main/examples/README.md) — pinned MCU/Linux
