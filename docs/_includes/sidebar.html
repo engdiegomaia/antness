@@ -1,0 +1,24 @@
+<nav class="antness-sidebar" aria-label="Documentation">
+  <details class="antness-sidebar__panel" open>
+    <summary class="antness-sidebar__toggle">Documentation</summary>
+    {%- for section in site.data.navigation.sections -%}
+      {%- assign current = section.pages | where: "path", page.path | first -%}
+      <details class="antness-nav__section"{% if current or forloop.first and page.path == "index.md" %} open{% endif %}>
+        <summary>{{ section.title }}</summary>
+        <ul>
+          {%- for item in section.pages -%}
+            {%- assign target = site.pages | where: "path", item.path | first -%}
+            {%- if target -%}
+              <li><a href="{{ target.url | relative_url }}"{% if item.path == page.path %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+      </details>
+    {%- endfor -%}
+  </details>
+</nav>
+<script>
+  if (window.matchMedia("(max-width: 900px)").matches) {
+    document.querySelector(".antness-sidebar__panel").removeAttribute("open");
+  }
+</script>

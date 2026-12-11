@@ -416,3 +416,157 @@ tr:nth-child(even) td {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Documentation sidebar (docs/_includes/sidebar.html, generated docs/_data/navigation.yml) */
+.antness-skip-link {
+  position: absolute;
+  left: -999px;
+  top: 0.5rem;
+  z-index: 10;
+  padding: 0.5rem 0.9rem;
+  background: var(--antness-green);
+  color: var(--antness-deep);
+  font-weight: 700;
+  border-radius: 6px;
+}
+
+.antness-skip-link:focus {
+  left: 0.5rem;
+}
+
+.antness-shell {
+  display: grid;
+  grid-template-columns: 17.5rem minmax(0, 1fr);
+  gap: 1.75rem;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.antness-main {
+  min-width: 0;
+}
+
+.antness-main > .wrapper {
+  max-width: none;
+  margin: 0;
+}
+
+.antness-main table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* minima prints the page title, then the page's own "# Title" repeats it */
+.post-header + .post-content > h1:first-child {
+  display: none;
+}
+
+.antness-sidebar {
+  position: sticky;
+  top: 1rem;
+  align-self: start;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  margin: 2.5rem 0 3rem;
+  padding: 1rem 0.75rem;
+  background: var(--antness-deep);
+  border: 1px solid var(--antness-panel);
+  border-top: 3px solid var(--antness-green);
+  border-radius: 12px;
+  font-size: 0.88rem;
+}
+
+.antness-sidebar__toggle {
+  display: none;
+}
+
+.antness-nav__section > summary {
+  cursor: pointer;
+  padding: 0.45rem 0.5rem;
+  color: var(--antness-green);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 6px;
+}
+
+.antness-nav__section > summary:hover,
+.antness-sidebar__toggle:hover {
+  background: var(--antness-panel);
+}
+
+.antness-nav__section ul {
+  margin: 0.15rem 0 0.6rem;
+  padding: 0;
+  list-style: none;
+}
+
+.antness-nav__section a,
+.antness-nav__section a:visited {
+  display: block;
+  padding: 0.3rem 0.5rem 0.3rem 0.85rem;
+  color: #c9d6d2;
+  line-height: 1.35;
+  border-left: 2px solid transparent;
+  border-radius: 0 6px 6px 0;
+}
+
+.antness-nav__section a:hover {
+  color: #ffffff;
+  background: var(--antness-panel);
+  text-decoration: none;
+}
+
+.antness-nav__section a:focus-visible,
+.antness-nav__section summary:focus-visible,
+.antness-sidebar__toggle:focus-visible {
+  outline: 2px solid var(--antness-green);
+  outline-offset: 1px;
+}
+
+.antness-nav__section a[aria-current="page"] {
+  color: var(--antness-green);
+  font-weight: 700;
+  background: var(--antness-panel);
+  border-left-color: var(--antness-green);
+}
+
+@media (max-width: 900px) {
+  .antness-shell {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 0 0.75rem;
+  }
+
+  .antness-sidebar {
+    position: static;
+    max-height: none;
+    margin: 1rem 0 0;
+  }
+
+  .antness-sidebar__toggle {
+    display: block;
+    list-style: none;
+    cursor: pointer;
+    padding: 0.35rem 0.5rem;
+    color: #ffffff;
+    font-weight: 700;
+    border-radius: 6px;
+  }
+}
+
+.antness-sidebar__toggle::-webkit-details-marker {
+  display: none;
+}
+
+.antness-sidebar__toggle::before {
+  content: "\25B8\00A0";
+  color: var(--antness-green);
+}
+
+.antness-sidebar__panel[open] > .antness-sidebar__toggle::before {
+  content: "\25BE\00A0";
+}
