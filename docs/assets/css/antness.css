@@ -21,7 +21,12 @@ html {
   scroll-behavior: smooth;
 }
 
+/* The page fills at least the window, so a short page (the home page) never leaves an
+   empty strip below the footer: the sidebar/content row absorbs the extra height. */
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
   background: var(--antness-canvas);
   color: var(--antness-ink);
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
@@ -448,6 +453,8 @@ tr:nth-child(even) td {
 }
 
 .antness-shell {
+  flex: 1 0 auto;
+  align-content: start;
   display: grid;
   grid-template-columns: 17.5rem minmax(0, 1fr);
   gap: 1.75rem;
