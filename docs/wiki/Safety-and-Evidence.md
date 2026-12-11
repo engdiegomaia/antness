@@ -27,4 +27,4 @@ does not prove that a hardware action occurred.
 See the [safety model](../architecture/SAFETY_MODEL.md),
 [risk policy](../architecture/RISK_POLICY.md),
 [threat model](../architecture/THREAT_MODEL.md), and
-[reporting guide](../qualification/REPORTING_GUIDE.md).
+[evidence guide](../guides/evidence.md).

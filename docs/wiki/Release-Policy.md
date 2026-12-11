@@ -21,5 +21,5 @@ distribution artifacts, verify remote CI and protected publisher/signature setti
 and verify installation from a clean environment. Publish only after explicit release
 owner authorization.
 
-See [Phase 09 qualification](../qualification/QUALIFICATION_PLAN.md) and
-[current release-readiness findings](../release-readiness.md).
+See the [0.2.0 candidate readiness report](../roadmap/RELEASE_READINESS.md) and the
+[feature matrix](../reference/FEATURE_MATRIX.md).

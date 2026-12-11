@@ -201,8 +201,8 @@ review and may update dispositions based on code and acceptance evidence.
 **QAL-01-01 is ready:** audit the implementation against the original 89-activity roadmap.
 The operator runs the qualification checks and reports each result with its QAL task ID,
 environment, exact steps/commands, outcome, and evidence location. No QAL results are
-recorded yet. See the [Phase 09 qualification plan](../qualification/QUALIFICATION_PLAN.md)
-and [reporting guide](../qualification/REPORTING_GUIDE.md).
+recorded yet. Current qualification state is in the
+[feature matrix](../reference/FEATURE_MATRIX.md).
 
 The 27 checks run in dependency order across independent technical review, compatibility,
 real-agent integration, hardware/simulation/HIL, security/licenses, and release. Version

@@ -22,8 +22,6 @@ agents. This Wiki is a navigation and usage guide. The repository's `docs/` and
 
 ## Qualification and release
 
-- [Qualification plan](Qualification-Plan)
-- [Report test results](Report-Results)
 - [Safety and evidence](Safety-and-Evidence)
 - [Version and release policy](Release-Policy)
 - [GitHub Pages guide](https://github.com/engdiegomaia/antness/blob/main/docs/PUBLISHING.md)

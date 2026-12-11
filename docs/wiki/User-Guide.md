@@ -92,7 +92,6 @@ Reports must distinguish `host`, `simulator`, `HIL`, and `hardware` results.
 
 ## 8. Qualifying the product
 
-Run the next user-owned check in the [Phase 09 plan](../qualification/QUALIFICATION_PLAN.md)
-and send its ID with the [required report fields](../qualification/REPORTING_GUIDE.md).
-The maintainer records evidence after the report; tests are not automatically run by
-updating the task status.
+A feature counts as qualified only when a reviewed record of a real run exists; the
+[feature matrix](../reference/FEATURE_MATRIX.md) shows the current state. The first
+hardware run follows the [physical Verdin pilot](../qualification/VERDIN_PHYSICAL_PILOT.md).
