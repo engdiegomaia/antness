@@ -33,6 +33,7 @@ jobs:
         run: |
           uv run --offline --locked python scripts/generate_cli_availability.py --check
           uv run --offline --locked python scripts/generate_cli_reference.py --check
+          uv run --offline --locked python scripts/generate_mcp_reference.py --check
 
       - name: Test suite and coverage target
         run: |

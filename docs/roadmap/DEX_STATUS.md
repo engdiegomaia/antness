@@ -13,9 +13,9 @@ claim.
 | | Count |
 |---|---:|
 | DEX tasks registered | 50 |
-| Implementation completed (host-validated) | 36 |
+| Implementation completed (host-validated) | 37 |
 | Implementation partial (DEX-09, DEX-38) | 2 |
-| Not started | 11 |
+| Not started | 10 |
 | Pending operator (hardware) | 1 |
 | Qualified | 0 |
 | Blocked | see [DEX_BLOCKERS.md](DEX_BLOCKERS.md) |
@@ -66,6 +66,7 @@ No DEX task has been qualified. Qualification is tracked independently under the
 | DEX-37 | `antness artifact list/inspect/validate`: ELF (sections, memory, symbols, toolchain, DWARF) via existing bounded parsers; HEX, MAP, DTB/DTBO, image headers, container refs; recorded digests, modified/missing detection, authorized-digest check; compatibility never from file names | completed | not qualified | host (real gcc ELF, real dtc DTB) |
 | DEX-38 | `antness simulate list/run`: managed QEMU x86 boot-sector scenario executes guest code (real QEMU, pattern on UART); explicit raw-disk and native-sim scenarios; bounded, snapshot, no network; results `validated_on: simulator`, never physical. Renode execution not offered (no Renode to validate); Zephyr native_sim mechanism tested with a gcc executable, not with Zephyr | partial | not qualified | simulator (QEMU 8.2.2 x86) + host |
 | DEX-43 | `scripts/generate_cli_reference.py` writes docs/reference/CLI.md from the argparse tree, availability model, risk registry and exit codes; `--check` and a pytest drift test; CI step added | completed | not qualified | host |
+| DEX-44 | `scripts/generate_mcp_reference.py` writes docs/reference/MCP_TOOLS.md from the registry and the canonical server's `list_tools()` (input/output schemas, risk, scope, evidence, exclusions, client config); registry/server mismatch fails; drift test + CI step; registration distinguished from live qualification | completed | not qualified | host |
 
 DEX-12 is partial by design in this wave: only the corrections that the Wave 1 changes
 made necessary were applied. The full Getting Started restructure is Wave 2 work, after
