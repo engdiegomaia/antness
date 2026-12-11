@@ -68,9 +68,29 @@ class BuildTestSettings(ConfigurationModel):
         return self
 
 
+class YoctoBuildSettings(ConfigurationModel):
+    """Explicit kas build selection; Antness never chooses a kas file or target itself."""
+
+    kas_file: str = Field(min_length=1, max_length=1024)
+    target: str = Field(min_length=1, max_length=256, pattern=r"^[A-Za-z0-9][A-Za-z0-9_.+-]*$")
+    timeout: int = Field(default=14_400, ge=60, le=86_400)
+    nice: int = Field(default=10, ge=0, le=19)
+    max_output_bytes: int = Field(default=2_000_000, ge=10_000, le=20_000_000)
+    allow_unpinned: bool = False
+    artifact_directory: str | None = Field(default=None, max_length=1024)
+
+    @model_validator(mode="after")
+    def relative_paths(self) -> YoctoBuildSettings:
+        for value in (self.kas_file, self.artifact_directory):
+            if value is not None and ("\x00" in value or _is_absolute_path(value) or ".." in Path(value).parts):
+                raise ValueError("yocto paths must be relative to the project and stay inside it")
+        return self
+
+
 class TrackSettings(ConfigurationModel):
     build: BuildTestSettings | None = None
     test: BuildTestSettings | None = None
+    yocto: YoctoBuildSettings | None = None
 
 
 class WorkflowStep(ConfigurationModel):
@@ -156,6 +176,7 @@ class LocalConfiguration(ConfigurationModel):
     schema_version: Literal[1] | None = None
     device_mappings: dict[str, dict[str, str]] | None = Field(default=None, max_length=256)
     ssh_targets: dict[str, SSHTargetSettings] | None = Field(default=None, max_length=256)
+    yocto_build_trusted: bool | None = None
 
     @model_validator(mode="before")
     @classmethod

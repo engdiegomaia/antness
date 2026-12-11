@@ -196,6 +196,17 @@ def build_parser() -> argparse.ArgumentParser:
         if action == "run":
             leaf.add_argument("--dry-run", action="store_true", help="show planned steps without executing")
 
+    yocto = _leaf(commands, "yocto", "inspect and build Yocto/kas projects explicitly")
+    yocto_actions = yocto.add_subparsers(dest="subcommand", required=True)
+    yocto_inspect = _leaf(yocto_actions, "inspect", "static build-directory inspection", parent="yocto")
+    yocto_inspect.add_argument("--build-dir", type=Path, help="build directory inside the project")
+    yocto_kas = _leaf(yocto_actions, "kas", "declared kas configuration and repo pins", parent="yocto")
+    yocto_kas.add_argument("kas_file")
+    yocto_pre = _leaf(yocto_actions, "preflight", "host prerequisites; runs nothing", parent="yocto")
+    yocto_pre.add_argument("--kas", dest="kas_file", help="also check this kas file's pins")
+    yocto_build = _leaf(yocto_actions, "build", "run the configured kas build", parent="yocto")
+    yocto_build.add_argument("--dry-run", action="store_true", help="show the plan; run nothing")
+    yocto_build.add_argument("--confirm", metavar="TOKEN", help="token printed for the reviewed plan")
     dt = _leaf(commands, "dt", "inspect, validate and compare Device Tree files offline")
     dt_actions = dt.add_subparsers(dest="subcommand", required=True)
     for action, summary in (

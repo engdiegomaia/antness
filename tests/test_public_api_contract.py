@@ -193,6 +193,7 @@ def test_cli_command_inventory_matches_the_documented_surface() -> None:
         "skill",
         "test",
         "workflow",
+        "yocto",
     }
     help_text = build_parser().format_help()
     command_group = re.search(r"^\s+\{([a-z,]+)\}$", help_text, re.MULTILINE)

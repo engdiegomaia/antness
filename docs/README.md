@@ -14,6 +14,7 @@ capability overview.
   — build a local knowledge base, search it from the CLI and MCP, and verify sources.
 - [Diagnosing an Embedded Linux target over SSH](guides/linux-diagnostics.md)
 - [Inspecting, validating and comparing Device Trees offline](guides/device-tree.md)
+- [Yocto and kas: inspection and explicit builds](guides/yocto-kas.md)
 - [Template-based workflow (legacy)](guides/template-workflow.md) — the repository
   template and `install.sh` installer.
 - [Reference projects and SDK contract examples](https://github.com/engdiegomaia/antness/blob/main/examples/README.md) — pinned MCU/Linux

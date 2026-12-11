@@ -115,6 +115,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         from antness.cli.diagnose_command import run_container_inspect
 
         return run_container_inspect(args)
+    if command_name == "yocto":
+        from antness.cli.yocto_command import run_yocto
+
+        return run_yocto(args)
     if command_name == "dt":
         from antness.cli.dt_command import run_dt
 

@@ -28,7 +28,7 @@ The installed `antness` command exposes these top-level commands:
 `adopt`, `agent`, `build`, `capabilities`, `clean`, `container`, `context`, `debug`, `device`, `diagnose`, `doctor`, `dt`,
 `evidence`, `flash`, `harness`, `init`, `mcp`, `monitor`, `profile`, `project`, `report`,
 `setup`,
-`skill`, `test`, and `workflow`.
+`skill`, `test`, `workflow`, and `yocto`.
 
 Which of these actually execute is defined by one authoritative model,
 `antness.cli.availability.COMMANDS`. The parser marks the rest `(unavailable)` in help,
