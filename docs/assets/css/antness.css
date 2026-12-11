@@ -1,4 +1,6 @@
 :root {
+  --antness-frame-width: 1480px;
+  --antness-gutter: clamp(0.75rem, 2.5vw, 1.5rem);
   color-scheme: light;
   --antness-ink: #14201f;
   --antness-muted: #536360;
@@ -434,13 +436,21 @@ tr:nth-child(even) td {
   left: 0.5rem;
 }
 
+/* Header, body and footer share one frame so their edges line up at every width */
+.antness-frame,
+.antness-shell {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--antness-frame-width);
+  margin: 0 auto;
+  padding-left: var(--antness-gutter);
+  padding-right: var(--antness-gutter);
+}
+
 .antness-shell {
   display: grid;
   grid-template-columns: 17.5rem minmax(0, 1fr);
   gap: 1.75rem;
-  max-width: 1480px;
-  margin: 0 auto;
-  padding: 0 1.5rem;
 }
 
 .antness-main {
@@ -538,7 +548,6 @@ tr:nth-child(even) td {
   .antness-shell {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
-    padding: 0 0.75rem;
   }
 
   .antness-sidebar {
@@ -580,10 +589,10 @@ tr:nth-child(even) td {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  max-width: 1480px;
-  margin: 0 auto;
-  padding: 0.7rem 1.5rem;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  padding-top: 0.7rem;
+  padding-bottom: 0.7rem;
 }
 
 .antness-brand,
@@ -652,9 +661,6 @@ tr:nth-child(even) td {
 }
 
 @media (max-width: 560px) {
-  .antness-header__inner {
-    padding: 0.6rem 0.75rem;
-  }
 
   .antness-brand__suffix {
     display: none;
@@ -664,4 +670,45 @@ tr:nth-child(even) td {
     padding: 0.35rem 0.5rem;
     font-size: 0.85rem;
   }
+}
+
+/* Site footer (docs/_includes/footer.html) */
+.antness-footer {
+  padding: 0;
+}
+
+.antness-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+}
+
+.antness-footer__brand {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+.antness-footer__brand strong {
+  color: #f0f6f4;
+  font-size: 1rem;
+}
+
+.antness-footer__brand p {
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
+}
+
+.antness-footer__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+}
+
+.antness-footer__nav a {
+  font-size: 0.9rem;
+  font-weight: 600;
 }
