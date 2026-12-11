@@ -153,6 +153,30 @@ task manifests. Existing or symlinked output paths cause a conflict and are not 
 Unknown board, silicon, memory, clock, power, and recovery details remain explicit
 placeholders for the project owner to verify.
 
+### Verify the installation and see what is available
+
+Two commands answer "what can this do here?" without changing anything:
+
+```bash
+antness capabilities                      # what is implemented, and through which interface
+antness capabilities --available-only     # only what works on this host right now
+antness --project ~/work/my-firmware doctor
+```
+
+`capabilities` reads the real capability registry, the CLI availability model, and the
+MCP tool registry, then checks which optional dependencies are importable. It runs no
+toolchain and contacts no device. Status values are `available`, `library_only`,
+`plan_only`, `dependency_missing`, and `not_implemented`. The reported status describes
+implementation only; it is not a qualification claim.
+
+`doctor` groups its findings into host environment, SDK installation, project
+configuration, framework detection, toolchain availability, agent integration, optional
+dependencies, knowledge engine, evidence storage, and hardware configuration. Every
+warning or error states what was checked, what was observed, why it matters, and what to
+do next. Missing toolchains that the project's tracks do not need are reported as
+`NOT_APPLICABLE`, not as failures. Doctor is read-only and contacts no target. Add
+`--format json` to either command for machine-readable output.
+
 Manage only the generated Gemini and Copilot instruction pointers through the SDK:
 
 ```bash

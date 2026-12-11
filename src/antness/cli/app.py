@@ -288,7 +288,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
             return int(ExitCode.SUCCESS if validation["valid"] else ExitCode.INVALID_REQUEST)
         if args.command == "doctor":
-            data = diagnose_project(root)
+            from antness.application.doctor import diagnose, render_report
+
+            data = diagnose(root)
+            show_banner(args)
+            emit_output(data, args.format, text=render_report(data))
+            return int(ExitCode.SUCCESS if data["status"] == "ok" else ExitCode.UNAVAILABLE)
         if args.command == "init":
             data = initialize_project(root, apply=args.apply, track=args.track)
             if "conflict" in data:

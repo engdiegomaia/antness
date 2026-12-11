@@ -13,9 +13,9 @@ claim.
 | | Count |
 |---|---:|
 | DEX tasks registered | 50 |
-| Implementation completed | 0 |
-| Implementation in progress | 0 |
-| Not started | 50 |
+| Implementation completed (host-validated) | 5 |
+| Implementation partial | 1 |
+| Not started | 44 |
 | Qualified | 0 |
 | Blocked | see [DEX_BLOCKERS.md](DEX_BLOCKERS.md) |
 
@@ -26,12 +26,16 @@ No DEX task has been qualified. Qualification is tracked independently under the
 
 | ID | Title | Implementation | Qualification | Validated on |
 |---|---|---|---|---|
-| DEX-01 | Consolidate MCP server implementations | not started | not qualified | — |
-| DEX-02 | Consolidate MCP evidence and operation authorization | not started | not qualified | — |
-| DEX-03 | Synchronize CLI parser, dispatcher, and documentation | not started | not qualified | — |
-| DEX-04 | Implement capability discovery | not started | not qualified | — |
-| DEX-06 | Improve doctor | not started | not qualified | — |
-| DEX-12 | Rewrite Getting Started (initial corrections) | not started | not qualified | — |
+| DEX-01 | Consolidate MCP server implementations | completed | not qualified | host, host subprocess |
+| DEX-02 | Consolidate MCP evidence and operation authorization | completed | not qualified | host |
+| DEX-03 | Synchronize CLI parser, dispatcher, and documentation | completed | not qualified | host |
+| DEX-04 | Implement capability discovery | completed | not qualified | host |
+| DEX-06 | Improve doctor | completed | not qualified | host |
+| DEX-12 | Rewrite Getting Started (initial corrections) | partial | not qualified | host |
+
+DEX-12 is partial by design in this wave: only the corrections that the Wave 1 changes
+made necessary were applied. The full Getting Started restructure is Wave 2 work, after
+DEX-05, DEX-07, and DEX-10 land.
 
 Later waves are registered but not started. See
 [DEX_IMPLEMENTATION_PLAN.md](DEX_IMPLEMENTATION_PLAN.md).
@@ -46,4 +50,41 @@ uv run ruff check src tests   clean
 uv run mypy src/antness       clean (94 source files)
 ```
 
-All results above are host results. Hardware validation: not performed.
+## After Wave 1
+
+```text
+uv run pytest -q          1076 passed, 60 subtests
+uv run ruff check src tests   clean
+uv run mypy src/antness       clean (97 source files)
+```
+
+Net new tests: 31, including an integration test that launches the real
+`antness mcp serve --transport stdio` process and negotiates MCP over its STDIO.
+
+## What landed
+
+- One MCP server, one tool registry, one application execution boundary. The duplicate
+  `application/agent_tools.py` is removed; `antness.mcp_server` remains importable as a
+  documented deprecated wrapper.
+- One evidence path for every MCP tool, recording the full required field set and
+  digesting parameters and results instead of persisting them. A previous
+  `.antness/evidence.sqlite3` is carried forward and never deleted.
+- One authoritative CLI availability model, with a contract test that fails when parser,
+  dispatcher, capability registry, or the generated README table drift apart.
+- `antness capabilities [--format json] [--track] [--available-only]`.
+- `antness doctor` restructured into ten sections with five severities, per-track
+  dependency resolution, remediation text, and JSON output.
+
+## Behavior changes worth knowing
+
+- MCP project inspection no longer returns raw configuration values; it returns
+  configuration status, configured track names, and workflow names. This was already the
+  behavior of the server the CLI used, and is now the behavior of both.
+- An unknown workflow name is a protocol error, not a `status: error` result, and is
+  recorded as a failed operation.
+- MCP evidence moved from `.antness/evidence.sqlite3` to
+  `.antness/state/evidence.sqlite3`. The old file is copied forward on first use.
+- The MCP requesting principal is `agent:mcp` for every tool; `agent:mcp-local` is gone.
+
+All results above are host results. Hardware validation: not performed. No capability has
+been qualified.

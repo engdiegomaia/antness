@@ -44,6 +44,10 @@ per-task view.
 | 2026-12-11 | host | `uv run pytest -q` | baseline before DEX work: 1045 passed, 60 subtests |
 | 2026-12-11 | host | `uv run ruff check src tests` | clean |
 | 2026-12-11 | host | `uv run mypy src/antness` | clean, 94 source files |
+| 2026-12-11 | host | `uv run pytest -q` | after Wave 1: 1076 passed, 60 subtests |
+| 2026-12-11 | host | `uv run ruff check src tests` | clean |
+| 2026-12-11 | host | `uv run mypy src/antness` | clean, 97 source files |
+| 2026-12-11 | host subprocess | `uv run pytest -q tests/test_mcp_stdio_integration.py` | 2 passed; real `antness mcp serve --transport stdio` process, MCP initialize and list_tools |
 
 No simulator, HIL, live-agent, clean-host, or physical-hardware validation has been
 performed for any DEX task.
