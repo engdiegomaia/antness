@@ -19,6 +19,7 @@ from antness.application.projects import (
     validate_config,
 )
 from antness.application.reservations import ReservationError, release_target, reserve_target
+from antness.cli.availability import is_available
 from antness.cli.exit_codes import ExitCode, for_status
 from antness.cli.parser import parse_args
 from antness.cli.rendering import (
@@ -75,6 +76,31 @@ def _stream_process_output(stream: str, text: str) -> None:
     output = sys.stdout if stream == "stdout" else sys.stderr
     output.write(text)
     output.flush()
+
+
+def _capabilities_table(report: dict[str, Any]) -> str:
+    """Render discovered capabilities as an aligned, human-readable table."""
+    rows = [("CAPABILITY", "STATUS", "INTERFACES", "RISK")]
+    rows += [
+        (
+            str(item["id"]),
+            str(item["status"]),
+            ",".join(item["interfaces"]) or "-",
+            str(item["risk"]),
+        )
+        for item in report["capabilities"]
+    ]
+    widths = [max(len(row[column]) for row in rows) for column in range(4)]
+    lines = ["  ".join(value.ljust(widths[index]) for index, value in enumerate(row)).rstrip() for row in rows]
+    limitations = [
+        f"- {item['id']}: {limitation}"
+        for item in report["capabilities"]
+        for limitation in item["limitations"]
+    ]
+    if limitations:
+        lines.extend(["", "Limitations:", *limitations])
+    lines.extend(["", report["note"]])
+    return "\n".join(lines)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -147,6 +173,16 @@ def main(argv: Sequence[str] | None = None) -> int:
             details.append("Preserved conflicts: " + ", ".join(result["conflicts"]))
         emit_output(result, args.format, text="\n".join(details))
         return int(ExitCode.SUCCESS if result["status"] == "ok" else ExitCode.INVALID_REQUEST)
+    if command_name == "capabilities":
+        from antness.application.capabilities import capabilities_report
+
+        capability_report = capabilities_report(
+            track=getattr(args, "track", None),
+            available_only=getattr(args, "available_only", False),
+        )
+        show_banner(args)
+        emit_output(capability_report, args.format, text=_capabilities_table(capability_report))
+        return int(ExitCode.SUCCESS)
     capability = f"{command_name} {subcommand}" if subcommand else command_name
     if command_name == "mcp" and subcommand == "serve":
         root = Path(args.project).resolve()
@@ -163,10 +199,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         serve(root)
         return int(ExitCode.SUCCESS)
 
-    supported = command_name in {"init", "doctor", "project", "build", "test", "report"}
-    supported = supported or (command_name == "workflow" and subcommand in {"list", "plan", "run"})
-    supported = supported or (command_name == "device" and subcommand in {"list", "reserve", "release"})
-    if not supported:
+    if not is_available(command_name, subcommand):
         result = unavailable_result(capability, "This capability is not implemented in this SDK version.")
         if command_name != "mcp":
             show_banner(args)

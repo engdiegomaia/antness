@@ -25,15 +25,15 @@ The package root currently exports only `__version__`.
 
 The installed `antness` command exposes these top-level commands:
 
-`agent`, `build`, `clean`, `context`, `debug`, `device`, `doctor`, `evidence`, `flash`,
-`harness`, `init`, `mcp`, `monitor`, `project`, `report`, `setup`, `skill`, `test`, and
-`workflow`.
+`agent`, `build`, `capabilities`, `clean`, `context`, `debug`, `device`, `doctor`,
+`evidence`, `flash`, `harness`, `init`, `mcp`, `monitor`, `project`, `report`, `setup`,
+`skill`, `test`, and `workflow`.
 
-`clean`, `debug`, `flash`, `monitor`, and `setup`; all `device` actions except `list`; all
-`agent` actions except `list`; all `skill` actions except `validate`; all `harness` actions
-except `detect`; `mcp serve`; and workflow actions `cancel`, `resume`, and `status` are
-currently marked unavailable by the parser. Their presence in help is not a promise that
-they execute. Common options are `--project`, `--track`, `--target`, `--format`, `--verbose`,
+Which of these actually execute is defined by one authoritative model,
+`antness.cli.availability.COMMANDS`. The parser marks the rest `(unavailable)` in help,
+and the dispatcher refuses them with a structured `unavailable` result, from that same
+model. The generated table in `README.md` and `antness capabilities` read from it too, so
+the three cannot disagree. Presence in help is not a promise that a command executes. Common options are `--project`, `--track`, `--target`, `--format`, `--verbose`,
 `--no-color`, and `--no-banner`; `--version` prints the package version.
 The command tree and JSON/text output are compatibility surfaces; exit codes are defined
 in `antness.cli.exit_codes`.

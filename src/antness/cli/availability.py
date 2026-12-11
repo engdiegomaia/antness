@@ -1,0 +1,158 @@
+"""The authoritative availability model for the Antness command surface.
+
+One table describes every CLI leaf: whether it is dispatched, which registered
+capability it uses, and what it is for. The parser builds its help text from this
+table and the dispatcher decides what it supports from it, so `antness --help`
+cannot claim something the dispatcher refuses, or hide something it implements.
+
+A command either resolves to a registered capability operation (``operation``) or is
+an explicitly declared presentation-only action (``presentation_only``) that reads or
+manages local SDK state without going through the operation boundary.
+"""
+from __future__ import annotations
+
+from collections.abc import Iterator
+from dataclasses import dataclass
+from enum import StrEnum
+
+
+class CommandStatus(StrEnum):
+    """Whether a declared command is actually dispatched."""
+
+    AVAILABLE = "available"
+    NOT_IMPLEMENTED = "not_implemented"
+
+
+@dataclass(frozen=True, slots=True)
+class CommandSpec:
+    """One CLI leaf and the single truth about what it does."""
+
+    command: str
+    subcommand: str | None
+    summary: str
+    status: CommandStatus = CommandStatus.NOT_IMPLEMENTED
+    operation: str | None = None
+    presentation_only: bool = False
+    optional_dependency: str | None = None
+
+    @property
+    def name(self) -> str:
+        return f"{self.command} {self.subcommand}" if self.subcommand else self.command
+
+    @property
+    def available(self) -> bool:
+        return self.status is CommandStatus.AVAILABLE
+
+
+def _leaf(
+    command: str,
+    subcommand: str | None,
+    summary: str,
+    *,
+    operation: str | None = None,
+    presentation_only: bool = False,
+    optional_dependency: str | None = None,
+) -> CommandSpec:
+    """Declare an implemented command. Implemented commands must say why they exist."""
+    if operation is None and not presentation_only:
+        raise ValueError("an available command must name an operation or be presentation-only")
+    return CommandSpec(
+        command=command,
+        subcommand=subcommand,
+        summary=summary,
+        status=CommandStatus.AVAILABLE,
+        operation=operation,
+        presentation_only=presentation_only,
+        optional_dependency=optional_dependency,
+    )
+
+
+def _planned(command: str, subcommand: str | None, summary: str) -> CommandSpec:
+    """Declare a command that the parser accepts but no dispatcher implements."""
+    return CommandSpec(command=command, subcommand=subcommand, summary=summary)
+
+
+COMMANDS: tuple[CommandSpec, ...] = (
+    _leaf(
+        "init",
+        None,
+        "preview or create Antness configuration and project agent guidance",
+        operation="project.initialize",
+    ),
+    _planned("setup", None, "inspect or prepare the local Antness environment"),
+    _leaf("doctor", None, "diagnose project tools and setup", operation="doctor"),
+    _leaf(
+        "capabilities",
+        None,
+        "list SDK capabilities, their interfaces, and their availability",
+        presentation_only=True,
+    ),
+    _leaf(
+        "project",
+        None,
+        "inspect and validate project configuration",
+        operation="project.inspect",
+    ),
+    _leaf("build", None, "run configured build command", operation="build"),
+    _leaf("test", None, "run configured test command", operation="test"),
+    _planned("clean", None, "Clean a configured target"),
+    _planned("flash", None, "Flash a configured target"),
+    _planned("monitor", None, "Monitor a configured target"),
+    _planned("debug", None, "Debug a configured target"),
+    _leaf("report", None, "show latest operation evidence", presentation_only=True),
+    _leaf("workflow", "list", "List configured workflows", operation="workflow.list"),
+    _leaf("workflow", "plan", "Plan a named workflow", operation="workflow.plan"),
+    _leaf("workflow", "run", "Run a named workflow", operation="workflow.plan"),
+    _planned("workflow", "status", "Status workflow execution"),
+    _planned("workflow", "resume", "Resume workflow execution"),
+    _planned("workflow", "cancel", "Cancel workflow execution"),
+    _leaf("device", "list", "List known devices", presentation_only=True),
+    _planned("device", "inspect", "Inspect device"),
+    _leaf("device", "reserve", "Reserve a device lease", presentation_only=True),
+    _leaf("device", "release", "Release a device lease", presentation_only=True),
+    _planned("agent", "list", "List agent"),
+    _planned("agent", "run", "Run agent"),
+    _planned("agent", "resume", "Resume agent"),
+    _planned("agent", "status", "Status agent"),
+    _planned("agent", "cancel", "Cancel agent"),
+    _planned("skill", "list", "List skill"),
+    _planned("skill", "inspect", "Inspect skill"),
+    _planned("skill", "install", "Install skill"),
+    _leaf("skill", "validate", "Validate the installed skill catalog", presentation_only=True),
+    _planned("context", "index", "Index project context"),
+    _planned("context", "search", "Search project context"),
+    _planned("context", "inspect", "Inspect project context"),
+    _leaf("harness", "detect", "Detect compatible agent harnesses", presentation_only=True),
+    _leaf("harness", "install", "Manage generated agent harness adapters", presentation_only=True),
+    _planned("harness", "validate", "Validate harness"),
+    _planned("evidence", "list", "List evidence"),
+    _planned("evidence", "inspect", "Inspect evidence"),
+    _planned("evidence", "export", "Export evidence"),
+    _leaf(
+        "mcp",
+        "serve",
+        "serve Antness tools over an agent protocol",
+        presentation_only=True,
+        optional_dependency="mcp",
+    ),
+)
+
+_BY_NAME: dict[tuple[str, str | None], CommandSpec] = {
+    (spec.command, spec.subcommand): spec for spec in COMMANDS
+}
+
+
+def spec_for(command: str, subcommand: str | None = None) -> CommandSpec | None:
+    """Return the declared spec for one CLI leaf, or None when undeclared."""
+    return _BY_NAME.get((command, subcommand))
+
+
+def is_available(command: str, subcommand: str | None = None) -> bool:
+    """Whether a CLI leaf is dispatched. The dispatcher asks this, not a literal set."""
+    spec = spec_for(command, subcommand)
+    return spec is not None and spec.available
+
+
+def subcommands(command: str) -> Iterator[CommandSpec]:
+    """Yield the declared subcommand leaves of one command group."""
+    return (spec for spec in COMMANDS if spec.command == command and spec.subcommand is not None)

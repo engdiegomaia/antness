@@ -5,6 +5,7 @@ import argparse
 from collections.abc import Sequence
 
 from antness import __version__
+from antness.cli.availability import is_available
 
 
 def _add_common_options(parser: argparse.ArgumentParser) -> None:
@@ -22,8 +23,10 @@ def _leaf(
     name: str,
     help_text: str,
     *,
-    available: bool = True,
+    parent: str | None = None,
 ) -> argparse.ArgumentParser:
+    """Register one command leaf, marking availability from the authoritative model."""
+    available = is_available(parent, name) if parent else is_available(name)
     parser = group.add_parser(name, help=help_text if available else f"{help_text} (unavailable)")
     _add_common_options(parser)
     return parser
@@ -51,8 +54,16 @@ def build_parser() -> argparse.ArgumentParser:
         "init",
         "preview or create Antness configuration and project agent guidance",
     ).add_argument("--apply", action="store_true", help="write the displayed files")
-    _leaf(commands, "setup", "inspect or prepare the local Antness environment", available=False)
+    _leaf(commands, "setup", "inspect or prepare the local Antness environment")
     _leaf(commands, "doctor", "diagnose project tools and setup")
+    capabilities = _leaf(
+        commands,
+        "capabilities",
+        "list SDK capabilities, their interfaces, and their availability",
+    )
+    capabilities.add_argument(
+        "--available-only", action="store_true", help="show only available capabilities"
+    )
 
     project = _leaf(commands, "project", "inspect and validate project configuration")
     project.add_argument("action", nargs="?", default="inspect", choices=("inspect", "validate"))
@@ -62,7 +73,7 @@ def build_parser() -> argparse.ArgumentParser:
             "--args", nargs=argparse.REMAINDER, help="arguments passed to the existing tool"
         )
     for command in ("clean", "flash", "monitor", "debug"):
-        _leaf(commands, command, f"{command.capitalize()} a configured target", available=False)
+        _leaf(commands, command, f"{command.capitalize()} a configured target")
     _leaf(commands, "report", "show latest operation evidence")
 
     workflow = _leaf(commands, "workflow", "inspect and run configured workflows")
@@ -72,10 +83,12 @@ def build_parser() -> argparse.ArgumentParser:
             workflow_actions,
             action,
             f"{action.capitalize()} workflow execution",
-            available=action == "list",
+            parent="workflow",
         )
     for action in ("plan", "run"):
-        leaf = _leaf(workflow_actions, action, f"{action.capitalize()} a named workflow")
+        leaf = _leaf(
+            workflow_actions, action, f"{action.capitalize()} a named workflow", parent="workflow"
+        )
         leaf.add_argument("name")
         if action == "run":
             leaf.add_argument("--dry-run", action="store_true", help="show planned steps without executing")
@@ -104,9 +117,7 @@ def build_parser() -> argparse.ArgumentParser:
                 action_parsers,
                 action,
                 f"{action.capitalize()} {group_name}",
-                available=(group_name == "device" and action == "list")
-                or (group_name == "skill" and action == "validate")
-                or (group_name == "harness" and action == "detect"),
+                parent=group_name,
             )
             if group_name == "agent" and action == "run":
                 leaf.add_argument("task")
@@ -136,10 +147,7 @@ def build_parser() -> argparse.ArgumentParser:
     mcp = _leaf(commands, "mcp", "run the local engineering tools protocol server")
     mcp_actions = mcp.add_subparsers(dest="subcommand", required=True)
     serve = _leaf(
-        mcp_actions,
-        "serve",
-        "serve Antness tools over an agent protocol",
-        available=True,
+        mcp_actions, "serve", "serve Antness tools over an agent protocol", parent="mcp"
     )
     serve.add_argument("--transport", choices=("stdio",), default="stdio")
     return parser

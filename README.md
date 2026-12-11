@@ -186,10 +186,66 @@ must identify the target and recovery path. No hardware operation is run by defa
 
 ## CLI availability
 
-Implemented command paths currently include `init`, `doctor`, `project inspect`,
-`project validate`, `build`, `test`, `report`, and `workflow list|plan|run`. Other command
-paths shown by `antness --help` are registered but explicitly unavailable until their
-backends are implemented. `mcp serve --transport stdio` never prints the terminal banner.
+`antness --help` and this table come from one authoritative availability model
+(`antness.cli.availability`), so a command cannot be documented as available unless a
+dispatcher implements it. Run `antness capabilities` for the same information resolved
+against this host, including optional-dependency status. A command path that is
+registered but not implemented returns a structured `unavailable` result and a nonzero
+exit code. `mcp serve --transport stdio` never prints the terminal banner.
+
+A command is backed either by a registered capability operation or by an explicitly
+declared presentation-only action that reads or manages local SDK state.
+
+Availability describes implementation only. It is not a qualification claim; see
+[DEX status](docs/roadmap/DEX_STATUS.md).
+
+<!-- BEGIN GENERATED CLI AVAILABILITY -->
+
+| Command | Status | Backing capability |
+|---|---|---|
+| `antness init` | available | `project.initialize` |
+| `antness setup` | not_implemented | — |
+| `antness doctor` | available | `doctor` |
+| `antness capabilities` | available | presentation-only |
+| `antness project` | available | `project.inspect` |
+| `antness build` | available | `build` |
+| `antness test` | available | `test` |
+| `antness clean` | not_implemented | — |
+| `antness flash` | not_implemented | — |
+| `antness monitor` | not_implemented | — |
+| `antness debug` | not_implemented | — |
+| `antness report` | available | presentation-only |
+| `antness workflow list` | available | `workflow.list` |
+| `antness workflow plan` | available | `workflow.plan` |
+| `antness workflow run` | available | `workflow.plan` |
+| `antness workflow status` | not_implemented | — |
+| `antness workflow resume` | not_implemented | — |
+| `antness workflow cancel` | not_implemented | — |
+| `antness device list` | available | presentation-only |
+| `antness device inspect` | not_implemented | — |
+| `antness device reserve` | available | presentation-only |
+| `antness device release` | available | presentation-only |
+| `antness agent list` | not_implemented | — |
+| `antness agent run` | not_implemented | — |
+| `antness agent resume` | not_implemented | — |
+| `antness agent status` | not_implemented | — |
+| `antness agent cancel` | not_implemented | — |
+| `antness skill list` | not_implemented | — |
+| `antness skill inspect` | not_implemented | — |
+| `antness skill install` | not_implemented | — |
+| `antness skill validate` | available | presentation-only |
+| `antness context index` | not_implemented | — |
+| `antness context search` | not_implemented | — |
+| `antness context inspect` | not_implemented | — |
+| `antness harness detect` | available | presentation-only |
+| `antness harness install` | available | presentation-only |
+| `antness harness validate` | not_implemented | — |
+| `antness evidence list` | not_implemented | — |
+| `antness evidence inspect` | not_implemented | — |
+| `antness evidence export` | not_implemented | — |
+| `antness mcp serve` | available | presentation-only |
+
+<!-- END GENERATED CLI AVAILABILITY -->
 
 ## Architecture and status
 
