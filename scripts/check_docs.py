@@ -134,6 +134,10 @@ def check_links(path: Path, cache: dict[Path, set[str]]) -> list[Finding]:
         # Jekyll `{{ '/page.html' | relative_url }}` links resolve to docs/page.md
         liquid = [("", "/" + m.lstrip("/").removesuffix(".html") + ".md") for m in LIQUID_URL.findall(line)
                   if m.endswith(".html")]
+        # a folder URL is served from its README.md (GitHub Pages readme-index) or index.md
+        liquid += [("", "/" + m.strip("/") + ("/README.md" if (ROOT / "docs" / m.strip("/") / "README.md").is_file()
+                                              else "/index.md"))
+                   for m in LIQUID_URL.findall(line) if m.endswith("/") and m != "/"]
         for bang, target in [*LINK.findall(re.sub(r"`[^`]*`", "", line)), *liquid]:
             if re.match(r"^[a-z][a-z0-9+.-]*:", target) or target.startswith("{{"):
                 continue
@@ -149,6 +153,52 @@ def check_links(path: Path, cache: dict[Path, set[str]]) -> list[Finding]:
             if anchor and destination.suffix == ".md" and anchor not in anchors(destination, cache):
                 findings.append(Finding(rel, number, f"anchor not found: {target}"))
     return findings
+
+
+REACHABLE_DIRS = ("guides", "reference", "tutorials")
+
+
+def _site_targets(path: Path) -> set[Path]:
+    """Markdown pages a published page links to (relative, absolute and Liquid links)."""
+    found: set[Path] = set()
+    in_fence = False
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if FENCE.match(line):
+            in_fence = not in_fence
+        if in_fence:
+            continue
+        targets = [t for _bang, t in LINK.findall(re.sub(r"`[^`]*`", "", line))]
+        for url in LIQUID_URL.findall(line):
+            stem = url.strip("/")
+            targets.append("/" + (stem.removesuffix(".html") + ".md" if url.endswith(".html")
+                                  else stem + "/README.md"))
+        for target in targets:
+            file_part = target.partition("#")[0]
+            if not file_part or re.match(r"^[a-z][a-z0-9+.-]*:", file_part) or file_part.startswith("{{"):
+                continue
+            base = ROOT / "docs" if file_part.startswith("/") else path.parent
+            resolved = (base / file_part.lstrip("/")).resolve()
+            if resolved.suffix == ".md" and resolved.is_file():
+                found.add(resolved)
+    return found
+
+
+def check_reachability() -> list[Finding]:
+    """User-facing pages must be reachable from the home page or the site menu."""
+    docs = ROOT / "docs"
+    config = yaml.safe_load((docs / "_config.yml").read_text(encoding="utf-8")) or {}
+    starts = [docs / "index.md", *[docs / p for p in config.get("header_pages", [])]]
+    seen: set[Path] = set()
+    queue = [p.resolve() for p in starts if p.is_file()]
+    while queue:
+        page = queue.pop()
+        if page in seen or page in SITE_EXCLUDED:
+            continue
+        seen.add(page)
+        queue.extend(_site_targets(page) - seen)
+    return [Finding(_rel(page), 1, "not reachable from the site home page or menu")
+            for folder in REACHABLE_DIRS for page in sorted((docs / folder).rglob("*.md"))
+            if page.resolve() not in seen]
 
 
 def classify(snippet: str) -> str:
@@ -274,6 +324,7 @@ def run(execute: bool = False) -> tuple[list[Finding], dict[str, int]]:
         findings += file_findings
         for key, value in stats.items():
             totals[key] = totals.get(key, 0) + value
+    findings += check_reachability()
     if execute:
         findings += execute_safe(files)
     return findings, totals

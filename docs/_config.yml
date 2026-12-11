@@ -8,6 +8,8 @@ header_pages:
   - index.md
   - wiki/Home.md
   - wiki/User-Guide.md
+  - tutorials/README.md
+  - reference/CLI.md
   - qualification/QUALIFICATION_PLAN.md
   - qualification/REPORTING_GUIDE.md
 plugins:
