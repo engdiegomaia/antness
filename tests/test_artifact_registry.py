@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import sys
 from pathlib import Path
 from unittest.mock import patch
 
@@ -167,6 +168,29 @@ def test_open_verified_returns_sealed_snapshot_not_a_replaceable_path(tmp_path: 
         assert verified.read(len(content)) == content
         with pytest.raises(OSError):
             os.write(verified.fileno(), b"mutation")
+
+
+def test_open_verified_uses_linux_seal_abi_when_python_omits_constants(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    if sys.platform != "linux" or not hasattr(os, "memfd_create"):
+        pytest.skip("Linux sealed memory files are unavailable on this host")
+    import fcntl
+
+    for name in ("F_SEAL_WRITE", "F_SEAL_GROW", "F_SEAL_SHRINK", "F_SEAL_SEAL", "F_ADD_SEALS"):
+        monkeypatch.delattr(fcntl, name, raising=False)
+
+    (tmp_path / "firmware.bin").write_bytes(b"approved artifact bytes")
+    registry = ArtifactRegistry(tmp_path)
+    artifact = registry.register(
+        "firmware.bin",
+        artifact_type="bin",
+        producing_operation_id="op_build_42",
+        target=target(),
+    )
+
+    with registry.open_verified(artifact.sha256, target=target()) as verified:
+        assert verified.read(len(b"approved artifact bytes")) == b"approved artifact bytes"
 
 
 def test_open_verified_fails_if_snapshot_write_makes_no_progress(tmp_path: Path) -> None:

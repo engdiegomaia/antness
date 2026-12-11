@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import os
 import stat
+import sys
 from collections.abc import Mapping
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
@@ -222,7 +223,24 @@ class ArtifactRegistry:
             raise ArtifactSafetyError("sealed artifact snapshots are unavailable on this platform") from error
 
         seal_names = ("F_SEAL_WRITE", "F_SEAL_GROW", "F_SEAL_SHRINK", "F_SEAL_SEAL", "F_ADD_SEALS")
-        if any(not hasattr(fcntl, name) for name in seal_names):
+        if sys.platform == "linux":
+            # These Linux UAPI values are stable even when Python was built against
+            # older headers that omit the optional fcntl module names.
+            fallback_seals = {
+                "F_SEAL_SEAL": 0x0001,
+                "F_SEAL_SHRINK": 0x0002,
+                "F_SEAL_GROW": 0x0004,
+                "F_SEAL_WRITE": 0x0008,
+                "F_ADD_SEALS": 1033,
+            }
+            seal_values = {
+                name: getattr(fcntl, name, fallback_seals[name]) for name in seal_names
+            }
+        else:
+            seal_values = {
+                name: getattr(fcntl, name) for name in seal_names if hasattr(fcntl, name)
+            }
+        if len(seal_values) != len(seal_names):
             raise ArtifactSafetyError("required file seals are unavailable on this platform")
         snapshot_fd = create_memfd(
             f"antness-artifact-{artifact.sha256[:16]}",
@@ -235,8 +253,13 @@ class ArtifactRegistry:
             current_hash, current_size = self._hash_descriptor(source_fd, copy_to=snapshot_fd)
             if current_hash != artifact.sha256 or current_size != artifact.size_bytes:
                 raise ArtifactIntegrityError("registered artifact changed before snapshot creation")
-            seals = fcntl.F_SEAL_WRITE | fcntl.F_SEAL_GROW | fcntl.F_SEAL_SHRINK | fcntl.F_SEAL_SEAL
-            fcntl.fcntl(snapshot_fd, fcntl.F_ADD_SEALS, seals)
+            seals = (
+                seal_values["F_SEAL_WRITE"]
+                | seal_values["F_SEAL_GROW"]
+                | seal_values["F_SEAL_SHRINK"]
+                | seal_values["F_SEAL_SEAL"]
+            )
+            fcntl.fcntl(snapshot_fd, seal_values["F_ADD_SEALS"], seals)
             os.lseek(snapshot_fd, 0, os.SEEK_SET)
             snapshot = VerifiedArtifact(artifact, snapshot_fd)
             verified = True
