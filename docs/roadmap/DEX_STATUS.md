@@ -13,9 +13,9 @@ claim.
 | | Count |
 |---|---:|
 | DEX tasks registered | 50 |
-| Implementation completed (host-validated) | 35 |
+| Implementation completed (host-validated) | 36 |
 | Implementation partial (DEX-09, DEX-38) | 2 |
-| Not started | 12 |
+| Not started | 11 |
 | Pending operator (hardware) | 1 |
 | Qualified | 0 |
 | Blocked | see [DEX_BLOCKERS.md](DEX_BLOCKERS.md) |
@@ -65,6 +65,7 @@ No DEX task has been qualified. Qualification is tracked independently under the
 | DEX-36 | `antness monitor` / `debug probes|info|registers` through LegacyMCUBackend; CLI approval tokens bound to operation, target, canonical parameters; 5-minute, single-use; channel capped at R2; flash stays unavailable | completed | not qualified | host (fake executor) |
 | DEX-37 | `antness artifact list/inspect/validate`: ELF (sections, memory, symbols, toolchain, DWARF) via existing bounded parsers; HEX, MAP, DTB/DTBO, image headers, container refs; recorded digests, modified/missing detection, authorized-digest check; compatibility never from file names | completed | not qualified | host (real gcc ELF, real dtc DTB) |
 | DEX-38 | `antness simulate list/run`: managed QEMU x86 boot-sector scenario executes guest code (real QEMU, pattern on UART); explicit raw-disk and native-sim scenarios; bounded, snapshot, no network; results `validated_on: simulator`, never physical. Renode execution not offered (no Renode to validate); Zephyr native_sim mechanism tested with a gcc executable, not with Zephyr | partial | not qualified | simulator (QEMU 8.2.2 x86) + host |
+| DEX-43 | `scripts/generate_cli_reference.py` writes docs/reference/CLI.md from the argparse tree, availability model, risk registry and exit codes; `--check` and a pytest drift test; CI step added | completed | not qualified | host |
 
 DEX-12 is partial by design in this wave: only the corrections that the Wave 1 changes
 made necessary were applied. The full Getting Started restructure is Wave 2 work, after

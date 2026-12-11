@@ -29,6 +29,11 @@ jobs:
           uv run --offline --locked ruff check src tests
           uv run --offline --locked mypy src/antness
 
+      - name: Generated references are current
+        run: |
+          uv run --offline --locked python scripts/generate_cli_availability.py --check
+          uv run --offline --locked python scripts/generate_cli_reference.py --check
+
       - name: Test suite and coverage target
         run: |
           uv run --offline --locked coverage erase
