@@ -45,20 +45,23 @@ jobs:
 
       - name: Install wheel outside the checkout
         run: |
+          SDK_RUNTIME_SITE_PACKAGES="$(uv run --offline --locked python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')"
           uv venv --python 3.12 "$RUNNER_TEMP/antness-wheel-env"
-          uv export --locked --no-dev --no-emit-project --format requirements-txt \
-            --output-file "$RUNNER_TEMP/antness-runtime-requirements.txt"
-          uv pip install --offline --require-hashes \
-            --python "$RUNNER_TEMP/antness-wheel-env/bin/python" \
-            --requirements "$RUNNER_TEMP/antness-runtime-requirements.txt"
           uv pip install --offline --no-deps \
             --python "$RUNNER_TEMP/antness-wheel-env/bin/python" \
             "$RUNNER_TEMP"/antness-dist/*.whl
-          "$RUNNER_TEMP/antness-wheel-env/bin/antness" --version
+          PYTHONPATH="$SDK_RUNTIME_SITE_PACKAGES" \
+            "$RUNNER_TEMP/antness-wheel-env/bin/antness" --version
           cd "$RUNNER_TEMP"
-          "$RUNNER_TEMP/antness-wheel-env/bin/python" - <<'PY'
+          PYTHONPATH="$SDK_RUNTIME_SITE_PACKAGES" \
+            "$RUNNER_TEMP/antness-wheel-env/bin/python" - <<'PY'
+          import sys
           from importlib.resources import files
+          from pathlib import Path
 
+          import antness
+
+          assert Path(antness.__file__).is_relative_to(Path(sys.prefix))
           package = files("antness")
           assert (package / "assets/branding/logo.png").is_file()
           assert (package / "assets/branding/logo-unicode.txt").is_file()
