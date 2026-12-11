@@ -169,13 +169,18 @@ def antness_commands(snippet: str) -> list[list[str]]:
     commands = []
     for raw in snippet.replace("\\\n", " ").splitlines():
         line = raw.strip().removeprefix("$ ").split(" #", 1)[0]
-        if not line.startswith("antness ") or any(ch in line for ch in "|&;><$"):
+        if not line.startswith("antness "):
             continue
         try:
-            argv = shlex.split(line)[1:]
+            lexer = shlex.shlex(line, posix=True, punctuation_chars=True)
+            lexer.whitespace_split = True
+            tokens = list(lexer)
         except ValueError:
             continue
-        commands.append(argv)
+        # pipelines, redirections, command lists and variable expansions are not a single CLI call
+        if any(set(token) <= set("();<>|&") for token in tokens) or any("$" in token for token in tokens):
+            continue
+        commands.append(tokens[1:])
     return commands
 
 

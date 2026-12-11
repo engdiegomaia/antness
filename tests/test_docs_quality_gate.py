@@ -76,3 +76,11 @@ def test_jekyll_relative_url_links_are_resolved_and_excluded_pages_flagged() -> 
     finally:
         fake.unlink()
     assert any("excludes" in m for m in messages) and any("missing: /nope.md" in m for m in messages)
+
+
+def test_quoted_shell_punctuation_does_not_hide_a_command_from_the_parser() -> None:
+    checker = _checker()
+    assert checker.antness_commands('antness case finding "a; b" --evidence O-1 --reviewer R') == [
+        ["case", "finding", "a; b", "--evidence", "O-1", "--reviewer", "R"]]
+    assert checker.antness_commands("antness build | tee log") == []
+    assert checker.antness_commands("antness context add $M") == []

@@ -35,7 +35,7 @@ stores only their path and SHA-256.
 antness case hypothesis add "CSI lane count wrong in the overlay"
 antness case hypothesis update H-1 --state under_investigation
 antness case hypothesis update H-1 --state supported --evidence O-1 --reviewer "Ana Lima"
-antness case finding add "Overlay declares 2 lanes; sensor wired for 4" --evidence O-1 O-3 --reviewer "Ana Lima"
+antness case finding "Overlay declares 2 lanes; sensor wired for 4" --evidence O-1 --evidence O-3 --reviewer "Ana Lima"
 antness case status --set resolved --summary "overlay fixed"
 ```
 
