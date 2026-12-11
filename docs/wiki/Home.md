@@ -27,12 +27,11 @@ technical source.
 
 ## Qualification and release
 
-- [Phase 09 qualification plan](../qualification/QUALIFICATION_PLAN.md) — the 27
-  operator-run qualification checks.
-- [Report test results](../qualification/REPORTING_GUIDE.md) — how to submit evidence so
-  progress can be recorded accurately.
-- [Copyable report template](../qualification/USER_TEST_REPORT_TEMPLATE.md).
-- [Version progression and release gates](../qualification/QUALIFICATION_PLAN.md#proposed-version-progression).
+- [Feature and support matrix](../reference/FEATURE_MATRIX.md) — what is operational and
+  what is qualified.
+- [Physical Verdin pilot](../qualification/VERDIN_PHYSICAL_PILOT.md) — the operator
+  procedure for the first hardware validation.
+- [Release gates for the 0.2.0 candidate](../roadmap/RELEASE_READINESS.md).
 - [Supply-chain and security status](../security/SUPPLY_CHAIN.md) and
   [release readiness](../release-readiness.md).
 

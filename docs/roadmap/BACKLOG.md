@@ -1,9 +1,8 @@
 # Backlog
 
 The original 89-record task catalog is maintainer-only and is not included in the SDK
-repository. This public summary records implementation and qualification status; stable
-qualification IDs and acceptance criteria are maintained in
-[`docs/qualification/QUALIFICATION_PLAN.md`](../qualification/QUALIFICATION_PLAN.md).
+repository. This public summary records implementation and qualification status; current
+qualification state is in the [feature matrix](../reference/FEATURE_MATRIX.md).
 
 Completed: `FND-01` branding, `FND-02` README, `FND-03` packaging, `FND-07` versioning,
 `FND-08` quality infrastructure, and `FND-09` ADRs. The package ships the CLI, approved

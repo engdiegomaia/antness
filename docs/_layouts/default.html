@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="{{ page.lang | default: site.lang | default: "en" }}">
+  {%- include head.html -%}
+  <body>
+    <a class="antness-skip-link" href="#content">Skip to content</a>
+    {%- include header.html -%}
+    <div class="antness-shell">
+      {%- include sidebar.html -%}
+      <main class="page-content antness-main" id="content" aria-label="Content">
+        <div class="wrapper">
+          {{ content }}
+        </div>
+      </main>
+    </div>
+    {%- include footer.html -%}
+  </body>
+</html>

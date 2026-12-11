@@ -49,9 +49,7 @@ capability overview.
   [Embedded Linux workflows](architecture/LINUX_WORKFLOWS.md).
 - [Validation matrix](roadmap/VALIDATION_MATRIX.md) and
   [current roadmap status](roadmap/STATUS.md).
-- [Phase 09 qualification plan](qualification/QUALIFICATION_PLAN.md),
-  [operator reporting guide](qualification/REPORTING_GUIDE.md), and
-  [copyable test report](qualification/USER_TEST_REPORT_TEMPLATE.md).
+- [Physical Verdin pilot](qualification/VERDIN_PHYSICAL_PILOT.md) (operator procedure).
 
 ## Tracks and integrations
 

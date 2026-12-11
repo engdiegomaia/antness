@@ -100,8 +100,7 @@ def render() -> str:
               "host-tested. It does not mean it was validated on Windows, WSL, macOS, a provider or physical "
               "hardware. Host support is in [PLATFORM_SUPPORT.md](PLATFORM_SUPPORT.md). A feature is "
               "*qualified* only with a reviewed record in "
-              "[qualification-records.json](../qualification/qualification-records.json), following the "
-              "[qualification plan](../qualification/QUALIFICATION_PLAN.md)."), "",
+              "[qualification-records.json](../qualification/qualification-records.json)."), "",
              (f"Validated host for every row: {HOST_ONLY}. The `antness.application` functions behind these "
               "commands are not a stable Python API ([PUBLIC_API.md](PUBLIC_API.md)); the public Python "
               "surface is the contracts, configuration and workflow models."), "",

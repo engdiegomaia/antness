@@ -184,10 +184,14 @@ def _site_targets(path: Path) -> set[Path]:
 
 
 def check_reachability() -> list[Finding]:
-    """User-facing pages must be reachable from the home page or the site menu."""
+    """User-facing pages must be reachable from the home page, the site menu or the sidebar."""
     docs = ROOT / "docs"
     config = yaml.safe_load((docs / "_config.yml").read_text(encoding="utf-8")) or {}
     starts = [docs / "index.md", *[docs / p for p in config.get("header_pages", [])]]
+    navigation = docs / "_data" / "navigation.yml"
+    if navigation.is_file():  # the site-wide sidebar links every listed page
+        sections = (yaml.safe_load(navigation.read_text(encoding="utf-8")) or {}).get("sections", [])
+        starts += [docs / item["path"] for section in sections for item in section.get("pages", [])]
     seen: set[Path] = set()
     queue = [p.resolve() for p in starts if p.is_file()]
     while queue:

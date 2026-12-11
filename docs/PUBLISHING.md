@@ -53,8 +53,7 @@ After enabling it, import the page files using Git directly:
 git clone https://github.com/engdiegomaia/antness.wiki.git /tmp/antness-wiki
 cp wiki/*.md /tmp/antness-wiki/
 cd /tmp/antness-wiki
-git add Home.md User-Guide.md Qualification-Plan.md Report-Results.md \
-  Safety-and-Evidence.md Release-Policy.md
+git add Home.md User-Guide.md Safety-and-Evidence.md Release-Policy.md
 git commit -m "docs(wiki): publish Antness user and qualification guides"
 git push origin HEAD
 ```

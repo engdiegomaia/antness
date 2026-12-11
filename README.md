@@ -293,15 +293,13 @@ Availability describes implementation only. It is not a qualification claim; see
 Current implementation is in `antness.py`, `shared/runtime/antness_runtime/`,
 `mcu/tools/`, and `src/antness/`. Project guidance is bundled with the SDK and generated
 by its initializer. The original
-implementation plan contains 89 activities; Phase 09 adds 27 operator-reported
-qualification checks. The roadmap and recovery state are in
-[`docs/roadmap/ROADMAP.md`](docs/roadmap/ROADMAP.md),
-[`docs/qualification/QUALIFICATION_PLAN.md`](docs/qualification/QUALIFICATION_PLAN.md),
-and maintainer-only task manifests are not included in the SDK checkout.
+implementation plan contains 89 activities. The roadmap and recovery state are in
+[`docs/roadmap/ROADMAP.md`](docs/roadmap/ROADMAP.md), and maintainer-only task manifests
+are not included in the SDK checkout.
 
 For the complete documentation map, start at [`docs/README.md`](docs/README.md) or the
-[GitHub Pages source](docs/index.md). The qualification plan and 27-check Phase 09 queue
-are in [`docs/qualification/`](docs/qualification/QUALIFICATION_PLAN.md). For project setup,
+[GitHub Pages source](docs/index.md). What is operational and what is qualified is in the
+[feature matrix](docs/reference/FEATURE_MATRIX.md). For project setup,
 validation, and harness use, see [`docs/getting-started.md`](docs/getting-started.md),
 [`docs/multi-harness.md`](docs/multi-harness.md), [`docs/ai-assisted-workflow.md`](docs/ai-assisted-workflow.md),
 and the [migration guide](docs/MIGRATION.md). The Wiki source pages are in [`wiki/`](wiki/Home.md);
