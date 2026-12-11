@@ -241,6 +241,8 @@ Availability describes implementation only. It is not a qualification claim; see
 | `antness dt inspect` | available | presentation-only |
 | `antness dt validate` | available | presentation-only |
 | `antness dt compare` | available | presentation-only |
+| `antness diagnose workflows` | available | presentation-only |
+| `antness diagnose workflow` | available | `linux.diagnose` |
 | `antness diagnose list` | available | presentation-only |
 | `antness diagnose containers` | available | `linux.diagnose` |
 | `antness container inspect` | available | presentation-only |

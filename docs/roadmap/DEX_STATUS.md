@@ -13,9 +13,9 @@ claim.
 | | Count |
 |---|---:|
 | DEX tasks registered | 50 |
-| Implementation completed (host-validated) | 32 |
+| Implementation completed (host-validated) | 33 |
 | Implementation partial | 1 |
-| Not started | 16 |
+| Not started | 15 |
 | Pending operator (hardware) | 1 |
 | Qualified | 0 |
 | Blocked | see [DEX_BLOCKERS.md](DEX_BLOCKERS.md) |
@@ -61,6 +61,7 @@ No DEX task has been qualified. Qualification is tracked independently under the
 | DEX-32 | `workflow status/cancel/resume/reconcile`: persistent run with digest and sequence; observed cancellation; interrupted detection; recovery planner gates resume; uncertain steps need human reconciliation; approvals need a named reviewer | completed | not qualified | host |
 | DEX-33 | Unified read-only evidence query over results, workflow runs and the SQLite store; requested / execution / observed environments separated; configured `validated_on` cannot elevate; origins incl. mock and operator_reported never qualify physically | completed | not qualified | host |
 | DEX-34 | `antness evidence list/inspect/export/retention`: filters, bounded pagination, JSON/Markdown/JUnit, sanitized traceable bundles (manifest, digests, truncated logs, revision, tool versions); retention reports only | completed | not qualified | host |
+| DEX-35 | `antness diagnose workflow NAME`: linux-system, ssh-connection, devicetree, camera, containers, yocto-build, mcu-build, serial; prerequisites declared, per-probe failures visible, partial results, missing information, text-only suggestions, case attachment | completed | not qualified | host (SSH via fake executor) |
 
 DEX-12 is partial by design in this wave: only the corrections that the Wave 1 changes
 made necessary were applied. The full Getting Started restructure is Wave 2 work, after

@@ -134,3 +134,30 @@ These commands need access to the Docker socket, which is root-equivalent. Antne
 adds users to the `docker` group or escalates privileges. If access is missing, the
 result is `privilege_required`. `up`, `down`, `rm`, `prune`, `push` and deployment are
 not part of the registry.
+
+## Diagnostic workflows
+
+`antness diagnose workflows` lists the reusable workflows. Each one combines
+diagnostics Antness already registers, declares its prerequisites, runs every probe
+independently, keeps partial results and lists what it could not determine:
+
+| Workflow | Contacts target | What it combines |
+|---|---|---|
+| `linux-system` | yes (token) | device configuration plus the default SSH set |
+| `ssh-connection` | yes (token) | local SSH configuration plus a single `uname` |
+| `camera` / `containers` | yes (token) | the camera or Docker sets plus their reports |
+| `devicetree` | no | `dt inspect` + `dt validate` on `--file` |
+| `yocto-build` | no | kas pins, host preflight, last recorded build failure |
+| `mcu-build` | no | detection, toolchain checks, error lines from the last build log |
+| `serial` | no | port mapping, presence, permissions, lock files; never opens the port |
+
+```bash
+antness --target verdin-1 diagnose workflow linux-system            # plan + token
+antness --target verdin-1 diagnose workflow linux-system --confirm TOKEN --case ~/cases/cam-1
+antness diagnose workflow devicetree --file build/board.dtb
+```
+
+The summary is written to `.antness/results/troubleshoot/<stamp>-<name>/summary.json`.
+`--case` also copies it into the case `logs/` directory and records it as an
+observation. `suggestions` are notes for a person; Antness performs no corrective
+action, and a suggestion does not authorize one.

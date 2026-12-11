@@ -98,6 +98,8 @@ def run_diagnose(args: argparse.Namespace) -> int:
         run_linux_diagnostics,
     )
 
+    if args.command == "diagnose" and args.subcommand in {"workflow", "workflows"}:
+        return _run_diagnostic_workflow(args)
     try:
         if args.command == "device":
             result = inspect_device(Path(args.project), args.target_id)
@@ -137,3 +139,41 @@ def run_diagnose(args: argparse.Namespace) -> int:
     if result["status"] == "confirmation_required":
         return int(ExitCode.UNAVAILABLE)
     return int(ExitCode.OPERATION_FAILED)
+
+
+def _workflow_text(result: dict[str, Any]) -> str:
+    if result["status"] == "confirmation_required":
+        return _plan_text(result["plan"])
+    lines = [f"{result['workflow']}: {result['status']} (validated on {result['validated_on']})"]
+    lines += [f"  {p['status']:<8} {p['probe']}" + (f" — {p['missing']}" if p["missing"] else "")
+              for p in result["probes"]]
+    if result["missing_information"]:
+        lines.append("Missing: " + "; ".join(result["missing_information"]))
+    if result["suggestions"]:
+        lines.append("Suggestions (not executed): " + " | ".join(result["suggestions"]))
+    lines.append(f"Summary: {result['summary_file']}")
+    return "\n".join(lines)
+
+
+def _run_diagnostic_workflow(args: argparse.Namespace) -> int:
+    from antness.application.diagnostic_workflows import (
+        WORKFLOWS,
+        DiagnosticWorkflowError,
+        run_workflow,
+    )
+    from antness.application.linux_diagnostics import LinuxDiagnosticsError
+
+    if args.subcommand == "workflows":
+        listing = {name: {"description": s.description, "prerequisites": list(s.prerequisites),
+                          "contacts_target": s.remote} for name, s in WORKFLOWS.items()}
+        emit_output({"status": "ok", "workflows": listing}, args.format,
+                    text="\n".join(f"{n:<16} {s.description}" for n, s in WORKFLOWS.items()))
+        return int(ExitCode.SUCCESS)
+    try:
+        result = run_workflow(Path(args.project), args.name, target_id=getattr(args, "target", None),
+                              confirm=args.confirm, file=args.file, case=args.case)
+    except (DiagnosticWorkflowError, LinuxDiagnosticsError, OSError) as error:
+        emit_error(str(error), args.format)
+        return int(ExitCode.INVALID_REQUEST)
+    emit_output(result, args.format, text=_workflow_text(result))
+    return int(ExitCode.SUCCESS if result["status"] in {"ok", "confirmation_required"} else ExitCode.OPERATION_FAILED)

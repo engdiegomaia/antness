@@ -118,6 +118,12 @@ def build_parser() -> argparse.ArgumentParser:
     diagnose = _leaf(commands, "diagnose", "run registered read-only target diagnostics")
     diagnose_actions = diagnose.add_subparsers(dest="subcommand", required=True)
     _leaf(diagnose_actions, "list", "list registered diagnostics", parent="diagnose")
+    _leaf(diagnose_actions, "workflows", "list diagnostic workflows", parent="diagnose")
+    dwf = _leaf(diagnose_actions, "workflow", "run a diagnostic workflow", parent="diagnose")
+    dwf.add_argument("name")
+    dwf.add_argument("--confirm", metavar="TOKEN", help="token from the plan, for workflows that contact a target")
+    dwf.add_argument("--file", type=Path, help="input file (device tree)")
+    dwf.add_argument("--case", type=Path, help="attach the summary to this engineering case")
     linux = _leaf(
         diagnose_actions, "linux", "SSH diagnostics for a configured target", parent="diagnose"
     )
