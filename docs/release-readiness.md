@@ -1,5 +1,8 @@
 # Antness SDK release readiness
 
+> This is the 0.1.0 assessment. For the 0.2.0 Engineering Alpha candidate see
+> [roadmap/RELEASE_READINESS.md](roadmap/RELEASE_READINESS.md).
+
 Status recorded on 2026-12-10 from local host evidence. This is a limited
 release-candidate assessment; it is not approval to publish or a claim of full
 platform, security, or hardware validation.
