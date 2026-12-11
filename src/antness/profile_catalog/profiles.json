@@ -1,0 +1,196 @@
+{
+  "schema_version": 1,
+  "profiles": {
+    "embedded-linux": {
+      "id": "embedded-linux",
+      "title": "Embedded Linux development on a Linux target",
+      "skills": [
+        "cross-compilation",
+        "serial-console-debug",
+        "hardware-lab-safety",
+        "device-tree",
+        "embedded-linux-applications",
+        "linux-testing",
+        "embedded-linux-perf-debug"
+      ],
+      "optional_tools": [
+        "git",
+        "ssh",
+        "dtc"
+      ],
+      "workflows": [
+        "linux-diagnostics"
+      ]
+    },
+    "yocto": {
+      "id": "yocto",
+      "title": "Yocto/OpenEmbedded BSP and image work",
+      "extends": [
+        "embedded-linux"
+      ],
+      "skills": [
+        "yocto-openembedded",
+        "embedded-linux-bsp"
+      ],
+      "optional_tools": [
+        "bitbake",
+        "kas"
+      ],
+      "workflows": [
+        "yocto-build"
+      ]
+    },
+    "torizon": {
+      "id": "torizon",
+      "title": "Torizon OS application and image work",
+      "extends": [
+        "embedded-linux"
+      ],
+      "skills": [
+        "torizon-os"
+      ],
+      "optional_tools": [
+        "docker",
+        "torizoncore-builder"
+      ],
+      "workflows": [
+        "container-inspection"
+      ]
+    },
+    "kernel-driver": {
+      "id": "kernel-driver",
+      "title": "Linux kernel and driver development",
+      "extends": [
+        "embedded-linux"
+      ],
+      "skills": [
+        "kernel-driver-development",
+        "linux-device-drivers"
+      ],
+      "optional_tools": [
+        "make",
+        "dtc"
+      ]
+    },
+    "board-bringup": {
+      "id": "board-bringup",
+      "title": "New board or carrier board bring-up",
+      "skills": [
+        "hardware-board-bringup",
+        "board-bringup",
+        "hardware-lab-safety",
+        "serial-console-debug"
+      ],
+      "optional_tools": [
+        "picocom",
+        "dtc"
+      ]
+    },
+    "camera": {
+      "id": "camera",
+      "title": "Camera and multimedia pipelines on embedded Linux",
+      "extends": [
+        "embedded-linux"
+      ],
+      "skills": [
+        "linux-device-drivers"
+      ],
+      "optional_tools": [
+        "v4l2-ctl",
+        "media-ctl",
+        "gst-inspect-1.0"
+      ],
+      "workflows": [
+        "camera-diagnostics"
+      ]
+    },
+    "zephyr": {
+      "id": "zephyr",
+      "title": "Zephyr RTOS firmware",
+      "skills": [
+        "zephyr-development",
+        "zephyr-rtos",
+        "arm-debugging",
+        "mcu-testing",
+        "hardware-lab-safety",
+        "serial-console-debug"
+      ],
+      "optional_tools": [
+        "west",
+        "cmake",
+        "ninja"
+      ]
+    },
+    "esp-idf": {
+      "id": "esp-idf",
+      "title": "ESP-IDF firmware",
+      "skills": [
+        "esp-idf-development",
+        "mcu-testing",
+        "hardware-lab-safety",
+        "serial-console-debug"
+      ],
+      "optional_tools": [
+        "idf.py",
+        "esptool.py"
+      ]
+    },
+    "stm32": {
+      "id": "stm32",
+      "title": "STM32 HAL/LL or register-level firmware",
+      "skills": [
+        "stm32-hal-development",
+        "bare-metal-cortex-m",
+        "arm-debugging",
+        "mcu-debug-trace",
+        "hardware-lab-safety"
+      ],
+      "optional_tools": [
+        "arm-none-eabi-gcc",
+        "openocd"
+      ]
+    },
+    "freertos": {
+      "id": "freertos",
+      "title": "FreeRTOS firmware on Cortex-M",
+      "skills": [
+        "freertos",
+        "freertos-mcuxpresso",
+        "mcu-debug-trace",
+        "hardware-lab-safety"
+      ],
+      "optional_tools": [
+        "arm-none-eabi-gcc"
+      ]
+    },
+    "troubleshooting": {
+      "id": "troubleshooting",
+      "title": "Cross-domain debugging of hangs, crashes and silent consoles",
+      "skills": [
+        "serial-console-debug",
+        "embedded-linux-perf-debug",
+        "mcu-debug-trace",
+        "arm-debugging",
+        "hardware-lab-safety"
+      ],
+      "optional_tools": [
+        "gdb",
+        "picocom"
+      ]
+    },
+    "mixed-system": {
+      "id": "mixed-system",
+      "title": "Linux host processor plus MCU coprocessor in one product",
+      "extends": [
+        "embedded-linux"
+      ],
+      "skills": [
+        "mcu-testing",
+        "bare-metal-cortex-m"
+      ],
+      "optional_tools": [
+        "arm-none-eabi-gcc"
+      ]
+    }
+  }
+}

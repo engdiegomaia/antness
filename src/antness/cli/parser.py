@@ -49,15 +49,22 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"Antness {__version__}")
 
     commands = parser.add_subparsers(dest="command", required=True)
-    _leaf(
+    init = _leaf(
         commands,
         "init",
         "preview or create Antness configuration and project agent guidance",
-    ).add_argument("--apply", action="store_true", help="write the displayed files")
+    )
+    init.add_argument("--apply", action="store_true", help="write the displayed files")
+    init.add_argument(
+        "--profile", action="append", help="engineering profile to install (repeatable)"
+    )
     adopt = _leaf(
         commands,
         "adopt",
         "preview, apply, or remove Antness guidance in an existing project",
+    )
+    adopt.add_argument(
+        "--profile", action="append", help="engineering profile to install (repeatable)"
     )
     adopt_mode = adopt.add_mutually_exclusive_group()
     adopt_mode.add_argument("--dry-run", action="store_true", help="preview only (default)")
@@ -76,6 +83,13 @@ def build_parser() -> argparse.ArgumentParser:
     capabilities.add_argument(
         "--available-only", action="store_true", help="show only available capabilities"
     )
+
+    profile = _leaf(commands, "profile", "list and inspect engineering profiles")
+    profile_actions = profile.add_subparsers(dest="subcommand", required=True)
+    _leaf(profile_actions, "list", "list bundled engineering profiles", parent="profile")
+    _leaf(
+        profile_actions, "inspect", "show a resolved engineering profile", parent="profile"
+    ).add_argument("profile_id")
 
     project = _leaf(commands, "project", "inspect and validate project configuration")
     project.add_argument("action", nargs="?", default="inspect", choices=("inspect", "validate"))

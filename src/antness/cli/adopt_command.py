@@ -23,7 +23,9 @@ def run_adopt(args: argparse.Namespace) -> int:
 
     action = _action(args)
     try:
-        result = adopt_project(Path(args.project), action=action, track=args.track)
+        result = adopt_project(
+            Path(args.project), action=action, track=args.track, profiles=args.profile
+        )
     except (OSError, AdoptionError) as error:
         emit_error(f"Adoption could not run: {error}", args.format)
         return int(ExitCode.INVALID_REQUEST)

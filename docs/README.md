@@ -22,7 +22,7 @@ capability overview.
   files created by an installed SDK without source-checkout dependencies.
 - [Dependency rules](architecture/DEPENDENCY_RULES.md), [data model](architecture/DATA_MODEL.md),
   and [configuration layers](architecture/CONFIGURATION.md).
-- [Public API and compatibility](reference/PUBLIC_API.md) and
+- [Public API and compatibility](reference/PUBLIC_API.md), [engineering profiles](reference/PROFILES.md) and
   [platform support evidence](reference/PLATFORM_SUPPORT.md).
 
 ## Workflows

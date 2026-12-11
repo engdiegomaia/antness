@@ -48,8 +48,13 @@ def _walk(directory: Traversable, prefix: PurePosixPath) -> dict[PurePosixPath, 
     return collected
 
 
-def selected_skills(track_ids: list[str]) -> tuple[BundledSkill, ...]:
-    """Return shared skills plus the skills for the given track scopes."""
+def selected_skills(
+    track_ids: list[str], names: list[str] | None = None
+) -> tuple[BundledSkill, ...]:
+    """Return named skills, or shared skills plus the skills for the given track scopes."""
+    if names is not None:
+        wanted = set(names)
+        return tuple(skill for skill in bundled_skills() if skill.name in wanted)
     scopes = {"shared", *track_ids}
     return tuple(skill for skill in bundled_skills() if skill.scope in scopes)
 
@@ -60,19 +65,21 @@ def files_for(skill: BundledSkill) -> dict[PurePosixPath, bytes]:
     return _walk(_catalog_root().joinpath(skill.scope, skill.name), prefix)
 
 
-def skill_files(track_ids: list[str]) -> dict[PurePosixPath, bytes]:
+def skill_files(
+    track_ids: list[str], names: list[str] | None = None
+) -> dict[PurePosixPath, bytes]:
     """Return project paths and contents for every selected skill."""
     root = _catalog_root()
     generated: dict[PurePosixPath, bytes] = {}
-    for skill in selected_skills(track_ids):
+    for skill in selected_skills(track_ids, names):
         prefix = PurePosixPath(".ai/skills") / skill.scope / skill.name
         generated.update(_walk(root.joinpath(skill.scope, skill.name), prefix))
     return generated
 
 
-def skill_index_markdown(track_ids: list[str]) -> str:
+def skill_index_markdown(track_ids: list[str], names: list[str] | None = None) -> str:
     """Render the routing table written to ``.ai/skills/README.md``."""
-    chosen = selected_skills(track_ids)
+    chosen = selected_skills(track_ids, names)
     lines = [
         "# Project Agent Skills",
         "",

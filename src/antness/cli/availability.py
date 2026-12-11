@@ -93,6 +93,8 @@ COMMANDS: tuple[CommandSpec, ...] = (
         "list SDK capabilities, their interfaces, and their availability",
         presentation_only=True,
     ),
+    _leaf("profile", "list", "List bundled engineering profiles", presentation_only=True),
+    _leaf("profile", "inspect", "Show a resolved engineering profile", presentation_only=True),
     _leaf(
         "project",
         None,

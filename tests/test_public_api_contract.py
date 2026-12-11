@@ -183,6 +183,7 @@ def test_cli_command_inventory_matches_the_documented_surface() -> None:
         "init",
         "mcp",
         "monitor",
+        "profile",
         "project",
         "report",
         "setup",

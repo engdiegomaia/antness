@@ -107,6 +107,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
     command_name = args.command
     subcommand = getattr(args, "subcommand", None)
+    if command_name == "profile":
+        from antness.cli.profile_command import run_profile
+
+        return run_profile(args)
     if command_name == "adopt":
         from antness.cli.adopt_command import run_adopt
 
@@ -303,7 +307,15 @@ def main(argv: Sequence[str] | None = None) -> int:
             emit_output(data, args.format, text=render_report(data))
             return int(ExitCode.SUCCESS if data["status"] == "ok" else ExitCode.UNAVAILABLE)
         if args.command == "init":
-            data = initialize_project(root, apply=args.apply, track=args.track)
+            from antness.application.profiles import ProfileError
+
+            try:
+                data = initialize_project(
+                    root, apply=args.apply, track=args.track, profiles=args.profile
+                )
+            except ProfileError as profile_error:
+                emit_error(f"Initialization could not run: {profile_error}", args.format)
+                return int(ExitCode.INVALID_REQUEST)
             if "conflict" in data:
                 reason = data.get("conflict_reason")
                 detail = f": {reason}" if reason else ""

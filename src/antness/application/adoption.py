@@ -33,6 +33,7 @@ from antness.application.harness_management import (
     _write_manifest,
 )
 from antness.application.policy import classify_local_operation
+from antness.application.profiles import ProfileError, resolve_profiles
 from antness.application.projects import detect
 
 ACTIONS = ("preview", "diff", "apply", "uninstall")
@@ -52,7 +53,13 @@ class AdoptionError(ValueError):
     """The project cannot be adopted safely."""
 
 
-def adopt_project(root: Path, *, action: str = "preview", track: str | None = None) -> dict[str, Any]:
+def adopt_project(
+    root: Path,
+    *,
+    action: str = "preview",
+    track: str | None = None,
+    profiles: list[str] | None = None,
+) -> dict[str, Any]:
     """Plan, apply, or remove Antness-managed guidance in an existing project."""
     if action not in ACTIONS:
         raise AdoptionError(f"unsupported adoption action: {action}")
@@ -66,8 +73,17 @@ def adopt_project(root: Path, *, action: str = "preview", track: str | None = No
     detected = detect(root)
     tracks = [track] if track in {"mcu", "linux"} else detected["tracks"]
     try:
+        resolved = resolve_profiles(profiles) if profiles else None
+    except ProfileError as error:
+        raise AdoptionError(str(error)) from error
+    if resolved is not None:
+        tracks = sorted({*resolved["tracks"], *([track] if track in {"mcu", "linux"} else [])})
+    try:
         manifest = _load_manifest(root, root / MANIFEST_PATH)
-        desired = _desired_files(root, manifest, tracks, detected["frameworks"])
+        desired = _desired_files(
+            root, manifest, tracks, detected["frameworks"],
+            resolved["skills"] if resolved else None,
+        )
         if action == "uninstall":
             operations = _plan_uninstall(root, manifest)
         else:
@@ -79,6 +95,7 @@ def adopt_project(root: Path, *, action: str = "preview", track: str | None = No
         "status": "conflict" if conflicts else "ok",
         "action": action,
         "tracks": tracks,
+        "profiles": resolved["profiles"] if resolved else [],
         "operations": operations,
         "summary": _summary(operations),
         "conflicts": conflicts,
@@ -103,9 +120,13 @@ def adopt_project(root: Path, *, action: str = "preview", track: str | None = No
 
 
 def _desired_files(
-    root: Path, manifest: dict[str, Any], tracks: list[str], frameworks: list[str]
+    root: Path,
+    manifest: dict[str, Any],
+    tracks: list[str],
+    frameworks: list[str],
+    skill_names: list[str] | None = None,
 ) -> dict[str, bytes]:
-    generated = build_guidance_files(root.name, tracks, frameworks)
+    generated = build_guidance_files(root.name, tracks, frameworks, skill_names)
     desired = {path.as_posix(): content for path, content in generated.items()}
     agents_md = root / "AGENTS.md"
     user_owned = "AGENTS.md" not in manifest["files"] and (

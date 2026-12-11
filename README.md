@@ -208,6 +208,8 @@ Availability describes implementation only. It is not a qualification claim; see
 | `antness setup` | not_implemented | — |
 | `antness doctor` | available | `doctor` |
 | `antness capabilities` | available | presentation-only |
+| `antness profile list` | available | presentation-only |
+| `antness profile inspect` | available | presentation-only |
 | `antness project` | available | `project.inspect` |
 | `antness build` | available | `build` |
 | `antness test` | available | `test` |
