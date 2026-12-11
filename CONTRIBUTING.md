@@ -56,6 +56,25 @@ $EDITOR .ai/skills/mcu/zephyr-development/SKILL.md
 
 CI runs all three. A PR that hand-edits a generated file fails on the `git diff` check.
 
+## Installation acceptance
+
+Changes to packaging, resources, entry points or dependencies must keep the installed SDK
+working without the checkout:
+
+```bash
+python3 scripts/installation_acceptance.py            # needs uv; resolves declared dependencies
+python3 scripts/installation_acceptance.py --offline  # uv cache only
+ANTNESS_INSTALL_ACCEPTANCE=1 uv run pytest tests/test_installation_acceptance.py
+```
+
+The suite builds the wheel, checks it carries modules, schemas, skills, profiles, branding,
+legacy MCU tools and simulator profiles and no bytecode or maintainer records, then installs
+it into fresh environments outside the checkout with `PYTHONPATH` removed. It runs version,
+capabilities, profiles, `init`, `adopt`/`--uninstall`, `doctor`, `setup`, an MCP handshake
+(with the `mcp` extra) or the missing-extra explanation (without it), and package uninstall.
+An editable install is checked separately. It touches no hardware and no global agent
+configuration.
+
 ## Commit format
 
 ```

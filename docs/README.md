@@ -8,8 +8,21 @@ capability overview.
 
 - [SDK installation and quick start](https://github.com/engdiegomaia/antness/blob/main/README.md#five-minute-start) — install the Python
   package with `uv`, or use the legacy-compatible `python3 antness.py` entry point.
-- [Environment setup](getting-started.md) — initialize an embedded project from the
-  Antness template, select a track, and configure agent harnesses.
+- [Getting Started](getting-started.md) — install the SDK, initialize or adopt a project,
+  pick a profile, run doctor, connect Claude Code or Codex, and run a first task.
+- [Working with datasheets and hardware documentation](guides/datasheets-and-hardware-docs.md)
+  — build a local knowledge base, search it from the CLI and MCP, and verify sources.
+- [Diagnosing an Embedded Linux target over SSH](guides/linux-diagnostics.md)
+- [Inspecting, validating and comparing Device Trees offline](guides/device-tree.md)
+- [Yocto and kas: inspection and explicit builds](guides/yocto-kas.md)
+- [Engineering cases and reports](guides/engineering-cases.md)
+- [Workflow runs: execute, cancel, resume](guides/workflow-runs.md)
+- [Evidence: query, inspect, export](guides/evidence.md)
+- [MCU operations from the CLI](guides/mcu-operations.md)
+- [Artifacts: list, inspect, validate](guides/artifacts.md)
+- [Simulation scenarios](guides/simulation.md)
+- [Template-based workflow (legacy)](guides/template-workflow.md) — the repository
+  template and `install.sh` installer.
 - [Reference projects and SDK contract examples](https://github.com/engdiegomaia/antness/blob/main/examples/README.md) — pinned MCU/Linux
   project shapes plus offline agent, workflow, simulation, and HIL plans.
 - [Migration guide](MIGRATION.md) — move an existing project or configuration while
@@ -22,7 +35,9 @@ capability overview.
   files created by an installed SDK without source-checkout dependencies.
 - [Dependency rules](architecture/DEPENDENCY_RULES.md), [data model](architecture/DATA_MODEL.md),
   and [configuration layers](architecture/CONFIGURATION.md).
-- [Public API and compatibility](reference/PUBLIC_API.md) and
+- [Tutorials](tutorials/README.md): status of each end-to-end tutorial, and which were executed
+- [Feature and support matrix](reference/FEATURE_MATRIX.md) (generated)
+- [CLI reference](reference/CLI.md) and [MCP tool reference](reference/MCP_TOOLS.md) and [configuration reference](reference/CONFIGURATION_REFERENCE.md) (generated), [Public API and compatibility](reference/PUBLIC_API.md), [engineering profiles](reference/PROFILES.md) and
   [platform support evidence](reference/PLATFORM_SUPPORT.md).
 
 ## Workflows
@@ -66,6 +81,13 @@ capability overview.
 
 - [Roadmap](roadmap/ROADMAP.md), [implementation plan](roadmap/IMPLEMENTATION_PLAN.md),
   and [migration plan](roadmap/MIGRATION_PLAN.md).
+- [Daily Engineering Experience roadmap](roadmap/DEX_ROADMAP.md),
+  [DEX implementation plan](roadmap/DEX_IMPLEMENTATION_PLAN.md),
+  [DEX status](roadmap/DEX_STATUS.md),
+  [DEX validation matrix](roadmap/DEX_VALIDATION_MATRIX.md), and
+  [DEX blockers](roadmap/DEX_BLOCKERS.md).
+- [Field feedback](roadmap/FIELD_FEEDBACK.md) describes how reports from real engineering
+  use enter the roadmap.
 - [Architecture decision records](adr/0016-sdk-development-task-manager.md) record accepted
   design constraints and the task lifecycle used for this SDK.
 

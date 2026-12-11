@@ -19,6 +19,7 @@ from antness.application.projects import (
     validate_config,
 )
 from antness.application.reservations import ReservationError, release_target, reserve_target
+from antness.cli.availability import is_available
 from antness.cli.exit_codes import ExitCode, for_status
 from antness.cli.parser import parse_args
 from antness.cli.rendering import (
@@ -77,10 +78,95 @@ def _stream_process_output(stream: str, text: str) -> None:
     output.flush()
 
 
+def _capabilities_table(report: dict[str, Any]) -> str:
+    """Render discovered capabilities as an aligned, human-readable table."""
+    rows = [("CAPABILITY", "STATUS", "INTERFACES", "RISK")]
+    rows += [
+        (
+            str(item["id"]),
+            str(item["status"]),
+            ",".join(item["interfaces"]) or "-",
+            str(item["risk"]),
+        )
+        for item in report["capabilities"]
+    ]
+    widths = [max(len(row[column]) for row in rows) for column in range(4)]
+    lines = ["  ".join(value.ljust(widths[index]) for index, value in enumerate(row)).rstrip() for row in rows]
+    limitations = [
+        f"- {item['id']}: {limitation}"
+        for item in report["capabilities"]
+        for limitation in item["limitations"]
+    ]
+    if limitations:
+        lines.extend(["", "Limitations:", *limitations])
+    lines.extend(["", report["note"]])
+    return "\n".join(lines)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
     command_name = args.command
     subcommand = getattr(args, "subcommand", None)
+    if command_name == "harness" and subcommand in ("configure", "validate"):
+        from antness.cli.harness_config_command import run_harness_config
+
+        return run_harness_config(args)
+    if command_name == "container":
+        from antness.cli.diagnose_command import run_container_inspect
+
+        return run_container_inspect(args)
+    if command_name in {"monitor", "debug"}:
+        from antness.cli.mcu_command import run_mcu_command
+
+        return run_mcu_command(args)
+    if command_name == "simulate":
+        from antness.cli.simulate_command import run_simulate
+
+        return run_simulate(args)
+    if command_name == "artifact":
+        from antness.cli.artifact_command import run_artifact
+
+        return run_artifact(args)
+    if command_name == "evidence":
+        from antness.cli.evidence_command import run_evidence
+
+        return run_evidence(args)
+    if command_name == "case":
+        from antness.cli.case_command import run_case
+
+        return run_case(args)
+    if command_name == "yocto":
+        from antness.cli.yocto_command import run_yocto
+
+        return run_yocto(args)
+    if command_name == "dt":
+        from antness.cli.dt_command import run_dt
+
+        return run_dt(args)
+    if command_name == "diagnose" or (command_name == "device" and subcommand == "inspect"):
+        from antness.cli.diagnose_command import run_diagnose
+
+        return run_diagnose(args)
+    if command_name == "context":
+        from antness.cli.context_command import run_context
+
+        return run_context(args)
+    if command_name == "setup":
+        from antness.cli.setup_command import run_setup
+
+        return run_setup(args)
+    if command_name == "profile":
+        from antness.cli.profile_command import run_profile
+
+        return run_profile(args)
+    if command_name == "adopt":
+        from antness.cli.adopt_command import run_adopt
+
+        return run_adopt(args)
+    if command_name == "skill" and subcommand in ("list", "search", "inspect", "install", "update"):
+        from antness.cli.skill_command import run_skill
+
+        return run_skill(args)
     if command_name == "skill" and subcommand == "validate":
         from antness.application.skills import SkillCatalogError, validate_skill_catalog
 
@@ -147,6 +233,16 @@ def main(argv: Sequence[str] | None = None) -> int:
             details.append("Preserved conflicts: " + ", ".join(result["conflicts"]))
         emit_output(result, args.format, text="\n".join(details))
         return int(ExitCode.SUCCESS if result["status"] == "ok" else ExitCode.INVALID_REQUEST)
+    if command_name == "capabilities":
+        from antness.application.capabilities import capabilities_report
+
+        capability_report = capabilities_report(
+            track=getattr(args, "track", None),
+            available_only=getattr(args, "available_only", False),
+        )
+        show_banner(args)
+        emit_output(capability_report, args.format, text=_capabilities_table(capability_report))
+        return int(ExitCode.SUCCESS)
     capability = f"{command_name} {subcommand}" if subcommand else command_name
     if command_name == "mcp" and subcommand == "serve":
         root = Path(args.project).resolve()
@@ -163,10 +259,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         serve(root)
         return int(ExitCode.SUCCESS)
 
-    supported = command_name in {"init", "doctor", "project", "build", "test", "report"}
-    supported = supported or (command_name == "workflow" and subcommand in {"list", "plan", "run"})
-    supported = supported or (command_name == "device" and subcommand in {"list", "reserve", "release"})
-    if not supported:
+    if not is_available(command_name, subcommand):
         result = unavailable_result(capability, "This capability is not implemented in this SDK version.")
         if command_name != "mcp":
             show_banner(args)
@@ -255,9 +348,22 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
             return int(ExitCode.SUCCESS if validation["valid"] else ExitCode.INVALID_REQUEST)
         if args.command == "doctor":
-            data = diagnose_project(root)
+            from antness.application.doctor import diagnose, render_report
+
+            data = diagnose(root, getattr(args, "profile", None))
+            show_banner(args)
+            emit_output(data, args.format, text=render_report(data))
+            return int(ExitCode.SUCCESS if data["status"] == "ok" else ExitCode.UNAVAILABLE)
         if args.command == "init":
-            data = initialize_project(root, apply=args.apply, track=args.track)
+            from antness.application.profiles import ProfileError
+
+            try:
+                data = initialize_project(
+                    root, apply=args.apply, track=args.track, profiles=args.profile
+                )
+            except ProfileError as profile_error:
+                emit_error(f"Initialization could not run: {profile_error}", args.format)
+                return int(ExitCode.INVALID_REQUEST)
             if "conflict" in data:
                 reason = data.get("conflict_reason")
                 detail = f": {reason}" if reason else ""
@@ -266,6 +372,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         show_banner(args)
         emit_output(data, args.format, text=f"Antness {VERSION}: {args.command} - {root}\n{json.dumps(data, indent=2)}")
         return int(ExitCode.SUCCESS if args.command != "doctor" or data["status"] == "ok" else ExitCode.UNAVAILABLE)
+    if args.command == "report" and args.engineering:
+        from antness.cli.case_command import run_engineering_report
+
+        return run_engineering_report(args)
     if args.command == "report":
         report, error = load_latest_report(root)
         if error:
@@ -284,6 +394,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             emit_error("Invalid Antness configuration:\n- " + "\n- ".join(config_errors), args.format)
             return int(ExitCode.INVALID_REQUEST)
         workflows = data["configuration"].get("workflows", {})
+        if subcommand in {"status", "cancel", "resume", "reconcile"} or (
+            subcommand in {"plan", "run"} and (args.name == "engineering" or args.definition)
+        ):
+            from antness.cli.workflow_command import run_workflow_command
+
+            return run_workflow_command(args, root, data["configuration"])
         if subcommand == "list":
             names = sorted(workflows)
             workflow_list: dict[str, Any] = {"workflows": names, "validated_on": "host"}

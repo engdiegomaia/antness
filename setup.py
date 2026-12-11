@@ -9,6 +9,7 @@ from setuptools.command.build_py import build_py
 
 
 ROOT = Path(__file__).parent
+IGNORED = shutil.ignore_patterns("__pycache__", "*.pyc", "*.pyo", ".pytest_cache")
 
 
 class BuildPyWithAntnessResources(build_py):
@@ -25,7 +26,10 @@ class BuildPyWithAntnessResources(build_py):
                 package_root / "resources" / "shared" / "runtime",
             ),
         ):
-            shutil.copytree(source, destination, dirs_exist_ok=True)
+            # Replace the copy so stale files from an earlier build never ship.
+            if destination.is_dir():
+                shutil.rmtree(destination)
+            shutil.copytree(source, destination, ignore=IGNORED)
 
 
 setup(cmdclass={"build_py": BuildPyWithAntnessResources})

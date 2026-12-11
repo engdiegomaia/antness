@@ -11,6 +11,7 @@ from pydantic import ValidationError
 
 from antness.application.guidance import build_guidance_files
 from antness.application.policy import classify_local_operation
+from antness.application.profiles import resolve_profiles
 from antness.config.loader import ConfigurationLoadError, load_configuration_layers
 from antness.config.models import ConfigurationLayers
 
@@ -181,11 +182,19 @@ def initialize_project(
     *,
     apply: bool = False,
     track: str | None = None,
+    profiles: list[str] | None = None,
 ) -> dict[str, Any]:
-    """Propose project configuration and agent guidance, optionally creating both."""
+    """Propose project configuration and agent guidance, optionally creating both.
+
+    Raises ``ProfileError`` for unknown or conflicting profiles.
+    """
     classification = classify_local_operation("project.initialize", {"apply": apply})
     detected = detect(root)
     selected_tracks = [track] if track in {"mcu", "linux"} else detected["tracks"]
+    resolved = resolve_profiles(profiles) if profiles else None
+    if resolved is not None:
+        explicit = [track] if track in {"mcu", "linux"} else []
+        selected_tracks = sorted({*resolved["tracks"], *explicit})
     proposed = {
         "schema_version": 1,
         "project": {"name": root.name},
@@ -196,6 +205,7 @@ def initialize_project(
         root.name,
         selected_tracks,
         detected["frameworks"],
+        resolved["skills"] if resolved else None,
     )
     files = {
         PurePosixPath(".antness/project.json"): (

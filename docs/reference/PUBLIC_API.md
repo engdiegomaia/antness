@@ -11,7 +11,12 @@ Implementation modules that are not listed or re-exported below remain internal 
   `antness.simulators` define supported import surfaces through their `__all__` exports.
 - `antness.cli.parser.build_parser` constructs the CLI parser. `antness.cli.app.main` is the
   installed command entrypoint (`antness`).
-- `antness.mcp_server.create_server` is available with the optional `mcp` extra.
+- `antness.mcp.server.create_server` is the canonical MCP server factory, available with
+  the optional `mcp` extra. `antness.mcp.registry.MCP_TOOLS` is the canonical list of
+  exposed MCP tools.
+- `antness.mcp_server` is a deprecated compatibility alias for `antness.mcp.server`. It
+  still re-exports `create_server` and `run_server`, emits a `DeprecationWarning` on
+  import, and will be removed in a future release.
 
 Use these re-export modules instead of importing private names from implementation files.
 The package root currently exports only `__version__`.
@@ -20,15 +25,16 @@ The package root currently exports only `__version__`.
 
 The installed `antness` command exposes these top-level commands:
 
-`agent`, `build`, `clean`, `context`, `debug`, `device`, `doctor`, `evidence`, `flash`,
-`harness`, `init`, `mcp`, `monitor`, `project`, `report`, `setup`, `skill`, `test`, and
-`workflow`.
+`adopt`, `agent`, `artifact`, `build`, `capabilities`, `case`, `clean`, `container`, `context`, `debug`, `device`, `diagnose`, `doctor`, `dt`,
+`evidence`, `flash`, `harness`, `init`, `mcp`, `monitor`, `profile`, `project`, `report`,
+`setup`,
+`simulate`, `skill`, `test`, `workflow`, and `yocto`.
 
-`clean`, `debug`, `flash`, `monitor`, and `setup`; all `device` actions except `list`; all
-`agent` actions except `list`; all `skill` actions except `validate`; all `harness` actions
-except `detect`; `mcp serve`; and workflow actions `cancel`, `resume`, and `status` are
-currently marked unavailable by the parser. Their presence in help is not a promise that
-they execute. Common options are `--project`, `--track`, `--target`, `--format`, `--verbose`,
+Which of these actually execute is defined by one authoritative model,
+`antness.cli.availability.COMMANDS`. The parser marks the rest `(unavailable)` in help,
+and the dispatcher refuses them with a structured `unavailable` result, from that same
+model. The generated table in `README.md` and `antness capabilities` read from it too, so
+the three cannot disagree. Presence in help is not a promise that a command executes. Common options are `--project`, `--track`, `--target`, `--format`, `--verbose`,
 `--no-color`, and `--no-banner`; `--version` prints the package version.
 The command tree and JSON/text output are compatibility surfaces; exit codes are defined
 in `antness.cli.exit_codes`.

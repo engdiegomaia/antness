@@ -23,6 +23,33 @@ def build_default_risk_engine() -> RiskEngine:
         ),
         OperationDefinition(
             capability=Capability(
+                name="antness.environment.setup",
+                version="1.0",
+                operations=("environment.setup",),
+                risk=RiskLevel.R0,
+                description="Report the local environment; optionally create project.json.",
+            ),
+            allowed_parameters=frozenset({"apply"}),
+            parameter_types={"apply": bool},
+            risk_conditions=(RiskCondition("apply", True, RiskLevel.R1),),
+        ),
+        OperationDefinition(
+            capability=Capability(
+                name="antness.project.adopt",
+                version="1.0",
+                operations=("project.adopt",),
+                risk=RiskLevel.R0,
+                description="Preview, apply, or remove Antness-managed guidance in a project.",
+            ),
+            allowed_parameters=frozenset({"action"}),
+            parameter_types={"action": str},
+            risk_conditions=(
+                RiskCondition("action", "apply", RiskLevel.R1),
+                RiskCondition("action", "uninstall", RiskLevel.R1),
+            ),
+        ),
+        OperationDefinition(
+            capability=Capability(
                 name="antness.project.inspect",
                 version="1.0",
                 operations=("project.inspect",),
@@ -58,6 +85,57 @@ def build_default_risk_engine() -> RiskEngine:
                     "Search pre-indexed project context using a bounded query and exact target filter."
                 ),
             ),
+            required_parameters=frozenset({"query", "target_id"}),
+            allowed_parameters=frozenset({"query", "target_id", "limit"}),
+            parameter_types={"query": str, "target_id": str, "limit": int},
+        ),
+        OperationDefinition(
+            capability=Capability(
+                name="antness.context.document_inspect",
+                version="1.0",
+                operations=("context.document_inspect",),
+                risk=RiskLevel.R0,
+                description="Return catalog metadata of one target-associated document.",
+            ),
+            required_parameters=frozenset({"document_id", "target_id"}),
+            allowed_parameters=frozenset({"document_id", "target_id"}),
+            parameter_types={"document_id": str, "target_id": str},
+        ),
+        OperationDefinition(
+            capability=Capability(
+                name="antness.context.target_summary",
+                version="1.0",
+                operations=("context.target_summary",),
+                risk=RiskLevel.R0,
+                description="Summarize documents declared for one target.",
+            ),
+            required_parameters=frozenset({"target_id"}),
+            allowed_parameters=frozenset({"target_id"}),
+            parameter_types={"target_id": str},
+        ),
+        OperationDefinition(
+            capability=Capability(
+                name="antness.context.index",
+                version="1.0",
+                operations=("context.index",),
+                risk=RiskLevel.R0,
+                description="Index declared local documents into the project search database.",
+            ),
+            allowed_parameters=frozenset({"dry_run"}),
+            parameter_types={"dry_run": bool},
+            risk_conditions=(RiskCondition("dry_run", False, RiskLevel.R1),),
+        ),
+        OperationDefinition(
+            capability=Capability(
+                name="antness.linux.diagnose",
+                version="1.0",
+                operations=("linux.diagnose",),
+                risk=RiskLevel.R2,
+                description="Run registered read-only SSH diagnostics on a configured target.",
+            ),
+            allowed_parameters=frozenset({"dry_run"}),
+            parameter_types={"dry_run": bool},
+            risk_conditions=(RiskCondition("dry_run", True, RiskLevel.R0),),
         ),
         _host_operation("build", "Build a configured MCU or embedded Linux project."),
         _host_operation("test", "Run configured host or simulator project tests."),

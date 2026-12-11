@@ -26,3 +26,15 @@ reports evidence for each task ID. QAL tests have not been run or passed at plan
 integrations are not advertised as available until their acceptance criteria and validation
 evidence are complete. No physical hardware or remote release action is implied by this
 roadmap.
+
+## Daily Engineering Experience workstream
+
+The Daily Engineering Experience (DEX) workstream is tracked separately from phases
+01–09. It contains 50 tasks across five batches aimed at daily usability of the installed
+SDK. Completing a DEX task does not complete a Phase 09 `QAL-*` check.
+
+- [DEX roadmap](DEX_ROADMAP.md) and [DEX implementation plan](DEX_IMPLEMENTATION_PLAN.md).
+- [DEX status](DEX_STATUS.md), [DEX validation matrix](DEX_VALIDATION_MATRIX.md), and
+  [DEX blockers](DEX_BLOCKERS.md).
+- [Field feedback](FIELD_FEEDBACK.md) is the intake path for reports from real
+  engineering use.

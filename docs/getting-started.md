@@ -1,266 +1,308 @@
 # Getting Started
 
-Two ways in: start a new project **from** the template, or add the environment **to** an
-existing project.
+This guide takes you from installing the Antness SDK to running a first engineering task in
+your own project and reading the evidence it left. You never need to navigate the SDK's
+source tree. The older repository-template and `install.sh` workflow is in the
+[template-based workflow guide](guides/template-workflow.md).
+
+```text
+Install → Verify → Initialize or adopt → Select a profile → Doctor
+        → Configure an agent → First engineering task → Inspect evidence
+```
+
+Every command below exists in the current CLI. Commands that print a preview write nothing
+until you add `--apply`.
 
 ---
 
-## A. New project from the template
+## Prerequisites and supported hosts
 
-### 1. Create the repository
+- Linux with CPython 3.12 or newer. This is the only validated host; Windows, WSL and
+  macOS are not validated ([platform support](reference/PLATFORM_SUPPORT.md)).
+- [`uv`](https://docs.astral.sh/uv/) to install the package.
+- `git`. Toolchains for your target (west, idf.py, bitbake, arm-none-eabi-gcc, and so on)
+  are only needed for the operations that use them. `antness setup` tells you which ones
+  your profile expects.
 
-On GitHub: **Use this template → Create a new repository**.
+Antness itself contacts no device in this guide. `build` and `test` run only the commands
+you configure.
 
-Or from the CLI:
-```bash
-gh repo create my-project --template engdiegomaia/antness --private --clone
-cd my-project
-```
+## 1. Install Antness
 
-### 2. Scaffold
-
-```bash
-./scripts/init-project.sh
-```
-
-Interactive; it asks for the project name, stack and board. Non-interactive:
-
-```bash
-./scripts/init-project.sh --non-interactive \
-  --name thermal-gateway --stack torizon --board "Verdin iMX8MP Quad 4GB WB IT"
-```
-
-| Flag | Meaning |
-|------|---------|
-| `--stack` | `zephyr esp-idf freertos stm32 nuttx yocto torizon buildroot kernel android` |
-| `--track` | inferred from the stack; override with `mcu`, `linux` or `both` |
-| `--board` | target board/module, written into `AGENTS.md` |
-| `--keep-all` | keep both tracks and every skill instead of trimming |
-| `--out <dir>` | scaffold into another directory instead of in place |
-| `--force` | proceed on a dirty or non-git tree |
-
-What it does:
-
-- writes `AGENTS.md` — the canonical rules plus a **Project context** section prefilled
-  with your stack's build, flash and test commands
-- writes a project `README.md`
-- removes the unused track so agents do not load irrelevant context
-- scaffolds `docs/decisions/` for architecture decision records
-- installs the git `pre-commit` hook
-- replaces the template CI with project CI (`.github/workflows/checks.yml`)
-- removes template-only files and regenerates every harness adapter
-
-It refuses to run twice (`.template-initialized`) and refuses on a dirty tree without
-`--force`.
-
-### 3. Fill in the hardware context — the step that matters
-
-Open `AGENTS.md` and complete the **Project context** section:
-
-```
-Target board / module:  Verdin iMX8MP Quad 4GB WB IT
-Silicon revision:       ...
-Memory:                 ...
-Console:                /dev/serial/by-id/usb-FTDI_...
-Recovery path:          USB recovery mode via the X1 connector, boot switch SW1
-```
-
-Most agent failures in embedded work are missing-context failures, not reasoning
-failures. An agent that does not know the part number, the memory map and the recovery
-path will produce confident, wrong answers — and may propose something irreversible.
-
-### 4. Commit
-
-```bash
-git add -A
-git commit -m "chore: initialize from antness"
-git push
-```
-
----
-
-## B. Add to an existing project
+The SDK is installed from a source checkout; it is not published to a package index.
 
 ```bash
 git clone https://github.com/engdiegomaia/antness ~/tools/antness
-~/tools/antness/install.sh ~/work/my-bsp --track linux --dry-run
-~/tools/antness/install.sh ~/work/my-bsp --track linux
+cd ~/tools/antness
+uv tool install .                       # core command
+uv tool install --force '.[mcp,skills]' # with optional extras
 ```
 
-| Mode | Behaviour |
-|------|-----------|
-| `--mode link` (default) | symlinks into the template clone — improvements propagate to every project |
-| `--mode copy` | self-contained copy — for handing a project to someone without the template |
+| Extra | Adds | Needed for |
+|---|---|---|
+| `mcp` | `mcp==2.3.0` | `antness mcp serve`, `harness configure`/`validate` handshake |
+| `skills` | `PyYAML` | strict skill frontmatter validation |
+| `torizon` | `PyYAML` | Torizon YAML parsing |
 
-The installer plans all file operations before writing. Unmanaged conflicts stop the
-install without partial changes. `.antness/install-manifest.json` records installed file
-ownership; if a managed file was edited locally, updates stop and preserve that edit.
-Replacements of unchanged managed files receive a backup under `.antness/backups/`.
-`--mode link` requires symlink support and permissions on the host. Native Windows
-symlink behavior has not yet been validated, so use `--mode copy` there.
-Installation assumes a single writer to the target directory for the duration of the
-operation; the installer rechecks path containment before writes, but does not claim to
-defend against a hostile process racing filesystem changes concurrently.
-The environment installer is a standard-library script, separate from the SDK package
-which requires Python 3.12 or newer. Its ownership manifests use schema version 1;
-unsupported or malformed manifests fail closed and are not automatically migrated.
-
-Uninstall only files whose current contents or symlink target still match the install
-manifest. Preview first, then apply:
+**Editable install for SDK development.** Work inside the checkout with its own
+environment:
 
 ```bash
-~/tools/antness/install.sh ~/work/my-bsp --uninstall --dry-run
-~/tools/antness/install.sh ~/work/my-bsp --uninstall
+cd ~/tools/antness
+uv sync --extra mcp --extra skills
+uv run antness --version
 ```
 
-Changed managed files cause the uninstall to stop without removing other files. Missing
-files are dropped from the ownership manifest; removed files and the previous manifest are
-backed up under `.antness/backups/` for recovery. Empty directories and `.antness/` are
-left in place. Pass `--user` to include legacy entries installed under `AI_CONFIG_DIR` (or
-`~/.ai`) by older Antness releases. The current SDK no longer installs global harness
-sources. Generated Gemini/Copilot pointers managed by `antness harness install` use that
-command's separate `--action uninstall` flow.
+The `uv run` environment and a `uv tool` install are separate. Installing an extra in one
+does not make it available in the other.
 
-The generated project guidance is built into the SDK and includes the selected track's
-hardware safety requirements. Complete hardware and recovery placeholders from project
-files and vendor documentation; the installer does not guess board details. The SDK's
-bundled Agent Skills for the shared scope and the selected track are installed into
-`.ai/skills/`, with a routing table in `.ai/skills/README.md`. Global rules, agent
-definitions, and development hooks from the SDK checkout are not copied into the project.
-
-## Install the SDK command and initialize a project directly
-
-Install Antness as a managed command-line tool from a source checkout:
+## 2. Verify the installation
 
 ```bash
-cd /path/to/antness
-uv tool install .
+antness --version
+antness capabilities --available-only
+antness setup
 ```
 
-Then point the installed command at an existing project directory. Preview first, choose
-the track if it cannot be detected from project files, then apply:
+Expected output, abridged:
+
+```text
+Antness 0.1.0
+
+CAPABILITY             STATUS     INTERFACES      RISK
+doctor                 available  cli,python,mcp  R0
+project.adopt          available  cli,python      R0
+...
+```
+
+`capabilities` reads the real capability registry, the CLI availability model and the MCP
+tool registry. Status values are `available`, `library_only`, `plan_only`,
+`dependency_missing` and `not_implemented`. A status describes implementation, not
+qualification.
+
+`setup` reports the host, Python, SDK version and install mode (`source-checkout`,
+`editable` or `installed`), which extras are importable, the tools found on `PATH` with
+their locations, and the agent executables it can see. Missing tools and extras come with
+the next step to take. It never installs anything, runs no processes and uses no
+privilege. `antness setup --apply` only creates a missing `.antness/project.json`.
+
+## 3. Initialize a new project or adopt an existing one
+
+**New or empty project directory:**
 
 ```bash
-antness --project ~/work/my-firmware init --track mcu
-antness --project ~/work/my-firmware init --track mcu --apply
+antness --project ~/work/my-firmware init --profile zephyr           # preview
+antness --project ~/work/my-firmware init --profile zephyr --apply
 ```
 
-The SDK creates `.antness/project.json`, a project-specific `AGENTS.md`, shared hardware
-safety and selected-track guidance under `.ai/`, plus `GEMINI.md` and GitHub Copilot
-pointers. These templates are bundled with the installed Python package; initialization
-does not read the Antness source checkout's `.ai/`, `AGENTS.md`, `GEMINI.md`, or development
-task manifests. Existing or symlinked output paths cause a conflict and are not replaced.
-Unknown board, silicon, memory, clock, power, and recovery details remain explicit
-placeholders for the project owner to verify.
+`init` creates `.antness/project.json`, a project `AGENTS.md`, hardware-safety and track
+guidance under `.ai/`, the bundled skills for the profile under `.ai/skills/` with a
+routing table in `.ai/skills/README.md`, and `GEMINI.md` and Copilot pointers. Existing
+files are never replaced; a conflict stops the command. Without `--profile`, use
+`--track mcu` or `--track linux` to install the shared skills plus that track.
 
-Manage only the generated Gemini and Copilot instruction pointers through the SDK:
+**Existing project that already has its own files:**
 
 ```bash
-antness --project ~/work/my-bsp harness install --action preview
-antness --project ~/work/my-bsp harness install --action diff
-antness --project ~/work/my-bsp harness install --action manifest
-antness --project ~/work/my-bsp harness install --action update
-antness --project ~/work/my-bsp harness install --action uninstall
+antness --project ~/work/existing adopt --profile torizon            # preview, writes nothing
+antness --project ~/work/existing adopt --profile torizon --diff     # preview with diffs
+antness --project ~/work/existing adopt --profile torizon --apply    # write, record ownership
 ```
 
-Preview is the default. Update adopts a pointer only when its content exactly matches
-Antness output, backs up changes to previously managed pointers, and refuses any modified
-or unmanaged conflict. Uninstall removes only unchanged managed pointers. The manifest
-keeps unrelated installer entries. `scripts/sync-agent-configs.sh` creates missing
-pointers but refuses to overwrite differing files.
+`adopt` never rewrites a user-owned `AGENTS.md`, harness pointer, `.antness/project.json`
+or a skill you edited. If `AGENTS.md` exists, the generated guidance goes to
+`.ai/ANTNESS.md` and the command prints the one line to add to your `AGENTS.md`.
+Ownership is recorded in `.antness/install-manifest.json`. Running `adopt` again reports
+every file as `unchanged`.
+
+Either way, then open `AGENTS.md` and fill in the hardware context that only you know:
+board or module, silicon revision, memory, console device and recovery path. Antness
+leaves these as explicit placeholders; it does not guess them.
+
+## 4. Select a profile
+
+Profiles choose which skills, optional tools and workflow names apply to your work.
+
+```bash
+antness profile list
+antness profile inspect torizon
+```
+
+```text
+torizon: Torizon OS application and image work
+Resolved profiles: embedded-linux -> torizon
+Tracks: linux
+Skills: cross-compilation, serial-console-debug, hardware-lab-safety, device-tree, ...
+```
+
+Pass one or more `--profile` options to `init`, `adopt` or `setup`. Profiles never
+contain hardware facts. See [engineering profiles](reference/PROFILES.md) for the full list.
+
+To add or refresh individual skills later:
+
+```bash
+antness skill search yocto
+antness --project ~/work/existing skill install linux-testing --dry-run
+antness --project ~/work/existing skill update
+```
+
+## 5. Run doctor
+
+```bash
+antness --project ~/work/my-firmware doctor
+```
+
+```text
+Summary: 3 NOT_APPLICABLE, 5 NOT_CONFIGURED, 14 OK, 3 WARNING. Validated on: host.
+```
+
+`doctor` groups findings into host environment, SDK installation, project configuration,
+framework detection, toolchain availability, agent integration, optional dependencies,
+knowledge engine, evidence storage and hardware configuration. Each warning says what was
+checked, what was observed, why it matters and what to do next. Toolchains your tracks do
+not need are `NOT_APPLICABLE`. Doctor exits with status 5 while the project configuration
+is incomplete. It is read-only and contacts no target. Add `--format json` for machine
+output.
+
+## 6. Configure an agent
+
+Connect Claude Code or Codex to the Antness MCP server for this project only (requires the
+`mcp` extra):
+
+```bash
+antness --project ~/work/my-firmware harness configure claude            # preview
+antness --project ~/work/my-firmware harness configure claude --apply    # writes .mcp.json
+antness --project ~/work/my-firmware harness configure codex --apply     # writes .codex/config.toml
+antness --project ~/work/my-firmware harness validate claude
+```
+
+```text
+claude: configured
+  pass           executable_found               /home/me/.local/bin/claude
+  pass           instructions_present           AGENTS.md
+  pass           skills_available               6 skills in .ai/skills
+  pass           mcp_config_present             .mcp.json antness entry matches
+  pass           mcp_handshake                  5 tools listed
+  not_verified   agent_integration_verified     requires an operator-run live session (QAL-03-02)
+  not_verified   provider_execution_verified    requires an operator-run live session (QAL-03-02)
+```
+
+`configure` adds one `antness` server entry that runs the interpreter of your Antness
+installation. It keeps every other setting, backs up the file before rewriting it, and
+refuses to replace a different `antness` entry. Global user configuration is never read
+or changed. Codex reads a project `.codex/config.toml` only after you trust the project.
+
+`validate` performs a real local MCP handshake, but only when the entry is exactly the one
+Antness generates, so an edited entry cannot make validation run another command. Whether
+the agent actually uses the tools in a live session, and whether the model provider runs,
+are always `not_verified`: only you can establish those by running the agent.
+
+Other agents read `AGENTS.md` directly; `GEMINI.md` and the Copilot pointer are managed by
+`antness harness install --action preview|diff|update|uninstall`. See
+[multi-harness support](multi-harness.md).
+
+## 7. First engineering task
+
+Tell Antness how your project is built or tested by adding the command you already use to
+`.antness/project.json`:
+
+```json
+{
+  "schema_version": 1,
+  "project": {"name": "my-firmware"},
+  "tracks": {
+    "mcu": {
+      "build": {"command": "west build -b <your-board> app", "validated_on": "host"},
+      "test": {"command": "west twister -T tests -p native_sim", "validated_on": "simulator"}
+    }
+  },
+  "evidence": {"directory": ".antness/results"}
+}
+```
+
+Replace the commands with your own; Antness does not invent board names. Then:
+
+```bash
+antness --project ~/work/my-firmware test --track mcu
+```
+
+Example output; your duration and timestamps differ:
+
+```text
+ok: mcu test (simulator) in 4210 ms
+Evidence: .antness/results/20261211T151718896493Z-mcu-test.json
+Log: .antness/results/20261211T151718896493Z-mcu-test.log
+```
+
+`build` and `test` run only the command you configured, with its timeout and output
+limits, and record where the result was produced (`host`, `simulator`, `target_build` or
+`hardware`) exactly as you declared it. They never flash a device. Your agent can now
+work through the same configured operations and the skills under `.ai/skills/`.
+
+## 8. Inspect evidence
+
+```bash
+antness --project ~/work/my-firmware report
+```
+
+```text
+ok: mcu test (simulator) — .antness/results/20261211T151718896493Z-mcu-test.json
+```
+
+Each run leaves a JSON evidence record and the full log under `.antness/results/`. The
+record holds the command, working directory, start time, duration, exit code, status,
+validation layer, risk classification, output truncation flags and the log path.
+`antness --project ~/work/my-firmware project inspect` shows the configuration the run used.
 
 ---
 
-## Wiring the hooks
+## Troubleshooting
+
+| Symptom | Cause and fix |
+|---|---|
+| `antness: command not found` after `uv tool install` | `~/.local/bin` is not on `PATH`; run `uv tool update-shell` and open a new shell. |
+| `setup` reports `mcp=no` although you ran `uv sync --extra mcp` | You are using the `uv tool` install; reinstall it with `uv tool install --force '.[mcp,skills]'`. |
+| `init` stops with a conflict | A file it would create already exists. Use `adopt` for existing projects. |
+| `adopt --apply` refuses a modified file | You edited a managed file. Review it with `adopt --diff`; your edit is kept. |
+| `harness configure` reports `conflict` | `.mcp.json` or `.codex/config.toml` already has a different `antness` entry. Remove or rename it yourself, then rerun. |
+| `harness validate` shows `mcp_handshake not_run` | The entry is missing or edited; rerun `harness configure <client> --apply`. |
+| Codex does not list Antness tools | Trust the project in Codex so it loads `.codex/config.toml`. |
+| `doctor` exits with status 5 | Configuration is incomplete; follow the `NOT_CONFIGURED` items it prints. |
+| `test` says "Antness will not guess a command" (exit 4) | No `test` command is configured for that track in `.antness/project.json`; add the one you already use. |
+
+## Uninstall and rollback
+
+Remove the files Antness manages from a project. Files you changed are kept:
 
 ```bash
+antness --project ~/work/existing adopt --uninstall
 ```
 
-Optional Claude Code hook settings are in `.ai/adapters/claude-hooks.json`; copy them into
-your local harness configuration if you want tool-call interception. Other harnesses get the same protection at the commit boundary
-and in CI — see [`multi-harness.md`](multi-harness.md). Claude Code 2.1.277+ reads the
-canonical `AGENTS.md` directly when no `CLAUDE.md` is present in the repository path.
+Replaced or removed files are backed up under `.antness/backups/`. `.antness/project.json`
+is never managed or removed; delete it yourself if you no longer want it. Remove the MCP
+entry by deleting the `antness` key from `.mcp.json` or the `[mcp_servers.antness]`
+table from `.codex/config.toml`; backups of earlier versions are under
+`.antness/backups/harness-config/`.
 
-## Validating
+Remove the SDK command itself:
 
 ```bash
-./scripts/validate.sh
+uv tool uninstall antness-sdk
 ```
 
-Checks skill and agent frontmatter, that names match filenames, that adapters are not
-stale, that there are no dangling symlinks, and that hooks are executable and parse.
-JSON validation skips files ignored by Git (such as vendored SDK JSONC files). Existing
-local harness directories such as `.codex/` are left untouched and do not fail validation.
+Project files and evidence remain in place after uninstalling the package.
 
-## AI-assisted implementation
+## Next steps
 
-Use the local step gate to keep agent changes small and evidence-backed:
-
-```bash
-python3 scripts/implementation_gate.py start --task "<task>" \
-  --step "<one small change>" --acceptance "<observable outcome>"
-```
-
-Follow the `ready → implemented → verified → reviewed` sequence and record each gate's
-evidence. A failed check blocks the step. See [`ai-assisted-workflow.md`](ai-assisted-workflow.md)
-for the full lifecycle, stop conditions, and offline evaluations.
-
-## Using it
-
-Open your agent in the project. It should:
-
-1. Identify the track and load the matching skill before acting
-2. Ask for hardware context missing from `AGENTS.md`
-3. State which testing layer produced each result — host, simulator, or hardware
-4. Refuse irreversible hardware commands without your explicit confirmation
-
-If it does not, check that the harness reads `AGENTS.md` and follows its `.ai/` references and that you are running the agent from the
-repository root. Configure harness-specific tool settings locally; do not commit vendor-specific config directories.
-
-## Staying current
-
-```bash
-./scripts/update-from-upstream.sh --dry-run
-./scripts/update-from-upstream.sh
-```
-
-Pulls `.ai/`, executable track tools, runtime libraries, scripts and docs from upstream.
-`AGENTS.md` is never overwritten — your hardware context stays. Upstream changes to the
-rule sections are reported so you can merge them deliberately. `--dry-run` avoids checkout
-and staging, but it still checks the Git tree and fetches the selected remote/ref; it may
-add the configured remote first. An applied update is staged for review. If you decide to
-discard it before committing, inspect `git status` and `git diff --cached` first, then
-restore only the paths changed by that update. Do this only while those paths contain no
-other work:
-
-```bash
-git restore --source=HEAD --staged --worktree -- <reviewed-paths>
-```
-
-## Extending
-
-```bash
-# Project-only skill: lives in the project, never overwritten by Antness
-mkdir -p .ai/skills/mcu/my-rtos
-$EDITOR .ai/skills/mcu/my-rtos/SKILL.md     # frontmatter: name (= directory), description, track
-$EDITOR .ai/skills/README.md                 # add the routing row
-antness --project . skill validate
-```
-
-To ship a skill with the SDK instead, add it under `src/antness/skill_catalog/<scope>/`,
-add its routing entry to `src/antness/skill_catalog/index.json`, and add the row to
-`docs/skill-index.md`; `tests/test_skill_catalog_contract.py` checks that the three agree.
-Skills imported from the embedded-skills library are refreshed with
-`scripts/import_embedded_skills.py` (see [Skill index](skill-index.md#imported-skills)).
-
-Agents are Markdown files in `.ai/agents/<track>/` with `name`, `description`, `tools` and
-`model` frontmatter. Rules go in `.ai/rules/shared/` or `.ai/rules/<track>/`, referenced from
-the relevant `AGENTS.md`.
-
-Contributions back to the template: see [CONTRIBUTING.md](https://github.com/engdiegomaia/antness/blob/main/CONTRIBUTING.md).
+- [AI-assisted implementation workflow](ai-assisted-workflow.md) for gated, evidence-backed
+  agent changes.
+- [Working with datasheets and hardware documentation](guides/datasheets-and-hardware-docs.md):
+  index your manuals, SVD and device-tree files and search them from the CLI or an agent.
+- [Skill index](skill-index.md), including how to add project-only skills.
+- [Migration guide](MIGRATION.md) for projects set up with older Antness releases.
 
 ## What this does not do
 
 It does not make an agent safe to point at production hardware. It removes a class of
-failures — missing context, plausible-but-wrong embedded advice, unguarded destructive
+failures: missing context, plausible-but-wrong embedded advice, unguarded destructive
 commands. A human still decides what gets flashed.

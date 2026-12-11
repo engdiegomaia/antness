@@ -72,6 +72,6 @@ title: Antness SDK Documentation
   </a>
 </div>
 
-Browse the complete [documentation index]({{ '/README.html' | relative_url }}),
+Browse the complete [documentation index](https://github.com/engdiegomaia/antness/blob/main/docs/README.md),
 [architecture overview]({{ '/architecture/ARCHITECTURE.html' | relative_url }}),
 and [Wiki-style user manual]({{ '/wiki/Home.html' | relative_url }}).

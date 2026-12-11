@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "project": {"name": "verdin-lab-example"},
+  "tracks": {"linux": {}},
+  "targets": [
+    {"target_id": "verdin-imx95-01", "kind": "board", "vendor": "Toradex", "model": "Verdin iMX95"},
+    {"target_id": "verdin-imx8mp-01", "kind": "board", "vendor": "Toradex", "model": "Verdin iMX8M Plus"}
+  ],
+  "target_facts": {
+    "verdin-imx95-01": {
+      "source": "example",
+      "profiles": ["verdin", "torizon"],
+      "som_model": "Verdin iMX95",
+      "soc": "NXP i.MX 95",
+      "hardware_revision": null,
+      "carrier_board": "<your carrier board>",
+      "bsp_version": null,
+      "os_name": "Torizon OS",
+      "os_version": null,
+      "kernel_version": null,
+      "architecture": "aarch64",
+      "interfaces": ["ethernet", "usb", "i2c"],
+      "recovery_procedure": "<link to your lab's recovery procedure for this module>"
+    },
+    "verdin-imx8mp-01": {
+      "source": "example",
+      "profiles": ["verdin", "yocto", "camera"],
+      "som_model": "Verdin iMX8M Plus",
+      "soc": "NXP i.MX 8M Plus",
+      "hardware_revision": null,
+      "carrier_board": "<your carrier board>",
+      "bsp_version": null,
+      "os_name": "Toradex BSP reference image",
+      "os_version": null,
+      "kernel_version": null,
+      "architecture": "aarch64",
+      "interfaces": ["ethernet", "usb", "mipi-csi2"],
+      "recovery_procedure": "<link to your lab's recovery procedure for this module>"
+    }
+  },
+  "evidence": {"directory": ".antness/results"}
+}

@@ -107,7 +107,7 @@ def test_every_mcp_handler_persists_its_fixed_r0_operation(tmp_path: Path) -> No
                 assert not result.is_error
 
     asyncio.run(call_all())
-    with sqlite3.connect(tmp_path / ".antness" / "evidence.sqlite3") as connection:
+    with sqlite3.connect(tmp_path / ".antness" / "state" / "evidence.sqlite3") as connection:
         rows = connection.execute(
             "SELECT request_json, result_json, status FROM operations"
         ).fetchall()
@@ -119,27 +119,27 @@ def test_every_mcp_handler_persists_its_fixed_r0_operation(tmp_path: Path) -> No
         "workflow.list",
         "workflow.plan",
     ]
-    assert all(request["requesting_principal"] == "agent:mcp-local" for request in requests)
+    assert all(request["requesting_principal"] == "agent:mcp" for request in requests)
     assert all(request["target"] is None and request["backend"] is None for request in requests)
     assert all(status == "success" for _, _, status in rows)
 
 
-def test_unknown_workflow_plan_returns_structured_error(tmp_path: Path) -> None:
+def test_unknown_workflow_plan_is_a_protocol_error_not_a_planned_result(tmp_path: Path) -> None:
+    """A validation failure must not be reported, or recorded, as a successful plan."""
     _write_project(tmp_path)
     server = create_server(tmp_path)
 
-    async def plan() -> dict[str, object]:
+    async def plan() -> bool:
         async with Client(server, read_timeout_seconds=10) as client:
             result = await client.call_tool("workflow_plan", {"name": "missing"})
-            assert not result.is_error
-            assert result.structured_content is not None
-            return result.structured_content
+            return bool(result.is_error)
 
-    assert asyncio.run(plan()) == {
-        "workflow": "missing",
-        "status": "error",
-        "error": "Unknown workflow 'missing'.",
-    }
+    assert asyncio.run(plan()) is True
+    with sqlite3.connect(tmp_path / ".antness" / "state" / "evidence.sqlite3") as connection:
+        (result_json,) = connection.execute("SELECT result_json FROM operations").fetchone()
+    result = json.loads(result_json)
+    assert result["status"] == "failed"
+    assert result["details"]["failure_category"] == "validation_error"
 
 
 def test_inspection_and_diagnostics_do_not_disclose_build_credentials(tmp_path: Path) -> None:
@@ -177,7 +177,7 @@ def test_inspection_and_diagnostics_do_not_disclose_build_credentials(tmp_path: 
     assert all("command-secret" not in output for output in outputs)
     assert all("environment-secret" not in output for output in outputs)
     assert all("API_TOKEN" not in output for output in outputs)
-    evidence_bytes = (ant / "evidence.sqlite3").read_bytes()
+    evidence_bytes = (ant / "state" / "evidence.sqlite3").read_bytes()
     assert b"command-secret" not in evidence_bytes
     assert b"environment-secret" not in evidence_bytes
     assert b"API_TOKEN" not in evidence_bytes

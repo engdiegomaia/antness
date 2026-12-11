@@ -80,6 +80,26 @@ Start with `flow diagnose`; it reports exactly which piece of the loop is missin
 | `torizon-os` | Toradex module with containers, `tcbuild.yaml`, TorizonCore Builder |
 | `yocto-openembedded` | `bblayers.conf`, `*.bb`, `*.bbappend`, `kas*.yml` present |
 
+## Managing skills from the CLI
+
+The installed SDK reads the bundled catalog; no source checkout is needed.
+
+```bash
+antness skill list                      # catalog, content digest, install state in this project
+antness skill search camera             # match name, description and routing text
+antness skill inspect device-tree       # description, files, references, install path
+antness skill install device-tree --dry-run
+antness skill install device-tree       # write with ownership; edited files are preserved
+antness skill update [--dry-run]        # refresh managed skills; edited managed files block
+antness skill validate                  # validate .ai/skills (needs the skills extra)
+```
+
+Install states: `installed` (matches the bundle), `outdated` (managed and unedited, bundle
+changed), `modified` (differs from the bundle and not a managed copy), `not_installed`.
+Each skill is versioned by a content digest of all its files plus the SDK version; the
+catalog does not record upstream licenses, so `license` reports `unknown`. Installing a
+single skill does not rewrite `.ai/skills/README.md`; run `antness adopt` to refresh it.
+
 ## Imported skills
 
 15 skills are imported verbatim from the embedded-skills library: `arm-debugging`, `armv8-reverse-engineering`, `autosar`, `bare-metal-cortex-m`, `cpu-architecture-riscv-dsp`, `embedded-cpp`, `embedded-linux-applications`, `embedded-linux-bsp`, `embedded-linux-perf-debug`, `embedded-linux-security`, `fpga-soc-design`, `freertos`, `hardware-board-bringup`, `linux-device-drivers`, `zephyr-rtos`.

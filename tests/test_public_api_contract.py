@@ -168,25 +168,35 @@ def test_documented_package_surfaces_export_resolvable_names() -> None:
 
 def test_cli_command_inventory_matches_the_documented_surface() -> None:
     expected = {
+        "adopt",
         "agent",
+        "artifact",
         "build",
+        "capabilities",
+        "case",
         "clean",
+        "container",
         "context",
         "debug",
         "device",
+        "diagnose",
         "doctor",
+        "dt",
         "evidence",
         "flash",
         "harness",
         "init",
         "mcp",
         "monitor",
+        "profile",
         "project",
         "report",
         "setup",
+        "simulate",
         "skill",
         "test",
         "workflow",
+        "yocto",
     }
     help_text = build_parser().format_help()
     command_group = re.search(r"^\s+\{([a-z,]+)\}$", help_text, re.MULTILINE)

@@ -102,6 +102,7 @@ def build_guidance_files(
     project_name: str,
     tracks: list[str],
     frameworks: list[str],
+    skill_names: list[str] | None = None,
 ) -> dict[PurePosixPath, bytes]:
     """Return all generated instructions without consulting the source checkout."""
     name = _markdown_value(project_name, fallback="embedded-project")
@@ -208,12 +209,12 @@ def build_guidance_files(
             "selected track guidance in `tracks/` before editing project files.\n"
         ),
         PurePosixPath(".ai/rules/shared/10-hardware-safety.md"): _HARDWARE_SAFETY,
-        PurePosixPath(".ai/skills/README.md"): skill_index_markdown(track_ids),
+        PurePosixPath(".ai/skills/README.md"): skill_index_markdown(track_ids, skill_names),
     }
     for track_id in track_ids:
         files[PurePosixPath(f".ai/tracks/{track_id}/AGENTS.md")] = (
             _TRACK_GUIDANCE[track_id] + _SKILL_ROUTING
         )
     generated = {path: content.encode("utf-8") for path, content in files.items()}
-    generated.update(skill_files(track_ids))
+    generated.update(skill_files(track_ids, skill_names))
     return generated

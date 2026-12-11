@@ -68,14 +68,52 @@ class BuildTestSettings(ConfigurationModel):
         return self
 
 
+class YoctoBuildSettings(ConfigurationModel):
+    """Explicit kas build selection; Antness never chooses a kas file or target itself."""
+
+    kas_file: str = Field(min_length=1, max_length=1024)
+    target: str = Field(min_length=1, max_length=256, pattern=r"^[A-Za-z0-9][A-Za-z0-9_.+-]*$")
+    timeout: int = Field(default=14_400, ge=60, le=86_400)
+    nice: int = Field(default=10, ge=0, le=19)
+    max_output_bytes: int = Field(default=2_000_000, ge=10_000, le=20_000_000)
+    allow_unpinned: bool = False
+    artifact_directory: str | None = Field(default=None, max_length=1024)
+
+    @model_validator(mode="after")
+    def relative_paths(self) -> YoctoBuildSettings:
+        for value in (self.kas_file, self.artifact_directory):
+            if value is not None and ("\x00" in value or _is_absolute_path(value) or ".." in Path(value).parts):
+                raise ValueError("yocto paths must be relative to the project and stay inside it")
+        return self
+
+
 class TrackSettings(ConfigurationModel):
     build: BuildTestSettings | None = None
     test: BuildTestSettings | None = None
+    yocto: YoctoBuildSettings | None = None
 
 
 class WorkflowStep(ConfigurationModel):
     track: Literal["mcu", "linux"]
     operation: Literal["build", "test"]
+
+
+class TargetFacts(ConfigurationModel):
+    """User-declared hardware and software facts for one target; never verified by Antness."""
+
+    source: Literal["user-declared", "example"] = "user-declared"
+    profiles: list[str] = Field(default_factory=list, max_length=16)
+    som_model: str | None = Field(default=None, max_length=128)
+    soc: str | None = Field(default=None, max_length=128)
+    hardware_revision: str | None = Field(default=None, max_length=64)
+    carrier_board: str | None = Field(default=None, max_length=128)
+    bsp_version: str | None = Field(default=None, max_length=64)
+    os_name: str | None = Field(default=None, max_length=128)
+    os_version: str | None = Field(default=None, max_length=64)
+    kernel_version: str | None = Field(default=None, max_length=128)
+    architecture: str | None = Field(default=None, max_length=32)
+    interfaces: list[str] = Field(default_factory=list, max_length=64)
+    recovery_procedure: str | None = Field(default=None, max_length=2048)
 
 
 class ProjectConfiguration(ConfigurationModel):
@@ -85,6 +123,7 @@ class ProjectConfiguration(ConfigurationModel):
     project: ProjectFacts
     tracks: dict[str, TrackSettings]
     targets: list[TargetIdentity] | None = Field(default=None, max_length=256)
+    target_facts: dict[str, TargetFacts] | None = Field(default=None, max_length=256)
     workflows: dict[str, list[WorkflowStep]] = Field(default_factory=dict)
     evidence: EvidenceSettings = Field(default_factory=EvidenceSettings)
 
@@ -103,6 +142,9 @@ class ProjectConfiguration(ConfigurationModel):
         target_ids = [target.target_id for target in self.targets or []]
         if len(target_ids) != len(set(target_ids)):
             raise ValueError("configured target IDs must be unique")
+        undeclared = sorted(set(self.target_facts or {}) - set(target_ids))
+        if undeclared:
+            raise ValueError(f"target_facts reference undeclared target(s): {', '.join(undeclared)}")
         for name, steps in self.workflows.items():
             if not steps:
                 raise ValueError(f"workflow {name!r} must contain at least one step")
@@ -115,11 +157,26 @@ class ProjectConfiguration(ConfigurationModel):
         return self
 
 
+class SSHTargetSettings(ConfigurationModel):
+    """Machine-local SSH reachability for one configured target (never versioned)."""
+
+    hostname: str = Field(min_length=1, max_length=253)
+    username: str = Field(min_length=1, max_length=64)
+    known_hosts: str = Field(min_length=1, max_length=4096)
+    identity_file: str = Field(min_length=1, max_length=4096)
+    port: int = Field(default=22, ge=1, le=65535)
+    connect_timeout_seconds: int = Field(default=10, ge=1, le=30)
+    operation_timeout_seconds: int = Field(default=60, ge=1, le=300)
+    max_output_bytes: int = Field(default=128_000, ge=1, le=500_000)
+
+
 class LocalConfiguration(ConfigurationModel):
     """Machine-local settings; absent version identifies an accepted legacy document."""
 
     schema_version: Literal[1] | None = None
     device_mappings: dict[str, dict[str, str]] | None = Field(default=None, max_length=256)
+    ssh_targets: dict[str, SSHTargetSettings] | None = Field(default=None, max_length=256)
+    yocto_build_trusted: bool | None = None
 
     @model_validator(mode="before")
     @classmethod

@@ -1,0 +1,3 @@
+/dts-v1/;
+/plugin/;
+&i2c1 { status = "okay"; touch@4a { compatible = "example,touch"; reg = <0x4a>; }; };

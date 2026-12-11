@@ -1,0 +1,21 @@
+{
+  "additionalProperties": true,
+  "description": "Runtime observations; absent version identifies an accepted legacy document.",
+  "properties": {
+    "schema_version": {
+      "anyOf": [
+        {
+          "const": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Schema Version"
+    }
+  },
+  "title": "StateConfiguration",
+  "type": "object"
+}

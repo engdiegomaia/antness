@@ -186,10 +186,107 @@ must identify the target and recovery path. No hardware operation is run by defa
 
 ## CLI availability
 
-Implemented command paths currently include `init`, `doctor`, `project inspect`,
-`project validate`, `build`, `test`, `report`, and `workflow list|plan|run`. Other command
-paths shown by `antness --help` are registered but explicitly unavailable until their
-backends are implemented. `mcp serve --transport stdio` never prints the terminal banner.
+`antness --help` and this table come from one authoritative availability model
+(`antness.cli.availability`), so a command cannot be documented as available unless a
+dispatcher implements it. Run `antness capabilities` for the same information resolved
+against this host, including optional-dependency status. A command path that is
+registered but not implemented returns a structured `unavailable` result and a nonzero
+exit code. `mcp serve --transport stdio` never prints the terminal banner.
+
+A command is backed either by a registered capability operation or by an explicitly
+declared presentation-only action that reads or manages local SDK state.
+
+Availability describes implementation only. It is not a qualification claim; see
+[DEX status](docs/roadmap/DEX_STATUS.md).
+
+<!-- BEGIN GENERATED CLI AVAILABILITY -->
+
+| Command | Status | Backing capability |
+|---|---|---|
+| `antness init` | available | `project.initialize` |
+| `antness adopt` | available | `project.adopt` |
+| `antness setup` | available | `environment.setup` |
+| `antness doctor` | available | `doctor` |
+| `antness capabilities` | available | presentation-only |
+| `antness profile list` | available | presentation-only |
+| `antness profile inspect` | available | presentation-only |
+| `antness project` | available | `project.inspect` |
+| `antness build` | available | `build` |
+| `antness test` | available | `test` |
+| `antness clean` | not_implemented | — |
+| `antness flash` | not_implemented | — |
+| `antness monitor` | available | presentation-only |
+| `antness debug probes` | available | presentation-only |
+| `antness debug info` | available | presentation-only |
+| `antness debug registers` | available | presentation-only |
+| `antness report` | available | presentation-only |
+| `antness case create` | available | presentation-only |
+| `antness case list` | available | presentation-only |
+| `antness case status` | available | presentation-only |
+| `antness case observe` | available | presentation-only |
+| `antness case hypothesis` | available | presentation-only |
+| `antness case finding` | available | presentation-only |
+| `antness case report` | available | presentation-only |
+| `antness workflow list` | available | `workflow.list` |
+| `antness workflow plan` | available | `workflow.plan` |
+| `antness workflow run` | available | `workflow.plan` |
+| `antness workflow status` | available | `workflow.plan` |
+| `antness workflow resume` | available | `workflow.plan` |
+| `antness workflow cancel` | available | `workflow.plan` |
+| `antness workflow reconcile` | available | `workflow.plan` |
+| `antness device list` | available | presentation-only |
+| `antness device inspect` | available | presentation-only |
+| `antness yocto inspect` | available | presentation-only |
+| `antness yocto kas` | available | presentation-only |
+| `antness yocto preflight` | available | presentation-only |
+| `antness yocto build` | available | `build` |
+| `antness dt inspect` | available | presentation-only |
+| `antness dt validate` | available | presentation-only |
+| `antness dt compare` | available | presentation-only |
+| `antness diagnose workflows` | available | presentation-only |
+| `antness diagnose workflow` | available | `linux.diagnose` |
+| `antness diagnose list` | available | presentation-only |
+| `antness diagnose containers` | available | `linux.diagnose` |
+| `antness container inspect` | available | presentation-only |
+| `antness diagnose camera` | available | `linux.diagnose` |
+| `antness diagnose linux` | available | `linux.diagnose` |
+| `antness device reserve` | available | presentation-only |
+| `antness device release` | available | presentation-only |
+| `antness agent list` | not_implemented | — |
+| `antness agent run` | not_implemented | — |
+| `antness agent resume` | not_implemented | — |
+| `antness agent status` | not_implemented | — |
+| `antness agent cancel` | not_implemented | — |
+| `antness skill list` | available | presentation-only |
+| `antness skill search` | available | presentation-only |
+| `antness skill inspect` | available | presentation-only |
+| `antness skill install` | available | presentation-only |
+| `antness skill update` | available | presentation-only |
+| `antness skill validate` | available | presentation-only |
+| `antness context add` | available | presentation-only |
+| `antness context index` | available | `context.index` |
+| `antness context search` | available | presentation-only |
+| `antness context list` | available | presentation-only |
+| `antness context inspect` | available | presentation-only |
+| `antness context remove` | available | presentation-only |
+| `antness context status` | available | presentation-only |
+| `antness context target` | available | presentation-only |
+| `antness harness detect` | available | presentation-only |
+| `antness harness install` | available | presentation-only |
+| `antness harness configure` | available | presentation-only |
+| `antness harness validate` | available | presentation-only |
+| `antness simulate list` | available | presentation-only |
+| `antness simulate run` | available | presentation-only |
+| `antness artifact list` | available | presentation-only |
+| `antness artifact inspect` | available | presentation-only |
+| `antness artifact validate` | available | presentation-only |
+| `antness evidence list` | available | presentation-only |
+| `antness evidence inspect` | available | presentation-only |
+| `antness evidence export` | available | presentation-only |
+| `antness evidence retention` | available | presentation-only |
+| `antness mcp serve` | available | presentation-only |
+
+<!-- END GENERATED CLI AVAILABILITY -->
 
 ## Architecture and status
 

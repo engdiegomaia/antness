@@ -8,8 +8,8 @@ technical source.
 
 - [User Guide](User-Guide.md) — install, initialize a project, inspect capabilities, and
   configure explicit host build/test commands.
-- [Project setup](../getting-started.md) — scaffold MCU, Embedded Linux, or combined
-  projects.
+- [Getting Started](../getting-started.md) — install the SDK, initialize or adopt MCU,
+  Embedded Linux, or combined projects, and connect an agent.
 - [CLI and examples](https://github.com/engdiegomaia/antness/blob/main/README.md#five-minute-start) — supported commands and limits.
 - [Configuration](../architecture/CONFIGURATION.md) — project, local, and runtime state.
 - [Platform support](../reference/PLATFORM_SUPPORT.md) — evidence-backed support matrix.
