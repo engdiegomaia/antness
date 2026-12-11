@@ -231,9 +231,11 @@ Availability describes implementation only. It is not a qualification claim; see
 | `antness agent resume` | not_implemented | — |
 | `antness agent status` | not_implemented | — |
 | `antness agent cancel` | not_implemented | — |
-| `antness skill list` | not_implemented | — |
-| `antness skill inspect` | not_implemented | — |
-| `antness skill install` | not_implemented | — |
+| `antness skill list` | available | presentation-only |
+| `antness skill search` | available | presentation-only |
+| `antness skill inspect` | available | presentation-only |
+| `antness skill install` | available | presentation-only |
+| `antness skill update` | available | presentation-only |
 | `antness skill validate` | available | presentation-only |
 | `antness context index` | not_implemented | — |
 | `antness context search` | not_implemented | — |

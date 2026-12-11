@@ -54,6 +54,12 @@ def selected_skills(track_ids: list[str]) -> tuple[BundledSkill, ...]:
     return tuple(skill for skill in bundled_skills() if skill.scope in scopes)
 
 
+def files_for(skill: BundledSkill) -> dict[PurePosixPath, bytes]:
+    """Return project paths and contents for one bundled skill."""
+    prefix = PurePosixPath(".ai/skills") / skill.scope / skill.name
+    return _walk(_catalog_root().joinpath(skill.scope, skill.name), prefix)
+
+
 def skill_files(track_ids: list[str]) -> dict[PurePosixPath, bytes]:
     """Return project paths and contents for every selected skill."""
     root = _catalog_root()

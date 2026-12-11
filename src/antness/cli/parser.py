@@ -108,7 +108,7 @@ def build_parser() -> argparse.ArgumentParser:
     command_groups = {
         "device": ("list", "inspect", "reserve", "release"),
         "agent": ("list", "run", "resume", "status", "cancel"),
-        "skill": ("list", "inspect", "install", "validate"),
+        "skill": ("list", "search", "inspect", "install", "update", "validate"),
         "context": ("index", "search", "inspect"),
         "harness": ("detect", "install", "validate"),
         "evidence": ("list", "inspect", "export"),
@@ -137,6 +137,12 @@ def build_parser() -> argparse.ArgumentParser:
                 leaf.add_argument("session_id")
             elif group_name == "skill" and action in ("inspect", "install"):
                 leaf.add_argument("skill")
+                if action == "install":
+                    leaf.add_argument("--dry-run", action="store_true")
+            elif group_name == "skill" and action == "search":
+                leaf.add_argument("query")
+            elif group_name == "skill" and action == "update":
+                leaf.add_argument("--dry-run", action="store_true")
             elif group_name == "context" and action == "search":
                 leaf.add_argument("query")
             elif group_name == "device" and action in ("inspect", "reserve"):
