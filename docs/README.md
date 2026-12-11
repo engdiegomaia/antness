@@ -8,8 +8,10 @@ capability overview.
 
 - [SDK installation and quick start](https://github.com/engdiegomaia/antness/blob/main/README.md#five-minute-start) — install the Python
   package with `uv`, or use the legacy-compatible `python3 antness.py` entry point.
-- [Environment setup](getting-started.md) — initialize an embedded project from the
-  Antness template, select a track, and configure agent harnesses.
+- [Getting Started](getting-started.md) — install the SDK, initialize or adopt a project,
+  pick a profile, run doctor, connect Claude Code or Codex, and run a first task.
+- [Template-based workflow (legacy)](guides/template-workflow.md) — the repository
+  template and `install.sh` installer.
 - [Reference projects and SDK contract examples](https://github.com/engdiegomaia/antness/blob/main/examples/README.md) — pinned MCU/Linux
   project shapes plus offline agent, workflow, simulation, and HIL plans.
 - [Migration guide](MIGRATION.md) — move an existing project or configuration while

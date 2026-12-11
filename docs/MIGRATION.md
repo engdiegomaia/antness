@@ -64,8 +64,9 @@ Generated Gemini or Copilot pointers should be refreshed through the documented 
 management flow, in preview mode first. Do not replace modified or unmanaged files merely
 to make generated pointers match a template.
 
-For a new template checkout, use [environment setup](getting-started.md). It documents
-installer ownership, dry-run behavior, backups, and harness setup in more detail.
+For a new template checkout, use the [template-based workflow guide](guides/template-workflow.md).
+It documents installer ownership, dry-run behavior, backups, and hooks in more detail. For
+the installed SDK, use [Getting Started](getting-started.md).
 
 ## 5. Validate and retain a rollback point
 

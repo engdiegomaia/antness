@@ -13,8 +13,8 @@ claim.
 | | Count |
 |---|---:|
 | DEX tasks registered | 50 |
-| Implementation completed (host-validated) | 10 |
-| Implementation partial | 2 |
+| Implementation completed (host-validated) | 11 |
+| Implementation partial | 1 |
 | Not started | 38 |
 | Qualified | 0 |
 | Blocked | see [DEX_BLOCKERS.md](DEX_BLOCKERS.md) |
@@ -37,7 +37,7 @@ No DEX task has been qualified. Qualification is tracked independently under the
 | DEX-05 | Operational setup (`antness setup [--profile] [--dry-run|--apply]`) | completed | not qualified | host |
 | DEX-10 | Claude Code and Codex MCP configure/validate | completed (live agent session: operator-pending) | not qualified | host |
 | DEX-11 | Installation acceptance suite (`scripts/installation_acceptance.py`) | completed; wheel no longer ships stale bytecode | not qualified | host (fresh venvs, Linux x86_64, Python 3.12) |
-| DEX-12 | Rewrite Getting Started (initial corrections) | partial | not qualified | host |
+| DEX-12 | Rewrite Getting Started around the installed SDK; template workflow moved to docs/guides/template-workflow.md | completed | not qualified | host (examples checked against the CLI) |
 
 DEX-12 is partial by design in this wave: only the corrections that the Wave 1 changes
 made necessary were applied. The full Getting Started restructure is Wave 2 work, after
