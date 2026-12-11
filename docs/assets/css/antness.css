@@ -570,3 +570,98 @@ tr:nth-child(even) td {
 .antness-sidebar__panel[open] > .antness-sidebar__toggle::before {
   content: "\25BE\00A0";
 }
+
+/* Site header (docs/_includes/header.html): logo and project links; documentation lives in the sidebar */
+.antness-header {
+  min-height: 0;
+}
+
+.antness-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 0.7rem 1.5rem;
+}
+
+.antness-brand,
+.antness-brand:visited {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--antness-green);
+  text-decoration: none;
+}
+
+.antness-brand:hover {
+  text-decoration: none;
+}
+
+.antness-brand__logo {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  object-position: 50% 30%;
+  border: 1px solid var(--antness-panel);
+  border-radius: 9px;
+  background: var(--antness-deep);
+}
+
+.antness-brand__name {
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.antness-brand__suffix {
+  margin-left: 0.45rem;
+  color: #c9d6d2;
+  font-weight: 600;
+}
+
+.antness-header__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.antness-header__nav a,
+.antness-header__nav a:visited {
+  padding: 0.4rem 0.8rem;
+  color: #e6edf3;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: 7px;
+}
+
+.antness-header__nav a:hover {
+  color: var(--antness-green);
+  border-color: var(--antness-panel);
+  background: var(--antness-panel);
+  text-decoration: none;
+}
+
+.antness-brand:focus-visible,
+.antness-header__nav a:focus-visible {
+  outline: 2px solid var(--antness-green);
+  outline-offset: 2px;
+}
+
+@media (max-width: 560px) {
+  .antness-header__inner {
+    padding: 0.6rem 0.75rem;
+  }
+
+  .antness-brand__suffix {
+    display: none;
+  }
+
+  .antness-header__nav a {
+    padding: 0.35rem 0.5rem;
+    font-size: 0.85rem;
+  }
+}
