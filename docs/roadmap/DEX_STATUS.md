@@ -13,9 +13,9 @@ claim.
 | | Count |
 |---|---:|
 | DEX tasks registered | 50 |
-| Implementation completed (host-validated) | 24 |
+| Implementation completed (host-validated) | 25 |
 | Implementation partial | 1 |
-| Not started | 25 |
+| Not started | 24 |
 | Qualified | 0 |
 | Blocked | see [DEX_BLOCKERS.md](DEX_BLOCKERS.md) |
 
@@ -51,6 +51,7 @@ No DEX task has been qualified. Qualification is tracked independently under the
 | DEX-23 | 15 bounded kernel/system diagnostics with declared executable, privileges, risk; structured observations; secret-key redaction; partial results and raw artifacts | completed | not qualified | host; target pending DEX-30 |
 | DEX-24 | `antness dt inspect/validate/compare` for DTS/DTSI/DTSO/DTB/DTBO; dtc (+cpp) compilation with lexical fallback; specifier-aware reference resolution; overlay fragments/fixups; validation levels kept separate (binding only via dt-validate) | completed | not qualified | host (real dtc 1.7.0) |
 | DEX-25 | `antness diagnose camera`: v4l2-ctl/media-ctl/gst-inspect read-only diagnostics with declared side effects; staged report (sensor, driver, graph, formats; streaming and acquisition never performed); missing evidence listed | completed | not qualified | host (representative tool output); target pending DEX-30 |
+| DEX-26 | `antness container inspect` (static Compose: services, devices, volumes, health, networks, env names only; `docker compose config` syntax check) and `antness diagnose containers` (explicit-format docker ps/stats/network/version, validated `--logs` argument bound to the token; no `docker inspect`) | completed | not qualified | host (real docker compose for config check; fake executor for runtime) |
 
 DEX-12 is partial by design in this wave: only the corrections that the Wave 1 changes
 made necessary were applied. The full Getting Started restructure is Wave 2 work, after

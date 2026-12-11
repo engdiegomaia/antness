@@ -101,3 +101,36 @@ missing tools (`v4l-utils`, GStreamer tools), missing `/dev/video0` or `/dev/med
 a restricted kernel log. The report never claims the camera works. Opening the video
 node can wake the device through runtime PM. No control, format, link or streaming state
 is changed. Only index 0 of each device type is queried.
+
+## Containers
+
+Static configuration, on your workstation:
+
+```bash
+antness --project ~/work/torizon-app container inspect [--project-dir app]
+```
+
+This reports each Compose service: image, restart policy, resources, devices, volumes,
+privileges, health check, networks, and environment variable *names*. Values and
+`env_file` contents are never read into the report. When the `docker compose` plugin is
+installed, it also runs `docker compose config --quiet --no-interpolate` as a syntax
+check. Nothing is started, and a valid file is not evidence that a deployment works.
+
+Runtime state, on a configured target:
+
+```bash
+antness diagnose containers verdin-1 [--logs web] --dry-run
+antness diagnose containers verdin-1 [--logs web] --confirm <token>
+```
+
+This uses `docker version`, `docker compose version`, `docker ps --all` with explicit
+`--format` fields, `docker stats --no-stream`, `docker network ls`, and the last 200
+lines of each container named with `--logs`. Container names are validated, and the
+token covers them. `docker inspect` is never used, because it returns each container's
+environment. As a result, runtime device mappings and limits are not reported; compare
+them against the static inspection instead.
+
+These commands need access to the Docker socket, which is root-equivalent. Antness never
+adds users to the `docker` group or escalates privileges. If access is missing, the
+result is `privilege_required`. `up`, `down`, `rm`, `prune`, `push` and deployment are
+not part of the registry.

@@ -37,6 +37,45 @@ def _report_text(result: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def _containers_text(report: dict[str, Any] | None) -> str:
+    if not report:
+        return ""
+    lines = [f"Docker engine {report['engine']['server']}, compose {report['compose']}"]
+    lines += [f"  {c['state']:<10} {c.get('health') or '-':<10} {c['name']:<24} {c['image']}"
+              for c in report["containers"]]
+    lines += [f"  logs {name}: {len(entry['lines'])} of {entry['total']} lines"
+              for name, entry in report["logs"].items()]
+    lines += [f"  missing: {item}" for item in report["missing_evidence"]]
+    lines.append(report["conclusion"])
+    return "\n".join(lines)
+
+
+def run_container_inspect(args: argparse.Namespace) -> int:
+    from antness.application.linux_containers import ContainerInspectionError, inspect_compose
+
+    try:
+        result = inspect_compose(Path(args.project), project_directory=args.project_dir)
+    except (OSError, ModuleNotFoundError, ContainerInspectionError) as error:
+        emit_error(f"container inspect: {error}", args.format)
+        return int(ExitCode.INVALID_REQUEST)
+    lines = [f"Project directory: {result['project_directory']}"]
+    for compose in result["compose"]:
+        lines.append(f"{compose['path']}: {compose['service_count']} service(s); "
+                     f"config check {compose['config_check']['status']}")
+        for service in compose["services"]:
+            declared = compose["declarations"].get("services", {}).get(service["name"], {})
+            lines.append(f"  {service['name']:<20} {service.get('image')}")
+            for key in ("devices", "volumes", "privileged", "resources", "healthcheck"):
+                if service.get(key):
+                    lines.append(f"      {key}: {service[key]}")
+            if declared.get("environment_names"):
+                lines.append("      environment (names only): " + ", ".join(declared["environment_names"]))
+    lines += [f"  error: {item}" for item in result["validation_errors"]]
+    lines.append(result["scope"])
+    emit_output(result, args.format, text="\n".join(lines))
+    return int(ExitCode.SUCCESS)
+
+
 def _camera_text(camera: dict[str, Any] | None) -> str:
     if not camera:
         return ""
@@ -55,6 +94,7 @@ def run_diagnose(args: argparse.Namespace) -> int:
         inspect_device,
         profile_diagnostics,
         run_camera_diagnostics,
+        run_container_diagnostics,
         run_linux_diagnostics,
     )
 
@@ -68,6 +108,11 @@ def run_diagnose(args: argparse.Namespace) -> int:
                 f"{name:<20} {spec['command']:<45} risk {spec['risk']}, {spec['privileges']}"
                 for name, spec in DIAGNOSTICS.items()
             )
+        elif args.subcommand == "containers":
+            result = run_container_diagnostics(Path(args.project), args.target_id, logs=args.logs,
+                                               dry_run=args.dry_run, confirm=args.confirm)
+            text = (_plan_text(result) if result["status"] in {"planned", "confirmation_required"}
+                    else _report_text(result) + "\n" + _containers_text(result.get("containers")))
         elif args.subcommand == "camera":
             result = run_camera_diagnostics(Path(args.project), args.target_id,
                                             dry_run=args.dry_run, confirm=args.confirm)

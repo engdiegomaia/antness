@@ -39,12 +39,18 @@ from antness.hardware.transports.ssh import (
     SSHHostProfile,
     SSHRemoteDiagnostic,
     SSHTransportBackend,
+    remote_command,
+    takes_argument,
 )
 from antness.platforms.base import dispatch_backend
 from antness.runtime.process import ProcessExecutor
 
+_DOCKER = ("Docker socket access (root or the docker group); that access is equivalent to "
+           "root on the target, so it is never granted by Antness")
 _PRIVILEGED = {"kernel_log": "may need root or kernel.dmesg_restrict=0",
-               "system_log": "may need the systemd-journal or adm group"}
+               "system_log": "may need the systemd-journal or adm group",
+               **{name: _DOCKER for name in ("docker_version", "compose_version", "containers",
+                                             "container_stats", "docker_networks", "container_logs")}}
 _SIDE_EFFECTS = {
     "video0_formats": "opens /dev/video0 read-only (enumeration ioctls); may trigger runtime "
                       "power-up of the device; no format, control or stream change",
@@ -52,6 +58,8 @@ _SIDE_EFFECTS = {
     "video_devices": "opens video/media nodes to query capabilities; no configuration change",
     "gstreamer_elements": "loads GStreamer plugins and may refresh the user's registry cache "
                           "(~/.cache/gstreamer-1.0); no device access",
+    "container_logs": "reads the last 200 lines of one container's log; application logs may "
+                      "hold sensitive data (secret-looking assignments are masked)",
 }
 DEFAULT_SET = (
     "kernel", "architecture", "os_release", "uptime", "memory", "storage", "block_devices",
@@ -60,7 +68,7 @@ DEFAULT_SET = (
 )
 DIAGNOSTICS: dict[str, dict[str, Any]] = {
     item.value: {
-        "command": " ".join(_REMOTE_COMMANDS[item]),
+        "command": " ".join(_REMOTE_COMMANDS[item]) + (" <container>" if takes_argument(item) else ""),
         "executable": _REMOTE_COMMANDS[item][0],
         "capability": "linux.ssh",
         "side_effects": _SIDE_EFFECTS.get(item.value, "none"),
@@ -84,13 +92,13 @@ class _PlanAuthorizer:
 
     def __init__(self, plan: dict[str, Any]) -> None:
         self._connection = plan["connection"]
-        self._diagnostics = {d["diagnostic"] for d in plan["diagnostics"]}
+        self._diagnostics = {(d["diagnostic"], d["argument"]) for d in plan["diagnostics"]}
 
     def authorize(self, request: OperationRequest) -> bool:
         p = request.parameters
         c = self._connection
         return (
-            p.get("diagnostic") in self._diagnostics
+            (p.get("diagnostic"), p.get("argument")) in self._diagnostics
             and p.get("hostname") == c["hostname"]
             and p.get("port") == c["port"]
             and p.get("username") == c["username"]
@@ -146,7 +154,13 @@ def _plan(profile: SSHHostProfile, diagnostics: list[str]) -> dict[str, Any]:
         "operation_timeout_seconds": profile.operation_timeout_seconds,
         "max_output_bytes": profile.max_output_bytes,
     }
-    planned = [{"diagnostic": name, **DIAGNOSTICS[name]} for name in diagnostics]
+    planned = []
+    for selection in diagnostics:
+        name, argument = _split(selection)
+        planned.append({
+            "diagnostic": name, **DIAGNOSTICS[name], "argument": argument,
+            "command": " ".join(remote_command(SSHRemoteDiagnostic(name), argument)),
+        })
     binding = json.dumps(
         {"target": profile.target.target_id, "connection": connection,
          "diagnostics": diagnostics}, sort_keys=True,
@@ -204,11 +218,22 @@ def profile_diagnostics(profiles: list[str]) -> list[str]:
         raise LinuxDiagnosticsError(str(error)) from error
 
 
+def _split(selection: str) -> tuple[str, str | None]:
+    name, separator, argument = selection.partition("=")
+    return name, (argument if separator else None)
+
+
 def _select(diagnostics: list[str] | None) -> list[str]:
+    """Validate selections of the form ``name`` or ``name=argument``."""
     selected = list(dict.fromkeys(diagnostics or DEFAULT_SET))
-    unknown = [d for d in selected if d not in DIAGNOSTICS]
-    if unknown:
-        raise LinuxDiagnosticsError(f"{unknown[0]!r} is not a registered diagnostic")
+    for selection in selected:
+        name, argument = _split(selection)
+        if name not in DIAGNOSTICS:
+            raise LinuxDiagnosticsError(f"{name!r} is not a registered diagnostic")
+        try:
+            remote_command(SSHRemoteDiagnostic(name), argument)
+        except ValueError as error:
+            raise LinuxDiagnosticsError(str(error)) from error
     return selected
 
 
@@ -271,9 +296,10 @@ def _execute(
     outputs: dict[str, str] = {}
     stopped: str | None = None
     for item in plan["diagnostics"]:
-        name = item["diagnostic"]
+        name, argument = item["diagnostic"], item["argument"]
+        key = name if argument is None else f"{name}={argument}"
         if stopped:
-            results.append({"diagnostic": name, "status": "not_run",
+            results.append({"diagnostic": name, "argument": argument, "status": "not_run",
                             "error": f"skipped after {stopped}"})
             continue
         request = OperationRequest(
@@ -281,23 +307,26 @@ def _execute(
             target=backend.profile.target, requesting_principal=owner,
             correlation_id=f"diagnose-{stamp}", created_at=datetime.now(UTC),
             backend="linux.ssh", timeout_seconds=backend.profile.operation_timeout_seconds,
-            parameters={"diagnostic": name},
+            parameters={"diagnostic": name} if argument is None
+            else {"diagnostic": name, "argument": argument},
         )
         try:
             result = (dispatch_backend(backend, request) if own_lease
                       else dispatch_reserved_backend(store, project_id, backend, request))
         except (EvidenceStoreError, ValueError) as error:
-            results.append({"diagnostic": name, "status": "denied", "error": str(error)})
+            results.append({"diagnostic": name, "argument": argument, "status": "denied",
+                            "error": str(error)})
             stopped = "denied"
             continue
         status = _classify(result)
         stdout = redact_assignments(str(result.details.get("stdout", "")))
         stderr = redact_assignments(str(result.details.get("stderr", "")))
-        outputs[name] = stdout
-        raw = artifacts / f"{name}.txt"
+        outputs[key] = stdout
+        raw = artifacts / (f"{name}.txt" if argument is None else f"{name}-{argument}.txt")
         _atomic_write(root, raw, (stdout + ("\n--- stderr ---\n" + stderr if stderr else "")).encode())
         results.append({
             "diagnostic": name,
+            "argument": argument,
             "status": status,
             "observation": observe(name, stdout) if status == "ok" else None,
             "exit_code": result.exit_code,
@@ -385,4 +414,25 @@ def run_camera_diagnostics(
         return result
     outputs = result.pop("outputs")
     return {**result, "camera": camera_report(result["results"], outputs)}
+
+
+def run_container_diagnostics(
+    project: Path,
+    target_id: str,
+    *,
+    logs: list[str] | None = None,
+    dry_run: bool = False,
+    confirm: str | None = None,
+    executor: ProcessExecutor | Any | None = None,
+) -> dict[str, Any]:
+    """Run the read-only Docker diagnostic set (plus selected logs) and structure it (DEX-26)."""
+    from antness.application.linux_containers import CONTAINER_SET, container_report
+
+    selection = [*CONTAINER_SET, *(f"container_logs={name}" for name in logs or [])]
+    result = run_linux_diagnostics(project, target_id, diagnostics=selection, dry_run=dry_run,
+                                   confirm=confirm, executor=executor, keep_output=True)
+    if "results" not in result:
+        return result
+    outputs = result.pop("outputs")
+    return {**result, "containers": container_report(result["results"], outputs)}
 

@@ -77,6 +77,12 @@ class SSHRemoteDiagnostic(StrEnum):
     VIDEO0_FORMATS = "video0_formats"
     MEDIA0_TOPOLOGY = "media0_topology"
     GSTREAMER_ELEMENTS = "gstreamer_elements"
+    DOCKER_VERSION = "docker_version"
+    COMPOSE_VERSION = "compose_version"
+    CONTAINERS = "containers"
+    CONTAINER_STATS = "container_stats"
+    DOCKER_NETWORKS = "docker_networks"
+    CONTAINER_LOGS = "container_logs"
 
 
 _REMOTE_COMMANDS = MappingProxyType(
@@ -106,8 +112,48 @@ _REMOTE_COMMANDS = MappingProxyType(
         SSHRemoteDiagnostic.VIDEO0_FORMATS: ("v4l2-ctl", "-d", "/dev/video0", "--list-formats-ext"),
         SSHRemoteDiagnostic.MEDIA0_TOPOLOGY: ("media-ctl", "-d", "/dev/media0", "-p"),
         SSHRemoteDiagnostic.GSTREAMER_ELEMENTS: ("gst-inspect-1.0",),
+        SSHRemoteDiagnostic.DOCKER_VERSION: (
+            "docker", "version", "--format", "{{.Client.Version}}\t{{.Server.Version}}",
+        ),
+        SSHRemoteDiagnostic.COMPOSE_VERSION: ("docker", "compose", "version", "--short"),
+        # Explicit fields only: `docker inspect` and `{{json .}}` would expose environment
+        # values and full commands.
+        SSHRemoteDiagnostic.CONTAINERS: (
+            "docker", "ps", "--all", "--no-trunc", "--format",
+            "{{.Names}}\t{{.Image}}\t{{.State}}\t{{.Status}}\t{{.Networks}}\t{{.Mounts}}\t{{.Ports}}",
+        ),
+        SSHRemoteDiagnostic.CONTAINER_STATS: (
+            "docker", "stats", "--no-stream", "--format",
+            "{{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.MemPerc}}\t{{.PIDs}}",
+        ),
+        SSHRemoteDiagnostic.DOCKER_NETWORKS: (
+            "docker", "network", "ls", "--format", "{{.Name}}\t{{.Driver}}\t{{.Scope}}",
+        ),
+        SSHRemoteDiagnostic.CONTAINER_LOGS: ("docker", "logs", "--tail", "200", "--timestamps"),
     }
 )
+
+
+# Diagnostics that take exactly one caller argument, appended after the fixed command.
+_ARGUMENT_PATTERNS = MappingProxyType(
+    {SSHRemoteDiagnostic.CONTAINER_LOGS: re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$")}
+)
+
+
+def remote_command(diagnostic: SSHRemoteDiagnostic, argument: str | None = None) -> tuple[str, ...]:
+    """Return the exact argv run remotely; raise ValueError for an invalid argument."""
+    pattern = _ARGUMENT_PATTERNS.get(diagnostic)
+    if pattern is None:
+        if argument is not None:
+            raise ValueError(f"diagnostic {diagnostic.value} takes no argument")
+        return _REMOTE_COMMANDS[diagnostic]
+    if argument is None or not pattern.fullmatch(argument):
+        raise ValueError(f"diagnostic {diagnostic.value} needs one argument matching {pattern.pattern}")
+    return (*_REMOTE_COMMANDS[diagnostic], argument)
+
+
+def takes_argument(diagnostic: SSHRemoteDiagnostic) -> bool:
+    return diagnostic in _ARGUMENT_PATTERNS
 
 
 class SSHOperationAuthorizer(Protocol):
@@ -278,12 +324,12 @@ class SSHTransportBackend:
                 OperationErrorCode.TARGET_MISMATCH,
                 "request target does not match the configured SSH profile",
             )
-        if set(request.parameters) != {"diagnostic"}:
+        if set(request.parameters) not in ({"diagnostic"}, {"diagnostic", "argument"}):
             return self._result(
                 request,
                 OperationStatus.DENIED,
                 OperationErrorCode.INVALID_REQUEST,
-                "SSH diagnostics accept only a registered diagnostic name",
+                "SSH diagnostics accept only a registered diagnostic name and its argument",
             )
         try:
             diagnostic = SSHRemoteDiagnostic(request.parameters["diagnostic"])
@@ -293,6 +339,16 @@ class SSHTransportBackend:
                 OperationStatus.DENIED,
                 OperationErrorCode.INVALID_REQUEST,
                 "requested SSH diagnostic is not registered",
+            )
+        argument = request.parameters.get("argument")
+        try:
+            command = remote_command(diagnostic, argument)
+        except ValueError as error:
+            return self._result(
+                request,
+                OperationStatus.DENIED,
+                OperationErrorCode.INVALID_REQUEST,
+                str(error),
             )
         if not self.ssh_executable:
             return self._result(
@@ -327,6 +383,7 @@ class SSHTransportBackend:
             timeout_seconds=effective_timeout,
             parameters={
                 "diagnostic": diagnostic.value,
+                "argument": argument,
                 "hostname": self.profile.hostname,
                 "port": self.profile.port,
                 "username": self.profile.username,
@@ -379,7 +436,7 @@ class SSHTransportBackend:
                 process = self.executor.execute(
                     ProcessRequest(
                         argv=self._argv(
-                            diagnostic,
+                            command,
                             trust_snapshot,
                             identity_snapshot,
                             canonical.timeout_seconds,
@@ -406,7 +463,7 @@ class SSHTransportBackend:
 
     def _argv(
         self,
-        diagnostic: SSHRemoteDiagnostic,
+        command: tuple[str, ...],
         trust_file: Path,
         identity_file: Path,
         timeout: int,
@@ -414,7 +471,7 @@ class SSHTransportBackend:
         """Build an OpenSSH argument vector around an immutable registered command."""
         profile = self.profile
         connect_timeout = min(profile.connect_timeout_seconds, timeout)
-        remote_command = shlex.join(_REMOTE_COMMANDS[diagnostic])
+        remote_line = shlex.join(command)
         options = (
             ("BatchMode", "yes"),
             ("StrictHostKeyChecking", "yes"),
@@ -447,7 +504,7 @@ class SSHTransportBackend:
         argv = [self.ssh_executable or "ssh", "-F", os.devnull]
         for name, value in options:
             argv.extend(("-o", f"{name}={value}"))
-        argv.extend(("-p", str(profile.port), f"{profile.username}@{profile.hostname}", remote_command))
+        argv.extend(("-p", str(profile.port), f"{profile.username}@{profile.hostname}", remote_line))
         return tuple(argv)
 
     def _from_process(

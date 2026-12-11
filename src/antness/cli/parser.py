@@ -121,6 +121,22 @@ def build_parser() -> argparse.ArgumentParser:
     linux = _leaf(
         diagnose_actions, "linux", "SSH diagnostics for a configured target", parent="diagnose"
     )
+    containers = _leaf(
+        diagnose_actions, "containers", "read-only Docker runtime report", parent="diagnose"
+    )
+    containers.add_argument("target_id")
+    containers.add_argument("--logs", action="append", metavar="CONTAINER",
+                            help="also read the last 200 log lines of this container (repeatable)")
+    containers.add_argument("--dry-run", action="store_true", help="show the plan; no connection")
+    containers.add_argument("--confirm", metavar="TOKEN", help="token printed for the reviewed plan")
+    container = _leaf(commands, "container", "inspect container configuration offline")
+    container_actions = container.add_subparsers(dest="subcommand", required=True)
+    container_inspect = _leaf(
+        container_actions, "inspect", "static Compose inspection", parent="container"
+    )
+    container_inspect.add_argument(
+        "--project-dir", type=Path, help="directory holding the Compose file, inside the project"
+    )
     camera = _leaf(
         diagnose_actions, "camera", "read-only V4L2/media camera report", parent="diagnose"
     )
