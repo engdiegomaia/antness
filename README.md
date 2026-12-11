@@ -246,6 +246,7 @@ Availability describes implementation only. It is not a qualification claim; see
 | `antness context inspect` | available | presentation-only |
 | `antness context remove` | available | presentation-only |
 | `antness context status` | available | presentation-only |
+| `antness context target` | available | presentation-only |
 | `antness harness detect` | available | presentation-only |
 | `antness harness install` | available | presentation-only |
 | `antness harness configure` | available | presentation-only |

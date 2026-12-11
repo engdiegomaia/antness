@@ -13,9 +13,9 @@ claim.
 | | Count |
 |---|---:|
 | DEX tasks registered | 50 |
-| Implementation completed (host-validated) | 17 |
+| Implementation completed (host-validated) | 18 |
 | Implementation partial | 1 |
-| Not started | 32 |
+| Not started | 31 |
 | Qualified | 0 |
 | Blocked | see [DEX_BLOCKERS.md](DEX_BLOCKERS.md) |
 
@@ -44,6 +44,7 @@ No DEX task has been qualified. Qualification is tracked independently under the
 | DEX-16 | Incremental indexing, `--rebuild`, `context status` (integrity, orphans), run lock | completed | not qualified | host |
 | DEX-17 | Derived locations: source line, Markdown/RST section, PDF page from real page breaks; explicit unavailable | completed | not qualified | host (Poppler 24.02.0) |
 | DEX-18 | MCP: `mcp serve` attaches the project index; `context_search` with citation/location; `context_document_inspect`, `context_target_summary` | completed | not qualified | host (real stdio MCP client) |
+| DEX-19 | Target context bundle (`antness context target`, MCP `context_target_summary`): declared identity, verified documents, revision conflicts, missing facts | completed | not qualified | host |
 
 DEX-12 is partial by design in this wave: only the corrections that the Wave 1 changes
 made necessary were applied. The full Getting Started restructure is Wave 2 work, after

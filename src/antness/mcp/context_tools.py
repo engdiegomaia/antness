@@ -19,6 +19,7 @@ from antness.application.knowledge import (
     target_documents,
 )
 from antness.application.mcp import execute_mcp_operation
+from antness.application.target_bundle import target_context_bundle
 from antness.context.search import SearchResult, SQLiteDocumentSearch
 
 TARGET_ID_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$"
@@ -62,6 +63,7 @@ class ContextDocument(BaseModel):
     content_sha256: str | None
     parser_id: str | None
     index_status: str | None
+    verified: bool | None = None
 
 
 class ContextTargetSummary(BaseModel):
@@ -70,9 +72,12 @@ class ContextTargetSummary(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     target_id: str
+    configured: bool
     documents: list[ContextDocument] = Field(max_length=MAX_SUMMARY_DOCUMENTS)
     revisions: list[str]
     unknown_metadata: list[str]
+    conflicts: list[dict[str, Any]]
+    missing_facts: list[str]
     truncated: bool
 
 
@@ -84,7 +89,7 @@ def enrich(root: Path, store: SQLiteDocumentSearch, hit: SearchResult, query: st
 
 
 def _document(row: dict[str, Any]) -> ContextDocument:
-    return ContextDocument(**{key: row[key] for key in ContextDocument.model_fields})
+    return ContextDocument.model_validate({key: row.get(key) for key in ContextDocument.model_fields})
 
 
 def register_context_tools(server: Any, root: Path) -> None:
@@ -124,12 +129,20 @@ def register_context_tools(server: Any, root: Path) -> None:
 
         def summarize() -> ContextTargetSummary:
             rows = target_documents(root, target_id)
+            bundle = target_context_bundle(root, target_id)
+            verified = {d["document_id"]: d["verified"] for d in bundle["documents"]}
             unknown = sorted({f for row in rows for f in _METADATA_FIELDS if row[f] == "unknown"})
             return ContextTargetSummary(
                 target_id=target_id,
-                documents=[_document(row) for row in rows[:MAX_SUMMARY_DOCUMENTS]],
+                configured=bundle["target"]["configured"],
+                documents=[
+                    _document({**row, "verified": verified.get(row["document_id"])})
+                    for row in rows[:MAX_SUMMARY_DOCUMENTS]
+                ],
                 revisions=sorted({row["revision"] for row in rows}),
                 unknown_metadata=unknown,
+                conflicts=bundle["conflicts"],
+                missing_facts=bundle["missing_facts"],
                 truncated=len(rows) > MAX_SUMMARY_DOCUMENTS,
             )
 

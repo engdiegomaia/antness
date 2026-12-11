@@ -141,6 +141,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
     _leaf("context", "inspect", "Show one cataloged document", presentation_only=True),
     _leaf("context", "remove", "Drop a document from the index; keep the file", presentation_only=True),
     _leaf("context", "status", "Report index state and integrity", presentation_only=True),
+    _leaf("context", "target", "Show the context bundle of one target", presentation_only=True),
     _leaf("harness", "detect", "Detect compatible agent harnesses", presentation_only=True),
     _leaf("harness", "install", "Manage generated agent harness adapters", presentation_only=True),
     _leaf(

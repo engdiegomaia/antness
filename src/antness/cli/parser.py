@@ -45,6 +45,8 @@ def _context_arguments(leaf: argparse.ArgumentParser, action: str) -> None:
         leaf.add_argument("--limit", type=int, default=10)
     elif action in ("inspect", "remove"):
         leaf.add_argument("document_id")
+    elif action == "target":
+        leaf.add_argument("target_id")
 
 
 def _leaf(
@@ -160,7 +162,7 @@ def build_parser() -> argparse.ArgumentParser:
         "device": ("list", "inspect", "reserve", "release"),
         "agent": ("list", "run", "resume", "status", "cancel"),
         "skill": ("list", "search", "inspect", "install", "update", "validate"),
-        "context": ("add", "index", "search", "list", "inspect", "remove", "status"),
+        "context": ("add", "index", "search", "list", "inspect", "remove", "status", "target"),
         "harness": ("detect", "install", "configure", "validate"),
         "evidence": ("list", "inspect", "export"),
     }

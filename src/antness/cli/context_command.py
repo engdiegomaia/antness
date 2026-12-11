@@ -36,6 +36,10 @@ def _call(args: argparse.Namespace) -> dict[str, Any]:
         return knowledge.inspect_document(project, args.document_id)
     if action == "remove":
         return knowledge.remove_document(project, args.document_id)
+    if action == "target":
+        from antness.application.target_bundle import target_context_bundle
+
+        return target_context_bundle(project, args.target_id)
     return knowledge.status(project)
 
 
@@ -67,6 +71,23 @@ def _text(action: str, result: dict[str, Any]) -> str:
             for d in result["documents"]
         ]
         return "\n".join(rows) or "No documents indexed."
+    if action == "target":
+        target = result["target"]
+        lines = [
+            f"Target {target['target_id']} ({target['kind']}): vendor {target['vendor'] or 'unknown'}, "
+            f"model {target['model'] or 'unknown'}"
+            + ("" if target["configured"] else " - not declared in .antness/project.json"),
+            "Tracks: " + (", ".join(result["tracks"]) or "none")
+            + "; capabilities: " + (", ".join(result["capabilities"]) or "none"),
+            f"Skills: {len(result['skills'])} installed",
+            "Documents:",
+            *(f"  {'ok   ' if d['verified'] else 'STALE'} {d['revision']:<10} {d['path']}"
+              for d in result["documents"]),
+            *(f"Conflict: {c['document']} revisions {', '.join(c['revisions'])}" for c in result["conflicts"]),
+            f"Missing facts ({len(result['missing_facts'])}): " + ", ".join(result["missing_facts"][:8])
+            + (" ..." if len(result["missing_facts"]) > 8 else ""),
+        ]
+        return "\n".join(lines)
     if action in ("inspect", "status", "remove"):
         return "\n".join(f"{k}: {v}" for k, v in result.items() if k != "status")
     return ""

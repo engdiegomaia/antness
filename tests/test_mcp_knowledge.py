@@ -103,3 +103,14 @@ def test_new_tools_record_digest_only_evidence(tmp_path: Path) -> None:
         ).fetchone()
     assert json.loads(request_json)["operation"] == "context.target_summary"
     assert "WDOG_WCR" not in result_json
+
+
+def test_target_summary_reports_verification_and_missing_facts(tmp_path: Path) -> None:
+    root = _project(tmp_path)
+
+    summary = _tool(root, "context_target_summary").fn(target_id="board-a")
+
+    assert summary.configured is False
+    assert summary.documents[0].verified is True
+    assert "target.declaration" in summary.missing_facts
+    assert summary.conflicts == []
