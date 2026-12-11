@@ -66,6 +66,13 @@ capability overview.
 
 - [Roadmap](roadmap/ROADMAP.md), [implementation plan](roadmap/IMPLEMENTATION_PLAN.md),
   and [migration plan](roadmap/MIGRATION_PLAN.md).
+- [Daily Engineering Experience roadmap](roadmap/DEX_ROADMAP.md),
+  [DEX implementation plan](roadmap/DEX_IMPLEMENTATION_PLAN.md),
+  [DEX status](roadmap/DEX_STATUS.md),
+  [DEX validation matrix](roadmap/DEX_VALIDATION_MATRIX.md), and
+  [DEX blockers](roadmap/DEX_BLOCKERS.md).
+- [Field feedback](roadmap/FIELD_FEEDBACK.md) describes how reports from real engineering
+  use enter the roadmap.
 - [Architecture decision records](adr/0016-sdk-development-task-manager.md) record accepted
   design constraints and the task lifecycle used for this SDK.
 

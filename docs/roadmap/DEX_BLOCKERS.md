@@ -1,0 +1,28 @@
+# DEX blockers
+
+Blockers for the Daily Engineering Experience workstream. A blocker is recorded here when
+a task cannot be completed with the evidence available on a development host. Items that
+are merely "not started yet" are not blockers; see
+[DEX_STATUS.md](DEX_STATUS.md).
+
+## Open
+
+| ID | Blocked task(s) | Nature | What would unblock it |
+|---|---|---|---|
+| DEXB-01 | DEX-30 | Requires a physical Verdin module and explicit operator authorization. Mocked SSH responses must never satisfy it. | An authorized bench session with the target identity, exact commands, and observed results recorded. |
+| DEXB-02 | DEX-39, DEX-40 | Requires the SoftPLC pilot hardware and bench access. | Prerequisite hardware availability and an authorized pilot window. |
+| DEXB-03 | DEX-11, DEX-50 | Clean-environment installation and release preparation need an environment the development checkout cannot stand in for. | A clean host or container that installs only from the published instructions. |
+| DEXB-04 | DEX-10 (qualification only) | A live Claude Code and Codex integration cannot be qualified from host unit tests. Implementation can proceed; qualification cannot. | A real agent session, recorded under `QAL-03-01` / `QAL-03-02`. |
+| DEXB-05 | DEX-41, DEX-42 (qualification only) | Published-documentation behavior depends on GitHub Pages being enabled and the branch merged. | Pages enabled for Actions and a merge to the default branch. |
+
+## Resolved
+
+None yet.
+
+## Not blockers
+
+- Missing optional toolchains (BitBake, OpenOCD, west, a coding agent) on a development
+  host. These are reported as `dependency_missing` by capability discovery and as
+  `NOT_CONFIGURED` or `NOT_APPLICABLE` by `antness doctor`, resolved against the active
+  project's tracks.
+- The absence of network access. No DEX Batch 01 capability requires it.
