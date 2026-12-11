@@ -220,20 +220,33 @@ def build_parser() -> argparse.ArgumentParser:
 
     workflow = _leaf(commands, "workflow", "inspect and run configured workflows")
     workflow_actions = workflow.add_subparsers(dest="subcommand", required=True)
-    for action in ("list", "status", "resume", "cancel"):
-        _leaf(
-            workflow_actions,
-            action,
-            f"{action.capitalize()} workflow execution",
-            parent="workflow",
-        )
+    _leaf(workflow_actions, "list", "List configured workflows", parent="workflow")
+    wf_status = _leaf(workflow_actions, "status", "Show a workflow run (or list runs)", parent="workflow")
+    wf_status.add_argument("run_id", nargs="?")
+    wf_cancel = _leaf(workflow_actions, "cancel", "Request cancellation of a running workflow", parent="workflow")
+    wf_cancel.add_argument("run_id")
+    wf_resume = _leaf(workflow_actions, "resume", "Resume an interrupted, failed or waiting run", parent="workflow")
+    wf_resume.add_argument("run_id")
+    wf_resume.add_argument("--approve", action="append", default=[], metavar="STEP",
+                           help="approve a step awaiting approval (requires --reviewer)")
+    wf_resume.add_argument("--reviewer", help="person approving; recorded in the run")
+    wf_reconcile = _leaf(workflow_actions, "reconcile", "Record the outcome of a step with uncertain effects",
+                         parent="workflow")
+    wf_reconcile.add_argument("run_id")
+    wf_reconcile.add_argument("step_id")
+    wf_reconcile.add_argument("--outcome", required=True, choices=["completed", "not_applied"])
+    wf_reconcile.add_argument("--reviewer", required=True)
+    wf_reconcile.add_argument("--note", default="")
     for action in ("plan", "run"):
         leaf = _leaf(
             workflow_actions, action, f"{action.capitalize()} a named workflow", parent="workflow"
         )
-        leaf.add_argument("name")
+        leaf.add_argument("name", help="configured workflow, 'engineering', or a name with --definition")
+        leaf.add_argument("--definition", type=Path, help="declarative workflow definition (JSON)")
         if action == "run":
             leaf.add_argument("--dry-run", action="store_true", help="show planned steps without executing")
+            leaf.add_argument("--parallel", type=int, default=1,
+                              help="max steps per batch when resource claims allow (default 1)")
 
     yocto = _leaf(commands, "yocto", "inspect and build Yocto/kas projects explicitly")
     yocto_actions = yocto.add_subparsers(dest="subcommand", required=True)

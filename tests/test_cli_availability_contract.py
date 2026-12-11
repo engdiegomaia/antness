@@ -83,10 +83,14 @@ def test_device_reservation_commands_are_reported_as_available() -> None:
     assert is_available("harness", "install")
 
 
+def test_workflow_run_control_is_available_after_dex_32() -> None:
+    for action in ("status", "resume", "cancel", "reconcile"):
+        assert is_available("workflow", action)
+
+
 def test_unavailable_commands_stay_unavailable() -> None:
     assert not is_available("clean")
     assert not is_available("agent", "run")
-    assert not is_available("workflow", "resume")
     assert spec_for("device", "flash") is None
 
 

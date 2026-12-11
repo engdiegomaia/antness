@@ -5,6 +5,7 @@ import json
 import shlex
 from datetime import datetime, timezone
 from pathlib import Path
+from threading import Event
 from typing import Any
 
 from antness.application.policy import classify_local_operation
@@ -26,6 +27,7 @@ def run_operation(
     operation: str,
     target: str | None,
     on_output: OutputCallback | None = None,
+    cancellation: Event | None = None,
 ) -> tuple[int, dict[str, Any]]:
     """Run a configured command and persist bounded operation evidence."""
     spec = config["tracks"][track][operation]
@@ -70,6 +72,7 @@ def run_operation(
             inherit_environment=spec.get("inherit_environment", True),
             max_output_bytes=spec.get("max_output_bytes", 200_000),
             on_output=on_output,
+            cancellation=cancellation,
         )
     )
     if process.status is ProcessStatus.NOT_FOUND:

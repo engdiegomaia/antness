@@ -13,9 +13,9 @@ claim.
 | | Count |
 |---|---:|
 | DEX tasks registered | 50 |
-| Implementation completed (host-validated) | 28 |
+| Implementation completed (host-validated) | 30 |
 | Implementation partial | 1 |
-| Not started | 20 |
+| Not started | 18 |
 | Pending operator (hardware) | 1 |
 | Qualified | 0 |
 | Blocked | see [DEX_BLOCKERS.md](DEX_BLOCKERS.md) |
@@ -57,6 +57,8 @@ No DEX task has been qualified. Qualification is tracked independently under the
 | DEX-28 | `antness case create/list/status/observe/hypothesis/finding`: case workspace preserving user files; observations reference result files by SHA-256 and record diagnostic actions; supported/rejected and findings require evidence + named reviewer; no confirmed state | completed | not qualified | host |
 | DEX-29 | `antness case report` / `antness report --engineering`: Markdown + JSON from recorded files only; facts, declarations, conclusions, hypotheses and missing evidence separated; evidence integrity re-check; sanitized export leaves sources untouched | completed | not qualified | host |
 | DEX-30 | Physical Verdin pilot: operator procedure in docs/qualification/VERDIN_PHYSICAL_PILOT.md; no physical target available to the implementer | pending (operator) | not qualified | none — hardware evidence required |
+| DEX-31 | `antness workflow run engineering` / `--definition`: scheduler batches, registered step handlers only (operation + capability checked), real build/test evidence, failure propagation, bounded parallelism by resource claims | completed | not qualified | host |
+| DEX-32 | `workflow status/cancel/resume/reconcile`: persistent run with digest and sequence; observed cancellation; interrupted detection; recovery planner gates resume; uncertain steps need human reconciliation; approvals need a named reviewer | completed | not qualified | host |
 
 DEX-12 is partial by design in this wave: only the corrections that the Wave 1 changes
 made necessary were applied. The full Getting Started restructure is Wave 2 work, after

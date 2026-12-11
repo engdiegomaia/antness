@@ -16,6 +16,7 @@ capability overview.
 - [Inspecting, validating and comparing Device Trees offline](guides/device-tree.md)
 - [Yocto and kas: inspection and explicit builds](guides/yocto-kas.md)
 - [Engineering cases and reports](guides/engineering-cases.md)
+- [Workflow runs: execute, cancel, resume](guides/workflow-runs.md)
 - [Template-based workflow (legacy)](guides/template-workflow.md) — the repository
   template and `install.sh` installer.
 - [Reference projects and SDK contract examples](https://github.com/engdiegomaia/antness/blob/main/examples/README.md) — pinned MCU/Linux

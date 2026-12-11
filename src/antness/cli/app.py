@@ -378,6 +378,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             emit_error("Invalid Antness configuration:\n- " + "\n- ".join(config_errors), args.format)
             return int(ExitCode.INVALID_REQUEST)
         workflows = data["configuration"].get("workflows", {})
+        if subcommand in {"status", "cancel", "resume", "reconcile"} or (
+            subcommand in {"plan", "run"} and (args.name == "engineering" or args.definition)
+        ):
+            from antness.cli.workflow_command import run_workflow_command
+
+            return run_workflow_command(args, root, data["configuration"])
         if subcommand == "list":
             names = sorted(workflows)
             workflow_list: dict[str, Any] = {"workflows": names, "validated_on": "host"}

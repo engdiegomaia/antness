@@ -228,9 +228,10 @@ Availability describes implementation only. It is not a qualification claim; see
 | `antness workflow list` | available | `workflow.list` |
 | `antness workflow plan` | available | `workflow.plan` |
 | `antness workflow run` | available | `workflow.plan` |
-| `antness workflow status` | not_implemented | — |
-| `antness workflow resume` | not_implemented | — |
-| `antness workflow cancel` | not_implemented | — |
+| `antness workflow status` | available | `workflow.plan` |
+| `antness workflow resume` | available | `workflow.plan` |
+| `antness workflow cancel` | available | `workflow.plan` |
+| `antness workflow reconcile` | available | `workflow.plan` |
 | `antness device list` | available | presentation-only |
 | `antness device inspect` | available | presentation-only |
 | `antness yocto inspect` | available | presentation-only |
