@@ -13,9 +13,9 @@ claim.
 | | Count |
 |---|---:|
 | DEX tasks registered | 50 |
-| Implementation completed (host-validated) | 34 |
+| Implementation completed (host-validated) | 35 |
 | Implementation partial | 1 |
-| Not started | 14 |
+| Not started | 13 |
 | Pending operator (hardware) | 1 |
 | Qualified | 0 |
 | Blocked | see [DEX_BLOCKERS.md](DEX_BLOCKERS.md) |
@@ -63,6 +63,7 @@ No DEX task has been qualified. Qualification is tracked independently under the
 | DEX-34 | `antness evidence list/inspect/export/retention`: filters, bounded pagination, JSON/Markdown/JUnit, sanitized traceable bundles (manifest, digests, truncated logs, revision, tool versions); retention reports only | completed | not qualified | host |
 | DEX-35 | `antness diagnose workflow NAME`: linux-system, ssh-connection, devicetree, camera, containers, yocto-build, mcu-build, serial; prerequisites declared, per-probe failures visible, partial results, missing information, text-only suggestions, case attachment | completed | not qualified | host (SSH via fake executor) |
 | DEX-36 | `antness monitor` / `debug probes|info|registers` through LegacyMCUBackend; CLI approval tokens bound to operation, target, canonical parameters; 5-minute, single-use; channel capped at R2; flash stays unavailable | completed | not qualified | host (fake executor) |
+| DEX-37 | `antness artifact list/inspect/validate`: ELF (sections, memory, symbols, toolchain, DWARF) via existing bounded parsers; HEX, MAP, DTB/DTBO, image headers, container refs; recorded digests, modified/missing detection, authorized-digest check; compatibility never from file names | completed | not qualified | host (real gcc ELF, real dtc DTB) |
 
 DEX-12 is partial by design in this wave: only the corrections that the Wave 1 changes
 made necessary were applied. The full Getting Started restructure is Wave 2 work, after

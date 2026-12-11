@@ -25,7 +25,7 @@ The package root currently exports only `__version__`.
 
 The installed `antness` command exposes these top-level commands:
 
-`adopt`, `agent`, `build`, `capabilities`, `case`, `clean`, `container`, `context`, `debug`, `device`, `diagnose`, `doctor`, `dt`,
+`adopt`, `agent`, `artifact`, `build`, `capabilities`, `case`, `clean`, `container`, `context`, `debug`, `device`, `diagnose`, `doctor`, `dt`,
 `evidence`, `flash`, `harness`, `init`, `mcp`, `monitor`, `profile`, `project`, `report`,
 `setup`,
 `skill`, `test`, `workflow`, and `yocto`.

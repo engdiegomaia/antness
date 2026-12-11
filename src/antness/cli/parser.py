@@ -238,6 +238,17 @@ def build_parser() -> argparse.ArgumentParser:
     case_report.add_argument("--sanitize", action="store_true")
     case_report.add_argument("--redact", action="append", default=[], metavar="TERM")
 
+    artifact = _leaf(commands, "artifact", "list, inspect and validate build artifacts (never executed)")
+    artifact_actions = artifact.add_subparsers(dest="subcommand", required=True)
+    _leaf(artifact_actions, "list", "List build artifacts and record their digests", parent="artifact")
+    art_inspect = _leaf(artifact_actions, "inspect", "Inspect an artifact (ELF, HEX, MAP, DTB, image)",
+                        parent="artifact")
+    art_inspect.add_argument("artifact_id", help="artifact ID from `artifact list`, or a project-relative path")
+    art_validate = _leaf(artifact_actions, "validate", "Check an artifact against its recorded digest",
+                         parent="artifact")
+    art_validate.add_argument("artifact_id")
+    art_validate.add_argument("--expect-sha256", help="authorized digest the bytes must match")
+
     evidence = _leaf(commands, "evidence", "query, inspect and export recorded evidence")
     evidence_actions = evidence.add_subparsers(dest="subcommand", required=True)
     ev_list = _leaf(evidence_actions, "list", "List evidence with filters", parent="evidence")
