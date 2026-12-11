@@ -12,8 +12,9 @@ from importlib.resources import files
 from typing import Any
 
 from antness.application.skill_catalog import bundled_skills
+from antness.hardware.transports.ssh import SSHRemoteDiagnostic
 
-_LIST_FIELDS = ("skills", "optional_tools", "workflows", "docs")
+_LIST_FIELDS = ("skills", "optional_tools", "workflows", "docs", "diagnostics")
 _SCOPE_TRACK = {"mcu": "mcu", "linux-embedded": "linux"}
 
 
@@ -79,6 +80,10 @@ def resolve_profiles(
     unknown = [name for name in merged["skills"] if name not in scopes]
     if unknown and catalog is None:
         raise ProfileError("profiles reference unknown skills: " + ", ".join(unknown))
+    registered = {item.value for item in SSHRemoteDiagnostic}
+    bad = [name for name in merged["diagnostics"] if name not in registered]
+    if bad:
+        raise ProfileError("profiles reference unregistered diagnostics: " + ", ".join(bad))
     tracks = sorted(
         {_SCOPE_TRACK[scopes[name]] for name in merged["skills"] if scopes.get(name) in _SCOPE_TRACK}
     )

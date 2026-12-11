@@ -13,9 +13,9 @@ claim.
 | | Count |
 |---|---:|
 | DEX tasks registered | 50 |
-| Implementation completed (host-validated) | 21 |
+| Implementation completed (host-validated) | 22 |
 | Implementation partial | 1 |
-| Not started | 28 |
+| Not started | 27 |
 | Qualified | 0 |
 | Blocked | see [DEX_BLOCKERS.md](DEX_BLOCKERS.md) |
 
@@ -47,6 +47,7 @@ No DEX task has been qualified. Qualification is tracked independently under the
 | DEX-19 | Target context bundle (`antness context target`, MCP `context_target_summary`): declared identity, verified documents, revision conflicts, missing facts | completed | not qualified | host |
 | DEX-20 | Tutorial docs/guides/datasheets-and-hardware-docs.md with synthetic examples/knowledge-base; replayed by tests/test_knowledge_tutorial.py | completed | not qualified | host |
 | DEX-21 | `antness device inspect`, `antness diagnose list/linux`: registered read-only SSH diagnostics, plan-bound confirmation token, strict host keys, reservation-aware; CLI only (no MCP exposure) | completed | not qualified | host (fake executor + real OpenSSH against a closed local port); target pending DEX-30 |
+| DEX-22 | `verdin` profile; profile `diagnostics` field (validated against the registry); `diagnose linux --profile`; `target_facts` (user-declared/example, never verified); example for Verdin iMX95 and iMX8M Plus | completed | not qualified | host |
 | DEX-23 | 15 bounded kernel/system diagnostics with declared executable, privileges, risk; structured observations; secret-key redaction; partial results and raw artifacts | completed | not qualified | host; target pending DEX-30 |
 
 DEX-12 is partial by design in this wave: only the corrections that the Wave 1 changes

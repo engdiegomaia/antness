@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "ssh_targets": {
+    "verdin-imx95-01": {
+      "hostname": "192.0.2.21",
+      "username": "torizon",
+      "known_hosts": "~/.ssh/known_hosts.lab",
+      "identity_file": "~/.ssh/id_ed25519_lab"
+    },
+    "verdin-imx8mp-01": {
+      "hostname": "192.0.2.22",
+      "username": "root",
+      "known_hosts": "~/.ssh/known_hosts.lab",
+      "identity_file": "~/.ssh/id_ed25519_lab"
+    }
+  }
+}

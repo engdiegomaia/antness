@@ -126,6 +126,9 @@ def build_parser() -> argparse.ArgumentParser:
         "--diagnostic", action="append", help="registered diagnostic to run (repeatable)"
     )
     linux.add_argument("--confirm", metavar="TOKEN", help="token printed for the reviewed plan")
+    linux.add_argument(
+        "--profile", action="append", help="add the diagnostics of a profile (repeatable)"
+    )
     capabilities = _leaf(
         commands,
         "capabilities",

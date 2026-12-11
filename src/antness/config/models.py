@@ -78,6 +78,24 @@ class WorkflowStep(ConfigurationModel):
     operation: Literal["build", "test"]
 
 
+class TargetFacts(ConfigurationModel):
+    """User-declared hardware and software facts for one target; never verified by Antness."""
+
+    source: Literal["user-declared", "example"] = "user-declared"
+    profiles: list[str] = Field(default_factory=list, max_length=16)
+    som_model: str | None = Field(default=None, max_length=128)
+    soc: str | None = Field(default=None, max_length=128)
+    hardware_revision: str | None = Field(default=None, max_length=64)
+    carrier_board: str | None = Field(default=None, max_length=128)
+    bsp_version: str | None = Field(default=None, max_length=64)
+    os_name: str | None = Field(default=None, max_length=128)
+    os_version: str | None = Field(default=None, max_length=64)
+    kernel_version: str | None = Field(default=None, max_length=128)
+    architecture: str | None = Field(default=None, max_length=32)
+    interfaces: list[str] = Field(default_factory=list, max_length=64)
+    recovery_procedure: str | None = Field(default=None, max_length=2048)
+
+
 class ProjectConfiguration(ConfigurationModel):
     """Current `.antness/project.json` schema (integer schema version 1)."""
 
@@ -85,6 +103,7 @@ class ProjectConfiguration(ConfigurationModel):
     project: ProjectFacts
     tracks: dict[str, TrackSettings]
     targets: list[TargetIdentity] | None = Field(default=None, max_length=256)
+    target_facts: dict[str, TargetFacts] | None = Field(default=None, max_length=256)
     workflows: dict[str, list[WorkflowStep]] = Field(default_factory=dict)
     evidence: EvidenceSettings = Field(default_factory=EvidenceSettings)
 
@@ -103,6 +122,9 @@ class ProjectConfiguration(ConfigurationModel):
         target_ids = [target.target_id for target in self.targets or []]
         if len(target_ids) != len(set(target_ids)):
             raise ValueError("configured target IDs must be unique")
+        undeclared = sorted(set(self.target_facts or {}) - set(target_ids))
+        if undeclared:
+            raise ValueError(f"target_facts reference undeclared target(s): {', '.join(undeclared)}")
         for name, steps in self.workflows.items():
             if not steps:
                 raise ValueError(f"workflow {name!r} must contain at least one step")

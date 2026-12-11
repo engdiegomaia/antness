@@ -40,6 +40,7 @@ def run_profile(args: argparse.Namespace) -> int:
             "Tracks: " + (", ".join(resolved["tracks"]) or "none"),
             "Skills: " + ", ".join(resolved["skills"]),
             "Optional tools: " + (", ".join(resolved["optional_tools"]) or "none"),
+            "Diagnostics (registered, read-only): " + (", ".join(resolved["diagnostics"]) or "none"),
             "Workflows (names only; not executed): " + (", ".join(resolved["workflows"]) or "none"),
             "Profiles declare no hardware facts; record board, pins and recovery from evidence.",
         ]

@@ -42,6 +42,7 @@ def run_diagnose(args: argparse.Namespace) -> int:
         DIAGNOSTICS,
         LinuxDiagnosticsError,
         inspect_device,
+        profile_diagnostics,
         run_linux_diagnostics,
     )
 
@@ -56,8 +57,11 @@ def run_diagnose(args: argparse.Namespace) -> int:
                 for name, spec in DIAGNOSTICS.items()
             )
         else:
+            selected = list(args.diagnostic or [])
+            if args.profile:
+                selected = [*profile_diagnostics(args.profile), *selected]
             result = run_linux_diagnostics(
-                Path(args.project), args.target_id, diagnostics=args.diagnostic,
+                Path(args.project), args.target_id, diagnostics=selected or None,
                 dry_run=args.dry_run, confirm=args.confirm,
             )
             text = (_plan_text(result) if result["status"] in {"planned", "confirmation_required"}

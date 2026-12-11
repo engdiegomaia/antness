@@ -20,6 +20,17 @@
       ],
       "workflows": [
         "linux-diagnostics"
+      ],
+      "diagnostics": [
+        "kernel",
+        "architecture",
+        "os_release",
+        "uptime",
+        "memory",
+        "storage",
+        "kernel_log",
+        "system_log",
+        "services_failed"
       ]
     },
     "yocto": {
@@ -70,6 +81,15 @@
       "optional_tools": [
         "make",
         "dtc"
+      ],
+      "diagnostics": [
+        "modules",
+        "interrupts",
+        "kernel_cmdline",
+        "peripherals_i2c",
+        "peripherals_spi",
+        "peripherals_usb",
+        "peripherals_iio"
       ]
     },
     "board-bringup": {
@@ -102,6 +122,11 @@
       ],
       "workflows": [
         "camera-diagnostics"
+      ],
+      "diagnostics": [
+        "media_video",
+        "modules",
+        "kernel_log"
       ]
     },
     "zephyr": {
@@ -191,6 +216,32 @@
       "optional_tools": [
         "arm-none-eabi-gcc"
       ]
+    },
+    "verdin": {
+      "id": "verdin",
+      "title": "Toradex Verdin SoM on a carrier board (Yocto BSP or Torizon OS)",
+      "extends": [
+        "embedded-linux"
+      ],
+      "skills": [
+        "board-bringup",
+        "embedded-linux-bsp"
+      ],
+      "optional_tools": [],
+      "workflows": [
+        "target-diagnostics"
+      ],
+      "diagnostics": [
+        "block_devices",
+        "mounts",
+        "network_interfaces",
+        "kernel_cmdline",
+        "modules",
+        "peripherals_i2c",
+        "peripherals_spi",
+        "peripherals_usb"
+      ],
+      "notes": "Selects skills and diagnostics only. Hardware facts (SoM, SoC, revision, carrier, BSP) must be declared per target in project.json target_facts; a profile name implies no capability."
     }
   }
 }

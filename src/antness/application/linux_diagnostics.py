@@ -180,6 +180,16 @@ def _classify(result: OperationResult) -> str:
     return "failed"
 
 
+def profile_diagnostics(profiles: list[str]) -> list[str]:
+    """Return the registered diagnostics selected by the given profiles."""
+    from antness.application.profiles import ProfileError, resolve_profiles
+
+    try:
+        return list(resolve_profiles(profiles)["diagnostics"])
+    except ProfileError as error:
+        raise LinuxDiagnosticsError(str(error)) from error
+
+
 def _select(diagnostics: list[str] | None) -> list[str]:
     selected = list(dict.fromkeys(diagnostics or DEFAULT_SET))
     unknown = [d for d in selected if d not in DIAGNOSTICS]
@@ -320,10 +330,13 @@ def inspect_device(project: Path, target_id: str) -> dict[str, Any]:
             lease = {"owner": active.owner_principal, "expires_at": active.expires_at.isoformat()}
     except (ReservationError, EvidenceStoreError):
         lease = None
+    facts = ((layers.project.target_facts or {}) if layers.project else {}).get(target_id)
     return {
         "status": "ok",
         "target": {"target_id": target.target_id, "kind": target.kind,
                    "vendor": target.vendor, "model": target.model},
+        "declared_facts": facts.model_dump(exclude_none=True) if facts else None,
+        "facts_verified": False,
         "ssh": ssh,
         "reservation": lease,
         "diagnostics_available": ssh is not None,
