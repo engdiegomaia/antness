@@ -1,0 +1,5 @@
+{
+  "description": "Reviewed qualification records consumed by scripts/generate_feature_matrix.py. Add a record only for a recorded, reviewed run on the stated environment; mocked or self-reviewed runs do not qualify.",
+  "record_fields": ["feature", "environment", "evidence", "reviewer", "date"],
+  "records": []
+}
