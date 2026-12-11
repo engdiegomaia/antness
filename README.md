@@ -275,6 +275,8 @@ Availability describes implementation only. It is not a qualification claim; see
 | `antness harness install` | available | presentation-only |
 | `antness harness configure` | available | presentation-only |
 | `antness harness validate` | available | presentation-only |
+| `antness simulate list` | available | presentation-only |
+| `antness simulate run` | available | presentation-only |
 | `antness artifact list` | available | presentation-only |
 | `antness artifact inspect` | available | presentation-only |
 | `antness artifact validate` | available | presentation-only |

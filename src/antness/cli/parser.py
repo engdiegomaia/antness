@@ -238,6 +238,16 @@ def build_parser() -> argparse.ArgumentParser:
     case_report.add_argument("--sanitize", action="store_true")
     case_report.add_argument("--redact", action="append", default=[], metavar="TERM")
 
+    simulate = _leaf(commands, "simulate", "run managed simulator scenarios (never hardware validation)")
+    simulate_actions = simulate.add_subparsers(dest="subcommand", required=True)
+    _leaf(simulate_actions, "list", "List managed scenarios and simulator availability", parent="simulate")
+    sim_run = _leaf(simulate_actions, "run", "Run one managed scenario", parent="simulate")
+    sim_run.add_argument("scenario")
+    sim_run.add_argument("--artifact", help="project-relative disk image or executable")
+    sim_run.add_argument("--expect", help="regular expression that marks success on the console")
+    sim_run.add_argument("--machine", default="pc", choices=["pc", "q35"])
+    sim_run.add_argument("--timeout", type=int, default=30)
+
     artifact = _leaf(commands, "artifact", "list, inspect and validate build artifacts (never executed)")
     artifact_actions = artifact.add_subparsers(dest="subcommand", required=True)
     _leaf(artifact_actions, "list", "List build artifacts and record their digests", parent="artifact")

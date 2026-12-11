@@ -20,6 +20,7 @@ capability overview.
 - [Evidence: query, inspect, export](guides/evidence.md)
 - [MCU operations from the CLI](guides/mcu-operations.md)
 - [Artifacts: list, inspect, validate](guides/artifacts.md)
+- [Simulation scenarios](guides/simulation.md)
 - [Template-based workflow (legacy)](guides/template-workflow.md) — the repository
   template and `install.sh` installer.
 - [Reference projects and SDK contract examples](https://github.com/engdiegomaia/antness/blob/main/examples/README.md) — pinned MCU/Linux

@@ -101,6 +101,13 @@ def _from_result(root: Path, path: Path) -> EvidenceRecord | None:
                               else "not_verified",
                               details={"results": {r.get("diagnostic"): r.get("status") for r in data["results"]
                                                    if isinstance(r, dict)}})
+    if data.get("kind") == "simulation":
+        return EvidenceRecord(**common, kind="simulation", origin="simulation", created_at=data.get("started_at"),
+                              operation=f"simulate.{data.get('scenario')}", requested_environment="simulator",
+                              execution_environment="host->simulator", observed_validation_environment="simulator",
+                              validation_status="passed" if status == "passed" else "failed",
+                              details={"log": data.get("serial_log"), "artifact": data.get("artifact"),
+                                       "artifact_sha256": data.get("artifact_sha256")})
     if data.get("kind") == "mcu":
         # Written by the guarded MCU backend; hardware is observed only when the tool
         # itself reported data from the device and the operation succeeded.

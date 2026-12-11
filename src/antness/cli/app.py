@@ -119,6 +119,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         from antness.cli.mcu_command import run_mcu_command
 
         return run_mcu_command(args)
+    if command_name == "simulate":
+        from antness.cli.simulate_command import run_simulate
+
+        return run_simulate(args)
     if command_name == "artifact":
         from antness.cli.artifact_command import run_artifact
 
