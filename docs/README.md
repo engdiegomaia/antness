@@ -18,6 +18,7 @@ capability overview.
 - [Engineering cases and reports](guides/engineering-cases.md)
 - [Workflow runs: execute, cancel, resume](guides/workflow-runs.md)
 - [Evidence: query, inspect, export](guides/evidence.md)
+- [MCU operations from the CLI](guides/mcu-operations.md)
 - [Template-based workflow (legacy)](guides/template-workflow.md) — the repository
   template and `install.sh` installer.
 - [Reference projects and SDK contract examples](https://github.com/engdiegomaia/antness/blob/main/examples/README.md) — pinned MCU/Linux

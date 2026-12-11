@@ -101,6 +101,17 @@ def _from_result(root: Path, path: Path) -> EvidenceRecord | None:
                               else "not_verified",
                               details={"results": {r.get("diagnostic"): r.get("status") for r in data["results"]
                                                    if isinstance(r, dict)}})
+    if data.get("kind") == "mcu":
+        # Written by the guarded MCU backend; hardware is observed only when the tool
+        # itself reported data from the device and the operation succeeded.
+        seen = data.get("validated_on") == "hardware" and status == "success"
+        return EvidenceRecord(**common, kind="mcu", origin="hardware_observation" if seen else "actual_execution",
+                              created_at=data.get("started_at"), target_id=data.get("target_id"),
+                              operation=data.get("operation"), requested_environment="hardware",
+                              execution_environment="host->probe/serial",
+                              observed_validation_environment="hardware" if seen else "none",
+                              validation_status="passed" if seen else "not_verified",
+                              details={"risk": data.get("risk"), "errors": data.get("errors")})
     if "argv" in data and "kas" in " ".join(map(str, data["argv"])):
         return EvidenceRecord(**common, kind="build", origin="actual_execution",
                               created_at=data.get("started_at"), operation="yocto.build",

@@ -215,8 +215,10 @@ Availability describes implementation only. It is not a qualification claim; see
 | `antness test` | available | `test` |
 | `antness clean` | not_implemented | — |
 | `antness flash` | not_implemented | — |
-| `antness monitor` | not_implemented | — |
-| `antness debug` | not_implemented | — |
+| `antness monitor` | available | presentation-only |
+| `antness debug probes` | available | presentation-only |
+| `antness debug info` | available | presentation-only |
+| `antness debug registers` | available | presentation-only |
 | `antness report` | available | presentation-only |
 | `antness case create` | available | presentation-only |
 | `antness case list` | available | presentation-only |

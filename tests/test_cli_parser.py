@@ -25,7 +25,7 @@ class CliParserTests(unittest.TestCase):
         cases = (
             ("init",), ("setup",), ("doctor",), ("project", "inspect"),
             ("project", "validate"), ("build",), ("clean",), ("test",),
-            ("flash",), ("monitor",), ("debug",), ("device", "list"),
+            ("flash",), ("monitor",), ("debug", "probes"), ("device", "list"),
             ("device", "inspect", "target-1"), ("device", "reserve", "target-1"),
             ("device", "release", "lease-1"), ("agent", "list"),
             ("agent", "run", "inspect the project"), ("agent", "resume", "session-1"),

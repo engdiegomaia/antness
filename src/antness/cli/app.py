@@ -115,6 +115,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         from antness.cli.diagnose_command import run_container_inspect
 
         return run_container_inspect(args)
+    if command_name in {"monitor", "debug"}:
+        from antness.cli.mcu_command import run_mcu_command
+
+        return run_mcu_command(args)
     if command_name == "evidence":
         from antness.cli.evidence_command import run_evidence
 

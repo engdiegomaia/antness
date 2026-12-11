@@ -181,8 +181,22 @@ def build_parser() -> argparse.ArgumentParser:
         _leaf(commands, command, f"run configured {command} command").add_argument(
             "--args", nargs=argparse.REMAINDER, help="arguments passed to the existing tool"
         )
-    for command in ("clean", "flash", "monitor", "debug"):
+    for command in ("clean", "flash"):
         _leaf(commands, command, f"{command.capitalize()} a configured target")
+    monitor = _leaf(commands, "monitor", "capture or wait on a target's serial console (R2, token)")
+    monitor.add_argument("--list", action="store_true", help="list serial ports (no port is opened)")
+    monitor.add_argument("--duration", type=float, help="capture for N seconds (default 10)")
+    monitor.add_argument("--pattern", help="wait until this pattern appears")
+    monitor.add_argument("--timeout", type=float, help="with --pattern: give up after N seconds")
+    monitor.add_argument("--baud", type=int)
+    monitor.add_argument("--confirm", metavar="TOKEN")
+    debug = _leaf(commands, "debug", "probe discovery and authorized read-only debug inspection")
+    debug_actions = debug.add_subparsers(dest="subcommand", required=True)
+    _leaf(debug_actions, "probes", "list connected debug probes", parent="debug")
+    for action in ("info", "registers"):
+        leaf = _leaf(debug_actions, action, f"read target {action} through the probe (R2, token)", parent="debug")
+        leaf.add_argument("--backend", required=True, choices=["jlink", "openocd", "probe-rs", "pyocd"])
+        leaf.add_argument("--confirm", metavar="TOKEN")
     report = _leaf(commands, "report", "show latest operation evidence")
     report.add_argument("--engineering", action="store_true",
                         help="write a Markdown+JSON engineering report from recorded evidence")
