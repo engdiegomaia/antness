@@ -115,8 +115,10 @@ def build_guidance_files(
         "",
         "1. Read this file and `.ai/rules/shared/10-hardware-safety.md`.",
         "2. Read the applicable track guide under `.ai/tracks/`.",
-        "3. Inspect the actual project, target documentation, build configuration, and recovery "
-        "path.",
+        (
+            "3. Inspect the actual project, target documentation, build configuration, and recovery "
+            "path."
+        ),
         "4. State the proposed change, acceptance criteria, validation layer, and rollback path.",
         "5. Make one bounded change and report evidence without overstating what it proves.",
         "",
@@ -130,31 +132,45 @@ def build_guidance_files(
         "- Debug interface and recovery procedure: **unknown until verified**",
         "- Reproducible build command: **record the command and pinned toolchain here**",
         "",
-        "Never fill unknown hardware facts with assumptions. Update this context only from "
-        "project evidence or authoritative vendor documentation.",
+        (
+            "Never fill unknown hardware facts with assumptions. Update this context only from "
+            "project evidence or authoritative vendor documentation."
+        ),
         "",
         "## Engineering requirements",
         "",
-        "- Preserve existing user configuration and source files. Review generated-file conflicts "
-        "before applying changes.",
-        "- Pin toolchains, SDKs, RTOS releases, kernel trees, and layer revisions. Revision "
-        "changes are separate reviewed work.",
-        "- Treat memory, stack, interrupt latency, power, boot reliability, and recovery as "
-        "correctness requirements.",
-        "- Do not block in interrupt or atomic context. Keep hardware-specific behavior behind "
-        "explicit interfaces.",
+        (
+            "- Preserve existing user configuration and source files. Review generated-file conflicts "
+            "before applying changes."
+        ),
+        (
+            "- Pin toolchains, SDKs, RTOS releases, kernel trees, and layer revisions. Revision "
+            "changes are separate reviewed work."
+        ),
+        (
+            "- Treat memory, stack, interrupt latency, power, boot reliability, and recovery as "
+            "correctness requirements."
+        ),
+        (
+            "- Do not block in interrupt or atomic context. Keep hardware-specific behavior behind "
+            "explicit interfaces."
+        ),
         "- Keep credentials and private device data out of source control and agent prompts.",
         "- Use the project's established code style, build, static analysis, and test commands.",
-        "- Do not run flash, erase, fuse, bootloader, partition, signing-key, persistent boot-"
-        "environment, or deployment actions without explicit approval for that exact command "
-        "and target.",
+        (
+            "- Do not run flash, erase, fuse, bootloader, partition, signing-key, persistent boot-"
+            "environment, or deployment actions without explicit approval for that exact command "
+            "and target."
+        ),
         "",
         "## Validation and reports",
         "",
-        "Label each result `host`, `simulator`, `HIL`, or `hardware`. Record exact tool and target "
-        "versions, commands/procedures, artifact digests where applicable, outcome, evidence "
-        "location, and limitations. A host test is not hardware validation; simulator "
-        "initialization is not proof of peripheral behavior.",
+        (
+            "Label each result `host`, `simulator`, `HIL`, or `hardware`. Record exact tool and target "
+            "versions, commands/procedures, artifact digests where applicable, outcome, evidence "
+            "location, and limitations. A host test is not hardware validation; simulator "
+            "initialization is not proof of peripheral behavior."
+        ),
         "",
         "## Track guidance",
         "",
@@ -165,8 +181,10 @@ def build_guidance_files(
     guidance.extend(
         [
             "",
-            "Gemini CLI and GitHub Copilot instruction files generated beside this document "
-            "point back here. Keep this file as the source of project-specific agent guidance.",
+            (
+                "Gemini CLI and GitHub Copilot instruction files generated beside this document "
+                "point back here. Keep this file as the source of project-specific agent guidance."
+            ),
             "",
         ]
     )
