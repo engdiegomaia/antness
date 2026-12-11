@@ -104,7 +104,10 @@ def run_operation(
         "policy_revision": classification.policy_revision,
         "track": track,
         "target": target,
+        # Declared by configuration; the command itself always executed on the host.
         "validated_on": spec.get("validated_on", "host"),
+        "validated_on_source": "configuration",
+        "execution_environment": "host",
         "command": list(process.argv),
         "working_directory": str(cwd.relative_to(root)),
         "started_at": started,

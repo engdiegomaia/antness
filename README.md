@@ -271,9 +271,10 @@ Availability describes implementation only. It is not a qualification claim; see
 | `antness harness install` | available | presentation-only |
 | `antness harness configure` | available | presentation-only |
 | `antness harness validate` | available | presentation-only |
-| `antness evidence list` | not_implemented | — |
-| `antness evidence inspect` | not_implemented | — |
-| `antness evidence export` | not_implemented | — |
+| `antness evidence list` | available | presentation-only |
+| `antness evidence inspect` | available | presentation-only |
+| `antness evidence export` | available | presentation-only |
+| `antness evidence retention` | available | presentation-only |
 | `antness mcp serve` | available | presentation-only |
 
 <!-- END GENERATED CLI AVAILABILITY -->

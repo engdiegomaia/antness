@@ -90,7 +90,9 @@ def _configured(operation: str) -> Handler:
         return StepOutcome(status, effect, f"{track} {operation}: {result['status']} (exit {code})",
                            evidence_file=result["result_file"],
                            outputs={"evidence_reference": result["result_file"]},
-                           validated_on=str(result.get("validated_on", "host")))
+                           # A configured command runs on the host; its configured
+                           # validated_on is a declaration and never elevates the run.
+                           validated_on="host")
     return handler
 
 

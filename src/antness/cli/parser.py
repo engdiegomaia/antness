@@ -218,6 +218,23 @@ def build_parser() -> argparse.ArgumentParser:
     case_report.add_argument("--sanitize", action="store_true")
     case_report.add_argument("--redact", action="append", default=[], metavar="TERM")
 
+    evidence = _leaf(commands, "evidence", "query, inspect and export recorded evidence")
+    evidence_actions = evidence.add_subparsers(dest="subcommand", required=True)
+    ev_list = _leaf(evidence_actions, "list", "List evidence with filters", parent="evidence")
+    for flag in ("kind", "operation", "status", "environment", "workflow", "origin", "since", "until"):
+        ev_list.add_argument(f"--{flag}")
+    ev_list.add_argument("--limit", type=int, default=50)
+    ev_list.add_argument("--offset", type=int, default=0)
+    ev_inspect = _leaf(evidence_actions, "inspect", "Show one evidence record", parent="evidence")
+    ev_inspect.add_argument("evidence_id")
+    ev_export = _leaf(evidence_actions, "export", "Export one evidence record or bundle", parent="evidence")
+    ev_export.add_argument("evidence_id")
+    ev_export.add_argument("--as", dest="export_format", choices=["json", "markdown", "junit"], default="json")
+    ev_export.add_argument("--bundle", action="store_true", help="sanitized bundle with manifest and logs")
+    ev_export.add_argument("--redact", action="append", default=[], metavar="TERM")
+    ev_retention = _leaf(evidence_actions, "retention", "Report old evidence (never deletes)", parent="evidence")
+    ev_retention.add_argument("--older-than", type=int, required=True, metavar="DAYS")
+
     workflow = _leaf(commands, "workflow", "inspect and run configured workflows")
     workflow_actions = workflow.add_subparsers(dest="subcommand", required=True)
     _leaf(workflow_actions, "list", "List configured workflows", parent="workflow")
@@ -285,7 +302,6 @@ def build_parser() -> argparse.ArgumentParser:
         "skill": ("list", "search", "inspect", "install", "update", "validate"),
         "context": ("add", "index", "search", "list", "inspect", "remove", "status", "target"),
         "harness": ("detect", "install", "configure", "validate"),
-        "evidence": ("list", "inspect", "export"),
     }
     help_text = {
         "device": "discover and manage target reservations",
@@ -293,7 +309,6 @@ def build_parser() -> argparse.ArgumentParser:
         "skill": "inspect and validate agent skills",
         "context": "index and search project context",
         "harness": "inspect compatible agent harnesses",
-        "evidence": "inspect and export validation evidence",
     }
     for group_name, actions in command_groups.items():
         group = _leaf(commands, group_name, help_text[group_name])
@@ -325,8 +340,6 @@ def build_parser() -> argparse.ArgumentParser:
                     leaf.add_argument("--ttl-seconds", type=int, default=900)
             elif group_name == "device" and action == "release":
                 leaf.add_argument("lease_id")
-            elif group_name == "evidence" and action in ("inspect", "export"):
-                leaf.add_argument("evidence_id")
             if group_name == "harness" and action in ("configure", "validate"):
                 leaf.add_argument("client", choices=("claude", "codex"))
                 if action == "configure":

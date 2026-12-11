@@ -177,9 +177,10 @@ COMMANDS: tuple[CommandSpec, ...] = (
         "Check agent executable, instructions, skills, MCP entry and handshake",
         presentation_only=True,
     ),
-    _planned("evidence", "list", "List evidence"),
-    _planned("evidence", "inspect", "Inspect evidence"),
-    _planned("evidence", "export", "Export evidence"),
+    _leaf("evidence", "list", "List evidence with filters and pagination", presentation_only=True),
+    _leaf("evidence", "inspect", "Inspect one evidence record", presentation_only=True),
+    _leaf("evidence", "export", "Export evidence as JSON, Markdown, JUnit or a bundle", presentation_only=True),
+    _leaf("evidence", "retention", "Report old evidence without deleting it", presentation_only=True),
     _leaf(
         "mcp",
         "serve",
