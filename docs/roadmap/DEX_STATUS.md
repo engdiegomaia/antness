@@ -13,9 +13,9 @@ claim.
 | | Count |
 |---|---:|
 | DEX tasks registered | 50 |
-| Implementation completed (host-validated) | 38 |
+| Implementation completed (host-validated) | 39 |
 | Implementation partial (DEX-09, DEX-38) | 2 |
-| Not started | 9 |
+| Not started | 8 |
 | Pending operator (hardware) | 1 |
 | Qualified | 0 |
 | Blocked | see [DEX_BLOCKERS.md](DEX_BLOCKERS.md) |
@@ -68,6 +68,7 @@ No DEX task has been qualified. Qualification is tracked independently under the
 | DEX-43 | `scripts/generate_cli_reference.py` writes docs/reference/CLI.md from the argparse tree, availability model, risk registry and exit codes; `--check` and a pytest drift test; CI step added | completed | not qualified | host |
 | DEX-44 | `scripts/generate_mcp_reference.py` writes docs/reference/MCP_TOOLS.md from the registry and the canonical server's `list_tools()` (input/output schemas, risk, scope, evidence, exclusions, client config); registry/server mismatch fails; drift test + CI step; registration distinguished from live qualification | completed | not qualified | host |
 | DEX-45 | `scripts/generate_config_reference.py` writes docs/reference/CONFIGURATION_REFERENCE.md (ownership table: versioned/local/runtime/managed/secret references; field tables with types, required, defaults, constraints from the Pydantic models) and JSON Schemas in schemas/config/ (project, local, state, workflow definition); examples validated during generation; repository example projects validated by test; drift test + CI | completed | not qualified | host |
+| DEX-47 | `scripts/check_docs.py`: internal links, anchors (GitHub slugs), images, site-excluded pages, unterminated/empty fences, JSON (fragments accepted) and YAML snippets, capability names, every `antness ...` line parsed by the real CLI parser (no execution); snippets classified executable_safe/manual/hardware_required/external_service_required/illustrative; only an allowlist of read-only commands runs in a temp project; CI step. Fixed a wrong `targets` placement in the datasheets guide. Jekyll site build is checked only by the existing Pages workflow (no local Ruby toolchain) | completed | not qualified | host |
 
 DEX-12 is partial by design in this wave: only the corrections that the Wave 1 changes
 made necessary were applied. The full Getting Started restructure is Wave 2 work, after

@@ -25,12 +25,10 @@ antness --project ~/work/k1-firmware init --profile stm32 --apply
 Declare the target in `.antness/project.json`, so documents can be tied to it:
 
 ```json
-"project": {
-  "name": "k1-firmware",
-  "targets": [
-    {"target_id": "k1-dev", "kind": "board", "vendor": "ACME", "model": "K1 dev board (synthetic)"}
-  ]
-}
+"project": {"name": "k1-firmware"},
+"targets": [
+  {"target_id": "k1-dev", "kind": "board", "vendor": "ACME", "model": "K1 dev board (synthetic)"}
+]
 ```
 
 ## 2. Add documents and declare their metadata

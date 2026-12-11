@@ -35,6 +35,7 @@ jobs:
           uv run --offline --locked python scripts/generate_cli_reference.py --check
           uv run --offline --locked python scripts/generate_mcp_reference.py --check
           uv run --offline --locked python scripts/generate_config_reference.py --check
+          uv run --offline --locked python scripts/check_docs.py --execute-safe
 
       - name: Test suite and coverage target
         run: |
