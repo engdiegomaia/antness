@@ -58,6 +58,9 @@ def build_default_risk_engine() -> RiskEngine:
                     "Search pre-indexed project context using a bounded query and exact target filter."
                 ),
             ),
+            required_parameters=frozenset({"query", "target_id"}),
+            allowed_parameters=frozenset({"query", "target_id", "limit"}),
+            parameter_types={"query": str, "target_id": str, "limit": int},
         ),
         _host_operation("build", "Build a configured MCU or embedded Linux project."),
         _host_operation("test", "Run configured host or simulator project tests."),

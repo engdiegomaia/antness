@@ -21,7 +21,7 @@ from antness.context import (
     DocumentSourceMetadata,
     SQLiteDocumentSearch,
 )
-from antness.mcp_server import create_server
+from antness.mcp.server import create_server
 
 
 def configured_context_search(
@@ -61,6 +61,8 @@ def test_mcp_server_registers_only_fixed_project_tools(tmp_path: Path) -> None:
         "project_inspect",
         "project_validate",
         "project_diagnose",
+        "workflow_list",
+        "workflow_plan",
     }
 
 
@@ -94,6 +96,8 @@ def test_mcp_context_search_schema_and_digest_only_evidence(tmp_path: Path) -> N
                 "project_inspect",
                 "project_validate",
                 "project_diagnose",
+                "workflow_list",
+                "workflow_plan",
                 "context_search",
             }
             context_tool = tools["context_search"]
@@ -118,7 +122,16 @@ def test_mcp_context_search_schema_and_digest_only_evidence(tmp_path: Path) -> N
         ).fetchone()
     assert json.loads(request_json)["operation"] == "context.search"
     details = json.loads(result_json)["details"]
-    assert set(details) == {"policy_revision", "result_sha256", "result_bytes"}
+    assert set(details) == {
+        "requesting_principal",
+        "capability",
+        "policy_revision",
+        "parameter_sha256",
+        "result_sha256",
+        "result_bytes",
+    }
+    # The query text is attributable through its digest but never persisted.
+    assert "SPI" not in json.dumps(details)
 
 
 def test_mcp_context_search_hides_other_target_associations(tmp_path: Path) -> None:
@@ -217,25 +230,32 @@ def test_mcp_contract_negotiates_and_advertises_strict_tool_schemas(tmp_path: Pa
                 "project_inspect",
                 "project_validate",
                 "project_diagnose",
+                "workflow_list",
+                "workflow_plan",
             }
-            assert all(tool.input_schema["properties"] == {} for tool in schemas.values())
+            targetless = ("project_inspect", "project_validate", "project_diagnose", "workflow_list")
+            assert all(schemas[name].input_schema["properties"] == {} for name in targetless)
+            assert set(schemas["workflow_plan"].input_schema["properties"]) == {"name"}
             validate_output = schemas["project_validate"].output_schema
             assert validate_output is not None
             assert validate_output["additionalProperties"] is False
             assert set(validate_output["properties"]) == {
+                "project",
                 "valid",
                 "errors",
             }
             inspect_output = schemas["project_inspect"].output_schema
             assert inspect_output is not None
             assert inspect_output["additionalProperties"] is False
+            # No raw configuration value is ever advertised or returned.
             assert set(inspect_output["properties"]) == {
                 "project",
                 "tracks",
                 "frameworks",
-                "configuration",
-                "configuration_error",
+                "configuration_status",
                 "configuration_errors",
+                "configured_tracks",
+                "workflows",
             }
             diagnose_output = schemas["project_diagnose"].output_schema
             assert diagnose_output is not None
@@ -244,8 +264,6 @@ def test_mcp_contract_negotiates_and_advertises_strict_tool_schemas(tmp_path: Pa
                 "project",
                 "tracks",
                 "frameworks",
-                "configuration",
-                "configuration_error",
                 "configuration_errors",
                 "tools",
                 "status",

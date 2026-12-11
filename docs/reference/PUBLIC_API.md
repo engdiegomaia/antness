@@ -11,7 +11,12 @@ Implementation modules that are not listed or re-exported below remain internal 
   `antness.simulators` define supported import surfaces through their `__all__` exports.
 - `antness.cli.parser.build_parser` constructs the CLI parser. `antness.cli.app.main` is the
   installed command entrypoint (`antness`).
-- `antness.mcp_server.create_server` is available with the optional `mcp` extra.
+- `antness.mcp.server.create_server` is the canonical MCP server factory, available with
+  the optional `mcp` extra. `antness.mcp.registry.MCP_TOOLS` is the canonical list of
+  exposed MCP tools.
+- `antness.mcp_server` is a deprecated compatibility alias for `antness.mcp.server`. It
+  still re-exports `create_server` and `run_server`, emits a `DeprecationWarning` on
+  import, and will be removed in a future release.
 
 Use these re-export modules instead of importing private names from implementation files.
 The package root currently exports only `__version__`.
