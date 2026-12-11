@@ -37,12 +37,24 @@ def _report_text(result: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def _camera_text(camera: dict[str, Any] | None) -> str:
+    if not camera:
+        return ""
+    lines = ["Camera stages:"]
+    for stage, entry in camera["stages"].items():
+        lines.append(f"  {stage:<22} {entry['status']}" + (f" - {entry['note']}" if "note" in entry else ""))
+    lines += [f"  missing: {item}" for item in camera["missing_evidence"]]
+    lines.append(camera["conclusion"])
+    return "\n".join(lines)
+
+
 def run_diagnose(args: argparse.Namespace) -> int:
     from antness.application.linux_diagnostics import (
         DIAGNOSTICS,
         LinuxDiagnosticsError,
         inspect_device,
         profile_diagnostics,
+        run_camera_diagnostics,
         run_linux_diagnostics,
     )
 
@@ -56,6 +68,11 @@ def run_diagnose(args: argparse.Namespace) -> int:
                 f"{name:<20} {spec['command']:<45} risk {spec['risk']}, {spec['privileges']}"
                 for name, spec in DIAGNOSTICS.items()
             )
+        elif args.subcommand == "camera":
+            result = run_camera_diagnostics(Path(args.project), args.target_id,
+                                            dry_run=args.dry_run, confirm=args.confirm)
+            text = (_plan_text(result) if result["status"] in {"planned", "confirmation_required"}
+                    else _report_text(result) + "\n" + _camera_text(result.get("camera")))
         else:
             selected = list(args.diagnostic or [])
             if args.profile:

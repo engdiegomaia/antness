@@ -73,6 +73,10 @@ class SSHRemoteDiagnostic(StrEnum):
     KERNEL_LOG = "kernel_log"
     SYSTEM_LOG = "system_log"
     SERVICES_FAILED = "services_failed"
+    VIDEO_DEVICES = "video_devices"
+    VIDEO0_FORMATS = "video0_formats"
+    MEDIA0_TOPOLOGY = "media0_topology"
+    GSTREAMER_ELEMENTS = "gstreamer_elements"
 
 
 _REMOTE_COMMANDS = MappingProxyType(
@@ -98,6 +102,10 @@ _REMOTE_COMMANDS = MappingProxyType(
         SSHRemoteDiagnostic.KERNEL_LOG: ("dmesg",),
         SSHRemoteDiagnostic.SYSTEM_LOG: ("journalctl", "--no-pager", "-n", "200", "-p", "warning"),
         SSHRemoteDiagnostic.SERVICES_FAILED: ("systemctl", "--no-pager", "--plain", "--failed"),
+        SSHRemoteDiagnostic.VIDEO_DEVICES: ("v4l2-ctl", "--list-devices"),
+        SSHRemoteDiagnostic.VIDEO0_FORMATS: ("v4l2-ctl", "-d", "/dev/video0", "--list-formats-ext"),
+        SSHRemoteDiagnostic.MEDIA0_TOPOLOGY: ("media-ctl", "-d", "/dev/media0", "-p"),
+        SSHRemoteDiagnostic.GSTREAMER_ELEMENTS: ("gst-inspect-1.0",),
     }
 )
 

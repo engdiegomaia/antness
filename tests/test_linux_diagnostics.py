@@ -75,9 +75,11 @@ def _project(tmp_path: Path) -> Path:
 def test_every_diagnostic_declares_its_contract() -> None:
     for name, spec in DIAGNOSTICS.items():
         assert spec["executable"], name
-        assert spec["side_effects"] == "none", name
+        assert spec["side_effects"], name
         assert spec["risk"] == "R2", name
         assert spec["privileges"], name
+    assert DIAGNOSTICS["kernel"]["side_effects"] == "none"
+    assert "no format, control or stream change" in DIAGNOSTICS["video0_formats"]["side_effects"]
 
 
 def test_dry_run_plans_without_network(tmp_path: Path) -> None:
@@ -171,3 +173,16 @@ def test_cli_dry_run(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None
     assert main(["--project", str(root), "--format", "json", "diagnose", "linux", "verdin-1",
                  "--dry-run"]) == 0
     assert json.loads(capsys.readouterr().out)["status"] == "planned"
+
+
+def test_remote_exit_255_without_ssh_markers_is_not_a_connection_failure(tmp_path: Path) -> None:
+    root = _project(tmp_path)
+    executor = FakeExecutor({"uname -a": (255, "", "custom tool failure\n")})
+    token = run_linux_diagnostics(root, "verdin-1", diagnostics=["kernel", "memory"],
+                                  executor=executor)["token"]
+
+    report = run_linux_diagnostics(root, "verdin-1", diagnostics=["kernel", "memory"],
+                                   confirm=token, executor=executor)
+
+    assert [r["status"] for r in report["results"]] == ["failed", "ok"]
+

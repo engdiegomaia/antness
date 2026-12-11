@@ -230,6 +230,7 @@ Availability describes implementation only. It is not a qualification claim; see
 | `antness dt validate` | available | presentation-only |
 | `antness dt compare` | available | presentation-only |
 | `antness diagnose list` | available | presentation-only |
+| `antness diagnose camera` | available | `linux.diagnose` |
 | `antness diagnose linux` | available | `linux.diagnose` |
 | `antness device reserve` | available | presentation-only |
 | `antness device release` | available | presentation-only |

@@ -125,6 +125,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
     _leaf("dt", "validate", "Validate a Device Tree file offline", presentation_only=True),
     _leaf("dt", "compare", "Compare two Device Tree files offline", presentation_only=True),
     _leaf("diagnose", "list", "List registered read-only diagnostics", presentation_only=True),
+    _leaf("diagnose", "camera", "Run the read-only camera/V4L2 report on a configured target", operation="linux.diagnose"),
     _leaf("diagnose", "linux", "Run registered SSH diagnostics on a configured target", operation="linux.diagnose"),
     _leaf("device", "reserve", "Reserve a device lease", presentation_only=True),
     _leaf("device", "release", "Release a device lease", presentation_only=True),

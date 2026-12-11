@@ -45,6 +45,14 @@ from antness.runtime.process import ProcessExecutor
 
 _PRIVILEGED = {"kernel_log": "may need root or kernel.dmesg_restrict=0",
                "system_log": "may need the systemd-journal or adm group"}
+_SIDE_EFFECTS = {
+    "video0_formats": "opens /dev/video0 read-only (enumeration ioctls); may trigger runtime "
+                      "power-up of the device; no format, control or stream change",
+    "media0_topology": "opens /dev/media0 and enumerates entities and links; no link change",
+    "video_devices": "opens video/media nodes to query capabilities; no configuration change",
+    "gstreamer_elements": "loads GStreamer plugins and may refresh the user's registry cache "
+                          "(~/.cache/gstreamer-1.0); no device access",
+}
 DEFAULT_SET = (
     "kernel", "architecture", "os_release", "uptime", "memory", "storage", "block_devices",
     "mounts", "kernel_cmdline", "modules", "interrupts", "network_interfaces", "kernel_log",
@@ -55,12 +63,14 @@ DIAGNOSTICS: dict[str, dict[str, Any]] = {
         "command": " ".join(_REMOTE_COMMANDS[item]),
         "executable": _REMOTE_COMMANDS[item][0],
         "capability": "linux.ssh",
-        "side_effects": "none",
+        "side_effects": _SIDE_EFFECTS.get(item.value, "none"),
         "risk": "R2",
         "privileges": _PRIVILEGED.get(item.value, "unprivileged user"),
     }
     for item in SSHRemoteDiagnostic
 }
+_SSH_MARKERS = ("ssh:", "kex_", "connection", "broken pipe", "could not resolve",
+                "no route to host", "timed out")
 _STOPPING = {"host_key_rejected", "authentication_failed", "communication_failure", "timed_out",
              "cancelled", "dependency_missing", "denied"}
 
@@ -172,7 +182,11 @@ def _classify(result: OperationResult) -> str:
             return "host_key_rejected"
         if "permission denied (publickey" in stderr:
             return "authentication_failed"
-        return "communication_failure"
+        # A remote command may itself exit 255; only OpenSSH-originated messages mean
+        # the connection failed.
+        if any(marker in stderr for marker in _SSH_MARKERS) or not stderr.strip():
+            return "communication_failure"
+        return "failed"
     if code == 127 or "command not found" in stderr:
         return "missing_command"
     if code == 126 or "operation not permitted" in stderr or "permission denied" in stderr:
@@ -206,8 +220,13 @@ def run_linux_diagnostics(
     dry_run: bool = False,
     confirm: str | None = None,
     executor: ProcessExecutor | Any | None = None,
+    keep_output: bool = False,
 ) -> dict[str, Any]:
-    """Plan, or with the matching token run, registered read-only diagnostics."""
+    """Plan, or with the matching token run, registered read-only diagnostics.
+
+    ``keep_output`` adds the redacted stdout of each diagnostic under ``outputs`` for
+    in-process analysis (for example the camera report).
+    """
     root = project.expanduser().resolve(strict=True)
     selected = _select(diagnostics)
     profile = _profile(root, target_id)
@@ -232,7 +251,7 @@ def run_linux_diagnostics(
     backend = SSHTransportBackend(
         profile, workspace=root, authorizer=_PlanAuthorizer(plan), executor=executor
     )
-    return _execute(root, store, project_id, backend, plan, owner, own_lease)
+    return _execute(root, store, project_id, backend, plan, owner, own_lease, keep_output)
 
 
 def _execute(
@@ -243,11 +262,13 @@ def _execute(
     plan: dict[str, Any],
     owner: str,
     own_lease: bool,
+    keep_output: bool = False,
 ) -> dict[str, Any]:
     started = datetime.now(UTC)
     stamp = started.strftime("%Y%m%dT%H%M%S%fZ")
     artifacts = root / ".antness/results/diagnostics" / f"{stamp}-{plan['target_id']}"
     results: list[dict[str, Any]] = []
+    outputs: dict[str, str] = {}
     stopped: str | None = None
     for item in plan["diagnostics"]:
         name = item["diagnostic"]
@@ -272,6 +293,7 @@ def _execute(
         status = _classify(result)
         stdout = redact_assignments(str(result.details.get("stdout", "")))
         stderr = redact_assignments(str(result.details.get("stderr", "")))
+        outputs[name] = stdout
         raw = artifacts / f"{name}.txt"
         _atomic_write(root, raw, (stdout + ("\n--- stderr ---\n" + stderr if stderr else "")).encode())
         results.append({
@@ -299,7 +321,7 @@ def _execute(
         "note": "read-only registered commands; no target state was changed by Antness",
     }
     _atomic_write(root, artifacts / "report.json", (json.dumps(report, indent=2) + "\n").encode())
-    return report
+    return {**report, "outputs": outputs} if keep_output else report
 
 
 def inspect_device(project: Path, target_id: str) -> dict[str, Any]:
@@ -343,3 +365,24 @@ def inspect_device(project: Path, target_id: str) -> dict[str, Any]:
         "contacted": False,
         "validated_on": "host",
     }
+
+
+def run_camera_diagnostics(
+    project: Path,
+    target_id: str,
+    *,
+    dry_run: bool = False,
+    confirm: str | None = None,
+    executor: ProcessExecutor | Any | None = None,
+) -> dict[str, Any]:
+    """Run the camera diagnostic set and add a staged camera report (DEX-25)."""
+    from antness.application.linux_camera import CAMERA_SET, camera_report
+
+    result = run_linux_diagnostics(project, target_id, diagnostics=list(CAMERA_SET),
+                                   dry_run=dry_run, confirm=confirm, executor=executor,
+                                   keep_output=True)
+    if "results" not in result:
+        return result
+    outputs = result.pop("outputs")
+    return {**result, "camera": camera_report(result["results"], outputs)}
+

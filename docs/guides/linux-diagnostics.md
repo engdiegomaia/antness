@@ -75,3 +75,29 @@ masked, for example in `/proc/cmdline`.
 
 `validated_on` is `hardware` only when at least one command actually ran on a `board`
 target.
+
+## Camera and multimedia report
+
+```bash
+antness diagnose camera verdin-1 --dry-run
+antness diagnose camera verdin-1 --confirm <token>
+```
+
+This runs `v4l2-ctl --list-devices`, `v4l2-ctl -d /dev/video0 --list-formats-ext`,
+`media-ctl -d /dev/media0 -p`, `gst-inspect-1.0`, the I2C client list, loaded modules and
+the kernel log. The result is reported per stage:
+
+| Stage | Observed from |
+|---|---|
+| `sensor_discovery` | camera-related kernel log lines (I2C clients alone do not count) |
+| `driver_binding` | V4L2 devices and their bus |
+| `media_graph` | media-ctl entities and links; links that are not enabled are listed |
+| `format_negotiation` | formats the driver *offers* on `/dev/video0`; nothing is set |
+| `streaming_validation` | always `not_performed` |
+| `image_acquisition` | always `not_performed` |
+
+Several things are reported under `missing_evidence` rather than as camera faults:
+missing tools (`v4l-utils`, GStreamer tools), missing `/dev/video0` or `/dev/media0`, and
+a restricted kernel log. The report never claims the camera works. Opening the video
+node can wake the device through runtime PM. No control, format, link or streaming state
+is changed. Only index 0 of each device type is queried.

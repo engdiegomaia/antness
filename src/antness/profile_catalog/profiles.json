@@ -124,9 +124,14 @@
         "camera-diagnostics"
       ],
       "diagnostics": [
+        "video_devices",
+        "media0_topology",
+        "video0_formats",
         "media_video",
+        "peripherals_i2c",
         "modules",
-        "kernel_log"
+        "kernel_log",
+        "gstreamer_elements"
       ]
     },
     "zephyr": {

@@ -121,6 +121,12 @@ def build_parser() -> argparse.ArgumentParser:
     linux = _leaf(
         diagnose_actions, "linux", "SSH diagnostics for a configured target", parent="diagnose"
     )
+    camera = _leaf(
+        diagnose_actions, "camera", "read-only V4L2/media camera report", parent="diagnose"
+    )
+    camera.add_argument("target_id")
+    camera.add_argument("--dry-run", action="store_true", help="show the plan; no connection")
+    camera.add_argument("--confirm", metavar="TOKEN", help="token printed for the reviewed plan")
     linux.add_argument("target_id")
     linux.add_argument("--dry-run", action="store_true", help="show the plan; no connection")
     linux.add_argument(
