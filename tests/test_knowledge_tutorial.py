@@ -32,7 +32,7 @@ def test_tutorial_flow_matches_documented_results(
     assert main(["--project", str(root), "init", "--profile", "stm32", "--apply"]) == 0
     config_path = root / ".antness/project.json"
     config = json.loads(config_path.read_text())
-    config["project"]["targets"] = [
+    config["targets"] = [
         {"target_id": "k1-dev", "kind": "board", "vendor": "ACME", "model": "K1 dev board (synthetic)"}
     ]
     config_path.write_text(json.dumps(config))
