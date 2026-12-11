@@ -15,7 +15,8 @@ claim.
 | DEX tasks registered | 50 |
 | Implementation completed (host-validated) | 28 |
 | Implementation partial | 1 |
-| Not started | 21 |
+| Not started | 20 |
+| Pending operator (hardware) | 1 |
 | Qualified | 0 |
 | Blocked | see [DEX_BLOCKERS.md](DEX_BLOCKERS.md) |
 
@@ -55,6 +56,7 @@ No DEX task has been qualified. Qualification is tracked independently under the
 | DEX-27 | `antness yocto inspect/kas/preflight/build`: kas include merge and pin classification; host preflight; build gated by local trust flag, pins/lock, kas availability and a content-bound token; log capture, failure classification, artifact listing; no deploy | completed | not qualified | host (fake executor; kas/BitBake not installed, no real build run) |
 | DEX-28 | `antness case create/list/status/observe/hypothesis/finding`: case workspace preserving user files; observations reference result files by SHA-256 and record diagnostic actions; supported/rejected and findings require evidence + named reviewer; no confirmed state | completed | not qualified | host |
 | DEX-29 | `antness case report` / `antness report --engineering`: Markdown + JSON from recorded files only; facts, declarations, conclusions, hypotheses and missing evidence separated; evidence integrity re-check; sanitized export leaves sources untouched | completed | not qualified | host |
+| DEX-30 | Physical Verdin pilot: operator procedure in docs/qualification/VERDIN_PHYSICAL_PILOT.md; no physical target available to the implementer | pending (operator) | not qualified | none — hardware evidence required |
 
 DEX-12 is partial by design in this wave: only the corrections that the Wave 1 changes
 made necessary were applied. The full Getting Started restructure is Wave 2 work, after

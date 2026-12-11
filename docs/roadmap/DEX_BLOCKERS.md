@@ -9,7 +9,7 @@ are merely "not started yet" are not blockers; see
 
 | ID | Blocked task(s) | Nature | What would unblock it |
 |---|---|---|---|
-| DEXB-01 | DEX-30 | Requires a physical Verdin module and explicit operator authorization. Mocked SSH responses must never satisfy it. | An authorized bench session with the target identity, exact commands, and observed results recorded. |
+| DEXB-01 | DEX-30 | Requires a physical Verdin module and explicit operator authorization. Mocked SSH responses must never satisfy it. The operator procedure is in [VERDIN_PHYSICAL_PILOT.md](../qualification/VERDIN_PHYSICAL_PILOT.md); DEX-21–29 remain host-validated only until it runs. | An authorized bench session with the target identity, exact commands, and observed results recorded. |
 | DEXB-02 | DEX-39, DEX-40 | Requires the SoftPLC pilot hardware and bench access. | Prerequisite hardware availability and an authorized pilot window. |
 | DEXB-03 | DEX-50 (DEX-11 partially) | `scripts/installation_acceptance.py` now installs into fresh virtual environments outside the checkout, but on the development host with its system Python. A clean operating-system image has not been used. | A clean host or container that installs only from the published instructions and runs the acceptance suite. |
 | DEXB-04 | DEX-10 (qualification only) | A live Claude Code and Codex integration cannot be qualified from host unit tests. Implementation can proceed; qualification cannot. | A real agent session, recorded under `QAL-03-01` / `QAL-03-02`. |
