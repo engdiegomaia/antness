@@ -107,6 +107,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
     command_name = args.command
     subcommand = getattr(args, "subcommand", None)
+    if command_name == "setup":
+        from antness.cli.setup_command import run_setup
+
+        return run_setup(args)
     if command_name == "profile":
         from antness.cli.profile_command import run_profile
 

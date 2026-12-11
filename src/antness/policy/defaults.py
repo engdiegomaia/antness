@@ -23,6 +23,18 @@ def build_default_risk_engine() -> RiskEngine:
         ),
         OperationDefinition(
             capability=Capability(
+                name="antness.environment.setup",
+                version="1.0",
+                operations=("environment.setup",),
+                risk=RiskLevel.R0,
+                description="Report the local environment; optionally create project.json.",
+            ),
+            allowed_parameters=frozenset({"apply"}),
+            parameter_types={"apply": bool},
+            risk_conditions=(RiskCondition("apply", True, RiskLevel.R1),),
+        ),
+        OperationDefinition(
+            capability=Capability(
                 name="antness.project.adopt",
                 version="1.0",
                 operations=("project.adopt",),

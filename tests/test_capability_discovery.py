@@ -55,9 +55,9 @@ def test_every_declared_cli_leaf_is_represented() -> None:
 
 def test_unimplemented_commands_are_never_reported_as_available() -> None:
     by_id = {item.id: item for item in discover_capabilities()}
-    assert by_id["cli.setup"].status is CapabilityStatus.NOT_IMPLEMENTED
+    assert by_id["cli.clean"].status is CapabilityStatus.NOT_IMPLEMENTED
     assert by_id["cli.agent.run"].status is CapabilityStatus.NOT_IMPLEMENTED
-    assert by_id["cli.setup"].interfaces == ()
+    assert by_id["cli.clean"].interfaces == ()
 
 
 def test_target_bound_capability_is_library_only_not_available() -> None:

@@ -13,9 +13,9 @@ claim.
 | | Count |
 |---|---:|
 | DEX tasks registered | 50 |
-| Implementation completed (host-validated) | 7 |
+| Implementation completed (host-validated) | 8 |
 | Implementation partial | 2 |
-| Not started | 41 |
+| Not started | 40 |
 | Qualified | 0 |
 | Blocked | see [DEX_BLOCKERS.md](DEX_BLOCKERS.md) |
 
@@ -33,7 +33,8 @@ No DEX task has been qualified. Qualification is tracked independently under the
 | DEX-06 | Improve doctor | completed | not qualified | host |
 | DEX-07 | Safe adoption of existing projects (`antness adopt`) | completed | not qualified | host |
 | DEX-08 | Versioned skills catalog (`antness skill list/search/inspect/install/update`) | completed | not qualified | host |
-| DEX-09 | Engineering profiles (`antness profile`, `init/adopt --profile`) | partial: setup/doctor profile selection pending DEX-05 | not qualified | host |
+| DEX-09 | Engineering profiles (`antness profile`, `init/adopt --profile`) | partial: doctor profile selection pending | not qualified | host |
+| DEX-05 | Operational setup (`antness setup [--profile] [--dry-run|--apply]`) | completed | not qualified | host |
 | DEX-12 | Rewrite Getting Started (initial corrections) | partial | not qualified | host |
 
 DEX-12 is partial by design in this wave: only the corrections that the Wave 1 changes

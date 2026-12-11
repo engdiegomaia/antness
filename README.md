@@ -205,7 +205,7 @@ Availability describes implementation only. It is not a qualification claim; see
 |---|---|---|
 | `antness init` | available | `project.initialize` |
 | `antness adopt` | available | `project.adopt` |
-| `antness setup` | not_implemented | — |
+| `antness setup` | available | `environment.setup` |
 | `antness doctor` | available | `doctor` |
 | `antness capabilities` | available | presentation-only |
 | `antness profile list` | available | presentation-only |

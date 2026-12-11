@@ -73,7 +73,15 @@ def build_parser() -> argparse.ArgumentParser:
     adopt_mode.add_argument(
         "--uninstall", action="store_true", help="remove unmodified Antness-managed files"
     )
-    _leaf(commands, "setup", "inspect or prepare the local Antness environment")
+    setup = _leaf(commands, "setup", "inspect or prepare the local Antness environment")
+    setup.add_argument(
+        "--profile", action="append", help="engineering profile to plan for (repeatable)"
+    )
+    setup_mode = setup.add_mutually_exclusive_group()
+    setup_mode.add_argument("--dry-run", action="store_true", help="report only (default)")
+    setup_mode.add_argument(
+        "--apply", action="store_true", help="create a missing .antness/project.json"
+    )
     _leaf(commands, "doctor", "diagnose project tools and setup")
     capabilities = _leaf(
         commands,

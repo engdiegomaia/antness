@@ -85,7 +85,12 @@ COMMANDS: tuple[CommandSpec, ...] = (
         "preview, apply, or remove Antness guidance in an existing project",
         operation="project.adopt",
     ),
-    _planned("setup", None, "inspect or prepare the local Antness environment"),
+    _leaf(
+        "setup",
+        None,
+        "inspect or prepare the local Antness environment",
+        operation="environment.setup",
+    ),
     _leaf("doctor", None, "diagnose project tools and setup", operation="doctor"),
     _leaf(
         "capabilities",
