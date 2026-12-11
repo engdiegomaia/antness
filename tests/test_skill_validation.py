@@ -43,7 +43,7 @@ def test_validates_generated_project_catalog_without_checkout_assets(tmp_path: P
     result = validate_skill_catalog(root)
 
     assert result["valid"] is True
-    assert result["skill_count"] == 0
+    assert result["skill_count"] > 0
     assert result["script_execution"] == "not-performed"
     assert all(not skill["scripts"] for skill in result["skills"])
 

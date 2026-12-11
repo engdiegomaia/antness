@@ -43,7 +43,8 @@ antness --project ~/work/my-firmware init --track mcu --apply
 ```
 
 `init` previews and then creates `.antness/project.json`, a complete project-specific
-`AGENTS.md`, a `.ai/` guidance tree, and Gemini/Copilot pointers inside the selected
+`AGENTS.md`, a `.ai/` guidance tree with the shared and track-specific Agent Skills
+bundled in the SDK, and Gemini/Copilot pointers inside the selected
 existing project directory. The installed CLI uses its bundled guidance generator; it
 does not need this repository's `.ai/`, `AGENTS.md`, `GEMINI.md`, or development manifests.
 Existing files are never overwritten.

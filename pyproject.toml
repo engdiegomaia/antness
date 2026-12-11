@@ -55,6 +55,9 @@ antness = [
     "schemas/*.schema.json",
     "simulators/profiles/*.json",
     "simulators/profiles/*.repl",
+    "skill_catalog/index.json",
+    "skill_catalog/*/*/*.md",
+    "skill_catalog/*/*/references/*.md",
 ]
 
 [tool.pytest.ini_options]
