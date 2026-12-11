@@ -208,6 +208,24 @@ or unmanaged conflict. Uninstall removes only unchanged managed pointers. The ma
 keeps unrelated installer entries. `scripts/sync-agent-configs.sh` creates missing
 pointers but refuses to overwrite differing files.
 
+Connect Claude Code or Codex to the Antness MCP server for this project only:
+
+```bash
+antness --project ~/work/my-bsp harness configure claude            # preview
+antness --project ~/work/my-bsp harness configure claude --apply    # .mcp.json
+antness --project ~/work/my-bsp harness configure codex --apply     # .codex/config.toml
+antness --project ~/work/my-bsp harness validate claude
+```
+
+Configure adds one `antness` server entry that launches the current interpreter, keeps
+every other setting, backs up the file before rewriting it, and refuses to replace a
+different existing `antness` entry. It never touches global user configuration. Codex
+reads a project `.codex/config.toml` only after you trust the project. Validate reports
+the agent executable, `AGENTS.md`, installed skills, the MCP entry, and a real local MCP
+handshake as separate checks. It starts the server only when the entry is exactly the
+one Antness generates. Live agent and model-provider execution are always reported as
+`not_verified`; only an operator-run session can establish those.
+
 ---
 
 ## Wiring the hooks

@@ -132,7 +132,7 @@ def build_parser() -> argparse.ArgumentParser:
         "agent": ("list", "run", "resume", "status", "cancel"),
         "skill": ("list", "search", "inspect", "install", "update", "validate"),
         "context": ("index", "search", "inspect"),
-        "harness": ("detect", "install", "validate"),
+        "harness": ("detect", "install", "configure", "validate"),
         "evidence": ("list", "inspect", "export"),
     }
     help_text = {
@@ -175,6 +175,12 @@ def build_parser() -> argparse.ArgumentParser:
                 leaf.add_argument("lease_id")
             elif group_name == "evidence" and action in ("inspect", "export"):
                 leaf.add_argument("evidence_id")
+            if group_name == "harness" and action in ("configure", "validate"):
+                leaf.add_argument("client", choices=("claude", "codex"))
+                if action == "configure":
+                    mode = leaf.add_mutually_exclusive_group()
+                    mode.add_argument("--dry-run", action="store_true", help="preview (default)")
+                    mode.add_argument("--apply", action="store_true", help="write the entry")
             if group_name == "harness" and action == "install":
                 leaf.add_argument("--dry-run", action="store_true")
                 leaf.add_argument(

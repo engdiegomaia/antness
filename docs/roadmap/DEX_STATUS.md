@@ -13,9 +13,9 @@ claim.
 | | Count |
 |---|---:|
 | DEX tasks registered | 50 |
-| Implementation completed (host-validated) | 8 |
+| Implementation completed (host-validated) | 9 |
 | Implementation partial | 2 |
-| Not started | 40 |
+| Not started | 39 |
 | Qualified | 0 |
 | Blocked | see [DEX_BLOCKERS.md](DEX_BLOCKERS.md) |
 
@@ -35,6 +35,7 @@ No DEX task has been qualified. Qualification is tracked independently under the
 | DEX-08 | Versioned skills catalog (`antness skill list/search/inspect/install/update`) | completed | not qualified | host |
 | DEX-09 | Engineering profiles (`antness profile`, `init/adopt --profile`) | partial: doctor profile selection pending | not qualified | host |
 | DEX-05 | Operational setup (`antness setup [--profile] [--dry-run|--apply]`) | completed | not qualified | host |
+| DEX-10 | Claude Code and Codex MCP configure/validate | completed (live agent session: operator-pending) | not qualified | host |
 | DEX-12 | Rewrite Getting Started (initial corrections) | partial | not qualified | host |
 
 DEX-12 is partial by design in this wave: only the corrections that the Wave 1 changes

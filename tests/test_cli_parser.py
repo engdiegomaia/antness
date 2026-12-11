@@ -37,7 +37,9 @@ class CliParserTests(unittest.TestCase):
             ("workflow", "resume"), ("workflow", "cancel"),
             ("context", "index"), ("context", "search", "register map"),
             ("context", "inspect"), ("mcp", "serve"), ("harness", "detect"),
-            ("harness", "install"), ("harness", "validate"),
+            ("harness", "install"), ("harness", "validate", "codex"),
+            ("harness", "configure", "claude"), ("skill", "search", "yocto"), ("skill", "update"),
+            ("adopt",), ("setup",), ("profile", "list"), ("profile", "inspect", "yocto"),
             ("evidence", "list"), ("evidence", "inspect", "ev-1"),
             ("evidence", "export", "ev-1"), ("report",),
         )

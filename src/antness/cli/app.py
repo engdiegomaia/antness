@@ -107,6 +107,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
     command_name = args.command
     subcommand = getattr(args, "subcommand", None)
+    if command_name == "harness" and subcommand in ("configure", "validate"):
+        from antness.cli.harness_config_command import run_harness_config
+
+        return run_harness_config(args)
     if command_name == "setup":
         from antness.cli.setup_command import run_setup
 

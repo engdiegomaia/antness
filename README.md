@@ -244,7 +244,8 @@ Availability describes implementation only. It is not a qualification claim; see
 | `antness context inspect` | not_implemented | — |
 | `antness harness detect` | available | presentation-only |
 | `antness harness install` | available | presentation-only |
-| `antness harness validate` | not_implemented | — |
+| `antness harness configure` | available | presentation-only |
+| `antness harness validate` | available | presentation-only |
 | `antness evidence list` | not_implemented | — |
 | `antness evidence inspect` | not_implemented | — |
 | `antness evidence export` | not_implemented | — |
