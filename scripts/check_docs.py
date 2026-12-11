@@ -68,7 +68,7 @@ def _rel(path: Path) -> str:
 
 
 def markdown_files() -> list[Path]:
-    files = [ROOT / "README.md", *sorted((ROOT / "docs").rglob("*.md"))]
+    files = [ROOT / "README.md", ROOT / "CHANGELOG.md", *sorted((ROOT / "docs").rglob("*.md"))]
     return [p for p in files if "_site" not in p.parts and "vendor" not in p.parts]
 
 

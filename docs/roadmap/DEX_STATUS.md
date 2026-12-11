@@ -13,9 +13,9 @@ claim.
 | | Count |
 |---|---:|
 | DEX tasks registered | 50 |
-| Implementation completed (host-validated) | 40 |
-| Implementation partial (DEX-09, DEX-38) | 2 |
-| Not started | 7 |
+| Implementation completed (host-validated) | 41 |
+| Implementation partial (DEX-09, DEX-38, DEX-50) | 3 |
+| Not started | 5 |
 | Pending operator (hardware) | 1 |
 | Qualified | 0 |
 | Blocked | see [DEX_BLOCKERS.md](DEX_BLOCKERS.md) |
@@ -70,6 +70,8 @@ No DEX task has been qualified. Qualification is tracked independently under the
 | DEX-45 | `scripts/generate_config_reference.py` writes docs/reference/CONFIGURATION_REFERENCE.md (ownership table: versioned/local/runtime/managed/secret references; field tables with types, required, defaults, constraints from the Pydantic models) and JSON Schemas in schemas/config/ (project, local, state, workflow definition); examples validated during generation; repository example projects validated by test; drift test + CI | completed | not qualified | host |
 | DEX-47 | `scripts/check_docs.py`: internal links, anchors (GitHub slugs), images, site-excluded pages, unterminated/empty fences, JSON (fragments accepted) and YAML snippets, capability names, every `antness ...` line parsed by the real CLI parser (no execution); snippets classified executable_safe/manual/hardware_required/external_service_required/illustrative; only an allowlist of read-only commands runs in a temp project; CI step. Fixed a wrong `targets` placement in the datasheets guide. Jekyll site build is checked only by the existing Pages workflow (no local Ruby toolchain) | completed | not qualified | host |
 | DEX-48 | `scripts/generate_feature_matrix.py` writes docs/reference/FEATURE_MATRIX.md from the CLI availability model, MCP registry and risk registry (states: Operational, Operational with restrictions, Experimental, Plan only, Not implemented, Library only); one curated overlay for limitations; qualification only from reviewed records in docs/qualification/qualification-records.json (empty: 0 qualified); unknown-feature records fail; drift test + CI | completed | not qualified | host |
+| DEX-49 | CHANGELOG.md (Keep a Changelog: Added/Changed/Deprecated/Fixed/Security/Known limitations/Upgrade notes) with an Unreleased 0.2.0 candidate section; version unchanged (0.1.0) | completed | not qualified | host |
+| DEX-50 | Candidate wheel/sdist built and inspected; clean-venv install and installation acceptance passed; Trivy repo + artifact scans 0/0; license inventory from metadata; migration section; [RELEASE_READINESS.md](RELEASE_READINESS.md) verdict: not ready, limited pre-release candidate; no version bump, tag or publication | partial | not qualified | host |
 
 DEX-12 is partial by design in this wave: only the corrections that the Wave 1 changes
 made necessary were applied. The full Getting Started restructure is Wave 2 work, after
