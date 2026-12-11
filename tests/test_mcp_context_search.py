@@ -99,6 +99,8 @@ def test_mcp_context_search_schema_and_digest_only_evidence(tmp_path: Path) -> N
                 "workflow_list",
                 "workflow_plan",
                 "context_search",
+                "context_document_inspect",
+                "context_target_summary",
             }
             context_tool = tools["context_search"]
             assert context_tool.input_schema["required"] == ["query", "target_id"]

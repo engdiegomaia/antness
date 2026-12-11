@@ -62,6 +62,20 @@ MCP_TOOLS: tuple[McpToolSpec, ...] = (
         optional_parameters=frozenset({"limit"}),
         optional_dependency=True,
     ),
+    McpToolSpec(
+        name="context_document_inspect",
+        operation="context.document_inspect",
+        summary="Show catalog metadata (never content) of one document associated with a target.",
+        required_parameters=frozenset({"document_id", "target_id"}),
+        optional_dependency=True,
+    ),
+    McpToolSpec(
+        name="context_target_summary",
+        operation="context.target_summary",
+        summary="List documents declared for one target, their revisions and unknown metadata.",
+        required_parameters=frozenset({"target_id"}),
+        optional_dependency=True,
+    ),
 )
 
 TOOLS_BY_OPERATION: dict[str, McpToolSpec] = {tool.operation: tool for tool in MCP_TOOLS}

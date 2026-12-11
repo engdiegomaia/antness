@@ -91,6 +91,30 @@ def build_default_risk_engine() -> RiskEngine:
         ),
         OperationDefinition(
             capability=Capability(
+                name="antness.context.document_inspect",
+                version="1.0",
+                operations=("context.document_inspect",),
+                risk=RiskLevel.R0,
+                description="Return catalog metadata of one target-associated document.",
+            ),
+            required_parameters=frozenset({"document_id", "target_id"}),
+            allowed_parameters=frozenset({"document_id", "target_id"}),
+            parameter_types={"document_id": str, "target_id": str},
+        ),
+        OperationDefinition(
+            capability=Capability(
+                name="antness.context.target_summary",
+                version="1.0",
+                operations=("context.target_summary",),
+                risk=RiskLevel.R0,
+                description="Summarize documents declared for one target.",
+            ),
+            required_parameters=frozenset({"target_id"}),
+            allowed_parameters=frozenset({"target_id"}),
+            parameter_types={"target_id": str},
+        ),
+        OperationDefinition(
+            capability=Capability(
                 name="antness.context.index",
                 version="1.0",
                 operations=("context.index",),
