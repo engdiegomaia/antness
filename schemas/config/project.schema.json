@@ -1,0 +1,533 @@
+{
+  "$defs": {
+    "BuildTestSettings": {
+      "additionalProperties": true,
+      "properties": {
+        "command": {
+          "maxLength": 16384,
+          "minLength": 1,
+          "title": "Command",
+          "type": "string"
+        },
+        "environment": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Environment",
+          "type": "object"
+        },
+        "inherit_environment": {
+          "default": true,
+          "title": "Inherit Environment",
+          "type": "boolean"
+        },
+        "max_output_bytes": {
+          "default": 200000,
+          "maximum": 20000000,
+          "minimum": 0,
+          "title": "Max Output Bytes",
+          "type": "integer"
+        },
+        "timeout": {
+          "default": 1800,
+          "maximum": 86400,
+          "minimum": 1,
+          "title": "Timeout",
+          "type": "integer"
+        },
+        "validated_on": {
+          "default": "host",
+          "enum": [
+            "host",
+            "simulator",
+            "target_build",
+            "hardware"
+          ],
+          "title": "Validated On",
+          "type": "string"
+        },
+        "working_directory": {
+          "default": ".",
+          "maxLength": 1024,
+          "minLength": 1,
+          "title": "Working Directory",
+          "type": "string"
+        }
+      },
+      "required": [
+        "command"
+      ],
+      "title": "BuildTestSettings",
+      "type": "object"
+    },
+    "EvidenceSettings": {
+      "additionalProperties": true,
+      "properties": {
+        "directory": {
+          "default": ".antness/results",
+          "maxLength": 1024,
+          "minLength": 1,
+          "title": "Directory",
+          "type": "string"
+        }
+      },
+      "title": "EvidenceSettings",
+      "type": "object"
+    },
+    "ProjectFacts": {
+      "additionalProperties": true,
+      "properties": {
+        "name": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "ProjectFacts",
+      "type": "object"
+    },
+    "TargetFacts": {
+      "additionalProperties": true,
+      "description": "User-declared hardware and software facts for one target; never verified by Antness.",
+      "properties": {
+        "architecture": {
+          "anyOf": [
+            {
+              "maxLength": 32,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Architecture"
+        },
+        "bsp_version": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bsp Version"
+        },
+        "carrier_board": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Carrier Board"
+        },
+        "hardware_revision": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Hardware Revision"
+        },
+        "interfaces": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "Interfaces",
+          "type": "array"
+        },
+        "kernel_version": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Kernel Version"
+        },
+        "os_name": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Os Name"
+        },
+        "os_version": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Os Version"
+        },
+        "profiles": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 16,
+          "title": "Profiles",
+          "type": "array"
+        },
+        "recovery_procedure": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Recovery Procedure"
+        },
+        "soc": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Soc"
+        },
+        "som_model": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Som Model"
+        },
+        "source": {
+          "default": "user-declared",
+          "enum": [
+            "user-declared",
+            "example"
+          ],
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "title": "TargetFacts",
+      "type": "object"
+    },
+    "TargetIdentity": {
+      "additionalProperties": false,
+      "description": "Stable configured identity for a logical or physical operation target.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "board",
+            "probe",
+            "host",
+            "network"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "serial_number": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Serial Number"
+        },
+        "target_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$",
+          "title": "Target Id",
+          "type": "string"
+        },
+        "vendor": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Vendor"
+        }
+      },
+      "required": [
+        "target_id",
+        "kind"
+      ],
+      "title": "TargetIdentity",
+      "type": "object"
+    },
+    "TrackSettings": {
+      "additionalProperties": true,
+      "properties": {
+        "build": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BuildTestSettings"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "test": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BuildTestSettings"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "yocto": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/YoctoBuildSettings"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "TrackSettings",
+      "type": "object"
+    },
+    "WorkflowStep": {
+      "additionalProperties": true,
+      "properties": {
+        "operation": {
+          "enum": [
+            "build",
+            "test"
+          ],
+          "title": "Operation",
+          "type": "string"
+        },
+        "track": {
+          "enum": [
+            "mcu",
+            "linux"
+          ],
+          "title": "Track",
+          "type": "string"
+        }
+      },
+      "required": [
+        "track",
+        "operation"
+      ],
+      "title": "WorkflowStep",
+      "type": "object"
+    },
+    "YoctoBuildSettings": {
+      "additionalProperties": true,
+      "description": "Explicit kas build selection; Antness never chooses a kas file or target itself.",
+      "properties": {
+        "allow_unpinned": {
+          "default": false,
+          "title": "Allow Unpinned",
+          "type": "boolean"
+        },
+        "artifact_directory": {
+          "anyOf": [
+            {
+              "maxLength": 1024,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Artifact Directory"
+        },
+        "kas_file": {
+          "maxLength": 1024,
+          "minLength": 1,
+          "title": "Kas File",
+          "type": "string"
+        },
+        "max_output_bytes": {
+          "default": 2000000,
+          "maximum": 20000000,
+          "minimum": 10000,
+          "title": "Max Output Bytes",
+          "type": "integer"
+        },
+        "nice": {
+          "default": 10,
+          "maximum": 19,
+          "minimum": 0,
+          "title": "Nice",
+          "type": "integer"
+        },
+        "target": {
+          "maxLength": 256,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+-]*$",
+          "title": "Target",
+          "type": "string"
+        },
+        "timeout": {
+          "default": 14400,
+          "maximum": 86400,
+          "minimum": 60,
+          "title": "Timeout",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kas_file",
+        "target"
+      ],
+      "title": "YoctoBuildSettings",
+      "type": "object"
+    }
+  },
+  "additionalProperties": true,
+  "description": "Current `.antness/project.json` schema (integer schema version 1).",
+  "properties": {
+    "evidence": {
+      "$ref": "#/$defs/EvidenceSettings"
+    },
+    "project": {
+      "$ref": "#/$defs/ProjectFacts"
+    },
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "target_facts": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "$ref": "#/$defs/TargetFacts"
+          },
+          "maxProperties": 256,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Target Facts"
+    },
+    "targets": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/TargetIdentity"
+          },
+          "maxItems": 256,
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Targets"
+    },
+    "tracks": {
+      "additionalProperties": {
+        "$ref": "#/$defs/TrackSettings"
+      },
+      "title": "Tracks",
+      "type": "object"
+    },
+    "workflows": {
+      "additionalProperties": {
+        "items": {
+          "$ref": "#/$defs/WorkflowStep"
+        },
+        "type": "array"
+      },
+      "title": "Workflows",
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema_version",
+    "project",
+    "tracks"
+  ],
+  "title": "ProjectConfiguration",
+  "type": "object"
+}

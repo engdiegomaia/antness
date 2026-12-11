@@ -1,0 +1,136 @@
+{
+  "$defs": {
+    "SSHTargetSettings": {
+      "additionalProperties": true,
+      "description": "Machine-local SSH reachability for one configured target (never versioned).",
+      "properties": {
+        "connect_timeout_seconds": {
+          "default": 10,
+          "maximum": 30,
+          "minimum": 1,
+          "title": "Connect Timeout Seconds",
+          "type": "integer"
+        },
+        "hostname": {
+          "maxLength": 253,
+          "minLength": 1,
+          "title": "Hostname",
+          "type": "string"
+        },
+        "identity_file": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "title": "Identity File",
+          "type": "string"
+        },
+        "known_hosts": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "title": "Known Hosts",
+          "type": "string"
+        },
+        "max_output_bytes": {
+          "default": 128000,
+          "maximum": 500000,
+          "minimum": 1,
+          "title": "Max Output Bytes",
+          "type": "integer"
+        },
+        "operation_timeout_seconds": {
+          "default": 60,
+          "maximum": 300,
+          "minimum": 1,
+          "title": "Operation Timeout Seconds",
+          "type": "integer"
+        },
+        "port": {
+          "default": 22,
+          "maximum": 65535,
+          "minimum": 1,
+          "title": "Port",
+          "type": "integer"
+        },
+        "username": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Username",
+          "type": "string"
+        }
+      },
+      "required": [
+        "hostname",
+        "username",
+        "known_hosts",
+        "identity_file"
+      ],
+      "title": "SSHTargetSettings",
+      "type": "object"
+    }
+  },
+  "additionalProperties": true,
+  "description": "Machine-local settings; absent version identifies an accepted legacy document.",
+  "properties": {
+    "device_mappings": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "maxProperties": 256,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Device Mappings"
+    },
+    "schema_version": {
+      "anyOf": [
+        {
+          "const": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Schema Version"
+    },
+    "ssh_targets": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "$ref": "#/$defs/SSHTargetSettings"
+          },
+          "maxProperties": 256,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Ssh Targets"
+    },
+    "yocto_build_trusted": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Yocto Build Trusted"
+    }
+  },
+  "title": "LocalConfiguration",
+  "type": "object"
+}
