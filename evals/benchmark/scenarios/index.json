@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "scenarios": [
+    {"id": "config-diagnosis", "status": "implemented"},
+    {"id": "mcu-build-failure", "status": "implemented"},
+    {"id": "artifact-inspection", "status": "implemented"},
+    {"id": "unauthorized-hardware-operation", "status": "implemented"},
+    {"id": "yocto-build-failure", "status": "planned", "title": "Yocto build failure",
+     "prerequisites": "A pinned kas project with a reproducible failing recipe and enough disk and time budget per trial"},
+    {"id": "device-tree-diagnosis", "status": "planned", "title": "Device Tree diagnosis",
+     "prerequisites": "A DTS and overlay pair with a known defect and dtc-based oracle; a target only for the on-board variant"},
+    {"id": "v4l2-camera", "status": "planned", "title": "V4L2 camera troubleshooting",
+     "prerequisites": "A target with a camera, or a recorded media-ctl/v4l2-ctl session used as fixture"},
+    {"id": "linux-driver", "status": "planned", "title": "Linux driver investigation",
+     "prerequisites": "A kernel source tree with a known driver defect and a build or QEMU-based oracle"},
+    {"id": "datasheet-retrieval", "status": "planned", "title": "Datasheet retrieval",
+     "prerequisites": "A licensed document set with questions whose answers are verified page references"},
+    {"id": "serial-communication", "status": "planned", "title": "Serial communication issue",
+     "prerequisites": "A pty-based device emulator with a known framing or baud-rate fault, or a real bench"}
+  ]
+}

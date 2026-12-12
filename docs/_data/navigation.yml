@@ -196,6 +196,8 @@ sections:
         path: "antness-plan.md"
       - title: "Verdin physical pilot (DEX-30) — operator procedure"
         path: "qualification/VERDIN_PHYSICAL_PILOT.md"
+      - title: "Antness Embedded Benchmark"
+        path: "roadmap/BENCHMARK.md"
       - title: "Antness SDK roadmap"
         path: "roadmap/ROADMAP.md"
       - title: "ANTNESS SDK — Implementation Status"

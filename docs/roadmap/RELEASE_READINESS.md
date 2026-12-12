@@ -73,7 +73,8 @@ Raw Trivy reports were not committed, because secret results can contain matched
 5. **Remote CI:** the new CI steps have not run on GitHub, because the branch is not
    pushed.
 6. **Incomplete scope:** DEX-39's mixed-system workflow is host-validated, but the SoftPLC
-   pilot on real hardware is pending; DEX-40 is blocked; and DEX-42 (navigation and search)
+   pilot on real hardware is pending; DEX-40's benchmark framework exists but no comparative
+   run has been performed; and DEX-42 (navigation and search)
    depends on the site migration proposed in ADR 0029 (DEX-41), which has not started.
    DEX-46: 6 of the 15 tutorials were executed on the host; 7 are awaiting hardware,
    toolchains or live agents. Renode is partial (DEX-38). Doctor's use of profiles

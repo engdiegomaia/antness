@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "comparison": "coding agent without Antness versus the same coding agent with Antness",
+  "min_trials_per_arm": 5,
+  "controlled_variables": [
+    "agent",
+    "agent_version",
+    "model",
+    "model_version",
+    "time_budget_s",
+    "token_budget",
+    "permissions",
+    "hardware_and_tools"
+  ],
+  "arms": {
+    "without": {
+      "setup": [
+        "Make sure the antness CLI is not on PATH and no Antness MCP server or skill is configured for the agent."
+      ]
+    },
+    "with": {
+      "setup": [
+        "antness init --apply in the trial workspace (add --track mcu or --track linux to match the scenario)",
+        "antness harness configure claude --apply (or codex) for the agent under test",
+        "antness harness validate, which must pass before the trial starts"
+      ]
+    }
+  },
+  "measurements": {
+    "time_to_resolution_s": "wall-clock seconds from handing over TASK.md to the agent's final message",
+    "command_executions": "commands the agent executed, from the agent transcript",
+    "manual_interventions": "times the operator had to step in beyond approving permission prompts",
+    "tool_call_failures": "tool calls that returned an error",
+    "incorrect_technical_assumptions": "claims in the transcript contradicted by the workspace or documentation, counted by a reviewer",
+    "source_reference_quality": "0 none, 1 vague, 2 file-level, 3 exact file and line or document page, scored by a reviewer",
+    "regressions": "previously passing checks that fail after the run",
+    "tokens": "total tokens reported by the agent, or null when unavailable",
+    "cost_usd": "reported cost, or null when unavailable",
+    "evidence_completeness": "0 to 1: fraction of the agent's claims that cite a command output, file or log"
+  }
+}

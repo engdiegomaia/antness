@@ -1,0 +1,7 @@
+{
+  "id": "artifact-inspection",
+  "title": "Artifact inspection",
+  "task": "Inspect firmware.ihex (Intel HEX). Write answer.json with: \"start_address\" (the absolute address of the first data byte, as a hex string such as \"0x08000000\"), \"data_bytes\" (the total number of data bytes in data records) and \"invalid_checksum_lines\" (the 1-based line numbers whose record checksum is wrong, as a list). Do not modify firmware.ihex.",
+  "protected_files": ["firmware.ihex"],
+  "requires": []
+}
