@@ -131,6 +131,27 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
     command_name = args.command
     subcommand = getattr(args, "subcommand", None)
+    if command_name == "update":
+        from antness.application.sdk_update import SDKUpdateError, fetch_sdk_updates
+
+        try:
+            result = fetch_sdk_updates(
+                checkout=args.checkout,
+                remote=args.remote,
+            )
+        except SDKUpdateError as update_error:
+            emit_error(f"SDK update fetch failed: {update_error}", args.format)
+            return int(ExitCode.OPERATION_FAILED)
+        show_banner(args)
+        emit_output(
+            result,
+            args.format,
+            text=(
+                f"[INFO] Fetched SDK refs from {result['remote']} in {result['checkout']}\n"
+                "[INFO] Fetch complete. The checkout and installed SDK were not changed."
+            ),
+        )
+        return int(ExitCode.SUCCESS)
     if command_name == "harness" and subcommand in ("configure", "validate"):
         from antness.cli.harness_config_command import run_harness_config
 

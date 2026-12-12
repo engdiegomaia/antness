@@ -74,6 +74,12 @@ def _planned(command: str, subcommand: str | None, summary: str) -> CommandSpec:
 
 COMMANDS: tuple[CommandSpec, ...] = (
     _leaf(
+        "update",
+        None,
+        "fetch remote Git refs and tags for the Antness SDK checkout",
+        presentation_only=True,
+    ),
+    _leaf(
         "init",
         None,
         "preview or create Antness configuration and project agent guidance",

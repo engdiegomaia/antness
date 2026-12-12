@@ -10,6 +10,7 @@ Validated host for every row: Linux, CPython 3.12 (host tests). The `antness.app
 
 | Feature | State | MCP tool | Capability / risk | Validation environment | Limitations | Qualification |
 |---|---|---|---|---|---|---|
+| `antness update` | Operational | — | presentation-only | host |  | not qualified |
 | `antness init` | Operational | — | R0 `antness.project.initialize` | host |  | not qualified |
 | `antness adopt` | Operational | — | R0 `antness.project.adopt` | host |  | not qualified |
 | `antness setup` | Operational | — | R0 `antness.environment.setup` | host |  | not qualified |
@@ -116,7 +117,7 @@ Registered operations that no CLI command or MCP tool dispatches. They are reach
 |---|---:|
 | Experimental | 2 |
 | Not implemented | 7 |
-| Operational | 62 |
+| Operational | 63 |
 | Operational with restrictions | 10 |
 | Plan only | 1 |
 | Qualified features | 0 |

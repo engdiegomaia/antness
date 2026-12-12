@@ -62,6 +62,16 @@ uv run antness --version
 The `uv run` environment and a `uv tool` install are separate. Installing an extra in one
 does not make it available in the other.
 
+To fetch remote branches and tags for the SDK checkout, run:
+
+```bash
+antness update
+```
+
+This fetches from `origin` without changing the checkout or reinstalling the CLI. Use
+`--remote` or `--checkout` when needed, then review and select the fetched revision in the
+SDK checkout and reinstall it with `uv tool install --force '.[mcp,skills]'`.
+
 ## 2. Verify the installation
 
 ```bash

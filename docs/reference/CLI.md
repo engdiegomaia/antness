@@ -1138,6 +1138,22 @@ antness test [-h] [--project PROJECT] [--track {mcu,linux}] [--target TARGET] [-
 |---|---|---|---|---|
 | `--args` | ARGS |  |  | arguments passed to the existing tool |
 
+## `antness update`
+
+fetch remote Git refs and tags for the Antness SDK checkout.
+
+- **Availability:** available
+- **Capability / risk:** presentation-only
+
+```text
+antness update [-h] [--project PROJECT] [--track {mcu,linux}] [--target TARGET] [--format {text,json}] [--verbose] [--no-color] [--no-banner] [--checkout CHECKOUT] [--remote REMOTE]
+```
+
+| Argument | Value | Required | Default | Description |
+|---|---|---|---|---|
+| `--checkout` | CHECKOUT |  |  | SDK source checkout (inferred from this installation when possible) |
+| `--remote` | REMOTE |  | `origin` | Git remote to fetch (default: origin) |
+
 ## `antness workflow cancel`
 
 Request cancellation of a workflow run.
