@@ -11,9 +11,16 @@ from antness.cli.rendering import emit_error, emit_output
 from antness.workflows.scheduler import WorkflowScheduler
 
 
-def _definition(args: argparse.Namespace) -> Any:
+def _definition(args: argparse.Namespace, config: dict[str, Any]) -> Any:
     if args.definition:
         return wr.load_definition(Path(args.definition))
+    if getattr(args, "name", None) == "system":
+        from antness.application.system_pilot import SystemPilotError, system_workflow
+
+        try:
+            return system_workflow(config)
+        except SystemPilotError as error:
+            raise wr.WorkflowRunError(str(error)) from error
     return wr.engineering_workflow()
 
 
@@ -56,7 +63,7 @@ def run_workflow_command(args: argparse.Namespace, root: Path, config: dict[str,
 def _dispatch(args: argparse.Namespace, root: Path, config: dict[str, Any]) -> int:
     action = args.subcommand
     if action == "plan" or (action == "run" and args.dry_run):
-        definition = _definition(args)
+        definition = _definition(args, config)
         wr.check_registered(definition)
         batches = WorkflowScheduler(max_parallel=getattr(args, "parallel", 1) or 1).plan(definition).batches
         plan = {"workflow": definition.workflow_id, "status": "planned", "batches": [list(b) for b in batches],
@@ -64,7 +71,7 @@ def _dispatch(args: argparse.Namespace, root: Path, config: dict[str, Any]) -> i
         emit_output(plan, args.format, text="\n".join(f"{i + 1}. {', '.join(b)}" for i, b in enumerate(batches)))
         return int(ExitCode.SUCCESS)
     if action == "run":
-        definition = _definition(args)
+        definition = _definition(args, config)
         inputs: dict[str, object] = {}
         if any(item.name == "track" for item in definition.inputs):
             inputs["track"] = _track(args, config)

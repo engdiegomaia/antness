@@ -303,7 +303,7 @@ def build_parser() -> argparse.ArgumentParser:
         leaf = _leaf(
             workflow_actions, action, f"{action.capitalize()} a named workflow", parent="workflow"
         )
-        leaf.add_argument("name", help="configured workflow, 'engineering', or a name with --definition")
+        leaf.add_argument("name", help="configured workflow, 'engineering', 'system', or a name with --definition")
         leaf.add_argument("--definition", type=Path, help="declarative workflow definition (JSON)")
         if action == "run":
             leaf.add_argument("--dry-run", action="store_true", help="show planned steps without executing")

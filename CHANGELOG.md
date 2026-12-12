@@ -11,6 +11,17 @@ environment is named. Nothing below is physically qualified. See the
 
 ## [Unreleased]
 
+### Added
+
+- **Mixed-system workflow (DEX-39):** a `system` section in `.antness/project.json`
+  declares components with their own repositories (Linux, MCU, simulator, HMI), their
+  targets, the links between them, and an optional HIL bench. `antness workflow run system`
+  inspects the repositories, builds and tests each component with its own evidence,
+  validates artifacts, runs declared link checks, and writes one report. Targets, links
+  without a check, and HIL stay pending. A declared bench needs abort and recovery
+  procedures and always waits for a human approval; a bench run is reported as awaiting
+  review, never as validated. Example: `examples/mixed-system`.
+
 ## [0.2.0a1] — 2026-12-11 (pre-release; not tagged or published)
 
 First pre-release of **0.2.0 — Engineering Alpha**. The package version is `0.2.0a1`; no

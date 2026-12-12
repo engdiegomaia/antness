@@ -47,8 +47,11 @@ RUNS_DIR = ".antness/runs"
 TERMINAL = {"completed", "failed", "cancelled"}
 # Operations whose side effects stay inside the project's result directory and that
 # are deterministic host commands: a failed or cancelled attempt may be retried.
-_HOST_RERUNNABLE = {"project.inspect", "project.validate", "doctor", "build", "test", "artifact.list", "report"}
-_READ_ONLY = {"project.inspect", "project.validate", "doctor", "artifact.list"}
+_HOST_RERUNNABLE = {"project.inspect", "project.validate", "doctor", "build", "test", "artifact.list", "report",
+                    "system.inspect", "system.component.build", "system.component.test", "system.artifacts",
+                    "system.link.check", "system.report"}
+# system.hil is deliberately absent: a bench run is never retried automatically.
+_READ_ONLY = {"project.inspect", "project.validate", "doctor", "artifact.list", "system.inspect", "system.artifacts"}
 _CANCEL_POLL_SECONDS = 0.2
 
 
@@ -249,7 +252,8 @@ def _run_step(root: Path, config: dict[str, Any], run: dict[str, Any], step: Wor
     _save(root, run, lock)
     params = {name: run["inputs"].get(name) for name in step.inputs}
     handler = REGISTRY[step.operation][2]
-    context = StepContext(root=root, config=config, run_id=run["run_id"], cancellation=cancel, produced=produced)
+    context = StepContext(root=root, config=config, run_id=run["run_id"], cancellation=cancel, produced=produced,
+                          step_id=step.step_id)
     try:
         outcome = handler(context, params)
     except Exception as error:  # noqa: BLE001 - a step failure must be recorded, never lost

@@ -26,6 +26,7 @@ class StepContext:
     run_id: str
     cancellation: Event
     produced: list[str] = field(default_factory=list)
+    step_id: str = ""
 
 
 @dataclass(frozen=True)
@@ -115,6 +116,94 @@ def _report(ctx: StepContext, _params: dict[str, Any]) -> StepOutcome:
                        evidence_file=written["json"], outputs={"report": written["markdown"]})
 
 
+def _run_spec(ctx: StepContext, label: str, operation: str, spec: Any, working_root: str,
+              target: str | None) -> StepOutcome:
+    """Run one declared command under ``working_root`` with evidence named after ``label``."""
+    from antness.application.operations import run_operation
+
+    relative = (Path(working_root) / spec.working_directory).as_posix()
+    settings = spec.model_dump() | {"working_directory": relative}
+    synthetic = {"tracks": {label: {operation: settings}}, "evidence": ctx.config.get("evidence", {})}
+    try:
+        code, result = run_operation(ctx.root, synthetic, label, operation, target,
+                                     cancellation=ctx.cancellation, policy_track="system")
+    except (OSError, ValueError) as error:
+        return StepOutcome("failed", "not_started", f"{label} {operation}: could not start: {error}")
+    ctx.produced.extend([result["result_file"], result["log"]])
+    status = {"ok": "succeeded", "cancelled": "cancelled"}.get(result["status"], "failed")
+    effect = "completed" if result.get("side_effect_state") != "uncertain" else "uncertain"
+    return StepOutcome(status, effect, f"{label} {operation}: {result['status']} (exit {code})",
+                       evidence_file=result["result_file"], outputs={"evidence_reference": result["result_file"]},
+                       validated_on="host")
+
+
+def _system_component(operation: str) -> Handler:
+    def handler(ctx: StepContext, _params: dict[str, Any]) -> StepOutcome:
+        from antness.application.system_pilot import SEPARATOR, load_system
+
+        component_id = ctx.step_id.split(SEPARATOR, 1)[0]
+        component = load_system(ctx.config).components[component_id]
+        spec = getattr(component, operation)
+        if spec is None:
+            return StepOutcome("failed", "not_started", f"{component_id}.{operation} is not declared")
+        return _run_spec(ctx, component_id, operation, spec, component.repository, component.target)
+    return handler
+
+
+def _system_inspect(ctx: StepContext, _params: dict[str, Any]) -> StepOutcome:
+    from antness.application.system_pilot import inspect_system, load_system
+
+    report = inspect_system(ctx.root, load_system(ctx.config))
+    absent = [cid for cid, c in report["components"].items() if not c.get("exists")]
+    summary = f"{len(report['components'])} components ({', '.join(report['kinds'])})"
+    if absent:
+        return StepOutcome("failed", "not_started", f"{summary}; missing repositories: {', '.join(absent)}",
+                           outputs={"report": json.dumps(report)})
+    return StepOutcome("succeeded", "not_started", summary, outputs={"report": json.dumps(report)})
+
+
+def _system_artifacts(ctx: StepContext, _params: dict[str, Any]) -> StepOutcome:
+    from antness.application.system_pilot import load_system, validate_artifacts
+
+    result = validate_artifacts(ctx.root, load_system(ctx.config))
+    count = sum(len(items) for items in result["artifacts"].values())
+    if result["missing"]:
+        return StepOutcome("failed", "not_started", f"{count} artifacts; missing: {', '.join(result['missing'])}",
+                           outputs={"report": json.dumps(result)})
+    return StepOutcome("succeeded", "not_started", f"{count} artifacts validated", outputs={"report": json.dumps(result)})
+
+
+def _system_link(ctx: StepContext, _params: dict[str, Any]) -> StepOutcome:
+    from antness.application.system_pilot import SEPARATOR, load_system
+
+    name = ctx.step_id.split(SEPARATOR, 1)[0]
+    link = next(item for item in load_system(ctx.config).links if item.name == name)
+    if link.check is None:
+        return StepOutcome("failed", "not_started", f"link {name} has no check")
+    return _run_spec(ctx, f"link-{name}", "test", link.check, ".", None)
+
+
+def _system_hil(ctx: StepContext, _params: dict[str, Any]) -> StepOutcome:
+    from antness.application.system_pilot import load_system
+
+    bench = load_system(ctx.config).hil
+    if bench is None:
+        return StepOutcome("failed", "not_started", "no HIL bench is declared")
+    outcome = _run_spec(ctx, f"hil-{bench.bench_id}", "test", bench.command, ".", None)
+    note = "executed on the bench command; hardware validation needs a reviewed record of the bench evidence"
+    return StepOutcome(outcome.status, outcome.side_effect_state, f"{outcome.summary}; {note}",
+                       evidence_file=outcome.evidence_file, outputs=outcome.outputs, validated_on="host")
+
+
+def _system_report(ctx: StepContext, _params: dict[str, Any]) -> StepOutcome:
+    from antness.application.system_pilot import load_system, write_report
+    from antness.application.workflow_runner import load_run
+
+    written = write_report(ctx.root, load_run(ctx.root, ctx.run_id), load_system(ctx.config))
+    return StepOutcome("succeeded", "completed", f"report {written['markdown']}",
+                       evidence_file=written["json"], outputs={"report": written["markdown"]})
+
+
 # operation -> (capability name, capability version, handler)
 REGISTRY: dict[str, tuple[str, str, Handler]] = {
     "project.inspect": ("antness.project.inspect", "1.0", _inspect),
@@ -124,4 +213,12 @@ REGISTRY: dict[str, tuple[str, str, Handler]] = {
     "test": ("antness.host.test", "1.0", _configured("test")),
     "artifact.list": ("antness.artifact.list", "1.0", _artifacts),
     "report": ("antness.report", "1.0", _report),
+    # Mixed-system workflow (DEX-39), generated from the project's "system" declaration
+    "system.inspect": ("antness.system.inspect", "1.0", _system_inspect),
+    "system.component.build": ("antness.system.component.build", "1.0", _system_component("build")),
+    "system.component.test": ("antness.system.component.test", "1.0", _system_component("test")),
+    "system.artifacts": ("antness.system.artifacts", "1.0", _system_artifacts),
+    "system.link.check": ("antness.system.link.check", "1.0", _system_link),
+    "system.hil": ("antness.system.hil", "1.0", _system_hil),
+    "system.report": ("antness.system.report", "1.0", _system_report),
 }
