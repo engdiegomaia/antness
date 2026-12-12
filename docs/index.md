@@ -87,19 +87,43 @@ and run your [first engineering task](getting-started.md#7-first-engineering-tas
 
 ## How it fits together
 
-```text
- Claude Code / Codex / you
-          │  MCP tools or CLI commands
-          ▼
- ┌────────────────────────────────────────────┐
- │ Policy: fixed risk level R0–R4, approvals  │
- │ bound to target and parameters             │
- └────────────────────────────────────────────┘
-          ▼
- Engines: MCU · Embedded Linux (SSH) · Yocto · Device Tree · Simulators · Workflows
-          ▼
- Evidence store: what ran, where (host · simulator · HIL · hardware), result, files
-```
+<ol class="antness-flow" aria-label="How a request flows through Antness">
+  <li class="antness-flow__step antness-flow__step--actor">
+    <span class="antness-flow__label">Who asks</span>
+    <div class="antness-flow__chips">
+      <span>Claude Code</span><span>Codex</span><span>You, in a terminal</span>
+    </div>
+    <span class="antness-flow__edge">MCP tools or CLI commands</span>
+  </li>
+  <li class="antness-flow__step antness-flow__step--policy">
+    <span class="antness-flow__label">Policy</span>
+    <p>Every operation has a fixed risk level. The caller cannot change it.</p>
+    <div class="antness-risk" aria-label="Risk levels">
+      <span class="antness-risk__level" data-level="0"><b>R0</b> read-only</span>
+      <span class="antness-risk__level" data-level="1"><b>R1</b> host execution</span>
+      <span class="antness-risk__level" data-level="2"><b>R2</b> lab diagnostics</span>
+      <span class="antness-risk__level" data-level="3"><b>R3</b> changes hardware</span>
+      <span class="antness-risk__level" data-level="4"><b>R4</b> irreversible</span>
+    </div>
+    <p class="antness-flow__note">R2 and above wait for a human approval bound to the exact target and parameters.</p>
+    <span class="antness-flow__edge">allowed operations only</span>
+  </li>
+  <li class="antness-flow__step antness-flow__step--engines">
+    <span class="antness-flow__label">Engines</span>
+    <div class="antness-flow__chips">
+      <span>MCU</span><span>Embedded Linux over SSH</span><span>Yocto and kas</span><span>Device Tree</span>
+      <span>Artifacts</span><span>Simulators</span><span>Workflows</span><span>Hardware docs</span>
+    </div>
+    <span class="antness-flow__edge">every result is recorded</span>
+  </li>
+  <li class="antness-flow__step antness-flow__step--evidence">
+    <span class="antness-flow__label">Evidence</span>
+    <p>What ran, with which inputs, the result and its files, labelled with where it ran:</p>
+    <div class="antness-flow__chips antness-flow__chips--env">
+      <span>host</span><span>simulator</span><span>HIL</span><span>hardware</span>
+    </div>
+  </li>
+</ol>
 
 The [architecture overview](architecture/ARCHITECTURE.md),
 [safety model](architecture/SAFETY_MODEL.md) and
