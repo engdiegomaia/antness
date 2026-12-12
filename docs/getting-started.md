@@ -5,10 +5,16 @@ your own project and reading the evidence it left. You never need to navigate th
 source tree. The older repository-template and `install.sh` workflow is in the
 [template-based workflow guide](guides/template-workflow.md).
 
-```text
-Install → Verify → Initialize or adopt → Select a profile → Doctor
-        → Configure an agent → First engineering task → Inspect evidence
-```
+<ol class="antness-onboarding-flow" aria-label="Antness getting-started workflow">
+  <li>Install</li>
+  <li>Verify</li>
+  <li>Initialize or adopt</li>
+  <li>Select a profile</li>
+  <li>Run Doctor</li>
+  <li>Configure an agent</li>
+  <li>Complete a first engineering task</li>
+  <li>Inspect the evidence</li>
+</ol>
 
 Every command below exists in the current CLI. Commands that print a preview write nothing
 until you add `--apply`.

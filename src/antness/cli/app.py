@@ -103,6 +103,30 @@ def _capabilities_table(report: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def _init_log(root: Path, data: dict[str, Any], *, apply: bool) -> str:
+    """Render project initialization as concise progress and file log lines."""
+    lines = [f"Antness {VERSION}: init - {root}"]
+    lines.append(f"[INFO] Project: {data['project']}")
+    lines.append(f"[INFO] Detected tracks: {', '.join(data['tracks']) or 'none'}")
+    lines.append(f"[INFO] Detected frameworks: {', '.join(data['frameworks']) or 'none'}")
+    lines.append(f"[INFO] Selected tracks: {', '.join(data['selected_tracks']) or 'none'}")
+
+    file_key = "created_files" if apply else "planned_files"
+    action = "WROTE" if apply else "PLAN"
+    for path in data.get(file_key, []):
+        display_path = Path(path).relative_to(root).as_posix() if apply else path
+        lines.append(f"[{action}] {display_path}")
+
+    if apply:
+        count = len(data.get("created_files", []))
+        lines.append(f"[INFO] Initialization complete: {count} files written")
+    else:
+        lines.append(
+            "[INFO] Preview only; no files written. Pass --apply to initialize the project."
+        )
+    return "\n".join(lines)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
     command_name = args.command
@@ -370,7 +394,12 @@ def main(argv: Sequence[str] | None = None) -> int:
                 emit_error(f"Refusing to overwrite {data['conflict']}{detail}", args.format)
                 return int(ExitCode.INVALID_REQUEST)
         show_banner(args)
-        emit_output(data, args.format, text=f"Antness {VERSION}: {args.command} - {root}\n{json.dumps(data, indent=2)}")
+        text_output = (
+            _init_log(root, data, apply=args.apply)
+            if args.command == "init"
+            else f"Antness {VERSION}: {args.command} - {root}\n{json.dumps(data, indent=2)}"
+        )
+        emit_output(data, args.format, text=text_output)
         return int(ExitCode.SUCCESS if args.command != "doctor" or data["status"] == "ok" else ExitCode.UNAVAILABLE)
     if args.command == "report" and args.engineering:
         from antness.cli.case_command import run_engineering_report
