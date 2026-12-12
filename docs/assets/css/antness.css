@@ -204,9 +204,12 @@ table {
   border-radius: 8px;
 }
 
-th {
+/* "table th" matches minima's selector; plain "th" lost to its light background,
+   leaving light text on light grey */
+table th {
   color: #eaf6f1;
   background: var(--antness-panel);
+  border: 1px solid var(--antness-panel);
   font-weight: 700;
   text-align: left;
 }
