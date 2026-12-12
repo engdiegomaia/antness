@@ -11,9 +11,12 @@ environment is named. Nothing below is physically qualified. See the
 
 ## [Unreleased]
 
-Candidate for **0.2.0 — Engineering Alpha**. It is not released: the package version stays
-`0.1.0` until the release gate in [RELEASE_READINESS](docs/roadmap/RELEASE_READINESS.md)
-passes.
+## [0.2.0a1] — 2026-12-11 (pre-release; not tagged or published)
+
+First pre-release of **0.2.0 — Engineering Alpha**. The package version is `0.2.0a1`; no
+tag, GitHub release or PyPI publication exists. The final `0.2.0` waits for the release
+gate in [RELEASE_READINESS](docs/roadmap/RELEASE_READINESS.md), which still has open
+hardware and independent-review items.
 
 ### Added
 

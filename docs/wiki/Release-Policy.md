@@ -1,12 +1,14 @@
 # Release Policy
 
-The package version is `0.1.0` and has a **limited Implementation Preview** status.
+The package version is `0.2.0a1`, an **Engineering Alpha pre-release** validated on the
+Linux host only.
 Implementation completion and passing host tests do not establish general support or
 release readiness.
 
 | Version | Label | Gate |
 |---|---|---|
-| 0.1.0 | Implementation Preview | Current limited host evidence |
+| 0.1.0 | Implementation Preview | Previous limited host evidence |
+| 0.2.0a1 | Engineering Alpha pre-release | Current: host evidence; release gate open |
 | 0.2.0 | Qualified Alpha | Technical audit and platform qualification |
 | 0.3.0 | Hardware-Validated Alpha | Real agent plus hardware/simulator/HIL checks |
 | 0.5.0 | Public Beta | External/Micron project use and feedback |

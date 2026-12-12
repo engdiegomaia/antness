@@ -60,8 +60,8 @@ and [AI-assisted workflow](../ai-assisted-workflow.md).
 
 The SDK provides MCP server support and protocol/provider contracts. A configured
 provider contract or mock test is not evidence that a live Codex, Claude Code, MCP, or ACP
-session works. Use the integration references and the corresponding QAL-03 task to record
-real peer versions, permissions, events, cancellation, and evidence behavior.
+session works. Before claiming a live integration, record real peer versions, permissions, events,
+cancellation, and evidence behavior as a reviewed qualification record.
 
 - [Agent integration](../architecture/AGENT_INTEGRATION.md)
 - [MCP quick-start in the repository README](https://github.com/engdiegomaia/antness/blob/main/README.md#what-works-today)
