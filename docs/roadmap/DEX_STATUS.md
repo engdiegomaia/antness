@@ -14,14 +14,14 @@ claim.
 |---|---:|
 | DEX tasks registered | 50 |
 | Implementation completed (host-validated) | 42 |
-| Implementation partial (DEX-38, DEX-41, DEX-46, DEX-50) | 4 |
-| Not started | 3 |
+| Implementation partial (DEX-38, DEX-39, DEX-41, DEX-46, DEX-50) | 5 |
+| Not started | 2 |
 | Pending operator (hardware) | 1 |
 | Qualified | 0 |
 | Blocked | see [DEX_BLOCKERS.md](DEX_BLOCKERS.md) |
 
-No DEX task has been qualified. Qualification is tracked independently under the Phase 09
-`QAL-*` checks in [ROADMAP.md](ROADMAP.md) and has not advanced.
+No DEX task has been qualified. Qualification needs a reviewed record of a real run; the
+current state is in the [feature matrix](../reference/FEATURE_MATRIX.md).
 
 ## Wave 1 tasks
 
@@ -65,6 +65,7 @@ No DEX task has been qualified. Qualification is tracked independently under the
 | DEX-36 | `antness monitor` / `debug probes|info|registers` through LegacyMCUBackend; CLI approval tokens bound to operation, target, canonical parameters; 5-minute, single-use; channel capped at R2; flash stays unavailable | completed | not qualified | host (fake executor) |
 | DEX-37 | `antness artifact list/inspect/validate`: ELF (sections, memory, symbols, toolchain, DWARF) via existing bounded parsers; HEX, MAP, DTB/DTBO, image headers, container refs; recorded digests, modified/missing detection, authorized-digest check; compatibility never from file names | completed | not qualified | host (real gcc ELF, real dtc DTB) |
 | DEX-38 | `antness simulate list/run`: managed QEMU x86 boot-sector scenario executes guest code (real QEMU, pattern on UART); explicit raw-disk and native-sim scenarios; bounded, snapshot, no network; results `validated_on: simulator`, never physical. Renode execution not offered (no Renode to validate); Zephyr native_sim mechanism tested with a gcc executable, not with Zephyr | partial | not qualified | simulator (QEMU 8.2.2 x86) + host |
+| DEX-39 | Mixed-system pilot workflow, vendor-neutral: a `system` declaration in `project.json` (components with their own repositories, kinds `linux`/`mcu`/`simulator`/`hmi`/`other`, declared targets, links, optional HIL bench). `antness workflow run system` generates inspection, per-component build/test with component-named evidence, artifact validation, link checks, HIL (declared bench with abort/recovery procedures, always human-approved, never retried, reported `executed_awaiting_review`) and a unified report. Targets, unchecked links and HIL stay pending. Example: `examples/mixed-system`. The SoftPLC pilot itself (real Verdin i.MX95, ESP32, HMI, HIL bench) is operator-pending | partial (host); pilot operator-pending | not qualified | host |
 | DEX-41 | [ADR 0029](../adr/0029-documentation-platform.md): Jekyll vs MkDocs Material compared on the 11 criteria; MkDocs Material proposed with a staged, URL-preserving migration (`use_directory_urls: false`, same Pages deploy steps, no DNS change). Migration not started: mkdocs-material unavailable offline and no local site build possible | partial | not qualified | — |
 | DEX-43 | `scripts/generate_cli_reference.py` writes docs/reference/CLI.md from the argparse tree, availability model, risk registry and exit codes; `--check` and a pytest drift test; CI step added | completed | not qualified | host |
 | DEX-44 | `scripts/generate_mcp_reference.py` writes docs/reference/MCP_TOOLS.md from the registry and the canonical server's `list_tools()` (input/output schemas, risk, scope, evidence, exclusions, client config); registry/server mismatch fails; drift test + CI step; registration distinguished from live qualification | completed | not qualified | host |

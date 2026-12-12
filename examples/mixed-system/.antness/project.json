@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "project": {"name": "mixed-system-example"},
+  "tracks": {},
+  "targets": [
+    {"target_id": "verdin-imx95-01", "kind": "board", "vendor": "Toradex", "model": "Verdin iMX95"},
+    {"target_id": "esp32-io-01", "kind": "board", "model": "ESP32 I/O coprocessor"}
+  ],
+  "system": {
+    "components": {
+      "plc-runtime": {
+        "kind": "linux", "repository": "components/plc-runtime", "target": "verdin-imx95-01",
+        "description": "Embedded Linux control runtime",
+        "build": {"command": "python3 build.py", "timeout": 120},
+        "test": {"command": "python3 -m unittest -q", "timeout": 120},
+        "artifacts": ["build/plc-runtime.pyz"]
+      },
+      "io-coprocessor": {
+        "kind": "mcu", "repository": "components/io-coprocessor", "target": "esp32-io-01",
+        "description": "I/O coprocessor firmware (host stand-in)",
+        "build": {"command": "python3 build.py", "timeout": 120},
+        "test": {"command": "python3 -m unittest -q", "timeout": 120},
+        "artifacts": ["build/io-coprocessor.bin"]
+      },
+      "plant-sim": {
+        "kind": "simulator", "repository": "components/plant-sim",
+        "description": "Host tank simulator",
+        "test": {"command": "python3 plant.py --cycles 500", "timeout": 120}
+      }
+    },
+    "links": [
+      {"name": "runtime-io", "endpoints": ["plc-runtime", "io-coprocessor"], "interface": "uart",
+       "check": {"command": "python3 tools/uart_loopback.py", "timeout": 60}},
+      {"name": "runtime-plant", "endpoints": ["plc-runtime", "plant-sim"], "interface": "modbus-tcp"}
+    ]
+  }
+}

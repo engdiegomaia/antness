@@ -28,13 +28,18 @@ def run_operation(
     target: str | None,
     on_output: OutputCallback | None = None,
     cancellation: Event | None = None,
+    policy_track: str | None = None,
 ) -> tuple[int, dict[str, Any]]:
-    """Run a configured command and persist bounded operation evidence."""
+    """Run a configured command and persist bounded operation evidence.
+
+    ``policy_track`` classifies the command when ``track`` is only an evidence label, as
+    for the components of a mixed-system declaration.
+    """
     spec = config["tracks"][track][operation]
     classification = classify_local_operation(
         operation,
         {
-            "track": track,
+            "track": policy_track or track,
             "command": spec.get("command"),
             "working_directory": spec.get("working_directory", "."),
             "timeout": spec.get("timeout", 1800),

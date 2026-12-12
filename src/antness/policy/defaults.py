@@ -234,7 +234,9 @@ def _host_operation(operation: str, description: str) -> OperationDefinition:
             "working_directory": str,
             "timeout": int,
         },
-        parameter_values={"track": frozenset({"mcu", "linux"})},
+        # "system" covers the components of a mixed-system declaration (DEX-39): the same
+        # configured host command, at the same risk, attributed to its component in evidence.
+        parameter_values={"track": frozenset({"mcu", "linux", "system"})},
     )
 
 

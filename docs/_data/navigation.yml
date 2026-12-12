@@ -34,6 +34,8 @@ sections:
         path: "guides/device-tree.md"
       - title: "MCU operations from the CLI"
         path: "guides/mcu-operations.md"
+      - title: "Mixed-system workflow: Linux, MCU and simulator components"
+        path: "guides/mixed-system-workflow.md"
       - title: "Simulation scenarios"
         path: "guides/simulation.md"
       - title: "Template-based workflow (legacy)"

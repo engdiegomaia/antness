@@ -1180,7 +1180,7 @@ antness workflow plan [-h] [--project PROJECT] [--track {mcu,linux}] [--target T
 
 | Argument | Value | Required | Default | Description |
 |---|---|---|---|---|
-| `name` | NAME | yes |  | configured workflow, 'engineering', or a name with --definition |
+| `name` | NAME | yes |  | configured workflow, 'engineering', 'system', or a name with --definition |
 | `--definition` | DEFINITION |  |  | declarative workflow definition (JSON) |
 
 ## `antness workflow reconcile`
@@ -1235,7 +1235,7 @@ antness workflow run [-h] [--project PROJECT] [--track {mcu,linux}] [--target TA
 
 | Argument | Value | Required | Default | Description |
 |---|---|---|---|---|
-| `name` | NAME | yes |  | configured workflow, 'engineering', or a name with --definition |
+| `name` | NAME | yes |  | configured workflow, 'engineering', 'system', or a name with --definition |
 | `--definition` | DEFINITION |  |  | declarative workflow definition (JSON) |
 | `--dry-run` | flag |  |  | show planned steps without executing |
 | `--parallel` | PARALLEL |  | `1` | max steps per batch when resource claims allow (default 1) |

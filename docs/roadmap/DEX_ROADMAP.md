@@ -1,8 +1,7 @@
 # Daily Engineering Experience (DEX) roadmap
 
 The Daily Engineering Experience workstream is a separate development track from the
-implementation phases 01–08 and the Phase 09 qualification plan documented in
-[ROADMAP.md](ROADMAP.md). Its objective is to make the installed SDK usable for daily
+implementation phases 01–08 documented in [ROADMAP.md](ROADMAP.md). Its objective is to make the installed SDK usable for daily
 embedded engineering work: install it, discover what it can do, adopt an existing
 project, connect a coding agent, and get an honest answer about what is and is not
 available.
@@ -22,13 +21,14 @@ DEX contains 50 tasks (`DEX-01` … `DEX-50`) in five batches.
 DEX tracks **implementation status** and **qualification status** separately, and so does
 the capability model the CLI exposes.
 
-- Completing a DEX task does not complete a Phase 09 `QAL-*` check.
+- Completing a DEX task does not qualify it: qualification needs a reviewed record of a
+  real run, shown in the [feature matrix](../reference/FEATURE_MATRIX.md).
 - A passing host unit test is not live-agent, simulator, HIL, or physical-hardware
   qualification.
 - A contract is not an implementation; a mock is not a live integration; a plan is not
   execution.
 
-Each DEX task records the `QAL-*` checks it relates to, but never satisfies them.
+Implementation evidence never counts as a qualification record.
 
 ## Design constraints
 

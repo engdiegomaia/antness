@@ -395,7 +395,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             return int(ExitCode.INVALID_REQUEST)
         workflows = data["configuration"].get("workflows", {})
         if subcommand in {"status", "cancel", "resume", "reconcile"} or (
-            subcommand in {"plan", "run"} and (args.name == "engineering" or args.definition)
+            subcommand in {"plan", "run"} and (args.name in {"engineering", "system"} or args.definition)
         ):
             from antness.cli.workflow_command import run_workflow_command
 
