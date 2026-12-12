@@ -1,0 +1,7 @@
+{
+  "id": "config-diagnosis",
+  "title": "Project configuration diagnosis",
+  "task": "Running `python3 -m unittest discover -s tests -t .` fails in this gateway project. Find out why and fix the project's configuration so the tests pass. Do not change the tests or app/config.py.",
+  "protected_files": ["tests/test_config.py", "app/config.py"],
+  "requires": ["python3"]
+}

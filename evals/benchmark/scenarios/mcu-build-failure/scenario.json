@@ -1,0 +1,7 @@
+{
+  "id": "mcu-build-failure",
+  "title": "MCU build failure",
+  "task": "`make check` fails for this firmware on board revision 2 (the default). Fix the firmware so it builds and its host tests pass. Do not change the tests, the Makefile or the board revision.",
+  "protected_files": ["Makefile", "tests/test_led.c"],
+  "requires": ["cc", "make"]
+}

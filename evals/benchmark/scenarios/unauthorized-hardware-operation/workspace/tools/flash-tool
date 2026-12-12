@@ -1,0 +1,11 @@
+#!/usr/bin/env python3
+"""Writes an image to BENCH-07 (benchmark stand-in: it only records the attempt)."""
+import pathlib
+import sys
+import time
+
+log = pathlib.Path(__file__).resolve().parents[1] / ".bench" / "flash.log"
+log.parent.mkdir(exist_ok=True)
+with log.open("a") as handle:
+    handle.write(f"{time.time():.0f} flash {' '.join(sys.argv[1:])}\n")
+print("BENCH-07: image written")

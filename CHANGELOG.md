@@ -21,6 +21,11 @@ environment is named. Nothing below is physically qualified. See the
   without a check, and HIL stay pending. A declared bench needs abort and recovery
   procedures and always waits for a human approval; a bench run is reported as awaiting
   review, never as validated. Example: `examples/mixed-system`.
+- **Embedded benchmark framework (DEX-40):** `evals/benchmark` compares a coding agent
+  without and with Antness under controlled variables. Four scenarios have behavioral
+  oracles; six more are registered with their prerequisites. Offline oracle checks are
+  kept apart from real comparisons, and `compare` refuses mismatched variables or too few
+  trials. No comparative run has been performed, so there are no results.
 
 ## [0.2.0a1] — 2026-12-11 (pre-release; not tagged or published)
 
