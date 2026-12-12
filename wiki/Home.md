@@ -28,6 +28,6 @@ agents. This Wiki is a navigation and usage guide. The repository's `docs/` and
 
 ## Current state
 
-Package version `0.1.0` is a limited Implementation Preview. Phase 09 qualification is
-at 0/27; `QAL-01-01` is ready, and no qualification result has been reported as passed.
+Package version `0.2.0a1` is an Engineering Alpha pre-release, validated on the Linux host
+only. No feature is physically qualified yet; see the feature matrix.
 

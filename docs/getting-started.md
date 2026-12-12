@@ -67,7 +67,7 @@ antness setup
 Expected output, abridged:
 
 ```text
-Antness 0.1.0
+Antness 0.2.0a1
 
 CAPABILITY             STATUS     INTERFACES      RISK
 doctor                 available  cli,python,mcp  R0

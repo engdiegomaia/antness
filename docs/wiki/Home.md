@@ -47,6 +47,7 @@ technical source.
 
 ## Product status
 
-The current package is `0.1.0` and is a limited implementation preview. The first
-qualification task is `QAL-01-01`. No QAL check is reported as passed yet. See the
+The current package is `0.2.0a1`, an Engineering Alpha pre-release validated on the Linux
+host only. No feature is physically qualified yet; see the
+[feature matrix](../reference/FEATURE_MATRIX.md) and the
 [current roadmap status](../roadmap/STATUS.md).

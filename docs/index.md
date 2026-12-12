@@ -8,7 +8,7 @@ title: Antness SDK Documentation
     <p class="antness-hero__tagline">Hardware-aware. Agent-native.</p>
     <p>Bring project context, guarded tools, agent workflows, simulation, and validation
     evidence into one local-first SDK for embedded development.</p>
-    <span class="antness-status">0.1.0 · Implementation Preview · Qualification in progress</span>
+    <span class="antness-status">0.2.0a1 · Engineering Alpha · Host-validated pre-release</span>
     <div class="antness-actions">
       <a class="antness-button" href="{{ '/getting-started.html' | relative_url }}">Get started</a>
       <a class="antness-button antness-button--quiet" href="{{ '/wiki/User-Guide.html' | relative_url }}">Read the user guide</a>

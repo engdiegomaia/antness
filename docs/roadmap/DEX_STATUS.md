@@ -5,7 +5,7 @@ Status of the Daily Engineering Experience workstream described in
 claim.
 
 - Branch: `feat/daily-engineering-experience`
-- Package version: `0.1.0` — limited Implementation Preview
+- Package version: `0.2.0a1` — Engineering Alpha pre-release (not tagged or published)
 - Current wave: 1 — Integration foundations
 
 ## Summary

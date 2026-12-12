@@ -2,7 +2,8 @@
 
 Current phase: 09 — System Qualification and Field Validation
 
-Current package: `0.1.0` — limited Implementation Preview. Qualification progress: **0/27**.
+Current package: `0.2.0a1` — Engineering Alpha pre-release (not tagged or published). No
+feature is physically qualified yet.
 
 Latest reported regression evidence: **1,031 tests + 61 subtests** on Linux / CPython
 3.12.3, up 59.6% from the 646-test checkpoint. These are host regression results; they do
@@ -33,8 +34,8 @@ be enabled before its prepared pages can be imported.
 | 07 | Simulation and HIL | Contracts/adapters implemented | Practical QEMU, Renode, board, and SoftPLC runs |
 | 08 | Production Readiness | Implementation complete; package remains 0.1.0 | Licenses, support matrix, artifact scans, remote CI, signing, publication |
 
-This is a report-based summary, not a fresh code audit. QAL-01 performs the independent
-review and may update dispositions based on code and acceptance evidence.
+This is a report-based summary, not a fresh code audit. An independent review may update
+dispositions based on code and acceptance evidence.
 
 ## Completed tasks
 
@@ -196,19 +197,17 @@ review and may update dispositions based on code and acceptance evidence.
 - REL-09 completed in local commit `b88d6ed`: Linux / CPython 3.12.3 full pytest passed (1,031 tests and 61 subtests); `scripts/validate.sh`, mypy on 91 source files, Ruff for `src`/`tests`, lock validation, development manifest validation, refreshed supply-chain contract tests, and diff checks passed. The refreshed Trivy scan found zero vulnerability, secret, and license entries for locked dependencies; license attribution remains unresolved. See [release readiness](../release-readiness.md). No simulator, hardware, remote host, or GitHub workflow was used.
 - REL-10 completed in local commit `9b9ac10` with a limited candidate status for the current package version 0.1.0. This is not an SDK 1.0 release candidate: native Windows/WSL/macOS and Python 3.9 validation, license approval, live protected workflow evidence, and broader supply-chain scanning remain outstanding. No package was uploaded.
 
-## Current qualification batch
+## Current qualification state
 
-**QAL-01-01 is ready:** audit the implementation against the original 89-activity roadmap.
-The operator runs the qualification checks and reports each result with its QAL task ID,
-environment, exact steps/commands, outcome, and evidence location. No QAL results are
-recorded yet. Current qualification state is in the
+No qualification results are recorded yet. A feature counts as qualified only with a
+reviewed record of a real run; the current state is in the
 [feature matrix](../reference/FEATURE_MATRIX.md).
 
-The 27 checks run in dependency order across independent technical review, compatibility,
-real-agent integration, hardware/simulation/HIL, security/licenses, and release. Version
-targets are proposals: `0.2.0` Qualified Alpha, `0.3.0` Hardware-Validated Alpha, `0.5.0`
+Qualification covers independent technical review, compatibility, real-agent
+integration, hardware/simulation/HIL, security/licenses, and release. Version targets are
+proposals: `0.2.0` Qualified Alpha, `0.3.0` Hardware-Validated Alpha, `0.5.0`
 Public Beta, `0.9.0` Release Candidate, and `1.0.0` Stable Release. Package metadata is
-still `0.1.0`; no version was changed.
+`0.2.0a1` (Engineering Alpha pre-release), assigned on 2026-12-11.
 
 Remaining independent gates include FND-06 Windows/WSL installer validation, license
 verification and policy approval, native Windows/WSL/macOS and Python 3.9 evidence, live

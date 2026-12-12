@@ -13,6 +13,8 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import Any, Protocol
 
+from antness import __version__
+
 ACP_PROTOCOL_VERSION = 1
 _MAX_MESSAGE_BYTES = 1_048_576
 _SUPPORTED_UPDATES = frozenset(
@@ -138,7 +140,7 @@ class ACPStdioClient:
             {
                 "protocolVersion": ACP_PROTOCOL_VERSION,
                 "clientCapabilities": {},
-                "clientInfo": {"name": "antness-sdk", "version": "0.1.0"},
+                "clientInfo": {"name": "antness-sdk", "version": __version__},
             },
         )
         if _required_int(result, "protocolVersion") != ACP_PROTOCOL_VERSION:

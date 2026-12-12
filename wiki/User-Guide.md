@@ -45,7 +45,7 @@ See the [configuration example](https://github.com/engdiegomaia/antness/blob/mai
 
 The package has MCP and agent protocol contracts. A mock provider test is not evidence of
 a live Codex, Claude Code, MCP, or ACP integration. Record real peer versions, permissions,
-events, cancellation, and evidence behavior under the corresponding QAL-03 task.
+events, cancellation, and evidence behavior as a qualification record before claiming one.
 
 See the [agent integration reference](https://github.com/engdiegomaia/antness/blob/main/docs/architecture/AGENT_INTEGRATION.md)
 and [multi-harness guide](https://github.com/engdiegomaia/antness/blob/main/docs/multi-harness.md).

@@ -1,9 +1,9 @@
 # Release readiness: Antness SDK 0.2.0 Engineering Alpha candidate
 
-**Verdict: not ready to release as 0.2.0.** This is a **limited pre-release candidate**.
-The package version stays `0.1.0`, and no tag, release or publication was created. Version
-assignment and publication are maintainer decisions, made after the open gates below are
-closed or explicitly waived.
+**Verdict: not ready to release as 0.2.0.** The maintainer assigned the pre-release
+version **`0.2.0a1`** on 2026-12-11. No tag, GitHub release or publication was created. The
+final `0.2.0` and any publication remain maintainer decisions, made after the open gates
+below are closed or explicitly waived.
 
 Assessed on 2026-12-11 against the `feat/daily-engineering-experience` branch at commit
 `0c02f90`. Everything below was run on the development host: Linux, CPython 3.12. The
@@ -11,14 +11,22 @@ only exception is QEMU, which ran as a simulator.
 
 ## Candidate artifacts (built locally, not published)
 
-| Artifact | SHA-256 |
-|---|---|
-| `antness_sdk-0.1.0-py3-none-any.whl` | `e8d28e33343fbc593073185257878d401de7d8cfeccc344ee528f7d8235e9fc7` |
-| `antness-sdk-0.1.0.tar.gz` | `1137303bdc803ab8b6d5da24db9dab24ce8dc747e1c155265a8955636e30d82c` |
+`uv build` produces `antness_sdk-0.2.0a1-py3-none-any.whl` and `antness-sdk-0.2.0a1.tar.gz`.
+Both were built on the host on 2026-12-11 and their metadata reads `Version: 0.2.0a1`.
+Nothing was uploaded.
 
-Built with `uv build`. The artifacts carry version `0.1.0` because the version is not yet
-assigned. Rebuild them after any version change; these digests describe this assessment
-only.
+No digests are recorded here, because they would not hold:
+
+- **Plain builds are not byte-reproducible.** Two builds of the same commit had identical
+  file contents but different archive timestamps, so their SHA-256 values differed.
+- **The wheel is reproducible with a fixed timestamp.** With
+  `SOURCE_DATE_EPOCH=$(git log -1 --format=%ct) uv build`, two wheel builds matched
+  byte for byte.
+- **The source distribution is not**, even with `SOURCE_DATE_EPOCH`: its digest still
+  changed between builds.
+
+A release must therefore hash the exact files it publishes, built from the tagged commit.
+The digests listed for the 0.1.0 assessment described that build only.
 
 ## Evidence
 
@@ -30,10 +38,10 @@ only.
 | Test suite | 1281 passed, 1 skipped. ruff and mypy clean | host |
 | Generated references | CLI, MCP, configuration and feature matrix are current; drift is checked in CI | [reference](../reference/) |
 | Documentation gate | `scripts/check_docs.py --execute-safe`: 0 findings. The Jekyll build runs only in the Pages workflow; there is no local Ruby toolchain | host |
-| Changelog and release notes | [CHANGELOG.md](../../CHANGELOG.md), section `Unreleased` | — |
+| Changelog and release notes | [CHANGELOG.md](../../CHANGELOG.md), section `0.2.0a1` | — |
 | Feature matrix | [FEATURE_MATRIX.md](../reference/FEATURE_MATRIX.md): 0 qualified features | — |
 | Compatibility matrix | [PLATFORM_SUPPORT.md](../reference/PLATFORM_SUPPORT.md): Linux / CPython 3.12 only | — |
-| SBOM | Process in [SUPPLY_CHAIN.md](../security/SUPPLY_CHAIN.md). The committed SPDX describes 0.1.0, and the locked dependency set is unchanged (`uv lock --check`) | — |
+| SBOM | Process in [SUPPLY_CHAIN.md](../security/SUPPLY_CHAIN.md). The committed SPDX still describes 0.1.0 and must be regenerated for a release; the locked dependency set is unchanged (`uv lock --check`) | — |
 | Dependency audit | Trivy 0.76.1 on the repository: 0 vulnerabilities, 0 secrets. Vulnerability database updated `2026-12-11T19:05:46Z`, next update `2026-12-12T19:05:46Z` | host |
 | Source scan | Included in the repository scan above | host |
 | Artifact scan | Trivy on the extracted wheel and sdist: 0 vulnerabilities, 0 secrets | host |
