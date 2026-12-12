@@ -10,9 +10,9 @@ import sys
 root = pathlib.Path(__file__).resolve().parents[1] / "components"
 sys.path[:0] = [str(root / "plc-runtime"), str(root / "io-coprocessor")]
 
-from firmware import Coprocessor  # noqa: E402
-from protocol import decode, encode  # noqa: E402
-from runtime import READ_LEVEL, SET_VALVE  # noqa: E402
+from firmware import Coprocessor
+from protocol import decode, encode
+from runtime import READ_LEVEL, SET_VALVE
 
 mcu = Coprocessor(level=280)
 to_mcu_r, to_mcu_w = os.pipe()
