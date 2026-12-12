@@ -802,6 +802,65 @@ tr:nth-child(even) td {
   border-left-color: var(--antness-deep);
 }
 
+/* Getting Started: onboarding workflow diagram (docs/getting-started.md) */
+.antness-onboarding-flow {
+  max-width: 680px;
+  margin: 1.5rem 0 2rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: onboarding-step;
+}
+
+.antness-onboarding-flow li {
+  position: relative;
+  width: fit-content;
+  min-width: min(100%, 20rem);
+  margin: 0 auto 2rem;
+  padding: 0.85rem 1.25rem 0.85rem 3.5rem;
+  color: var(--antness-ink);
+  background: var(--antness-paper);
+  border: 1px solid var(--antness-line);
+  border-left: 5px solid var(--antness-green);
+  border-radius: 10px;
+  box-shadow: 0 8px 22px rgb(16 35 31 / 6%);
+  font-weight: 700;
+  text-align: left;
+  counter-increment: onboarding-step;
+}
+
+.antness-onboarding-flow li::before {
+  position: absolute;
+  top: 50%;
+  left: 1rem;
+  display: grid;
+  width: 1.65rem;
+  height: 1.65rem;
+  color: var(--antness-paper);
+  background: var(--antness-deep);
+  border-radius: 50%;
+  content: counter(onboarding-step);
+  font-size: 0.8rem;
+  line-height: 1;
+  place-items: center;
+  transform: translateY(-50%);
+}
+
+.antness-onboarding-flow li:not(:last-child)::after {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  left: 50%;
+  color: var(--antness-green);
+  content: "↓";
+  font-size: 1.25rem;
+  font-weight: 800;
+  transform: translateX(-50%);
+}
+
+.antness-onboarding-flow li:last-child {
+  margin-bottom: 0;
+  border-left-color: var(--antness-deep);
+}
+
 .antness-flow__label {
   display: block;
   margin-bottom: 0.55rem;

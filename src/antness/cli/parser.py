@@ -81,6 +81,17 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"Antness {__version__}")
 
     commands = parser.add_subparsers(dest="command", required=True)
+    update = _leaf(
+        commands,
+        "update",
+        "fetch remote Git refs and tags for the Antness SDK checkout",
+    )
+    update.add_argument(
+        "--checkout",
+        type=Path,
+        help="SDK source checkout (inferred from this installation when possible)",
+    )
+    update.add_argument("--remote", default="origin", help="Git remote to fetch (default: origin)")
     init = _leaf(
         commands,
         "init",
