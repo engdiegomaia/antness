@@ -5,9 +5,21 @@ version **`0.2.0a1`** on 2026-12-11. No tag, GitHub release or publication was c
 final `0.2.0` and any publication remain maintainer decisions, made after the open gates
 below are closed or explicitly waived.
 
-Assessed on 2026-12-11 against the `feat/daily-engineering-experience` branch at commit
-`0c02f90`. Everything below was run on the development host: Linux, CPython 3.12. The
-only exception is QEMU, which ran as a simulator.
+Historical assessment recorded on 2026-12-11 against the
+`feat/daily-engineering-experience` branch at commit `0c02f90`. It is not a fresh release
+gate assessment for the current repository snapshot, `main` at `29a08bc` (2026-12-12).
+Everything in the historical assessment below was run on Linux / CPython 3.12; the only
+exception is QEMU, which ran as a simulator. The implementation status is summarized in
+the current [roadmap status](STATUS.md); release blockers below remain open until replaced
+by newer evidence.
+
+## Follow-up verification on the current local snapshot
+
+On a worktree based on `main@29a08bc`, Linux / CPython 3.12.12 verification reported
+1,298 pytest passes, 1 failure, 18 skips, and 72 subtests. The failure is the sealed
+artifact approval test, because this runtime does not expose `os.memfd_create`. Ruff,
+mypy (143 source files), and the documentation gate passed. This evidence is host-only and
+does not clear the historical release blockers or qualify any feature.
 
 ## Candidate artifacts (built locally, not published)
 

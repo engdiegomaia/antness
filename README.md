@@ -204,6 +204,7 @@ Availability describes implementation only. It is not a qualification claim; see
 | Command | Status | Backing capability |
 |---|---|---|
 | `antness init` | available | `project.initialize` |
+| `antness update` | available | presentation-only |
 | `antness adopt` | available | `project.adopt` |
 | `antness setup` | available | `environment.setup` |
 | `antness doctor` | available | `doctor` |

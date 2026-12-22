@@ -14,12 +14,20 @@ Initial implementation phases 01–08 are reported complete except for the separ
 pending FND-06 native Windows/WSL installer validation. Passing implementation tests does
 not establish real-agent, cross-platform, hardware, simulator, HIL, or release qualification.
 
-Branch: `feat/antness-branding`
+Source snapshot: `main` at `29a08bc` (2026-12-12). This report reflects the local
+repository snapshot; later remote changes are not included.
 
-Latest implementation commit: `ddcb1e5` (Phase 09 qualification plan, user documentation,
-GitHub Wiki source, and Pages workflow). The Pages deployment still requires GitHub Pages
-to be enabled for GitHub Actions and a merge to `main`; the separate Wiki repository must
+The previously reported `ddcb1e5` was the implementation commit on the earlier
+`feat/antness-branding` branch, not the current source snapshot. The Pages deployment still
+requires GitHub Pages to be enabled for GitHub Actions; the separate Wiki repository must
 be enabled before its prepared pages can be imported.
+
+Follow-up verification performed on a worktree based on this snapshot: Linux / CPython
+3.12.12, pytest 1,298 passed, 1 failed, 18 skipped, and 72 subtests. The remaining failure
+is `test_artifact_substitution_fails_without_consuming_original_approval`: this runtime
+does not expose `os.memfd_create`, which the sealed-artifact test requires. Ruff, mypy
+(143 source files), and `scripts/check_docs.py --execute-safe` passed. These host checks do
+not change the qualification count below.
 
 ## Initial roadmap status
 

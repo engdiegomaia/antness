@@ -1,10 +1,12 @@
 # DEX status
 
 Status of the Daily Engineering Experience workstream described in
-[DEX_ROADMAP.md](DEX_ROADMAP.md). This is a development branch status, not a release
-claim.
+[DEX_ROADMAP.md](DEX_ROADMAP.md). This is an implementation snapshot, not a release
+claim. Its source content was recorded on `feat/daily-engineering-experience`; the current
+repository snapshot is `main` at `29a08bc` (2026-12-12). It does not include later remote
+changes.
 
-- Branch: `feat/daily-engineering-experience`
+- Original implementation branch: `feat/daily-engineering-experience`
 - Package version: `0.2.0a1` — Engineering Alpha pre-release (not tagged or published)
 - Current wave: 1 — Integration foundations
 

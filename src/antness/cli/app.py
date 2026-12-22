@@ -135,7 +135,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         from antness.application.sdk_update import SDKUpdateError, fetch_sdk_updates
 
         try:
-            result = fetch_sdk_updates(
+            update_result = fetch_sdk_updates(
                 checkout=args.checkout,
                 remote=args.remote,
             )
@@ -144,10 +144,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             return int(ExitCode.OPERATION_FAILED)
         show_banner(args)
         emit_output(
-            result,
+            update_result,
             args.format,
             text=(
-                f"[INFO] Fetched SDK refs from {result['remote']} in {result['checkout']}\n"
+                f"[INFO] Fetched SDK refs from {update_result['remote']} in {update_result['checkout']}\n"
                 "[INFO] Fetch complete. The checkout and installed SDK were not changed."
             ),
         )
